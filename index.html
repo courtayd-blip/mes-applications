@@ -114,21 +114,28 @@ footer{color:#a8dedd;text-align:center;font-size:11px;padding:16px}
 <section id="settings" class="section"><div class="panel"><h2>Réglages et sauvegarde</h2><p class="note">Tes données restent enregistrées localement sur cet appareil. Aucune sauvegarde cloud automatique n'est activée.</p><div class="row wrap"><button onclick="exportData()">Exporter mes données</button><label class="btn secondary" style="margin:0">Importer une sauvegarde<input type="file" id="importFile" accept="application/json" hidden onchange="importData(event)"></label></div><p class="note" style="margin-top:14px">Pense à exporter régulièrement une sauvegarde pour ne pas perdre tes données si tu changes de téléphone ou effaces les données du navigateur.</p><button class="danger" onclick="if(confirm('Effacer toutes les données de cette application sur cet appareil ?')){localStorage.removeItem(KEY);data=blank();render()}">Effacer toutes mes données</button></div></section>
 <footer>Mon Quotidien · Données stockées sur cet appareil</footer>
 </main>
-<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script src="https://accounts.google.com/gsi/client" async defer onload="initGoogleTasks()"></script>
 <script>
 const GOOGLE_OAUTH_CLIENT_ID='716912739682-86fpgrmjkm1c4tj36fs8bhk47khmefg7.apps.googleusercontent.com';
-let googleTasksTokenClient=null,googleTasksAccessToken=null;
-function loadGoogleTasksClient(){return new Promise((resolve,reject)=>{let started=Date.now();const wait=()=>{if(window.google?.accounts?.oauth2){resolve();return}if(Date.now()-started>15000){reject(new Error("Le service de connexion Google n'a pas pu être chargé."));return}setTimeout(wait,250)};wait()})}
-async function addToGoogleTasks(id){
+let googleTasksTokenClient=null,googleTasksAccessToken=null,googleTasksPending=null;
+function initGoogleTasks(){
+ if(!window.google?.accounts?.oauth2)return;
+ googleTasksTokenClient=google.accounts.oauth2.initTokenClient({
+  client_id:GOOGLE_OAUTH_CLIENT_ID,
+  scope:'https://www.googleapis.com/auth/tasks',
+  callback:async response=>{
+   if(response.error){alert('Connexion Google impossible : '+response.error);return}
+   googleTasksAccessToken=response.access_token;
+   if(googleTasksPending){const task=googleTasksPending;googleTasksPending=null;await sendTaskToGoogle(task)}
+  }
+ });
+}
+function addToGoogleTasks(id){
  const task=data.tasks.find(x=>x.id===id);if(!task)return;
- const btn=[...document.querySelectorAll('button')].find(b=>b.getAttribute('onclick')===`addToGoogleTasks('${id}')`);
- if(btn){btn.disabled=true;btn.textContent='Connexion à Google…'}
- try{
-  await loadGoogleTasksClient();
-  if(!googleTasksTokenClient){googleTasksTokenClient=google.accounts.oauth2.initTokenClient({client_id:GOOGLE_OAUTH_CLIENT_ID,scope:'https://www.googleapis.com/auth/tasks',callback:async response=>{if(response.error){alert('Connexion Google impossible : '+response.error);return}googleTasksAccessToken=response.access_token;await sendTaskToGoogle(task)}})}
-  if(googleTasksAccessToken){await sendTaskToGoogle(task)}else{googleTasksTokenClient.requestAccessToken({prompt:'consent'})}
- }catch(e){alert(e.message||'Impossible de contacter Google.')}
- finally{if(btn){btn.disabled=false;btn.textContent='Ajouter une tâche à Google Tasks ↗'}}
+ if(!googleTasksTokenClient){alert('Google est encore en cours de chargement. Attends quelques secondes puis réessaie.');return}
+ if(googleTasksAccessToken){sendTaskToGoogle(task);return}
+ googleTasksPending=task;
+ googleTasksTokenClient.requestAccessToken({prompt:'consent'});
 }
 async function sendTaskToGoogle(task){
  try{
