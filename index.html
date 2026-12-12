@@ -114,7 +114,31 @@ footer{color:#a8dedd;text-align:center;font-size:11px;padding:16px}
 <section id="settings" class="section"><div class="panel"><h2>Réglages et sauvegarde</h2><p class="note">Tes données restent enregistrées localement sur cet appareil. Aucune sauvegarde cloud automatique n'est activée.</p><div class="row wrap"><button onclick="exportData()">Exporter mes données</button><label class="btn secondary" style="margin:0">Importer une sauvegarde<input type="file" id="importFile" accept="application/json" hidden onchange="importData(event)"></label></div><p class="note" style="margin-top:14px">Pense à exporter régulièrement une sauvegarde pour ne pas perdre tes données si tu changes de téléphone ou effaces les données du navigateur.</p><button class="danger" onclick="if(confirm('Effacer toutes les données de cette application sur cet appareil ?')){localStorage.removeItem(KEY);data=blank();render()}">Effacer toutes mes données</button></div></section>
 <footer>Mon Quotidien · Données stockées sur cet appareil</footer>
 </main>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 <script>
+const GOOGLE_OAUTH_CLIENT_ID='716912739682-86fpgrmjkm1c4tj36fs8bhk47khmefg7.apps.googleusercontent.com';
+let googleTasksTokenClient=null,googleTasksAccessToken=null;
+function loadGoogleTasksClient(){return new Promise((resolve,reject)=>{let started=Date.now();const wait=()=>{if(window.google?.accounts?.oauth2){resolve();return}if(Date.now()-started>15000){reject(new Error("Le service de connexion Google n'a pas pu être chargé."));return}setTimeout(wait,250)};wait()})}
+async function addToGoogleTasks(id){
+ const task=data.tasks.find(x=>x.id===id);if(!task)return;
+ const btn=[...document.querySelectorAll('button')].find(b=>b.getAttribute('onclick')===`addToGoogleTasks('${id}')`);
+ if(btn){btn.disabled=true;btn.textContent='Connexion à Google…'}
+ try{
+  await loadGoogleTasksClient();
+  if(!googleTasksTokenClient){googleTasksTokenClient=google.accounts.oauth2.initTokenClient({client_id:GOOGLE_OAUTH_CLIENT_ID,scope:'https://www.googleapis.com/auth/tasks',callback:async response=>{if(response.error){alert('Connexion Google impossible : '+response.error);return}googleTasksAccessToken=response.access_token;await sendTaskToGoogle(task)}})}
+  if(googleTasksAccessToken){await sendTaskToGoogle(task)}else{googleTasksTokenClient.requestAccessToken({prompt:'consent'})}
+ }catch(e){alert(e.message||'Impossible de contacter Google.')}
+ finally{if(btn){btn.disabled=false;btn.textContent='Ajouter une tâche à Google Tasks ↗'}}
+}
+async function sendTaskToGoogle(task){
+ try{
+  const payload={title:task.title};
+  if(task.date)payload.due=new Date(task.date+'T12:00:00').toISOString();
+  const response=await fetch('https://tasks.googleapis.com/tasks/v1/lists/@default/tasks',{method:'POST',headers:{Authorization:'Bearer '+googleTasksAccessToken,'Content-Type':'application/json'},body:JSON.stringify(payload)});
+  if(!response.ok){const detail=await response.json().catch(()=>({}));if(response.status===401)googleTasksAccessToken=null;throw new Error(detail.error?.message||'Google Tasks a refusé la création de la tâche.')}
+  alert('Tâche ajoutée à Google Tasks !');
+ }catch(e){alert('La tâche n’a pas pu être ajoutée : '+e.message)}
+}
 const KEY='monQuotidien_v1';
 const blank=()=>({tasks:[],events:[],reminders:[],lists:[],leaves:[],balance:null,hours:[]});
 let data;try{data={...blank(),...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){data=blank()}
@@ -146,7 +170,7 @@ function fmtWeekdayDate(s){return s?new Date(s+'T12:00:00').toLocaleDateString('
 function render(){
 let pending=data.tasks.filter(x=>!x.done),done=data.tasks.filter(x=>x.done).length,pct=data.tasks.length?Math.round(done/data.tasks.length*100):0;
 $('statTasks').textContent=pending.length;$('progressText').textContent=pct+' %';$('progressBar').style.width=pct+'%';
-$('taskList').innerHTML=data.tasks.length?data.tasks.slice().sort((a,b)=>(a.date||'').localeCompare(b.date||'')).map(x=>`<div class="item ${x.done?'done':''}"><input type="checkbox" ${x.done?'checked':''} onchange="toggleTask('${x.id}')"><div class="itemtext"><strong>${esc(x.title)}</strong><small>${fmtWeekdayDate(x.date)}${x.time?' · '+esc(x.time):''} · ${esc(x.priority)}</small><div style="margin-top:7px"><a class="pill" style="text-decoration:none" href="${googleEventUrl(x)}" target="_blank" rel="noopener">Ajouter un rappel à Google Agenda ↗</a></div></div><button class="danger smallbtn" onclick="del('tasks','${x.id}')">✕</button></div>`).join(''):'<div class="empty">Aucune tâche pour le moment.</div>';
+$('taskList').innerHTML=data.tasks.length?data.tasks.slice().sort((a,b)=>(a.date||'').localeCompare(b.date||'')).map(x=>`<div class="item ${x.done?'done':''}"><input type="checkbox" ${x.done?'checked':''} onchange="toggleTask('${x.id}')"><div class="itemtext"><strong>${esc(x.title)}</strong><small>${fmtWeekdayDate(x.date)}${x.time?' · '+esc(x.time):''} · ${esc(x.priority)}</small><div style="margin-top:7px"><button class="secondary smallbtn" onclick="addToGoogleTasks('${x.id}')">Ajouter une tâche à Google Tasks ↗</button></div></div><button class="danger smallbtn" onclick="del('tasks','${x.id}')">✕</button></div>`).join(''):'<div class="empty">Aucune tâche pour le moment.</div>';
 window.toggleTask=id=>{let x=data.tasks.find(x=>x.id===id);if(x)x.done=!x.done;save()};
 let todays=data.tasks.filter(x=>x.date===today()&&!x.done);$('todayTasks').innerHTML=todays.length?todays.map(x=>`<div class="item"><div class="itemtext"><strong>${esc(x.title)}</strong><small>${esc(x.time||'')} ${esc(x.priority)}</small></div></div>`).join(''):'<div class="empty">Rien de prévu aujourd’hui 🎉</div>';
 let events=data.events.slice().filter(x=>x.date>=today()).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));$('statEvents').textContent=events.length;$('upcoming').innerHTML=events.slice(0,4).map(x=>`<div class="item"><div class="itemtext"><strong>${esc(x.title)}</strong><small>${fmtDate(x.date)} ${esc(x.time||'')}</small></div></div>`).join('')||'<div class="empty">Aucun rendez-vous à venir.</div>';
