@@ -182,7 +182,9 @@ function openVault(){
  history.pushState({vault:true},'','#coffre-fort');loadVault();
 }
 
-vaultButton.addEventListener('click',openVault);\nvaultHomeButton.addEventListener('click',openVault);\ndocument.getElementById('vaultRefresh').addEventListener('click',loadVault);
+vaultButton.addEventListener('click',openVault);
+vaultHomeButton.addEventListener('click',openVault);
+document.getElementById('vaultRefresh').addEventListener('click',loadVault);
 
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
 </script>
