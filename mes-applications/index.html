@@ -26,7 +26,7 @@ button{font:inherit}
 h1{font-size:clamp(26px,6vw,34px);letter-spacing:-.7px;margin:0}
 .intro p{color:var(--muted);margin:9px 0 0}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
-.tile{min-height:145px;border:1px solid var(--line);border-radius:21px;padding:19px;background:linear-gradient(145deg,#153b4a,#0d2937);color:var(--text);text-align:left;display:flex;flex-direction:column;justify-content:space-between;gap:15px;cursor:pointer;box-shadow:0 10px 28px #0002;transition:transform .15s}
+#home,.grid,.tile{position:relative;z-index:5;pointer-events:auto;touch-action:manipulation}.tile{min-height:145px;border:1px solid var(--line);border-radius:21px;padding:19px;background:linear-gradient(145deg,#153b4a,#0d2937);color:var(--text);text-align:left;display:flex;flex-direction:column;justify-content:space-between;gap:15px;cursor:pointer;box-shadow:0 10px 28px #0002;transition:transform .15s}
 .symbol{font-size:31px;line-height:1}.name{font-size:17px;font-weight:750}.desc{font-size:12px;color:var(--muted);margin-top:5px}.arrow{align-self:flex-end;color:var(--aqua);font-size:20px}
 .hint{text-align:center;color:var(--muted);font-size:12px;margin:22px 4px 0;line-height:1.6}
 #module{display:none;flex:1;min-height:0;position:relative;background:var(--bg)}
@@ -60,10 +60,10 @@ h1{font-size:clamp(26px,6vw,34px);letter-spacing:-.7px;margin:0}
     <p>Tous tes outils dans une seule application</p>
   </section>
   <section class="grid" aria-label="Modules">
-    <button class="tile" data-name="Ma Maison" data-url="/Ma-maison/" type="button"><span class="symbol">🏡</span><span><span class="name">Ma Maison</span><span class="desc">Compteurs, relevés et suivi de la maison</span></span><span class="arrow">›</span></button>
-    <button class="tile" data-name="Mon Quotidien" data-url="../" type="button"><span class="symbol">📅</span><span><span class="name">Mon Quotidien</span><span class="desc">Agenda, tâches et rappels</span></span><span class="arrow">›</span></button>
-    <button class="tile" data-name="Mon Budget" data-url="/Mon-budget/" type="button"><span class="symbol">💶</span><span><span class="name">Mon Budget</span><span class="desc">Budget mensuel et dépenses</span></span><span class="arrow">›</span></button>
-    <button class="tile" data-name="Mon Entretien Auto" data-url="/Mon-entretien-auto/" type="button"><span class="symbol">🚗</span><span><span class="name">Mon Entretien Auto</span><span class="desc">Carnet d’entretien des véhicules</span></span><span class="arrow">›</span></button>
+    <button class="tile" onclick="openModule('Ma Maison','/Ma-maison/')" data-name="Ma Maison" data-url="/Ma-maison/" type="button"><span class="symbol">🏡</span><span><span class="name">Ma Maison</span><span class="desc">Compteurs, relevés et suivi de la maison</span></span><span class="arrow">›</span></button>
+    <button class="tile" onclick="openModule('Mon Quotidien','../')" data-name="Mon Quotidien" data-url="../" type="button"><span class="symbol">📅</span><span><span class="name">Mon Quotidien</span><span class="desc">Agenda, tâches et rappels</span></span><span class="arrow">›</span></button>
+    <button class="tile" onclick="openModule('Mon Budget','/Mon-budget/')" data-name="Mon Budget" data-url="/Mon-budget/" type="button"><span class="symbol">💶</span><span><span class="name">Mon Budget</span><span class="desc">Budget mensuel et dépenses</span></span><span class="arrow">›</span></button>
+    <button class="tile" onclick="openModule('Mon Entretien Auto','/Mon-entretien-auto/')" data-name="Mon Entretien Auto" data-url="/Mon-entretien-auto/" type="button"><span class="symbol">🚗</span><span><span class="name">Mon Entretien Auto</span><span class="desc">Carnet d’entretien des véhicules</span></span><span class="arrow">›</span></button>
   </section>
   <p class="hint">Choisis un module pour l’ouvrir ici. Chaque module conserve son fonctionnement et son apparence propres.</p>
 </main>
@@ -112,7 +112,7 @@ function goHome(){
   homeButton.hidden=true;barTitle.textContent='Mes applications';
   if(location.hash)history.replaceState({},'',location.pathname+location.search);
 }
-document.querySelectorAll('.tile').forEach(button=>button.addEventListener('click',()=>openModule(button.dataset.name,button.dataset.url)));
+
 homeButton.addEventListener('click',goHome);
 window.addEventListener('popstate',()=>{if(moduleView.style.display==='block'||vaultView.style.display==='block')goHome()});
 
