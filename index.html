@@ -107,13 +107,33 @@ footer{color:#a8dedd;text-align:center;font-size:11px;padding:16px}
 </section>
 <section id="tasks" class="section"><div class="panel"><h2>Mes tâches</h2><div class="formgrid"><div class="full"><label>Nouvelle tâche</label><input id="taskTitle" placeholder="Ex. Faire les courses"></div><div><label>Date</label><input id="taskDate" type="date"></div><div><label>Heure (facultative)</label><input id="taskTime" type="time"></div><div><label>Priorité</label><select id="taskPriority"><option>Normale</option><option>Importante</option><option>Urgente</option></select></div><div class="full"><button onclick="addTask()">＋ Ajouter la tâche</button></div></div><div id="taskList"></div></div></section>
 <section id="agenda" class="section"><div class="panel"><h2>Mon agenda</h2><p class="note">Agenda local de l'application. Le bouton ci-dessous ouvre Google Agenda pour consulter ton calendrier Google.</p><div class="formgrid"><div class="full"><label>Événement</label><input id="eventTitle" placeholder="Ex. Rendez-vous"></div><div><label>Date</label><input id="eventDate" type="date"></div><div><label>Heure</label><input id="eventTime" type="time"></div><div class="full agenda-actions"><button onclick="addEvent()">＋ Ajouter à mon agenda</button><button class="secondary" onclick="exportICS()">Exporter vers Google Agenda (.ics)</button><button class="secondary" onclick="enableNotifications()">Activer les notifications</button></div></div><div id="eventList"></div></div></section>
-<section id="reminders" class="section"><div class="panel"><h2>Mes rappels</h2><div class="formgrid"><div class="full"><label>Rappel</label><input id="remTitle" placeholder="Ex. Penser à appeler"></div><div><label>Date</label><input id="remDate" type="date"></div><div><label>Heure</label><input id="remTime" type="time"></div><div class="full"><button onclick="addReminder()">＋ Ajouter un rappel</button></div></div><div id="remList"></div><button class="secondary" onclick="enableNotifications()">Activer les notifications</button><p class="note">Les notifications fonctionnent lorsque l'application est ouverte. Pour recevoir des alertes même lorsque l'application est fermée, utilise les notifications de Google Agenda après avoir ajouté les événements à ton calendrier.</p></div></section>
+<section id="reminders" class="section"><div class="panel"><h2>Mes rappels</h2><div class="formgrid"><div class="full"><label>Rappel</label><input id="remTitle" placeholder="Ex. Penser à appeler"></div><div><label>Date</label><input id="remDate" type="date"></div><div><label>Heure</label><input id="remTime" type="time"></div><div class="full"><button onclick="addReminder()">＋ Ajouter un rappel</button></div></div><div id="remList"></div><button class="secondary" onclick="enableNotifications()">Activer les notifications</button><p class="note">Les notifications Push peuvent aussi être reçues lorsque l’application est fermée. Active-les dans Réglages.</p></div></section>
 <section id="lists" class="section"><div class="panel"><h2>Mes listes</h2><div class="row"><input id="listTitle" placeholder="Ajouter un élément à la liste"><button onclick="addList()">＋</button></div><div id="listItems"></div></div></section>
 <section id="leave" class="section"><div class="panel"><h2>Mes congés payés</h2><div class="grid"><div class="stat"><small>Solde initial</small><strong id="leaveInitial">—</strong><span>jours saisis</span></div><div class="stat"><small>Jours pris</small><strong id="leaveUsed">0</strong><span>hors repos</span></div><div class="stat"><small>Solde restant</small><strong id="leaveRemain">—</strong><span>jours</span></div><div class="stat"><small>Repos hebdomadaire</small><strong>Mercredi</strong><span>et dimanche exclus</span></div></div><label>Ton solde initial de congés (en jours)</label><div class="row"><input id="leaveBalance" type="number" min="0" step=".5" placeholder="À renseigner"><button onclick="saveBalance()">Enregistrer</button></div><h3 style="margin-top:20px">Ajouter une période de congés</h3><div class="formgrid"><div><label>Du</label><input type="date" id="leaveStart"></div><div><label>Au</label><input type="date" id="leaveEnd"></div><div class="full"><button onclick="addLeave()">＋ Enregistrer mes congés</button></div></div><p class="note">Décompte selon ton rythme : lundi, mardi, jeudi, vendredi et samedi travaillés. Mercredi et dimanche non décomptés. Le calcul se fait sur les jours de la période inclusifs.</p><div id="leaveList"></div></div></section>
 <section id="hours" class="section"><div class="panel"><h2>Mes heures supplémentaires</h2><div class="grid"><div class="stat"><small>Heures effectuées</small><strong id="hoursDone">0 h</strong></div><div class="stat"><small>Heures récupérées</small><strong id="hoursTaken">0 h</strong></div><div class="stat"><small>Solde disponible</small><strong id="hoursBalance">0 h</strong></div><div class="stat"><small>Suivi</small><strong>Actif</strong><span>heures cumulées</span></div></div><h3 style="margin-top:18px">Ajouter une opération</h3><div class="formgrid"><div><label>Type</label><select id="hourType"><option value="add">Heures effectuées (+)</option><option value="take">Heures récupérées (−)</option></select></div><div><label>Date</label><input type="date" id="hourDate"></div><div><label>Nombre d'heures</label><input type="number" id="hourAmount" min=".25" step=".25" placeholder="Ex. 2"></div><div><label>Note (facultatif)</label><input id="hourNote" placeholder="Ex. remplacement"></div><div class="full"><button onclick="addHour()">＋ Enregistrer</button></div></div><div id="hourList"></div></div></section>
-<section id="settings" class="section"><div class="panel"><h2>Réglages et sauvegarde</h2><p class="note">Tes données restent enregistrées localement sur cet appareil. Aucune sauvegarde cloud automatique n'est activée.</p><div class="row wrap"><button onclick="exportData()">Exporter mes données</button><label class="btn secondary" style="margin:0">Importer une sauvegarde<input type="file" id="importFile" accept="application/json" hidden onchange="importData(event)"></label></div><p class="note" style="margin-top:14px">Pense à exporter régulièrement une sauvegarde pour ne pas perdre tes données si tu changes de téléphone ou effaces les données du navigateur.</p><button class="danger" onclick="if(confirm('Effacer toutes les données de cette application sur cet appareil ?')){localStorage.removeItem(KEY);data=blank();render()}">Effacer toutes mes données</button></div></section>
+<section id="settings" class="section">
+<div class="panel"><h2>Réglages et sauvegarde</h2>
+<div class="panel" style="margin-top:14px"><h3>☁️ Sauvegarde automatique en ligne</h3>
+<p class="note">Tes données restent enregistrées sur cet appareil et sont automatiquement copiées sur Supabase après chaque modification. Sur un autre appareil, connecte-toi avec le même compte pour retrouver tes données.</p>
+<div id="cloud-login-fields" class="formgrid">
+<div class="full"><label>Adresse e-mail</label><input id="cloud-email" type="email" autocomplete="email" placeholder="Ton adresse e-mail"></div>
+<div class="full"><label>Mot de passe</label><input id="cloud-password" type="password" autocomplete="current-password" placeholder="Ton mot de passe"></div>
+<div class="full row wrap"><button onclick="loginMonQuotidien()">Se connecter</button><button class="secondary" onclick="signupMonQuotidien()">Créer un compte</button></div>
+</div>
+<p id="cloud-signed-in" class="note" hidden></p>
+<p id="cloud-status" class="note" role="status" aria-live="polite">Connexion à la sauvegarde automatique…</p>
+</div>
+<div class="panel" style="margin-top:14px"><h3>🔔 Notifications même application fermée</h3>
+<p class="note">Les rendez-vous déclenchent une notification 10 minutes avant. Les rappels sont envoyés à l'heure prévue, même si Mon Quotidien est fermé.</p>
+<button onclick="enableNotifications()">Activer les notifications Push</button>
+<p id="push-status" class="note" role="status" aria-live="polite">Active les notifications sur cet appareil.</p>
+</div>
+<div class="panel" style="margin-top:14px"><h3>💾 Sauvegarde sur fichier</h3><div class="row wrap"><button onclick="exportData()">Exporter mes données</button><label class="btn secondary" style="margin:0">Importer une sauvegarde<input type="file" id="importFile" accept="application/json" hidden onchange="importData(event)"></label></div></div>
+<button class="danger" style="margin-top:14px" onclick="if(confirm('Effacer toutes les données de cette application sur cet appareil ?')){localStorage.removeItem(KEY);data=blank();save()}">Effacer toutes mes données</button>
+</div></section>
 <footer>Mon Quotidien · Données stockées sur cet appareil</footer>
 </main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://accounts.google.com/gsi/client" async defer onload="initGoogleTasks()"></script>
 <script>
 const GOOGLE_OAUTH_CLIENT_ID='716912739682-86fpgrmjkm1c4tj36fs8bhk47khmefg7.apps.googleusercontent.com';
@@ -150,7 +170,7 @@ const KEY='monQuotidien_v1';
 const blank=()=>({tasks:[],events:[],reminders:[],lists:[],leaves:[],balance:null,hours:[]});
 let data;try{data={...blank(),...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){data=blank()}
 const $=id=>document.getElementById(id), today=()=>new Date().toISOString().slice(0,10);
-function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function save(){localStorage.setItem(KEY,JSON.stringify(data));render();scheduleQuotidienBackup()}
 function showTab(id){document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));window.scrollTo({top:0,behavior:'smooth'})}
 $('nav').addEventListener('click',e=>{let b=e.target.closest('button[data-tab]');if(b)showTab(b.dataset.tab)});
 document.querySelectorAll('input[type=date]').forEach(x=>x.value=today());
@@ -163,8 +183,28 @@ function addEvent(){let t=$('eventTitle').value.trim();if(!t||!$('eventDate').va
 function googleEventUrl(x){let start,end;if(x.time){start=x.date.replaceAll('-','')+'T'+x.time.replace(':','')+'00';let d=new Date(x.date+'T'+x.time+':00');d.setHours(d.getHours()+1);end=d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'T'+String(d.getHours()).padStart(2,'0')+String(d.getMinutes()).padStart(2,'0')+'00'}else{start=x.date.replaceAll('-','');let d=new Date(x.date+'T12:00:00');d.setDate(d.getDate()+1);end=d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')}return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(x.title)+'&dates='+start+'/'+end}
 function icsEscape(v){return String(v||'').replace(/\\/g,'\\\\').replace(/,/g,'\\,').replace(/;/g,'\\;').replace(/\n/g,'\\n')}
 function exportICS(){if(!data.events.length){alert('Aucun événement à exporter.');return}let lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Mon Quotidien//FR','CALSCALE:GREGORIAN'];for(let x of data.events){let start,end;if(x.time){start=x.date.replaceAll('-','')+'T'+x.time.replace(':','')+'00';let d=new Date(x.date+'T'+x.time+':00');d.setHours(d.getHours()+1);end=d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'T'+String(d.getHours()).padStart(2,'0')+String(d.getMinutes()).padStart(2,'0')+'00';lines.push('BEGIN:VEVENT','UID:'+x.id+'@mon-quotidien','DTSTART:'+start,'DTEND:'+end,'SUMMARY:'+icsEscape(x.title),'END:VEVENT')}else{let d=new Date(x.date+'T12:00:00');d.setDate(d.getDate()+1);end=d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');lines.push('BEGIN:VEVENT','UID:'+x.id+'@mon-quotidien','DTSTART;VALUE=DATE:'+x.date.replaceAll('-',''),'DTEND;VALUE=DATE:'+end,'SUMMARY:'+icsEscape(x.title),'END:VEVENT')}}lines.push('END:VCALENDAR');let blob=new Blob([lines.join('\r\n')],{type:'text/calendar;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='mon-quotidien-agenda.ics';a.click();URL.revokeObjectURL(a.href)}
-async function enableNotifications(){if(!('Notification' in window)){alert('Les notifications ne sont pas prises en charge par ce navigateur.');return}let p=await Notification.requestPermission();if(p==='granted'){alert('Notifications autorisées. Elles seront déclenchées lorsque Mon Quotidien est ouvert.');checkNotifications()}else alert('Autorisation refusée. Tu peux la modifier dans les paramètres du site dans Chrome.')}
-function checkNotifications(){if(!('Notification' in window)||Notification.permission!=='granted')return;let now=Date.now();for(let x of [...data.reminders.filter(x=>!x.done),...data.events]){if(!x.date||!x.time||x.notified)continue;let isEvent=data.events.some(e=>e.id===x.id);let when=new Date(x.date+'T'+x.time+':00').getTime()-(isEvent?10*60*1000:0);if(now>=when&&now<when+60000){new Notification(isEvent?'Événement à venir':'Rappel',{body:x.title,icon:'./icon.svg'});x.notified=true;localStorage.setItem(KEY,JSON.stringify(data))}}}
+async function enableNotifications(){
+ const status=$('push-status');const show=s=>{if(status)status.textContent=s};
+ if(!('Notification'in window)||!('serviceWorker'in navigator)||!('PushManager'in window)){show('Les notifications Push ne sont pas prises en charge par ce navigateur.');return}
+ if(!monQuotidienUser){show('Connecte-toi d’abord à la sauvegarde automatique avec ton compte.');showTab('settings');return}
+ let permission=Notification.permission;
+ if(permission!=='granted')permission=await Notification.requestPermission();
+ if(permission!=='granted'){show('Autorisation refusée. Autorise les notifications dans les paramètres du navigateur ou du téléphone.');return}
+ try{
+  show('Activation des notifications…');
+  const registration=await navigator.serviceWorker.ready;
+  let subscription=await registration.pushManager.getSubscription();
+  if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:quotidienUrlBase64ToUint8Array(QUOTIDIEN_VAPID_PUBLIC_KEY)});
+  const {data,error}=await monQuotidienSupabase.functions.invoke('mon-quotidien-notifications',{body:{action:'subscribe',subscription:subscription.toJSON()}});
+  if(error)throw error;
+  if(!data?.success)throw new Error(data?.error||'Abonnement non confirmé');
+  const test=await monQuotidienSupabase.functions.invoke('mon-quotidien-notifications',{body:{action:'test'}});
+  if(test.error)throw test.error;
+  if(!test.data?.success)throw new Error(test.data?.message||'La notification test n’a pas été envoyée.');
+  show('✅ Notifications activées sur cet appareil. Une notification test vient d’être envoyée.');
+ }catch(e){console.error(e);show('Impossible d’activer les notifications : '+(e.message||'vérifie ta connexion et réessaie.'))}
+}
+function checkNotifications(){/* Les alertes sont désormais envoyées par Supabase Push, même application fermée. */}
 setInterval(checkNotifications,30000);checkNotifications();
 function addReminder(){let t=$('remTitle').value.trim();if(!t||!$('remDate').value)return;data.reminders.push({id:crypto.randomUUID(),title:t,date:$('remDate').value,time:$('remTime').value,done:false});$('remTitle').value='';save()}
 function addList(){let t=$('listTitle').value.trim();if(!t)return;data.lists.push({id:crypto.randomUUID(),title:t,done:false});$('listTitle').value='';save()}
@@ -197,6 +237,72 @@ $('hourList').innerHTML=data.hours.length?data.hours.slice().sort((a,b)=>b.date.
 }
 function exportData(){let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='sauvegarde-mon-quotidien.json';a.click();URL.revokeObjectURL(a.href)}
 function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);data={...blank(),...x};save();alert('Sauvegarde importée.')}catch(err){alert('Fichier de sauvegarde invalide.')}};r.readAsText(f)}
-if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+
+/* Sauvegarde cloud Mon Quotidien et notifications Push */
+const QUOTIDIEN_SUPABASE_URL='https://wimxwebgokzqmnsdukkm.supabase.co';
+const QUOTIDIEN_SUPABASE_KEY='sb_publishable__OBYbGkI-M5tjjjZ8zP6fA_IYORHKmV';
+const QUOTIDIEN_VAPID_PUBLIC_KEY='BFQkwiW3D_NC97nfWx8JQMQPtC3gyOik_zYg8WegU0cZTnzGbf3-mSMhTOlINEhrqVXNbJKSUjfyl0KnWXtACTM';
+const monQuotidienSupabase=window.supabase.createClient(QUOTIDIEN_SUPABASE_URL,QUOTIDIEN_SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+let monQuotidienUser=null,quotidienCloudReady=false,quotidienCloudBusy=false,quotidienBackupTimer=null;
+function quotidienCloudStatus(message){const el=$('cloud-status');if(el)el.textContent=message}
+function quotidienHasLocalData(){return data.tasks.length||data.events.length||data.reminders.length||data.lists.length||data.leaves.length||data.hours.length||data.balance!==null}
+function quotidienPayload(){return {app:'Mon Quotidien',version:1,data,updatedAt:new Date().toISOString()}}
+function scheduleQuotidienBackup(){if(!quotidienCloudReady||!monQuotidienUser||quotidienCloudBusy)return;clearTimeout(quotidienBackupTimer);quotidienBackupTimer=setTimeout(uploadQuotidienBackup,1200)}
+async function uploadQuotidienBackup(){
+ if(!quotidienCloudReady||!monQuotidienUser||quotidienCloudBusy)return;
+ const payload=quotidienPayload();
+ const {error}=await monQuotidienSupabase.from('quotidien_backups').upsert({user_id:monQuotidienUser.id,backup_data:payload,updated_at:new Date().toISOString()},{onConflict:'user_id'});
+ if(error){quotidienCloudStatus('Erreur de sauvegarde : '+error.message);return}
+ quotidienCloudStatus('✅ Sauvegarde automatique confirmée · '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}));
+}
+async function loadQuotidienCloud(){
+ quotidienCloudReady=false;quotidienCloudBusy=true;quotidienCloudStatus('Vérification de la sauvegarde en ligne…');
+ const {data:row,error}=await monQuotidienSupabase.from('quotidien_backups').select('backup_data,updated_at').eq('user_id',monQuotidienUser.id).maybeSingle();
+ if(error){quotidienCloudBusy=false;quotidienCloudStatus('Connexion établie, mais lecture de la sauvegarde impossible : '+error.message);return}
+ const cloud=row?.backup_data;const localHasData=!!quotidienHasLocalData();
+ if(cloud&&cloud.data&&typeof cloud.data==='object'){
+  if(!localHasData){data={...blank(),...cloud.data};localStorage.setItem(KEY,JSON.stringify(data));render();quotidienCloudStatus('✅ Données restaurées depuis la sauvegarde en ligne.')}
+  else{quotidienCloudStatus('Tes données présentes sur cet appareil sont conservées. Synchronisation avec la sauvegarde en ligne…')}
+ }else if(localHasData){quotidienCloudStatus('Première sauvegarde de tes données…')}
+ quotidienCloudBusy=false;quotidienCloudReady=true;
+ if(!cloud||localHasData)await uploadQuotidienBackup();
+ else quotidienCloudStatus('✅ Sauvegarde en ligne chargée. Les prochaines modifications seront sauvegardées automatiquement.');
+}
+async function setQuotidienSession(session){
+ const nextUser=session?.user||null;
+ if(nextUser?.id===monQuotidienUser?.id&&quotidienCloudReady)return;
+ monQuotidienUser=nextUser;
+ const fields=$('cloud-login-fields'),signed=$('cloud-signed-in');
+ if(fields)fields.hidden=!!monQuotidienUser;
+ if(signed){signed.hidden=!monQuotidienUser;signed.textContent=monQuotidienUser?'Connecté avec '+(monQuotidienUser.email||'ton compte Supabase'):''}
+ if(!monQuotidienUser){quotidienCloudReady=false;quotidienCloudStatus('Non connecté. Connecte-toi pour activer la sauvegarde automatique.');return}
+ await loadQuotidienCloud();
+}
+async function loginMonQuotidien(){
+ const email=$('cloud-email').value.trim(),password=$('cloud-password').value;
+ if(!email||!password){quotidienCloudStatus('Saisis ton adresse e-mail et ton mot de passe.');return}
+ quotidienCloudStatus('Connexion…');
+ const {data:result,error}=await monQuotidienSupabase.auth.signInWithPassword({email,password});
+ if(error){quotidienCloudStatus('Erreur de connexion : '+error.message);return}
+ await setQuotidienSession(result.session);
+}
+async function signupMonQuotidien(){
+ const email=$('cloud-email').value.trim(),password=$('cloud-password').value;
+ if(!email||password.length<6){quotidienCloudStatus('Saisis ton e-mail et un mot de passe de 6 caractères minimum.');return}
+ quotidienCloudStatus('Création du compte…');
+ const {data:result,error}=await monQuotidienSupabase.auth.signUp({email,password,emailRedirectTo:location.href.split('#')[0]});
+ if(error){quotidienCloudStatus('Erreur : '+error.message);return}
+ if(result.session)await setQuotidienSession(result.session);
+ else quotidienCloudStatus('Compte créé. Vérifie tes e-mails, puis connecte-toi ici.');
+}
+function quotidienUrlBase64ToUint8Array(base64String){const padding='='.repeat((4-base64String.length%4)%4);const raw=atob((base64String+padding).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from([...raw].map(c=>c.charCodeAt(0)))}
+(async()=>{
+ const {data:{session}}=await monQuotidienSupabase.auth.getSession();
+ if(session)await setQuotidienSession(session);
+ else quotidienCloudStatus('Non connecté. Si tu utilises déjà Ma Maison avec ce compte sur cet appareil, la connexion peut être partagée automatiquement.');
+ monQuotidienSupabase.auth.onAuthStateChange((_event,session)=>setTimeout(()=>setQuotidienSession(session),0));
+})();
+
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{});
 render();
 </script></body></html>
