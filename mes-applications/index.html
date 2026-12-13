@@ -347,7 +347,7 @@ function renderNotifications(){
 
 /* Connexion Google Agenda */
 const GOOGLE_CALENDAR_CLIENT_ID='716912739682-86fpgrmjkm1c4tj36fs8bhk47khmefg7.apps.googleusercontent.com';
-const GOOGLE_CALENDAR_SCOPE='https://www.googleapis.com/auth/calendar.events';
+const GOOGLE_CALENDAR_SCOPE='https://www.googleapis.com/auth/calendar.events.owned';
 let googleCalendarTokenClient=null,googleCalendarAccessToken=null,googleCalendarEvents=[],googleCalendarPendingSave=null,googleCalendarEditId=null;
 const googleCalendarStatus=document.getElementById('googleCalendarStatus');
 function setGoogleCalendarStatus(message,connected=false){googleCalendarStatus.textContent=message;googleCalendarStatus.classList.toggle('connected',connected)}
