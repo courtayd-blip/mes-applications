@@ -742,7 +742,7 @@ if('serviceWorker' in navigator){
   let sup={state:'waiting',label:'Vérification…'};
   let nas={state:'waiting',label:'Vérification…'};
   try{
-   if(!window.vaultClient)throw new Error('Service indisponible');
+   if(typeof vaultClient==='undefined'||!vaultClient)throw new Error('Service indisponible');
    const {data:sessionData,error:sessionError}=await vaultClient.auth.getSession();
    if(sessionError)throw sessionError;
    if(!sessionData?.session?.user){sup={state:'bad',label:'non connecté'};}
