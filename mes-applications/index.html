@@ -34,6 +34,8 @@ h1{font-size:clamp(26px,6vw,34px);letter-spacing:-.7px;margin:0}
 #module.loading:after{content:"Ouverture du module…";position:absolute;inset:0;display:grid;place-items:center;background:var(--bg);color:var(--aqua);font-weight:650}
 
 #vault{display:none;flex:1;min-height:0;overflow:auto;padding:20px 16px 36px;width:min(760px,100%);margin:0 auto}
+#notifications{display:none;flex:1;min-height:0;overflow:auto;padding:20px 16px 36px;width:min(760px,100%);margin:0 auto}
+.notice-head{text-align:center;padding:8px 0 18px}.notice-head h2{margin:0;font-size:26px}.notice-head p{color:var(--muted);font-size:13px;line-height:1.5}.notice-summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border:1px solid var(--line);border-radius:15px;background:#102f3c;margin:12px 0 16px}.notice-summary strong{font-size:25px;color:var(--aqua2)}.notice-summary span{font-size:12px;color:var(--muted);text-align:right}.notice-item{border:1px solid var(--line);border-radius:15px;padding:14px;margin:10px 0;background:linear-gradient(145deg,#153b4a,#0d2937)}.notice-item-top{display:flex;align-items:center;justify-content:space-between;gap:8px}.notice-source{font-size:11px;color:var(--aqua2);font-weight:750}.notice-tag{font-size:10px;border-radius:20px;padding:4px 8px;background:#59451f;color:#ffe0a0;white-space:nowrap}.notice-item h3{margin:8px 0 4px;font-size:15px}.notice-item p{margin:0;color:var(--muted);font-size:12px;line-height:1.5}.notice-item button{margin-top:11px;border:1px solid var(--line);background:#164354;color:var(--text);border-radius:10px;padding:8px 11px;font-weight:650;font-size:12px}.notice-empty{border:1px dashed var(--line);border-radius:15px;padding:24px 16px;text-align:center;color:var(--muted);line-height:1.6}
 .dashboard-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0 18px}
 .dashboard-tile{border:1px solid var(--line);border-radius:15px;padding:13px;background:linear-gradient(145deg,#153b4a,#0d2937);min-width:0}
 .dashboard-top{display:flex;align-items:center;justify-content:space-between;gap:7px}
@@ -65,7 +67,7 @@ h1{font-size:clamp(26px,6vw,34px);letter-spacing:-.7px;margin:0}
 <div id="app">
 <header class="top">
   <div class="brand"><div class="logo">✦</div><strong id="barTitle">Mes applications</strong></div>
-  <button id="vaultButton" type="button">☁ Tableau de bord</button><button id="homeButton" type="button" hidden>⌂ Accueil</button>
+  <button id="notifButton" type="button">🔔 Alertes</button><button id="vaultButton" type="button">☁ Tableau de bord</button><button id="homeButton" type="button" hidden>⌂ Accueil</button>
 </header>
 <main id="home">
   <section class="intro">
@@ -90,6 +92,7 @@ h1{font-size:clamp(26px,6vw,34px);letter-spacing:-.7px;margin:0}
   <div id="vaultOverview"></div>
   <div id="vaultCards"></div>
 </section>
+<section id="notifications" aria-label="Centre de notifications"><div class="notice-head"><h2>🔔 Centre de notifications</h2><p>Les rappels et éléments à suivre de tes quatre applications, réunis ici.</p><div class="vault-actions"><button id="noticeRefresh" type="button">↻ Actualiser</button></div></div><div id="noticeSummary" class="notice-summary"></div><div id="noticeList"></div></section>
 <section id="module" class="loading" aria-label="Module ouvert">
   <iframe id="moduleFrame" title="Module de l’application" allow="clipboard-read; clipboard-write; notifications"></iframe>
 </section>
@@ -99,6 +102,8 @@ h1{font-size:clamp(26px,6vw,34px);letter-spacing:-.7px;margin:0}
 const home=document.getElementById('home');
 const moduleView=document.getElementById('module');
 const vaultView=document.getElementById('vault');
+const notificationView=document.getElementById('notifications');
+const notifButton=document.getElementById('notifButton');
 const vaultButton=document.getElementById('vaultButton');
 const frame=document.getElementById('moduleFrame');
 const homeButton=document.getElementById('homeButton');
@@ -116,7 +121,7 @@ frame.addEventListener('load',()=>{
   }catch(e){}
 });
 function openModule(name,url){
-  home.style.display='none';vaultView.style.display='none';
+  home.style.display='none';vaultView.style.display='none';notificationView.style.display='none';
   barTitle.textContent=name;
   moduleView.style.display='flex';moduleView.classList.add('loading');
   homeButton.hidden=false;
@@ -127,10 +132,10 @@ function openModule(name,url){
   history.pushState({module:name},'', '#'+encodeURIComponent(name.toLowerCase().replaceAll(' ','-')));
 }
 function goHome(){
-  if(moduleView.style.display!=='flex'&&vaultView.style.display!=='block')return;
+  if(moduleView.style.display!=='flex'&&vaultView.style.display!=='block'&&notificationView.style.display!=='block')return;
   returningHome=true;
   moduleView.style.display='none';moduleView.classList.remove('loading');
-  home.style.display='block';vaultView.style.display='none';
+  home.style.display='block';vaultView.style.display='none';notificationView.style.display='none';
   homeButton.hidden=true;barTitle.textContent='Mes applications';
   if(location.hash)history.replaceState({},'',location.pathname+location.search);
 }
@@ -225,11 +230,64 @@ async function loadVault(){
 }
 function openVault(){
  if(moduleView.style.display==='flex'){moduleView.style.display='none';moduleView.classList.remove('loading')}
- home.style.display='none';vaultView.style.display='block';homeButton.hidden=false;barTitle.textContent='Tableau de bord';
+ home.style.display='none';notificationView.style.display='none';vaultView.style.display='block';homeButton.hidden=false;barTitle.textContent='Tableau de bord';
  history.pushState({vault:true},'','#coffre-fort');loadVault();
 }
 
 vaultButton.addEventListener('click',openVault);
+function readLocalJson(key,fallback){try{const value=JSON.parse(localStorage.getItem(key)||'null');return value??fallback}catch{return fallback}}
+function localDay(value){if(!value)return null;const d=new Date(value+'T12:00:00');return Number.isNaN(d.getTime())?null:d}
+function shortDate(value){const d=localDay(value);return d?d.toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'}):'Date non définie'}
+function addNotice(items,source,title,detail,date,tag,route){items.push({source,title,detail,date:date||'',tag,route})}
+function collectNotifications(){
+ const items=[],today=new Date();today.setHours(0,0,0,0);const todayStr=[today.getFullYear(),String(today.getMonth()+1).padStart(2,'0'),String(today.getDate()).padStart(2,'0')].join('-');
+ const daily=readLocalJson('monQuotidien_v1',{});
+ (Array.isArray(daily.tasks)?daily.tasks:[]).filter(x=>!x.done).forEach(x=>{if(x.date)addNotice(items,'📅 Mon Quotidien',x.title||'Tâche à faire','Tâche prévue'+(x.time?' à '+x.time:''),x.date,x.date<todayStr?'En retard':'À venir','daily')});
+ (Array.isArray(daily.reminders)?daily.reminders:[]).filter(x=>!x.done).forEach(x=>{if(x.date)addNotice(items,'📅 Mon Quotidien',x.title||'Rappel','Rappel personnel'+(x.time?' à '+x.time:''),x.date,x.date<todayStr?'En retard':'Rappel','daily')});
+ (Array.isArray(daily.events)?daily.events:[]).filter(x=>!x.done&&x.date&&x.date>=todayStr).forEach(x=>addNotice(items,'📅 Mon Quotidien',x.title||x.name||'Rendez-vous','Événement dans ton agenda'+(x.time?' à '+x.time:''),x.date,'Agenda','daily'));
+ const nextReadingSunday=()=>{const d=new Date(today);d.setDate(1);d.setDate(1+(7-d.getDay())%7);if(d<=today){d.setMonth(d.getMonth()+1);d.setDate(1);d.setDate(1+(7-d.getDay())%7)}return d};
+ const readingDue=nextReadingSunday();const readingDate=[readingDue.getFullYear(),String(readingDue.getMonth()+1).padStart(2,'0'),String(readingDue.getDate()).padStart(2,'0')].join('-');
+ addNotice(items,'🏡 Ma Maison','Relevé mensuel des compteurs','Eau, gaz et électricité · rappel prévu le premier dimanche du mois à 9 h.',readingDate,'Récurrent','maison');
+ const budget=readLocalJson('monBudgetClean_v1',{});
+ (Array.isArray(budget.payments)?budget.payments:[]).filter(x=>!x.paid).forEach(x=>addNotice(items,'💶 Mon Budget',x.name||'Prélèvement à suivre',(Number(x.amount)||0).toLocaleString('fr-FR',{style:'currency',currency:'EUR'})+' · à cocher une fois payé',todayStr,'À suivre','budget'));
+ const auto=readLocalJson('monEntretienAuto_v1',{});
+ (Array.isArray(auto.vehicles)?auto.vehicles:[]).forEach(v=>{
+  const currentKm=(Array.isArray(v.records)?v.records:[]).map(r=>Number(r.km)).filter(n=>Number.isFinite(n)&&n>0).sort((a,b)=>b-a)[0]||0;
+  (Array.isArray(v.reminders)?v.reminders:[]).forEach(r=>{
+   const dueDate=r.date||'',km=Number(r.km)||0,kmReached=km>0&&currentKm>=km;
+   const detail=[v.make,v.model].filter(Boolean).join(' ')+(dueDate?' · date prévue : '+shortDate(dueDate):'')+(km?' · seuil : '+km.toLocaleString('fr-FR')+' km':'')+(currentKm&&km?' · dernier kilométrage saisi : '+currentKm.toLocaleString('fr-FR')+' km':'');
+   addNotice(items,'🚗 Mon Entretien Auto',r.title||'Entretien à prévoir',detail,dueDate||todayStr,kmReached?'Kilométrage atteint':dueDate&&dueDate<todayStr?'En retard':'À surveiller','auto');
+  });
+ });
+ return items.sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999'));
+}
+function openNotifications(){
+ if(moduleView.style.display==='flex'){moduleView.style.display='none';moduleView.classList.remove('loading')}
+ home.style.display='none';vaultView.style.display='none';notificationView.style.display='block';homeButton.hidden=false;barTitle.textContent='Notifications';
+ history.pushState({notifications:true},'','#notifications');renderNotifications();
+}
+function renderNotifications(){
+ const list=document.getElementById('noticeList'),summary=document.getElementById('noticeSummary');list.replaceChildren();
+ const items=collectNotifications(),urgent=items.filter(x=>x.tag==='En retard'||x.tag==='Kilométrage atteint').length;
+ const count=document.createElement('strong');count.textContent=String(items.length);
+ const label=document.createElement('span');label.textContent=urgent?urgent+' alerte(s) à traiter · '+items.length+' élément(s) au total':'Éléments à suivre dans tes applications';
+ summary.replaceChildren(count,label);
+ if(!items.length){const empty=document.createElement('div');empty.className='notice-empty';empty.textContent='Tout est à jour ! Aucun rappel à afficher pour le moment.';list.append(empty);return}
+ items.forEach(item=>{
+  const card=document.createElement('article');card.className='notice-item';
+  const top=document.createElement('div');top.className='notice-item-top';
+  const source=document.createElement('span');source.className='notice-source';source.textContent=item.source;
+  const tag=document.createElement('span');tag.className='notice-tag';tag.textContent=item.tag;
+  top.append(source,tag);
+  const title=document.createElement('h3');title.textContent=item.title;
+  const detail=document.createElement('p');detail.textContent=(item.date?shortDate(item.date)+' · ':'')+item.detail;
+  const button=document.createElement('button');button.type='button';button.textContent='Ouvrir le module';button.addEventListener('click',()=>{const routes={budget:'/Mon-budget/',maison:'/Ma-maison/',daily:'../',auto:'/Mon-entretien-auto/'};const names={budget:'Mon Budget',maison:'Ma Maison',daily:'Mon Quotidien',auto:'Mon Entretien Auto'};openModule(names[item.route],routes[item.route])});
+  card.append(top,title,detail,button);list.append(card);
+ });
+}
+notifButton.addEventListener('click',openNotifications);
+document.getElementById('noticeRefresh').addEventListener('click',renderNotifications);
+
 document.getElementById('vaultRefresh').addEventListener('click',loadVault);
 
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
