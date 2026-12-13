@@ -62,10 +62,10 @@ label{color:#dce9fa}
 footer{color:#8299b6}
 .item input[type=checkbox]{accent-color:#278cff}
 @media(prefers-reduced-motion:no-preference){button,.panel,.stat{transition:background .2s,border-color .2s,transform .2s}}
- [hidden]{display:none!important}.home-cloud-indicator{display:inline-flex;align-items:center;gap:9px;margin-top:12px;padding:8px 12px;border-radius:999px;background:#4a202b;border:1px solid #75404b;color:#ffdce1;font-size:12px}.home-cloud-indicator.online{background:#123d2b;border-color:#23834f;color:#c9f7d9}.home-cloud-indicator .cloud-dot{width:10px;height:10px;border-radius:50%;background:#ef4444;box-shadow:0 0 0 3px #ef444422}.home-cloud-indicator.online .cloud-dot{background:#22c55e;box-shadow:0 0 0 3px #22c55e22}
+.home-cloud-indicator{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;margin:0;padding:0;border:0;background:transparent;cursor:pointer;flex:0 0 30px}.home-cloud-indicator .cloud-dot{width:13px;height:13px;border-radius:50%;display:block}.home-cloud-indicator .cloud-dot.online{background:#22c55e;box-shadow:0 0 0 4px #22c55e25}.home-cloud-indicator .cloud-dot.offline{background:#ef4444;box-shadow:0 0 0 4px #ef444422}
 </style></head>
 <body>
-<header><div class="topline"><div><h1>Mon Quotidien</h1><div class="sub">Ton espace personnel, simplement.</div></div><div class="date" id="today"></div></div><button type="button" id="home-cloud-indicator" class="home-cloud-indicator offline" onclick="showTab('settings')" aria-live="polite"><span class="cloud-dot offline"></span><strong>Sauvegarde en ligne : non connecté</strong></button></header>
+<header><div class="topline"><div><h1>Mon Quotidien</h1><div class="sub">Ton espace personnel, simplement.</div></div><div class="date" id="today"></div></div><button type="button" id="home-cloud-indicator" class="home-cloud-indicator offline" onclick="showTab('settings')" aria-label="État de la connexion Supabase" title="Déconnecté"><span class="cloud-dot offline"></span></button></header>
 <main>
 <nav id="nav">
 <button class="active" data-tab="home">Accueil</button><button data-tab="tasks">Tâches</button><button data-tab="agenda">Agenda</button><button data-tab="reminders">Rappels</button><button data-tab="lists">Listes</button><button data-tab="leave">Mes congés</button><button data-tab="hours">Heures sup.</button><button data-tab="settings">Réglages</button>
@@ -227,7 +227,7 @@ const QUOTIDIEN_VAPID_PUBLIC_KEY='BFQkwiW3D_NC97nfWx8JQMQPtC3gyOik_zYg8WegU0cZTn
 const monQuotidienSupabase=window.supabase.createClient(QUOTIDIEN_SUPABASE_URL,QUOTIDIEN_SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 let monQuotidienUser=null,quotidienCloudReady=false,quotidienCloudBusy=false,quotidienBackupTimer=null;
 function quotidienCloudStatus(message){const el=$('cloud-status');if(el)el.textContent=message}
-function updateHomeCloudIndicator(connected){const el=$('home-cloud-indicator');if(!el)return;el.classList.toggle('online',!!connected);el.classList.toggle('offline',!connected);el.innerHTML='<span class="cloud-dot '+(connected?'online':'offline')+'"></span><strong>'+(connected?'Sauvegarde en ligne : connecté':'Sauvegarde en ligne : non connecté')+'</strong>'}
+function updateHomeCloudIndicator(connected){const el=$('home-cloud-indicator');if(!el)return;el.classList.toggle('online',!!connected);el.classList.toggle('offline',!connected);el.title=connected?'Connecté à Supabase':'Déconnecté de Supabase';el.setAttribute('aria-label',el.title);el.innerHTML='<span class="cloud-dot '+(connected?'online':'offline')+'"></span>'}
 function quotidienHasLocalData(){return data.tasks.length||data.events.length||data.reminders.length||data.lists.length||data.leaves.length||data.hours.length||data.balance!==null}
 function quotidienPayload(){return {app:'Mon Quotidien',version:1,data,updatedAt:new Date().toISOString()}}
 function scheduleQuotidienBackup(){if(!quotidienCloudReady||!monQuotidienUser||quotidienCloudBusy)return;clearTimeout(quotidienBackupTimer);quotidienBackupTimer=setTimeout(uploadQuotidienBackup,1200)}
