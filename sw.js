@@ -1,4 +1,4 @@
-const CACHE="mon-quotidien-v8-dark-theme-fix";
+const CACHE="mon-quotidien-v9-force-dark-refresh";
 const FILES=["./","./index.html","./manifest.webmanifest","./icon.svg"];
 self.addEventListener("install",event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)).then(()=>self.skipWaiting())));
 self.addEventListener("activate",event=>event.waitUntil(Promise.all([caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key)))),self.clients.claim()])));
@@ -17,7 +17,7 @@ self.addEventListener("notificationclick",event=>{
  }));
 });
 self.addEventListener("fetch",event=>{
- if(event.request.method==="GET")event.respondWith(caches.match(event.request).then(response=>response||fetch(event.request).then(networkResponse=>{
+ if(event.request.method==="GET")event.respondWith((event.request.mode==="navigate"?fetch(event.request).then(networkResponse=>{const copy=networkResponse.clone();caches.open(CACHE).then(cache=>cache.put(event.request,copy));return networkResponse;}):caches.match(event.request).then(response=>response||fetch(event.request).then(networkResponse=>{
   const copy=networkResponse.clone();caches.open(CACHE).then(cache=>cache.put(event.request,copy));return networkResponse;
  }).catch(()=>caches.match("./index.html"))));
 });
