@@ -109,7 +109,7 @@ footer{color:#8299b6}
 <div class="panel" style="margin-top:14px"><h3>💾 Sauvegarde sur fichier</h3><div class="row wrap"><button onclick="exportData()">Exporter mes données</button><label class="btn secondary" style="margin:0">Importer une sauvegarde<input type="file" id="importFile" accept="application/json" hidden onchange="importData(event)"></label></div></div>
 <button class="danger" style="margin-top:14px" onclick="if(confirm('Effacer toutes les données de cette application sur cet appareil ?')){localStorage.removeItem(KEY);data=blank();save()}">Effacer toutes mes données</button>
 </div></section>
-<footer>Mon Quotidien · Données enregistrées sur cet appareil et sauvegardées en ligne si connecté</footer>
+<footer>Mon Quotidien</footer>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://accounts.google.com/gsi/client" async defer onload="initGoogleTasks()"></script>
