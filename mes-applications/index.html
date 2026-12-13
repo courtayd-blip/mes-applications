@@ -91,6 +91,13 @@ let returningHome=false;
 frame.addEventListener('load',()=>{
   returningHome=false;
   moduleView.classList.remove('loading');
+  // Sur Android, la flèche Retour peut d'abord agir dans l'historique
+  // de l'iframe plutôt que dans celui du menu parent.
+  try{
+    frame.contentWindow.addEventListener('popstate',()=>{
+      if(moduleView.style.display==='flex')goHome();
+    });
+  }catch(e){}
 });
 function openModule(name,url){
   home.style.display='none';vaultView.style.display='none';
