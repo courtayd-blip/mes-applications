@@ -50,7 +50,8 @@ h1{font-size:clamp(26px,6vw,34px);letter-spacing:-.7px;margin:0}
 .dashboard-total strong{font-size:21px;color:var(--aqua2)}
 .dashboard-total span{font-size:12px;color:var(--muted);text-align:right}
 @media(max-width:360px){.dashboard-summary{gap:7px}.dashboard-tile{padding:10px}.dashboard-name{font-size:12px}}
-.life-head{margin:18px 0 10px}.life-head h3{margin:0;font-size:18px}.life-head p{margin:5px 0 0;color:var(--muted);font-size:12px;line-height:1.5}.life-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0 20px}.life-card{min-width:0;border:1px solid var(--line);border-radius:16px;padding:13px;background:linear-gradient(145deg,#153b4a,#0d2937)}.life-card h4{margin:0 0 8px;font-size:14px}.life-card p{margin:5px 0;color:var(--muted);font-size:12px;line-height:1.5;overflow-wrap:anywhere}.life-card button{margin-top:8px;border:1px solid var(--line);background:#164354;color:var(--text);border-radius:10px;padding:7px 10px;font-size:12px;font-weight:650}.life-metric{font-size:19px;color:var(--aqua2);font-weight:800}@media(max-width:360px){.life-grid{gap:7px}.life-card{padding:10px}.life-card h4{font-size:12px}}
+.life-head{margin:18px 0 10px}.life-head h3{margin:0;font-size:18px}.life-head p{margin:5px 0 0;color:var(--muted);font-size:12px;line-height:1.5}.life-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0 20px}.life-card{min-width:0;border:1px solid var(--line);border-radius:16px;padding:13px;background:linear-gradient(145deg,#153b4a,#0d2937)}.life-card h4{margin:0 0 8px;font-size:14px}.life-card p{margin:5px 0;color:var(--muted);font-size:12px;line-height:1.5;overflow-wrap:anywhere}.life-card button{margin-top:8px;border:1px solid var(--line);background:#164354;color:var(--text);border-radius:10px;padding:7px 10px;font-size:12px;font-weight:650}.life-metric{font-size:19px;color:var(--aqua2);font-weight:800}
+.life-indicator{display:inline-flex;align-items:center;gap:5px;margin:8px 0 2px;padding:5px 9px;border-radius:20px;font-size:10px;font-weight:800;background:#1a514d;color:var(--aqua2)}.life-indicator.alert{background:#59451f;color:#ffe0a0}.life-indicator.muted{background:#29404a;color:#b9cbd0}@media(max-width:360px){.life-grid{gap:7px}.life-card{padding:10px}.life-card h4{font-size:12px}}
 .vault-head{text-align:center;padding:8px 0 20px}.vault-head h2{margin:0;font-size:26px}.vault-head p{color:var(--muted);font-size:13px;line-height:1.5}
 .vault-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px 0}
 .vault-card{border:1px solid var(--line);border-radius:17px;padding:15px;margin:12px 0;background:linear-gradient(145deg,#123443,#0b2634)}
@@ -166,8 +167,9 @@ function renderLifeOverview(){
  const root=document.getElementById('lifeOverview');root.replaceChildren();
  const head=lifeNode('div','life-head');head.append(lifeNode('h3','','📊 Aperçu de tes applications'),lifeNode('p','','Un résumé de tes informations enregistrées sur cet appareil. Actualise le tableau de bord après avoir modifié une application.'));root.append(head);
  const grid=lifeNode('div','life-grid');
- const addCard=(title,metric,lines,url)=>{
+ const addCard=(title,metric,lines,url,indicator='À jour',indicatorType='ok')=>{
   const card=lifeNode('article','life-card');card.append(lifeNode('h4','',title),lifeNode('div','life-metric',metric));
+  card.append(lifeNode('div','life-indicator '+indicatorType,indicator));
   lines.forEach(line=>card.append(lifeNode('p','',line)));
   const btn=lifeNode('button','', 'Ouvrir');btn.type='button';btn.addEventListener('click',()=>openModule(title,url));card.append(btn);grid.append(card);
  };
@@ -181,23 +183,30 @@ function renderLifeOverview(){
  const remaining=Number(budget.budget)>0?Number(budget.budget)-spent-pleasure:null;
  const unpaid=payments.filter(x=>!x.paid).length;
  const budgetMetric=remaining!==null?remaining.toLocaleString('fr-FR',{style:'currency',currency:'EUR'}):'—';
- addCard('💶 Mon Budget',budgetMetric,[ 'Disponible estimé · mois '+month,spent.toLocaleString('fr-FR',{style:'currency',currency:'EUR'})+' de dépenses enregistrées',unpaid+' prélèvement(s) à cocher' ],'/Mon-budget/');
+ addCard('💶 Mon Budget',budgetMetric,[ 'Disponible estimé · mois '+month,spent.toLocaleString('fr-FR',{style:'currency',currency:'EUR'})+' de dépenses enregistrées',unpaid+' prélèvement(s) à cocher' ],'/Mon-budget/',unpaid?unpaid+' prélèvement(s) à vérifier':'Prélèvements à jour',unpaid?'alert':'ok');
  const readings=lifeRead('ma-maison-readings-v1',[]);
  const latest={water:null,gas:null,electricity:null};
  (Array.isArray(readings)?readings:[]).forEach(x=>{if(latest[x.type]===null||String(x.date||'')>String(latest[x.type].date||''))latest[x.type]=x});
  const readingText=['Eau','Gaz','Électricité'].map((n,i)=>{const x=latest[['water','gas','electricity'][i]];return n+' : '+(x?new Date(x.date+'T12:00:00').toLocaleDateString('fr-FR'):'aucun relevé')});
  const reminder=lifeRead('ma-maison-reminders-v1',{reading:{enabled:false}});
- addCard('🏡 Ma Maison',String(Array.isArray(readings)?readings.length:0)+' relevé(s)',[...readingText,'Rappel des relevés : '+(reminder.reading?.enabled?'activé':'désactivé')],'/Ma-maison/');
+ const currentMonth=new Date().toISOString().slice(0,7);
+ const missingReadings=['water','gas','electricity'].filter(type=>!(Array.isArray(readings)?readings:[]).some(x=>x.type===type&&String(x.date||'').slice(0,7)===currentMonth)).length;
+ const houseIndicator=reminder.reading?.enabled?(missingReadings?missingReadings+' relevé(s) du mois à saisir':'Relevés du mois à jour'):'Rappel désactivé';
+ const houseIndicatorType=reminder.reading?.enabled&&missingReadings?'alert':reminder.reading?.enabled?'ok':'muted';
+ addCard('🏡 Ma Maison',String(Array.isArray(readings)?readings.length:0)+' relevé(s)',[...readingText,'Rappel des relevés : '+(reminder.reading?.enabled?'activé':'désactivé')],'/Ma-maison/',houseIndicator,houseIndicatorType);
  const daily=lifeRead('monQuotidien_v1',{});
  const tasks=(Array.isArray(daily.tasks)?daily.tasks:[]).filter(x=>!x.done).length;
  const reminders=(Array.isArray(daily.reminders)?daily.reminders:[]).filter(x=>!x.done).length;
  const events=(Array.isArray(daily.events)?daily.events:[]).filter(x=>!x.done).length;
- addCard('📅 Mon Quotidien',String(tasks+reminders)+' à faire',[tasks+' tâche(s) en attente',reminders+' rappel(s) non terminés',events+' événement(s) enregistré(s)'],'../');
+ addCard('📅 Mon Quotidien',String(tasks+reminders)+' à faire',[tasks+' tâche(s) en attente',reminders+' rappel(s) non terminés',events+' événement(s) enregistré(s)'],'../',tasks+reminders?tasks+reminders+' élément(s) à traiter':'Tout est à jour',tasks+reminders?'alert':'ok');
  const auto=lifeRead('monEntretienAuto_v1',{vehicles:[]});
  const vehicles=Array.isArray(auto.vehicles)?auto.vehicles:[];
  const records=vehicles.reduce((s,v)=>s+(Array.isArray(v.records)?v.records.length:0),0);
  const autoReminders=vehicles.reduce((s,v)=>s+(Array.isArray(v.reminders)?v.reminders.length:0),0);
- addCard('🚗 Mon Entretien Auto',String(vehicles.length)+' véhicule(s)',[records+' intervention(s) dans le carnet',autoReminders+' rappel(s) d’entretien',vehicles.map(v=>[v.make,v.model].filter(Boolean).join(' ')).filter(Boolean).join(' · ')||'Aucun véhicule renseigné'],'/Mon-entretien-auto/');
+ const todayKey=new Date().toISOString().slice(0,10);
+ const dueAuto=vehicles.reduce((s,v)=>{const kmNow=(Array.isArray(v.records)?v.records:[]).map(r=>Number(r.km)).filter(n=>Number.isFinite(n)&&n>0).sort((a,b)=>b-a)[0]||0;return s+(Array.isArray(v.reminders)?v.reminders.filter(r=>(r.date&&r.date<=todayKey)||(Number(r.km)>0&&kmNow>=Number(r.km))).length:0)},0);
+ const autoIndicator=dueAuto?dueAuto+' entretien(s) à vérifier':autoReminders?autoReminders+' rappel(s) enregistré(s)':'Aucun rappel programmé';
+ addCard('🚗 Mon Entretien Auto',String(vehicles.length)+' véhicule(s)',[records+' intervention(s) dans le carnet',autoReminders+' rappel(s) d’entretien',vehicles.map(v=>[v.make,v.model].filter(Boolean).join(' ')).filter(Boolean).join(' · ')||'Aucun véhicule renseigné'],'/Mon-entretien-auto/',autoIndicator,dueAuto?'alert':autoReminders?'muted':'ok');
  root.append(grid);
 }
 function vaultMessage(message){vaultStatus.textContent=message}
