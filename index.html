@@ -67,9 +67,10 @@ footer{color:#8299b6}
 .nas-status-indicator{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;flex:0 0 30px;margin:0 4px}
 .nas-status-dot{width:13px;height:13px;border-radius:50%;display:block;background:#ef4444;box-shadow:0 0 0 4px #ef444422}
 .nas-status-indicator.online .nas-status-dot{background:#22c55e;box-shadow:0 0 0 4px #22c55e25}
+.connection-caption{font-size:11px;font-weight:650;white-space:nowrap;opacity:.82;margin-right:8px}@media(max-width:430px){.connection-caption{font-size:10px;margin-right:3px}}
 </style></head>
 <body>
-<header><div class="topline"><div><h1>Mon Quotidien</h1><div class="sub">Ton espace personnel, simplement.</div></div><div class="date" id="today"></div></div><button type="button" id="home-cloud-indicator" class="home-cloud-indicator offline" onclick="showTab('settings')" aria-label="État de la connexion Supabase" title="Déconnecté"><span class="cloud-dot offline"></span></button><span id="nas-status-indicator" class="nas-status-indicator offline" role="status" aria-label="NAS éteint" title="NAS éteint"><span class="nas-status-dot"></span></span></header>
+<header><div class="topline"><div><h1>Mon Quotidien</h1><div class="sub">Ton espace personnel, simplement.</div></div><div class="date" id="today"></div></div><button type="button" id="home-cloud-indicator" class="home-cloud-indicator offline" onclick="showTab('settings')" aria-label="État de la connexion Supabase" title="Déconnecté"><span class="cloud-dot offline"></span></button><span id="supabase-status-label" class="connection-caption">Supabase déconnecté</span><span id="nas-status-indicator" class="nas-status-indicator offline" role="status" aria-label="NAS éteint" title="NAS éteint"><span class="nas-status-dot"></span></span><span id="nas-status-label" class="connection-caption">NAS déconnecté</span></header>
 <main>
 <nav id="nav">
 <button class="active" data-tab="home">Accueil</button><button data-tab="tasks">Tâches</button><button data-tab="agenda">Agenda</button><button data-tab="reminders">Rappels</button><button data-tab="lists">Listes</button><button data-tab="leave">Mes congés</button><button data-tab="hours">Heures sup.</button><button data-tab="settings">Réglages</button>
@@ -231,7 +232,7 @@ const QUOTIDIEN_VAPID_PUBLIC_KEY='BFQkwiW3D_NC97nfWx8JQMQPtC3gyOik_zYg8WegU0cZTn
 const monQuotidienSupabase=window.supabase.createClient(QUOTIDIEN_SUPABASE_URL,QUOTIDIEN_SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 let monQuotidienUser=null,quotidienCloudReady=false,quotidienCloudBusy=false,quotidienBackupTimer=null;
 function quotidienCloudStatus(message){const el=$('cloud-status');if(el)el.textContent=message}
-function updateHomeCloudIndicator(connected){const el=$('home-cloud-indicator');if(!el)return;el.classList.toggle('online',!!connected);el.classList.toggle('offline',!connected);el.title=connected?'Connecté à Supabase':'Déconnecté de Supabase';el.setAttribute('aria-label',el.title);el.innerHTML='<span class="cloud-dot '+(connected?'online':'offline')+'"></span>'}
+function updateHomeCloudIndicator(connected){const el=$('home-cloud-indicator');if(el){el.classList.toggle('online',!!connected);el.classList.toggle('offline',!connected);el.title=connected?'Connecté à Supabase':'Déconnecté de Supabase';el.setAttribute('aria-label',el.title);el.innerHTML='<span class="cloud-dot '+(connected?'online':'offline')+'"></span>'}const label=$('supabase-status-label');if(label)label.textContent=connected?'Supabase connecté':'Supabase déconnecté'}
 function quotidienHasLocalData(){return data.tasks.length||data.events.length||data.reminders.length||data.lists.length||data.leaves.length||data.hours.length||data.balance!==null}
 function quotidienPayload(){return {app:'Mon Quotidien',version:1,data,updatedAt:new Date().toISOString()}}
 function scheduleQuotidienBackup(){if(!quotidienCloudReady||!monQuotidienUser||quotidienCloudBusy)return;clearTimeout(quotidienBackupTimer);quotidienBackupTimer=setTimeout(uploadQuotidienBackup,1200)}
@@ -303,7 +304,7 @@ render();
 </script><script>
 (()=>{const el=document.getElementById('nas-status-indicator');if(!el)return;
 const url='https://wimxwebgokzqmnsdukkm.supabase.co/functions/v1/nas-status';
-async function refreshNasStatus(){try{const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw new Error('status');const s=await r.json();const online=s.online===true;el.classList.toggle('online',online);el.classList.toggle('offline',!online);const label=online?'NAS allumé':'NAS éteint';el.title=label;el.setAttribute('aria-label',label)}catch(e){el.classList.remove('online');el.classList.add('offline');el.title='État du NAS indisponible';el.setAttribute('aria-label','État du NAS indisponible')}}
+async function refreshNasStatus(){try{const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw new Error('status');const s=await r.json();const online=s.online===true;el.classList.toggle('online',online);el.classList.toggle('offline',!online);const label=online?'NAS connecté':'NAS déconnecté';el.title=label;el.setAttribute('aria-label',label);const text=document.getElementById('nas-status-label');if(text)text.textContent=label}catch(e){el.classList.remove('online');el.classList.add('offline');el.title='NAS indisponible';el.setAttribute('aria-label','NAS indisponible');const text=document.getElementById('nas-status-label');if(text)text.textContent='NAS indisponible'}}
 refreshNasStatus();setInterval(refreshNasStatus,10000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshNasStatus()});
 })();
 </script></body></html>
