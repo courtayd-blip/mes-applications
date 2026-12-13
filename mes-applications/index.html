@@ -298,9 +298,8 @@ function collectNotifications(){
  (Array.isArray(daily.reminders)?daily.reminders:[]).filter(x=>!x.done).forEach(x=>{if(x.date)addNotice(items,'📅 Mon Quotidien',x.title||'Rappel','Rappel personnel'+(x.time?' à '+x.time:''),x.date,x.date<todayStr?'En retard':'Rappel','daily')});
  (Array.isArray(daily.events)?daily.events:[]).filter(x=>!x.done&&x.date&&x.date>=todayStr).forEach(x=>addNotice(items,'📅 Mon Quotidien',x.title||x.name||'Rendez-vous','Événement dans ton agenda'+(x.time?' à '+x.time:''),x.date,'Agenda','daily'));
  const nextReadingSunday=()=>{const d=new Date(today);d.setDate(1);d.setDate(1+(7-d.getDay())%7);if(d<=today){d.setMonth(d.getMonth()+1);d.setDate(1);d.setDate(1+(7-d.getDay())%7)}return d};
- const houseReminders=readLocalJson('ma-maison-reminders-v1',{reading:{enabled:false}});
- if(houseReminders.reading?.enabled){const readingDue=nextReadingSunday();const readingDate=[readingDue.getFullYear(),String(readingDue.getMonth()+1).padStart(2,'0'),String(readingDue.getDate()).padStart(2,'0')].join('-');
- addNotice(items,'🏡 Ma Maison','Relevé mensuel des compteurs','Eau, gaz et électricité · rappel prévu le premier dimanche du mois à 9 h.',readingDate,'Récurrent','maison');}
+ const readingDue=nextReadingSunday();const readingDate=[readingDue.getFullYear(),String(readingDue.getMonth()+1).padStart(2,'0'),String(readingDue.getDate()).padStart(2,'0')].join('-');
+ addNotice(items,'🏡 Ma Maison','Relevé mensuel des compteurs','Eau, gaz et électricité · notification automatique prévue le premier dimanche du mois à 9 h.',readingDate,'Récurrent','maison');
  const budget=readLocalJson('monBudgetClean_v1',{});
  (Array.isArray(budget.payments)?budget.payments:[]).filter(x=>!x.paid).forEach(x=>addNotice(items,'💶 Mon Budget',x.name||'Prélèvement à suivre',(Number(x.amount)||0).toLocaleString('fr-FR',{style:'currency',currency:'EUR'})+' · à cocher une fois payé',todayStr,'À suivre','budget'));
  const auto=readLocalJson('monEntretienAuto_v1',{});
