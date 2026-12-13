@@ -154,6 +154,9 @@ h1{font-size:clamp(26px,6vw,34px);letter-spacing:-.7px;margin:0}
 .infra-app-row:last-child{border-bottom:0}.infra-app-name{font-size:12px;font-weight:750;min-width:0}
 .infra-chip{display:flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:20px;padding:5px 7px;font-size:10px;font-weight:700;white-space:nowrap;color:var(--muted);background:#0b2533}
 .infra-chip .infra-dot{width:7px;height:7px;box-shadow:none}.infra-updated,.infra-note{font-size:10px;color:var(--muted);line-height:1.5;margin:9px 1px 0}
+.infra-push{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 12px}
+.infra-push button{border:1px solid #318c80;background:linear-gradient(145deg,#17665f,#104653);color:#eafffb;border-radius:10px;padding:10px 12px;font-size:12px;font-weight:750}
+#infraPushStatus{font-size:11px;color:var(--muted);line-height:1.45}
 @media(max-width:390px){.infra-panel{padding:11px}.infra-app-row{gap:5px}.infra-app-name{font-size:11px}.infra-chip{font-size:9px;padding:5px 6px;gap:4px}}
 </style>
 </head>
@@ -184,6 +187,7 @@ h1{font-size:clamp(26px,6vw,34px);letter-spacing:-.7px;margin:0}
   <section class="infra-panel" aria-label="État des connexions">
     <div class="infra-heading"><div><h3>État des connexions</h3><p>Surveillance commune de tes quatre applications.</p></div><button id="infraRefresh" type="button">↻ Actualiser</button></div>
     <div id="infraStatus" class="infra-summary"><span class="infra-dot waiting"></span> Vérification des connexions…</div>
+    <div class="infra-push"><button id="infraEnablePush" type="button">🔔 Activer les notifications</button><span id="infraPushStatus">Alertes NAS sur ce téléphone.</span></div>
     <div id="infraApps" class="infra-apps"></div>
     <p id="infraCheckedAt" class="infra-updated">Actualisation automatique toutes les 10 secondes.</p>
     <p class="infra-note">Les quatre applications utilisent le même service Supabase et le même NAS : leur état de connexion est donc commun. La rubrique des sauvegardes ci-dessous vérifie séparément les données de chaque application.</p>
@@ -710,7 +714,7 @@ if('serviceWorker' in navigator){
  });
  window.addEventListener('load',async()=>{
   try{
-   const registration=await navigator.serviceWorker.register('./sw.js?v=45',{updateViaCache:'none'});
+   const registration=await navigator.serviceWorker.register('./sw.js?v=48',{updateViaCache:'none'});
    await registration.update();
    document.addEventListener('visibilitychange',()=>{
     if(document.visibilityState==='visible')registration.update().catch(()=>{});
@@ -767,6 +771,49 @@ if('serviceWorker' in navigator){
    nas=result.online===true?{state:'good',label:'connecté'}:{state:'bad',label:'déconnecté'};
   }catch(e){nas={state:'bad',label:'indisponible'};}
   render(sup,nas);
+ }
+ const pushButton=document.getElementById('infraEnablePush');
+ const pushStatus=document.getElementById('infraPushStatus');
+ const PUSH_PUBLIC_KEY='BFQkwiW3D_NC97nfWx8JQMQPtC3gyOik_zYg8WegU0cZTnzGbf3-mSMhTOlINEhrqVXNbJKSUjfyl0KnWXtACTM';
+ function pushKeyBytes(value){
+  const padding='='.repeat((4-value.length%4)%4);
+  const raw=atob((value+padding).replace(/-/g,'+').replace(/_/g,'/'));
+  return Uint8Array.from([...raw].map(c=>c.charCodeAt(0)));
+ }
+ async function enableInfrastructurePush(){
+  if(!('Notification'in window)||!('serviceWorker'in navigator)||!('PushManager'in window)){
+   pushStatus.textContent='Les notifications Push ne sont pas prises en charge par ce navigateur.';return;
+  }
+  if(!vaultClient){pushStatus.textContent='Service Supabase indisponible.';return;}
+  try{
+   pushButton.disabled=true;pushStatus.textContent='Vérification de ton compte…';
+   const {data:sessionData,error:sessionError}=await vaultClient.auth.getSession();
+   if(sessionError)throw sessionError;
+   if(!sessionData?.session?.user){pushStatus.textContent='Connecte-toi d’abord dans le Tableau de bord, puis réessaie ici.';return;}
+   let permission=Notification.permission;
+   if(permission!=='granted')permission=await Notification.requestPermission();
+   if(permission!=='granted'){pushStatus.textContent='Autorise les notifications dans la fenêtre Android pour continuer.';return;}
+   const registration=await navigator.serviceWorker.ready;
+   let subscription=await registration.pushManager.getSubscription();
+   if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pushKeyBytes(PUSH_PUBLIC_KEY)});
+   const {data,error}=await vaultClient.functions.invoke('infrastructure-alerts',{body:{action:'subscribe',subscription:subscription.toJSON()}});
+   if(error)throw error;
+   if(!data?.success)throw new Error(data?.error||'Abonnement non confirmé');
+   pushStatus.textContent='Envoi d’une notification de test…';
+   const test=await vaultClient.functions.invoke('infrastructure-alerts',{body:{action:'test'}});
+   if(test.error)throw test.error;
+   if(!test.data?.success)throw new Error(test.data?.message||'Notification de test non reçue');
+   pushStatus.textContent='✅ Alertes activées sur ce téléphone. Tu recevras les alertes NAS et le message de reprise de Supabase.';
+  }catch(error){
+   console.error('Activation des alertes infrastructure:',error);
+   pushStatus.textContent='Activation impossible : '+(error.message||'réessaie plus tard.');
+  }finally{pushButton.disabled=false}
+ }
+ pushButton?.addEventListener('click',enableInfrastructurePush);
+ if('Notification'in window&&Notification.permission==='granted'&&'serviceWorker'in navigator){
+  navigator.serviceWorker.ready.then(reg=>reg.pushManager.getSubscription()).then(sub=>{
+   if(sub&&pushStatus)pushStatus.textContent='Notifications autorisées. Appuie sur le bouton pour enregistrer ou vérifier les alertes.';
+  }).catch(()=>{});
  }
  document.getElementById('infraRefresh')?.addEventListener('click',check);
  check();setInterval(check,10000);
