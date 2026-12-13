@@ -94,7 +94,9 @@ footer{color:#8299b6}
 <p id="cloud-status" class="note" role="status" aria-live="polite">Connexion à la sauvegarde automatique…</p>
 </div>
 <div class="panel" style="margin-top:14px"><h3>🔔 Notifications même application fermée</h3>
-<p class="note">Les rendez-vous déclenchent une notification 10 minutes avant. Les rappels sont envoyés à l'heure prévue, même si Mon Quotidien est fermé.</p>
+<p class="note">Choisis les notifications à conserver dans ta sauvegarde automatique. Ces réglages seront restaurés avec tes données.</p>
+<label class="checkline"><input id="notify-events" type="checkbox" checked onchange="changeNotificationPreference('events',this.checked)"> Notifications des rendez-vous (10 minutes avant)</label>
+<label class="checkline"><input id="notify-reminders" type="checkbox" checked onchange="changeNotificationPreference('reminders',this.checked)"> Notifications des rappels (à l’heure prévue)</label>
 <button onclick="enableNotifications()">Activer les notifications Push</button>
 <p id="push-status" class="note" role="status" aria-live="polite">Active les notifications sur cet appareil.</p>
 </div>
@@ -137,10 +139,12 @@ async function sendTaskToGoogle(task){
  }catch(e){alert('La tâche n’a pas pu être ajoutée : '+e.message)}
 }
 const KEY='monQuotidien_v1';
-const blank=()=>({tasks:[],events:[],reminders:[],lists:[],leaves:[],balance:null,hours:[]});
-let data;try{data={...blank(),...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){data=blank()}
+const blank=()=>({tasks:[],events:[],reminders:[],lists:[],leaves:[],balance:null,hours:[],settings:{notifications:{events:true,reminders:true}}});
+function normalizeQuotidienData(value){const defaults=blank();return {...defaults,...(value||{}),settings:{...defaults.settings,...(value?.settings||{}),notifications:{...defaults.settings.notifications,...(value?.settings?.notifications||{})}}}}
+let data;try{data=normalizeQuotidienData(JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){data=blank()}
 const $=id=>document.getElementById(id), today=()=>new Date().toISOString().slice(0,10);
 function save(){localStorage.setItem(KEY,JSON.stringify(data));render();scheduleQuotidienBackup()}
+function changeNotificationPreference(kind,enabled){if(!data.settings)data.settings=blank().settings;if(!data.settings.notifications)data.settings.notifications={...blank().settings.notifications};data.settings.notifications[kind]=!!enabled;save()}
 function showTab(id){document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));window.scrollTo({top:0,behavior:'smooth'})}
 $('nav').addEventListener('click',e=>{let b=e.target.closest('button[data-tab]');if(b)showTab(b.dataset.tab)});
 document.querySelectorAll('input[type=date]').forEach(x=>x.value=today());
@@ -185,6 +189,8 @@ function addHour(){let amount=Number($('hourAmount').value);if(!amount||amount<=
 function fmtDate(s){return s?new Date(s+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'}):'Sans date'}
 function fmtWeekdayDate(s){return s?new Date(s+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'short',year:'numeric'}):'Sans date'}
 function render(){
+if($('notify-events'))$('notify-events').checked=data.settings?.notifications?.events!==false;
+if($('notify-reminders'))$('notify-reminders').checked=data.settings?.notifications?.reminders!==false;
 let pending=data.tasks.filter(x=>!x.done),done=data.tasks.filter(x=>x.done).length,pct=data.tasks.length?Math.round(done/data.tasks.length*100):0;
 $('statTasks').textContent=pending.length;$('progressText').textContent=pct+' %';$('progressBar').style.width=pct+'%';
 $('taskList').innerHTML=data.tasks.length?data.tasks.slice().sort((a,b)=>(a.date||'').localeCompare(b.date||'')).map(x=>`<div class="item ${x.done?'done':''}"><input type="checkbox" ${x.done?'checked':''} onchange="toggleTask('${x.id}')"><div class="itemtext"><strong>${esc(x.title)}</strong><small>${fmtWeekdayDate(x.date)}${x.time?' · '+esc(x.time):''} · ${esc(x.priority)}</small><div style="margin-top:7px"><button class="secondary smallbtn" onclick="addToGoogleTasks('${x.id}')">Ajouter une tâche à Google Tasks ↗</button></div></div><button class="danger smallbtn" onclick="del('tasks','${x.id}')">✕</button></div>`).join(''):'<div class="empty">Aucune tâche pour le moment.</div>';
@@ -206,7 +212,7 @@ $('hoursDone').textContent=added+' h';$('hoursTaken').textContent=taken+' h';$('
 $('hourList').innerHTML=data.hours.length?data.hours.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<div class="item"><div class="itemtext"><strong>${x.type==='add'?'+':'−'} ${x.amount} h · ${x.type==='add'?'Effectuées':'Récupérées'}</strong><small>${fmtWeekdayDate(x.date)} ${x.note?'· '+esc(x.note):''}</small></div><button class="danger smallbtn" onclick="del('hours','${x.id}')">✕</button></div>`).join(''):'<div class="empty">Aucune heure enregistrée.</div>';
 }
 function exportData(){let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='sauvegarde-mon-quotidien.json';a.click();URL.revokeObjectURL(a.href)}
-function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);data={...blank(),...x};save();alert('Sauvegarde importée.')}catch(err){alert('Fichier de sauvegarde invalide.')}};r.readAsText(f)}
+function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);data=normalizeQuotidienData(x);save();alert('Sauvegarde importée.')}catch(err){alert('Fichier de sauvegarde invalide.')}};r.readAsText(f)}
 
 /* Sauvegarde cloud Mon Quotidien et notifications Push */
 const QUOTIDIEN_SUPABASE_URL='https://wimxwebgokzqmnsdukkm.supabase.co';
@@ -231,7 +237,7 @@ async function loadQuotidienCloud(){
  if(error){quotidienCloudBusy=false;quotidienCloudStatus('Connexion établie, mais lecture de la sauvegarde impossible : '+error.message);return}
  const cloud=row?.backup_data;const localHasData=!!quotidienHasLocalData();
  if(cloud&&cloud.data&&typeof cloud.data==='object'){
-  if(!localHasData){data={...blank(),...cloud.data};localStorage.setItem(KEY,JSON.stringify(data));render();quotidienCloudStatus('✅ Données restaurées depuis la sauvegarde en ligne.')}
+  if(!localHasData){data=normalizeQuotidienData(cloud.data);localStorage.setItem(KEY,JSON.stringify(data));render();quotidienCloudStatus('✅ Données restaurées depuis la sauvegarde en ligne.')}
   else{quotidienCloudStatus('Tes données présentes sur cet appareil sont conservées. Synchronisation avec la sauvegarde en ligne…')}
  }else if(localHasData){quotidienCloudStatus('Première sauvegarde de tes données…')}
  quotidienCloudBusy=false;quotidienCloudReady=true;
