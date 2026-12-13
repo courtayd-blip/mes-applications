@@ -93,6 +93,7 @@ frame.addEventListener('load',()=>{
   moduleView.classList.remove('loading');
 });
 function openModule(name,url){
+  home.style.display='none';vaultView.style.display='none';
   barTitle.textContent=name;
   moduleView.style.display='flex';moduleView.classList.add('loading');
   homeButton.hidden=false;
@@ -104,6 +105,7 @@ function goHome(){
   returningHome=true;
   frame.src='about:blank';
   moduleView.style.display='none';moduleView.classList.remove('loading');
+  home.style.display='block';vaultView.style.display='none';
   homeButton.hidden=true;barTitle.textContent='Mes applications';
   if(location.hash)history.replaceState({},'',location.pathname+location.search);
 }
@@ -173,6 +175,7 @@ async function loadVault(){
 }
 function openVault(){
  if(moduleView.style.display==='flex'){frame.src='about:blank';moduleView.style.display='none';moduleView.classList.remove('loading')}
+ home.style.display='none';vaultView.style.display='block';homeButton.hidden=false;barTitle.textContent='Sauvegardes';
  history.pushState({vault:true},'','#coffre-fort');loadVault();
 }
 
