@@ -230,7 +230,7 @@ function openModule(name,url){
   barTitle.textContent=name;
   moduleView.style.display='flex';moduleView.classList.add('loading');
   homeButton.hidden=false;
-  const targetUrl=new URL(url,location.href).href;
+  const target=new URL(url,location.href);target.searchParams.set('apprefresh','20261213-header');const targetUrl=target.href;
   // Remplacer l’adresse de l’iframe évite d’empiler l’historique des modules :
   // la flèche Retour revient ainsi au menu Mes applications.
   try{frame.contentWindow.location.replace(targetUrl)}catch(e){frame.src=targetUrl}
