@@ -1,5 +1,5 @@
-const CACHE='mon-quotidien-hub-v2';
-const CORE=['./','./index.html','./manifest.webmanifest','./icon.svg'];
+const CACHE='mes-applications-hub-v3';
+const CORE=['./','./index.html','./manifest.webmanifest','./icon-v2.svg'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(CORE)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(Promise.all([caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key)))),self.clients.claim()])));
 self.addEventListener('fetch',event=>{
