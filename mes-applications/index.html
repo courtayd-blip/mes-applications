@@ -65,6 +65,26 @@ h1{font-size:clamp(26px,6vw,34px);letter-spacing:-.7px;margin:0}
 .vault-status{border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--muted);font-size:13px;line-height:1.5}
 .vault-empty{color:var(--muted);font-size:12px;padding:9px 0}
 @media(max-width:390px){.top{height:56px;padding:0 11px}.grid{gap:10px}.tile{min-height:132px;padding:15px}.name{font-size:15px}#home{padding:18px 13px 28px}}
+
+#app{background:radial-gradient(ellipse at 85% 12%,#087e8b55 0,transparent 36%),radial-gradient(ellipse at 0% 75%,#07546b55 0,transparent 42%),linear-gradient(160deg,#041522,#071d2b 55%,#062c3a)}
+#home.home-modern{width:min(760px,100%);padding:24px 17px 38px}.home-modern .intro{text-align:left;padding:9px 3px 22px}
+.intro-top{display:flex;align-items:center;gap:10px;margin-bottom:12px;color:var(--aqua2);font-size:10px;font-weight:850;letter-spacing:2px}
+.intro-mark{width:37px;height:37px;border:1px solid #42d9df99;border-radius:13px;display:grid;place-items:center;background:linear-gradient(145deg,#19c9cf55,#0c4056);box-shadow:0 0 22px #00d9e755;font-size:23px}
+.home-modern .intro h1{font-size:clamp(29px,7vw,39px);letter-spacing:-1.2px;text-shadow:0 0 24px #00cbd633}.home-modern .intro>p{font-size:14px;color:#a8d7dc;margin:7px 0 17px}
+.welcome-line{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 17px;border:1px solid #37d6d777;border-radius:19px;background:linear-gradient(110deg,#0d697455,#102f48cc);box-shadow:inset 0 1px #ffffff12,0 8px 26px #00131e66;backdrop-filter:blur(12px)}
+.welcome-line>div{display:grid;gap:4px}.welcome-small{font-size:11px;color:#a8d7dc}.welcome-line strong{font-size:17px;color:#f0ffff}.welcome-orb{width:43px;height:43px;border-radius:50%;display:grid;place-items:center;color:#b5fff4;font-size:30px;background:radial-gradient(circle,#15c7c766,#0a516255);box-shadow:0 0 22px #00d9df66}
+.home-section-title{display:flex;align-items:center;gap:11px;margin:6px 3px 13px}.home-section-title>span{font-size:30px;color:#65f2e4;text-shadow:0 0 15px #00d9df}.home-section-title h2{margin:0;font-size:19px}.home-section-title p{margin:3px 0 0;color:var(--muted);font-size:11px}
+.home-modern .grid{gap:12px}.home-modern .tile{position:relative;overflow:hidden;min-height:154px;padding:14px;border:1px solid #35d7df88;border-radius:22px;background:linear-gradient(145deg,#0e6071dd,#0a3047ee 70%);box-shadow:inset 0 1px #ffffff22,0 9px 25px #00121d88;gap:8px;transition:transform .18s,box-shadow .18s}
+.home-modern .tile:before{content:"";position:absolute;width:145px;height:145px;border-radius:50%;right:-48px;top:-62px;background:radial-gradient(circle,#42f4e555,transparent 68%);pointer-events:none}.home-modern .tile:after{content:"";position:absolute;inset:auto 0 0;height:3px;background:linear-gradient(90deg,transparent,#3cf5e8,transparent);opacity:.85}
+.home-modern .tile:active{transform:scale(.975);box-shadow:0 0 24px #00d9df55}.tile-visual{height:65px;display:flex;align-items:center;font-size:43px;filter:drop-shadow(0 5px 12px #00d9df55)}
+.visual-house{color:#b4fff5}.visual-daily{color:#a7eaff}.visual-budget{color:#ffe28c}.visual-auto{color:#b7edff}
+.tile-copy{display:grid;gap:3px;min-width:0}.home-modern .name{font-size:16px;line-height:1.2}.home-modern .desc{font-size:11px;margin:0;color:#b6dce1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.home-modern .arrow{position:absolute;right:12px;bottom:12px;width:27px;height:27px;border-radius:50%;display:grid;place-items:center;border:1px solid #58e8e888;background:#06334b;color:#aafff4;font-size:16px}
+.home-backup{width:100%;display:flex;align-items:center;gap:12px;text-align:left;margin:18px 0 0;padding:14px 15px;border:1px solid #42d7d988;border-radius:19px;background:linear-gradient(105deg,#087e83aa,#0b3349ee);color:var(--text);box-shadow:inset 0 1px #ffffff1c,0 8px 24px #00131e66;cursor:pointer}
+.backup-symbol{width:43px;height:43px;flex:none;border-radius:14px;background:#05b9b755;color:#9efff2;display:grid;place-items:center;font-size:25px}.backup-copy{display:grid;gap:3px;flex:1}.backup-copy strong{font-size:15px}.backup-copy small{font-size:11px;color:#b9dfe2}.backup-arrow{font-size:27px;color:#8efff0}
+.home-modern .hint{font-size:11px;margin:14px 8px 0;color:#91b8c0}
+@media(max-width:390px){#home.home-modern{padding:18px 13px 30px}.home-modern .tile{min-height:143px;padding:12px}.tile-visual{height:57px;font-size:38px}.home-modern .name{font-size:15px}.welcome-line{padding:13px}.welcome-line strong{font-size:15px}}
+@media(prefers-reduced-motion:no-preference){.home-modern .tile{animation:lagoonIn .45s both}.home-modern .tile:nth-child(2){animation-delay:.05s}.home-modern .tile:nth-child(3){animation-delay:.1s}.home-modern .tile:nth-child(4){animation-delay:.15s}@keyframes lagoonIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}}
 </style>
 </head>
 <body>
@@ -73,21 +93,17 @@ h1{font-size:clamp(26px,6vw,34px);letter-spacing:-.7px;margin:0}
   <div class="brand"><div class="logo">✦</div><strong id="barTitle">Mes applications</strong></div>
   <button id="notifButton" type="button">🔔 Alertes</button><button id="vaultButton" type="button">☁ Tableau de bord</button><button id="homeButton" type="button" hidden>⌂ Accueil</button>
 </header>
-<main id="home">
-  <section class="intro">
-    <div class="mark">✦</div>
-    <h1>Mes applications</h1>
-    <p>Tous tes outils dans une seule application</p>
-  </section>
-  <section class="grid" aria-label="Modules">
-    
-    <button class="tile" onclick="openModule('Ma Maison','/Ma-maison/')" data-name="Ma Maison" data-url="/Ma-maison/" type="button"><span class="symbol">🏡</span><span><span class="name">Ma Maison</span><span class="desc">Compteurs, relevés et suivi de la maison</span></span><span class="arrow">›</span></button>
-    <button class="tile" onclick="openModule('Mon Quotidien','../')" data-name="Mon Quotidien" data-url="../" type="button"><span class="symbol">📅</span><span><span class="name">Mon Quotidien</span><span class="desc">Agenda, tâches et rappels</span></span><span class="arrow">›</span></button>
-    <button class="tile" onclick="openModule('Mon Budget','/Mon-budget/')" data-name="Mon Budget" data-url="/Mon-budget/" type="button"><span class="symbol">💶</span><span><span class="name">Mon Budget</span><span class="desc">Budget mensuel et dépenses</span></span><span class="arrow">›</span></button>
-    <button class="tile" onclick="openModule('Mon Entretien Auto','/Mon-entretien-auto/')" data-name="Mon Entretien Auto" data-url="/Mon-entretien-auto/" type="button"><span class="symbol">🚗</span><span><span class="name">Mon Entretien Auto</span><span class="desc">Carnet d’entretien des véhicules</span></span><span class="arrow">›</span></button>
-  </section>
-  <p class="hint">Choisis un module pour l’ouvrir ici. Chaque module conserve son fonctionnement et son apparence propres.</p>
-</main>
+<main id="home" class="home-modern">
+<section class="intro"><div class="intro-top"><span class="intro-mark">✦</span><span class="intro-kicker">TON ESPACE PERSONNEL</span></div><h1>Mes applications</h1><p>Tout ton quotidien au même endroit.</p><div class="welcome-line"><div><span class="welcome-small">Bienvenue dans ton espace</span><strong id="homeDate">Ton tableau de bord</strong></div><span class="welcome-orb">⌁</span></div></section>
+<div class="home-section-title"><span>✧</span><div><h2>Tes applications</h2><p>Choisis celle que tu veux ouvrir</p></div></div>
+<section class="grid" aria-label="Modules">
+<button class="tile tile-home" onclick="openModule('Ma Maison','/Ma-maison/')" data-name="Ma Maison" data-url="/Ma-maison/" type="button"><span class="tile-visual visual-house">🏡</span><span class="tile-copy"><span class="name">Ma Maison</span><span class="desc">Compteurs et relevés</span></span><span class="arrow">↗</span></button>
+<button class="tile tile-daily" onclick="openModule('Mon Quotidien','../')" data-name="Mon Quotidien" data-url="../" type="button"><span class="tile-visual visual-daily">📅</span><span class="tile-copy"><span class="name">Mon Quotidien</span><span class="desc">Agenda et tâches</span></span><span class="arrow">↗</span></button>
+<button class="tile tile-budget" onclick="openModule('Mon Budget','/Mon-budget/')" data-name="Mon Budget" data-url="/Mon-budget/" type="button"><span class="tile-visual visual-budget">💶</span><span class="tile-copy"><span class="name">Mon Budget</span><span class="desc">Dépenses et budget</span></span><span class="arrow">↗</span></button>
+<button class="tile tile-auto" onclick="openModule('Mon Entretien Auto','/Mon-entretien-auto/')" data-name="Mon Entretien Auto" data-url="/Mon-entretien-auto/" type="button"><span class="tile-visual visual-auto">🚘</span><span class="tile-copy"><span class="name">Mon Entretien Auto</span><span class="desc">Suivi de ta voiture</span></span><span class="arrow">↗</span></button>
+</section>
+<button class="home-backup" type="button" onclick="document.getElementById('vaultButton').click()"><span class="backup-symbol">☁</span><span class="backup-copy"><strong>Sauvegardes</strong><small>Retrouve l’état de tes 4 applications</small></span><span class="backup-arrow">›</span></button>
+<p class="hint">Tes outils restent indépendants et conservent leurs données.</p></main>
 <section id="vault" aria-label="Coffre-fort de sauvegardes">
   <div class="vault-head"><h2>☁ Tableau de bord</h2><p>L’état de tes quatre sauvegardes, en un seul coup d’œil.<br>Les anciennes versions restent disponibles plus bas.</p>
     <div class="vault-actions"><button id="vaultRefresh" type="button">↻ Actualiser</button></div>
@@ -514,6 +530,7 @@ document.getElementById('noticeRefresh').addEventListener('click',renderNotifica
 
 document.getElementById('vaultRefresh').addEventListener('click',loadVault);
 
+const homeDate=document.getElementById('homeDate');if(homeDate)homeDate.textContent=new Intl.DateTimeFormat('fr-FR',{weekday:'long',day:'numeric',month:'long'}).format(new Date());
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
 </script>
 </body>
