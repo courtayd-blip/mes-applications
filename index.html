@@ -62,9 +62,10 @@ label{color:#dce9fa}
 footer{color:#8299b6}
 .item input[type=checkbox]{accent-color:#278cff}
 @media(prefers-reduced-motion:no-preference){button,.panel,.stat{transition:background .2s,border-color .2s,transform .2s}}
+ .home-cloud-indicator{display:inline-flex;align-items:center;gap:9px;margin-top:12px;padding:8px 12px;border-radius:999px;background:#4a202b;border:1px solid #75404b;color:#ffdce1;font-size:12px}.home-cloud-indicator.online{background:#123d2b;border-color:#23834f;color:#c9f7d9}.home-cloud-indicator .cloud-dot{width:10px;height:10px;border-radius:50%;background:#ef4444;box-shadow:0 0 0 3px #ef444422}.home-cloud-indicator.online .cloud-dot{background:#22c55e;box-shadow:0 0 0 3px #22c55e22}
 </style></head>
 <body>
-<header><div class="topline"><div><h1>Mon Quotidien</h1><div class="sub">Ton espace personnel, simplement.</div></div><div class="date" id="today"></div></div></header>
+<header><div class="topline"><div><h1>Mon Quotidien</h1><div class="sub">Ton espace personnel, simplement.</div></div><div class="date" id="today"></div></div><div id="home-cloud-indicator" class="home-cloud-indicator offline" role="status" aria-live="polite"><span class="cloud-dot offline"></span><strong>Sauvegarde en ligne : non connecté</strong></div></header>
 <main>
 <nav id="nav">
 <button class="active" data-tab="home">Accueil</button><button data-tab="tasks">Tâches</button><button data-tab="agenda">Agenda</button><button data-tab="reminders">Rappels</button><button data-tab="lists">Listes</button><button data-tab="leave">Mes congés</button><button data-tab="hours">Heures sup.</button><button data-tab="settings">Réglages</button>
@@ -91,6 +92,11 @@ footer{color:#8299b6}
 <div class="full row wrap"><button onclick="loginMonQuotidien()">Se connecter</button><button class="secondary" onclick="signupMonQuotidien()">Créer un compte</button></div>
 </div>
 <p id="cloud-signed-in" class="note" hidden></p>
+<div id="cloud-actions" class="formgrid" hidden>
+<div class="full"><button class="secondary" id="cloud-verify" type="button" onclick="verifyQuotidienBackup()">Vérifier la sauvegarde en ligne</button></div>
+<div class="full"><button class="secondary" id="cloud-restore" type="button" onclick="restoreQuotidienBackup()">Restaurer la sauvegarde en ligne</button></div>
+<div class="full"><button class="secondary" id="cloud-send" type="button" onclick="sendQuotidienBackup()">Envoyer les données de cet appareil vers Supabase</button></div>
+</div>
 <p id="cloud-status" class="note" role="status" aria-live="polite">Connexion à la sauvegarde automatique…</p>
 </div>
 <div class="panel" style="margin-top:14px"><h3>🔔 Notifications même application fermée</h3>
@@ -221,6 +227,7 @@ const QUOTIDIEN_VAPID_PUBLIC_KEY='BFQkwiW3D_NC97nfWx8JQMQPtC3gyOik_zYg8WegU0cZTn
 const monQuotidienSupabase=window.supabase.createClient(QUOTIDIEN_SUPABASE_URL,QUOTIDIEN_SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 let monQuotidienUser=null,quotidienCloudReady=false,quotidienCloudBusy=false,quotidienBackupTimer=null;
 function quotidienCloudStatus(message){const el=$('cloud-status');if(el)el.textContent=message}
+function updateHomeCloudIndicator(connected){const el=$('home-cloud-indicator');if(!el)return;el.classList.toggle('online',!!connected);el.classList.toggle('offline',!connected);el.innerHTML='<span class="cloud-dot '+(connected?'online':'offline')+'"></span><strong>'+(connected?'Sauvegarde en ligne : connecté':'Sauvegarde en ligne : non connecté')+'</strong>'}
 function quotidienHasLocalData(){return data.tasks.length||data.events.length||data.reminders.length||data.lists.length||data.leaves.length||data.hours.length||data.balance!==null}
 function quotidienPayload(){return {app:'Mon Quotidien',version:1,data,updatedAt:new Date().toISOString()}}
 function scheduleQuotidienBackup(){if(!quotidienCloudReady||!monQuotidienUser||quotidienCloudBusy)return;clearTimeout(quotidienBackupTimer);quotidienBackupTimer=setTimeout(uploadQuotidienBackup,1200)}
@@ -248,12 +255,20 @@ async function setQuotidienSession(session){
  const nextUser=session?.user||null;
  if(nextUser?.id===monQuotidienUser?.id&&quotidienCloudReady)return;
  monQuotidienUser=nextUser;
- const fields=$('cloud-login-fields'),signed=$('cloud-signed-in');
+ const fields=$('cloud-login-fields'),signed=$('cloud-signed-in'),actions=$('cloud-actions');
  if(fields)fields.hidden=!!monQuotidienUser;
+ if(actions)actions.hidden=!monQuotidienUser;
  if(signed){signed.hidden=!monQuotidienUser;signed.textContent=monQuotidienUser?'Connecté avec '+(monQuotidienUser.email||'ton compte Supabase'):''}
+ if(monQuotidienUser){if($('cloud-email'))$('cloud-email').value='';if($('cloud-password'))$('cloud-password').value=''}
+ updateHomeCloudIndicator(!!monQuotidienUser);
  if(!monQuotidienUser){quotidienCloudReady=false;quotidienCloudStatus('Non connecté. Connecte-toi pour activer la sauvegarde automatique.');return}
  await loadQuotidienCloud();
 }
+function getQuotidienBackupSummary(payload){const d=payload?.data||payload||{};return [Array.isArray(d.tasks)?d.tasks.length+' tâche(s)':null,Array.isArray(d.events)?d.events.length+' rendez-vous':null,Array.isArray(d.reminders)?d.reminders.length+' rappel(s)':null,Array.isArray(d.lists)?d.lists.length+' élément(s) de liste':null].filter(Boolean).join(', ')||'données de l’application'}
+async function getQuotidienCloudBackup(){if(!monQuotidienUser)throw new Error('Connecte-toi à Supabase.');const {data,error}=await monQuotidienSupabase.from('quotidien_backups').select('backup_data,updated_at').eq('user_id',monQuotidienUser.id).maybeSingle();if(error)throw error;if(!data?.backup_data)throw new Error('Aucune sauvegarde en ligne trouvée.');return data}
+async function verifyQuotidienBackup(){const b=$('cloud-verify');b.disabled=true;try{const row=await getQuotidienCloudBackup();const when=new Date(row.updated_at||row.backup_data.updatedAt||Date.now()).toLocaleString('fr-FR');quotidienCloudStatus('✅ Sauvegarde en ligne vérifiée · '+when+' · '+getQuotidienBackupSummary(row.backup_data)+'. Aucune donnée n’a été modifiée.')}catch(e){quotidienCloudStatus('Vérification impossible : '+e.message)}finally{b.disabled=false}}
+async function restoreQuotidienBackup(){const b=$('cloud-restore');b.disabled=true;try{const row=await getQuotidienCloudBackup();const cloud=row.backup_data;const when=new Date(row.updated_at||cloud.updatedAt||Date.now()).toLocaleString('fr-FR');if(!cloud.data||typeof cloud.data!=='object')throw new Error('Le contenu de la sauvegarde est invalide.');if(!confirm('Restaurer la sauvegarde Supabase du '+when+' ('+getQuotidienBackupSummary(cloud)+') ?\\n\\nLes données actuellement présentes sur cet appareil seront remplacées.'))return;clearTimeout(quotidienBackupTimer);data=normalizeQuotidienData(cloud.data);localStorage.setItem(KEY,JSON.stringify(data));render();quotidienCloudStatus('✅ Sauvegarde en ligne restaurée sur cet appareil · '+when);scheduleQuotidienBackup()}catch(e){quotidienCloudStatus('Restauration impossible : '+e.message)}finally{b.disabled=false}}
+async function sendQuotidienBackup(){const b=$('cloud-send');b.disabled=true;try{if(!confirm('Envoyer les données présentes sur cet appareil vers Supabase ? La sauvegarde en ligne actuelle sera remplacée.'))return;clearTimeout(quotidienBackupTimer);await uploadQuotidienBackup()}catch(e){quotidienCloudStatus('Envoi impossible : '+e.message)}finally{b.disabled=false}}
 async function loginMonQuotidien(){
  const email=$('cloud-email').value.trim(),password=$('cloud-password').value;
  if(!email||!password){quotidienCloudStatus('Saisis ton adresse e-mail et ton mot de passe.');return}
