@@ -133,7 +133,7 @@ function vaultMessage(message){vaultStatus.textContent=message}
 function vaultDate(value){if(!value)return 'Date inconnue';const d=new Date(value);return Number.isNaN(d.getTime())?'Date inconnue':d.toLocaleString('fr-FR')}
 function vaultDownload(moduleName,backup,when){const blob=new Blob([JSON.stringify({application:moduleName,exportedAt:when,backup},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='sauvegarde-'+moduleName.toLowerCase().replaceAll(' ','-')+'-'+(when||new Date().toISOString()).slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function vaultRow(label,date,buttons){const row=document.createElement('div');row.className='vault-row';const info=document.createElement('div');const strong=document.createElement('strong');strong.textContent=label;const small=document.createElement('small');small.textContent=vaultDate(date);info.append(strong,small);row.append(info,...buttons);return row}
-function vaultButton(label,action,extra=''){const b=document.createElement('button');b.type='button';b.textContent=label;if(extra)b.className=extra;b.addEventListener('click',action);return b}
+function makeVaultActionButton(label,action,extra=''){const b=document.createElement('button');b.type='button';b.textContent=label;if(extra)b.className=extra;b.addEventListener('click',action);return b}
 async function loadVault(){
  if(!vaultClient){vaultMessage('Impossible de charger le service de sauvegarde.');return}
  vaultCards.replaceChildren();vaultMessage('Lecture des sauvegardes…');
@@ -155,15 +155,15 @@ async function loadVault(){
   const meta=document.createElement('div');meta.className='vault-meta';meta.textContent=current?.backup_data?'Sauvegarde actuelle · '+vaultDate(current.updated_at):'Aucune sauvegarde actuelle trouvée';card.append(meta);
   if(current?.backup_data){
    card.append(vaultRow('Version actuelle',current.updated_at,[
-    vaultButton('Télécharger',()=>vaultDownload(m.name,current.backup_data,current.updated_at))
+    makeVaultActionButton('Télécharger',()=>vaultDownload(m.name,current.backup_data,current.updated_at))
    ]));ok++;
   }
   const versions=history.filter(h=>h.module===m.key);
   if(!versions.length){const empty=document.createElement('div');empty.className='vault-empty';empty.textContent='Aucune ancienne version pour le moment.';card.append(empty)}
   versions.forEach(v=>{
    card.append(vaultRow('Ancienne version',v.source_updated_at||v.archived_at,[
-    vaultButton('Télécharger',()=>vaultDownload(m.name,v.backup_data,v.source_updated_at||v.archived_at)),
-    vaultButton('Restaurer',async()=>{
+    makeVaultActionButton('Télécharger',()=>vaultDownload(m.name,v.backup_data,v.source_updated_at||v.archived_at)),
+    makeVaultActionButton('Restaurer',async()=>{
       const when=vaultDate(v.source_updated_at||v.archived_at);
       if(!confirm('Restaurer '+m.name+' avec la sauvegarde du '+when+' ?\n\nLa sauvegarde actuelle sera d’abord conservée dans l’historique. Ferme le module correspondant sur tes autres appareils avant de continuer.'))return;
       const {error}=await vaultClient.from(m.table).upsert({user_id:user.id,backup_data:v.backup_data,updated_at:new Date().toISOString()},{onConflict:'user_id'});
