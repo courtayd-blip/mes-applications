@@ -147,8 +147,6 @@ async function runGoogleTaskAction(action,id){
 }
 function googleTaskPayload(task){
  const payload={title:task.title,status:task.done?'completed':'needsAction',due:task.date?new Date(task.date+'T12:00:00').toISOString():null};
- if(task.date)payload.due=new Date(task.date+'T12:00:00').toISOString();
- 
  return payload;
 }
 async function syncTaskToGoogle(id){
