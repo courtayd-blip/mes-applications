@@ -35,6 +35,8 @@ h1{font-size:clamp(26px,6vw,34px);letter-spacing:-.7px;margin:0}
 
 #vault{display:none;flex:1;min-height:0;overflow:auto;padding:20px 16px 36px;width:min(760px,100%);margin:0 auto}
 #notifications{display:none;flex:1;min-height:0;overflow:auto;padding:20px 16px 36px;width:min(760px,100%);margin:0 auto}
+#calendar{display:none;flex:1;min-height:0;overflow:auto;padding:18px 14px 34px;width:min(760px,100%);margin:0 auto}
+.calendar-head{text-align:center;padding:5px 0 14px}.calendar-head h2{margin:0;font-size:25px}.calendar-head p{margin:7px 0 0;color:var(--muted);font-size:12px;line-height:1.5}.calendar-panel{border:1px solid var(--line);border-radius:17px;padding:13px;background:linear-gradient(145deg,#123443,#0b2634);margin:10px 0}.calendar-controls{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}.calendar-controls button,.calendar-actions button{border:1px solid var(--line);background:#164354;color:var(--text);border-radius:10px;padding:8px 11px;font-size:13px;font-weight:700}.calendar-month{font-weight:800;text-transform:capitalize;text-align:center;flex:1}.calendar-weekdays,.calendar-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.calendar-weekdays span{text-align:center;color:var(--muted);font-size:10px;font-weight:750;padding:5px 0}.calendar-day{position:relative;min-width:0;aspect-ratio:1;border:1px solid transparent;border-radius:10px;background:#102d3b;color:var(--text);font-size:13px;font-weight:650;padding:0;display:flex;align-items:center;justify-content:center}.calendar-day.muted{opacity:.28}.calendar-day.today{border-color:#63e2d2}.calendar-day.selected{background:#17665f;border-color:#a0f4e7;color:#fff}.calendar-day.has-items:after{content:"";position:absolute;bottom:5px;width:5px;height:5px;border-radius:50%;background:#a0f4e7}.calendar-day.selected.has-items:after{background:#fff}.calendar-legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:11px;margin:12px 2px 0}.calendar-legend span{display:flex;align-items:center;gap:6px}.calendar-dot{width:7px;height:7px;border-radius:50%;background:#a0f4e7}.calendar-actions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:10px 0}.calendar-day-title{font-size:16px;font-weight:800;margin:3px 0 10px;text-transform:capitalize}.calendar-event{border:1px solid var(--line);border-radius:13px;padding:11px 12px;margin:8px 0;background:#153b4a}.calendar-event-top{display:flex;align-items:center;justify-content:space-between;gap:8px}.calendar-source{font-size:10px;color:var(--aqua2);font-weight:800}.calendar-time{font-size:11px;color:var(--muted)}.calendar-event h3{margin:6px 0 3px;font-size:14px}.calendar-event p{margin:0;color:var(--muted);font-size:11px;line-height:1.45}.calendar-event button{margin-top:8px;border:1px solid var(--line);background:#164354;color:var(--text);border-radius:9px;padding:7px 9px;font-size:11px;font-weight:700}.calendar-empty{border:1px dashed var(--line);border-radius:13px;padding:20px;text-align:center;color:var(--muted);font-size:12px;line-height:1.5}@media(max-width:360px){.calendar-weekdays,.calendar-days{gap:3px}.calendar-day{border-radius:8px;font-size:12px}.calendar-panel{padding:9px}}
 .notice-head{text-align:center;padding:8px 0 18px}.notice-head h2{margin:0;font-size:26px}.notice-head p{color:var(--muted);font-size:13px;line-height:1.5}.notice-summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border:1px solid var(--line);border-radius:15px;background:#102f3c;margin:12px 0 16px}.notice-summary strong{font-size:25px;color:var(--aqua2)}.notice-summary span{font-size:12px;color:var(--muted);text-align:right}.notice-item{border:1px solid var(--line);border-radius:15px;padding:14px;margin:10px 0;background:linear-gradient(145deg,#153b4a,#0d2937)}.notice-item-top{display:flex;align-items:center;justify-content:space-between;gap:8px}.notice-source{font-size:11px;color:var(--aqua2);font-weight:750}.notice-tag{font-size:10px;border-radius:20px;padding:4px 8px;background:#29404a;color:#c5d9de;white-space:nowrap}.notice-tag.urgent{background:#5b2931;color:#ffc1c8}.notice-tag.upcoming{background:#164b4b;color:#a0f4e7}.notice-tag.pending{background:#59451f;color:#ffe0a0}.notice-item h3{margin:8px 0 4px;font-size:15px}.notice-item p{margin:0;color:var(--muted);font-size:12px;line-height:1.5}.notice-item button{margin-top:11px;border:1px solid var(--line);background:#164354;color:var(--text);border-radius:10px;padding:8px 11px;font-weight:650;font-size:12px}.notice-empty{border:1px dashed var(--line);border-radius:15px;padding:24px 16px;text-align:center;color:var(--muted);line-height:1.6}
 .dashboard-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0 18px}
 .dashboard-tile{border:1px solid var(--line);border-radius:15px;padding:13px;background:linear-gradient(145deg,#153b4a,#0d2937);min-width:0}
@@ -78,6 +80,7 @@ h1{font-size:clamp(26px,6vw,34px);letter-spacing:-.7px;margin:0}
     <p>Tous tes outils dans une seule application</p>
   </section>
   <section class="grid" aria-label="Modules">
+    <button class="tile" onclick="openCalendar()" type="button"><span class="symbol">🗓️</span><span><span class="name">Calendrier général</span><span class="desc">Tous tes rendez-vous et rappels au même endroit</span></span><span class="arrow">›</span></button>
     <button class="tile" onclick="openModule('Ma Maison','/Ma-maison/')" data-name="Ma Maison" data-url="/Ma-maison/" type="button"><span class="symbol">🏡</span><span><span class="name">Ma Maison</span><span class="desc">Compteurs, relevés et suivi de la maison</span></span><span class="arrow">›</span></button>
     <button class="tile" onclick="openModule('Mon Quotidien','../')" data-name="Mon Quotidien" data-url="../" type="button"><span class="symbol">📅</span><span><span class="name">Mon Quotidien</span><span class="desc">Agenda, tâches et rappels</span></span><span class="arrow">›</span></button>
     <button class="tile" onclick="openModule('Mon Budget','/Mon-budget/')" data-name="Mon Budget" data-url="/Mon-budget/" type="button"><span class="symbol">💶</span><span><span class="name">Mon Budget</span><span class="desc">Budget mensuel et dépenses</span></span><span class="arrow">›</span></button>
@@ -95,6 +98,7 @@ h1{font-size:clamp(26px,6vw,34px);letter-spacing:-.7px;margin:0}
   <div id="vaultOverview"></div>
   <div id="vaultCards"></div>
 </section>
+<section id="calendar" aria-label="Calendrier général"><div class="calendar-head"><h2>🗓️ Calendrier général</h2><p>Les rendez-vous, tâches et rappels de tes applications, réunis dans un seul calendrier.</p></div><div class="calendar-panel"><div class="calendar-controls"><button id="calendarPrev" type="button" aria-label="Mois précédent">‹</button><div class="calendar-month" id="calendarMonth"></div><button id="calendarNext" type="button" aria-label="Mois suivant">›</button></div><div class="calendar-weekdays"><span>Lun</span><span>Mar</span><span>Mer</span><span>Jeu</span><span>Ven</span><span>Sam</span><span>Dim</span></div><div class="calendar-days" id="calendarDays"></div><div class="calendar-legend"><span><i class="calendar-dot"></i> Événement ou rappel</span><span><i class="calendar-dot" style="background:#63e2d2"></i> Aujourd’hui</span></div></div><div class="calendar-actions"><button id="calendarToday" type="button">Aujourd’hui</button><button id="calendarRefresh" type="button">↻ Actualiser</button></div><div class="calendar-panel"><div class="calendar-day-title" id="calendarSelectedTitle"></div><div id="calendarDayItems"></div></div></section>
 <section id="notifications" aria-label="Centre de notifications"><div class="notice-head"><h2>🔔 Centre de notifications</h2><p>Les rappels et éléments à suivre de tes quatre applications, réunis ici.</p><div class="vault-actions"><button id="noticeRefresh" type="button">↻ Actualiser</button></div></div><div id="noticeSummary" class="notice-summary"></div><div id="noticeList"></div></section>
 <section id="module" class="loading" aria-label="Module ouvert">
   <iframe id="moduleFrame" title="Module de l’application" allow="clipboard-read; clipboard-write; notifications"></iframe>
@@ -106,6 +110,7 @@ const home=document.getElementById('home');
 const moduleView=document.getElementById('module');
 const vaultView=document.getElementById('vault');
 const notificationView=document.getElementById('notifications');
+const calendarView=document.getElementById('calendar');
 const notifButton=document.getElementById('notifButton');
 const vaultButton=document.getElementById('vaultButton');
 const frame=document.getElementById('moduleFrame');
@@ -124,7 +129,7 @@ frame.addEventListener('load',()=>{
   }catch(e){}
 });
 function openModule(name,url){
-  home.style.display='none';vaultView.style.display='none';notificationView.style.display='none';
+  home.style.display='none';vaultView.style.display='none';notificationView.style.display='none';calendarView.style.display='none';
   barTitle.textContent=name;
   moduleView.style.display='flex';moduleView.classList.add('loading');
   homeButton.hidden=false;
@@ -135,16 +140,16 @@ function openModule(name,url){
   history.pushState({module:name},'', '#'+encodeURIComponent(name.toLowerCase().replaceAll(' ','-')));
 }
 function goHome(){
-  if(moduleView.style.display!=='flex'&&vaultView.style.display!=='block'&&notificationView.style.display!=='block')return;
+  if(moduleView.style.display!=='flex'&&vaultView.style.display!=='block'&&notificationView.style.display!=='block'&&calendarView.style.display!=='block')return;
   returningHome=true;
   moduleView.style.display='none';moduleView.classList.remove('loading');
-  home.style.display='block';vaultView.style.display='none';notificationView.style.display='none';
+  home.style.display='block';vaultView.style.display='none';notificationView.style.display='none';calendarView.style.display='none';
   homeButton.hidden=true;barTitle.textContent='Mes applications';
   if(location.hash)history.replaceState({},'',location.pathname+location.search);
 }
 
 homeButton.addEventListener('click',goHome);
-window.addEventListener('popstate',()=>{if(moduleView.style.display==='flex'||vaultView.style.display==='block')goHome()});
+window.addEventListener('popstate',()=>{if(moduleView.style.display==='flex'||vaultView.style.display==='block'||notificationView.style.display==='block'||calendarView.style.display==='block')goHome()});
 
 /* Coffre-fort des sauvegardes */
 const VAULT_URL='https://wimxwebgokzqmnsdukkm.supabase.co';
@@ -282,7 +287,7 @@ async function loadVault(){
 }
 function openVault(){
  if(moduleView.style.display==='flex'){moduleView.style.display='none';moduleView.classList.remove('loading')}
- home.style.display='none';notificationView.style.display='none';vaultView.style.display='block';homeButton.hidden=false;barTitle.textContent='Tableau de bord';
+ home.style.display='none';notificationView.style.display='none';calendarView.style.display='none';vaultView.style.display='block';homeButton.hidden=false;barTitle.textContent='Tableau de bord';
  history.pushState({vault:true},'','#coffre-fort');loadVault();
 }
 
@@ -316,7 +321,7 @@ function collectNotifications(){
 }
 function openNotifications(){
  if(moduleView.style.display==='flex'){moduleView.style.display='none';moduleView.classList.remove('loading')}
- home.style.display='none';vaultView.style.display='none';notificationView.style.display='block';homeButton.hidden=false;barTitle.textContent='Notifications';
+ home.style.display='none';vaultView.style.display='none';calendarView.style.display='none';notificationView.style.display='block';homeButton.hidden=false;barTitle.textContent='Notifications';
  history.pushState({notifications:true},'','#notifications');renderNotifications();
 }
 function renderNotifications(){
@@ -338,6 +343,72 @@ function renderNotifications(){
   card.append(top,title,detail,button);list.append(card);
  });
 }
+
+/* Calendrier général : lecture seule des données existantes des modules */
+let calendarCursor=new Date();calendarCursor.setDate(1);
+let calendarSelected=calendarKey(new Date());
+function calendarKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function calendarDateLabel(s,opts={weekday:'long',day:'numeric',month:'long',year:'numeric'}){return new Date(s+'T12:00:00').toLocaleDateString('fr-FR',opts)}
+function calendarItems(){
+ const all=[];
+ const push=(date,source,title,time,detail,route,kind)=>{if(date&&/^\d{4}-\d{2}-\d{2}$/.test(date))all.push({date,source,title:title||kind,time:time||'',detail:detail||'',route,kind})};
+ const daily=readLocalJson('monQuotidien_v1',{});
+ (Array.isArray(daily.events)?daily.events:[]).filter(x=>!x.done).forEach(x=>push(x.date,'📅 Mon Quotidien',x.title||x.name||'Rendez-vous',x.time,'Événement de ton agenda','daily','Événement'));
+ (Array.isArray(daily.tasks)?daily.tasks:[]).filter(x=>!x.done).forEach(x=>push(x.date,'📅 Mon Quotidien',x.title||'Tâche',x.time,'Tâche · '+(x.priority||'Normale'),'daily','Tâche'));
+ (Array.isArray(daily.reminders)?daily.reminders:[]).filter(x=>!x.done).forEach(x=>push(x.date,'📅 Mon Quotidien',x.title||'Rappel',x.time,'Rappel personnel','daily','Rappel'));
+ (Array.isArray(daily.leaves)?daily.leaves:[]).forEach(x=>{if(x.start)push(x.start,'📅 Mon Quotidien','Début des congés','','Période de congés jusqu’au '+calendarDateLabel(x.end,{day:'numeric',month:'short'}),'daily','Congés');if(x.end&&x.end!==x.start)push(x.end,'📅 Mon Quotidien','Fin des congés','','Fin de la période de congés','daily','Congés')});
+ const firstSunday=(year,month)=>{const d=new Date(year,month,1);d.setDate(1+(7-d.getDay())%7);return calendarKey(d)};
+ const maisonDate=firstSunday(calendarCursor.getFullYear(),calendarCursor.getMonth());
+ push(maisonDate,'🏡 Ma Maison','Relevé mensuel des compteurs','09:00','Rappel automatique · eau, gaz et électricité','maison','Rappel mensuel');
+ const auto=readLocalJson('monEntretienAuto_v1',{});
+ (Array.isArray(auto.vehicles)?auto.vehicles:[]).forEach(v=>{
+  const vehicleName=[v.make,v.model].filter(Boolean).join(' ');
+  (Array.isArray(v.reminders)?v.reminders:[]).forEach(r=>{if(r.date)push(r.date,'🚗 Mon Entretien Auto',r.title||'Entretien à prévoir','',vehicleName+(r.km?' · '+Number(r.km).toLocaleString('fr-FR')+' km':''),'auto','Entretien')});
+  (Array.isArray(v.records)?v.records:[]).forEach(r=>{if(r.date)push(r.date,'🚗 Mon Entretien Auto',r.title||'Intervention','',vehicleName+(r.km?' · '+Number(r.km).toLocaleString('fr-FR')+' km':''),'auto','Intervention')});
+ });
+ return all.sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+}
+function openCalendar(){
+ if(moduleView.style.display==='flex'){moduleView.style.display='none';moduleView.classList.remove('loading')}
+ home.style.display='none';vaultView.style.display='none';notificationView.style.display='none';calendarView.style.display='block';
+ homeButton.hidden=false;barTitle.textContent='Calendrier général';
+ calendarSelected=calendarKey(new Date());calendarCursor=new Date();calendarCursor.setDate(1);renderCalendar();
+ history.pushState({calendar:true},'','#calendrier');
+}
+function renderCalendar(){
+ const monthLabel=new Intl.DateTimeFormat('fr-FR',{month:'long',year:'numeric'}).format(calendarCursor);
+ document.getElementById('calendarMonth').textContent=monthLabel;
+ const y=calendarCursor.getFullYear(),m=calendarCursor.getMonth(),first=new Date(y,m,1),offset=(first.getDay()+6)%7,days=new Date(y,m+1,0).getDate();
+ const items=calendarItems(),byDay=new Map();items.forEach(x=>{if(!byDay.has(x.date))byDay.set(x.date,[]);byDay.get(x.date).push(x)});
+ const grid=document.getElementById('calendarDays');grid.replaceChildren();
+ const total=Math.ceil((offset+days)/7)*7;
+ for(let i=0;i<total;i++){
+  const n=i-offset+1,d=new Date(y,m,n),key=calendarKey(d),inMonth=n>=1&&n<=days;
+  const btn=document.createElement('button');btn.type='button';btn.className='calendar-day'+(!inMonth?' muted':'')+(key===calendarKey(new Date())?' today':'')+(key===calendarSelected?' selected':'')+((byDay.get(key)||[]).length?' has-items':'');
+  btn.textContent=String(d.getDate());btn.disabled=!inMonth;btn.setAttribute('aria-label',calendarDateLabel(key)+(byDay.has(key)?', '+byDay.get(key).length+' élément(s)':''));
+  btn.addEventListener('click',()=>{calendarSelected=key;renderCalendar()});grid.append(btn);
+ }
+ document.getElementById('calendarSelectedTitle').textContent=calendarDateLabel(calendarSelected);
+ const list=document.getElementById('calendarDayItems');list.replaceChildren();
+ const selected=byDay.get(calendarSelected)||[];
+ if(!selected.length){const empty=document.createElement('div');empty.className='calendar-empty';empty.textContent='Rien de prévu ce jour-là. Choisis une autre date ou consulte un autre mois.';list.append(empty);return}
+ selected.forEach(item=>{
+  const card=document.createElement('article');card.className='calendar-event';
+  const top=document.createElement('div');top.className='calendar-event-top';
+  const source=document.createElement('span');source.className='calendar-source';source.textContent=item.source;
+  const time=document.createElement('span');time.className='calendar-time';time.textContent=item.time||item.kind;top.append(source,time);
+  const title=document.createElement('h3');title.textContent=item.title;
+  const detail=document.createElement('p');detail.textContent=item.detail;
+  const btn=document.createElement('button');btn.type='button';btn.textContent='Ouvrir '+(item.route==='daily'?'Mon Quotidien':item.route==='maison'?'Ma Maison':'Mon Entretien Auto');
+  btn.addEventListener('click',()=>{const routes={daily:'../',maison:'/Ma-maison/',auto:'/Mon-entretien-auto/'},names={daily:'Mon Quotidien',maison:'Ma Maison',auto:'Mon Entretien Auto'};openModule(names[item.route],routes[item.route])});
+  card.append(top,title,detail,btn);list.append(card);
+ });
+}
+document.getElementById('calendarPrev').addEventListener('click',()=>{calendarCursor.setMonth(calendarCursor.getMonth()-1);calendarSelected=calendarKey(calendarCursor);renderCalendar()});
+document.getElementById('calendarNext').addEventListener('click',()=>{calendarCursor.setMonth(calendarCursor.getMonth()+1);calendarSelected=calendarKey(calendarCursor);renderCalendar()});
+document.getElementById('calendarToday').addEventListener('click',()=>{calendarCursor=new Date();calendarCursor.setDate(1);calendarSelected=calendarKey(new Date());renderCalendar()});
+document.getElementById('calendarRefresh').addEventListener('click',renderCalendar);
+
 notifButton.addEventListener('click',openNotifications);
 document.getElementById('noticeRefresh').addEventListener('click',renderNotifications);
 
