@@ -1,4 +1,4 @@
-const CACHE='mes-applications-hub-v47';
+const CACHE='mes-applications-hub-v48';
 const CORE=['./','./index.html','./manifest.webmanifest','./icon-v2.svg'];
 self.addEventListener('install',event=>{
  event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(CORE)).then(()=>self.skipWaiting()));
@@ -8,6 +8,26 @@ self.addEventListener('activate',event=>{
   caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key)))),
   self.clients.claim()
  ]));
+});
+
+self.addEventListener('push',event=>{
+ let data={};
+ try{data=event.data?event.data.json():{}}catch{data={body:event.data?.text()||''}}
+ const title=data.title||'Mes applications';
+ event.waitUntil(self.registration.showNotification(title,{
+  body:data.body||'Une connexion de tes applications a changé.',
+  icon:'./icon-v2.svg',badge:'./icon-v2.svg',
+  tag:data.tag||'infrastructure-alert',
+  data:{url:data.url||'./'}
+ }));
+});
+self.addEventListener('notificationclick',event=>{
+ event.notification.close();
+ const target=event.notification.data?.url||'./';
+ event.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(list=>{
+  for(const client of list){if('focus'in client)return client.focus()}
+  return self.clients.openWindow(target);
+ }));
 });
 self.addEventListener('fetch',event=>{
  if(event.request.method!=='GET'||new URL(event.request.url).origin!==self.location.origin)return;
