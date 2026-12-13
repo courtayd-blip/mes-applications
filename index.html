@@ -39,6 +39,29 @@ footer{color:#758195;text-align:center;font-size:11px;padding:16px}.checkline{di
 @media(min-width:700px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.two{display:grid;grid-template-columns:1fr 1fr;gap:13px}}
 .agenda-actions{display:flex;flex-direction:column;gap:15px;margin-top:5px}.agenda-actions button{width:100%;min-height:48px}
 @media(min-width:700px){.agenda-actions{max-width:420px}}
+</style>
+<style id="ma-maison-dark-theme">
+:root{color-scheme:dark;--bg:#061326;--panel:#10243e;--panel2:#102e50;--line:#263c59;--txt:#edf4ff;--muted:#a9bad1;--blue:#123d70;--cyan:#2684ff;--green:#43a0ff}
+body{background:radial-gradient(ellipse at top,#102b4b 0%,#07182d 48%,#050f1f 100%);color:var(--txt)}
+header{background:linear-gradient(125deg,#06162c,#123e70 58%,#1767b5);color:#fff;box-shadow:0 10px 28px #0007;border:1px solid #2c5e91}
+.sub{color:#d4e7ff}.date{color:#a9cfff}
+nav button{background:#142b46;border:1px solid #284766;color:#d4e4f8}
+nav button.active{background:linear-gradient(135deg,#14549a,#2185f5);border-color:#2185f5;color:#fff;box-shadow:0 5px 16px #0878ed44}
+.panel,.stat{background:linear-gradient(155deg,#122a46,#0d2038);border:1px solid #294666;color:var(--txt);box-shadow:0 8px 26px #0008}
+.stat{background:linear-gradient(155deg,#122a46,#0d2038)}
+.stat small,.stat span,.muted,.note{color:var(--muted)}
+h2,h3{color:#edf5ff}
+button,.btn{background:linear-gradient(135deg,#14549a,#2387f5);border-color:#2387f5;color:#fff;box-shadow:0 5px 15px #006fe533}
+.secondary{background:#183653!important;color:#dcecff!important;border:1px solid #355b80!important;box-shadow:none}
+.danger{background:#4a202b!important;color:#ffdce1!important;border-color:#75404b!important}
+input,textarea,select{background:#091a30;color:#f0f6ff;border:1px solid #355271;color-scheme:dark}
+input::placeholder,textarea::placeholder{color:#8198b5}
+label{color:#dce9fa}
+.item{border-color:#263e5a}.pill{background:#183958;border-color:#355b80;color:#c7e2ff}
+.empty{color:#a7bad2}.progress{background:#183653}.progress i{background:linear-gradient(90deg,#14549a,#43a0ff)}
+footer{color:#8299b6}
+.item input[type=checkbox]{accent-color:#278cff}
+@media(prefers-reduced-motion:no-preference){button,.panel,.stat{transition:background .2s,border-color .2s,transform .2s}}
 </style></head>
 <body>
 <header><div class="topline"><div><h1>Mon Quotidien</h1><div class="sub">Ton espace personnel, simplement.</div></div><div class="date" id="today"></div></div></header>
