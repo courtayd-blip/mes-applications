@@ -65,16 +65,25 @@ const moduleView=document.getElementById('module');
 const frame=document.getElementById('moduleFrame');
 const homeButton=document.getElementById('homeButton');
 const barTitle=document.getElementById('barTitle');
+let returningHome=false;
+frame.addEventListener('load',()=>{
+  if(returningHome){returningHome=false;return;}
+  if(moduleView.style.display==='block'){
+    try{if(frame.contentWindow.location.href==='about:blank')goHome();}catch(e){}
+  }
+  moduleView.classList.remove('loading');
+});
 function openModule(name,url){
   barTitle.textContent=name;
   home.hidden=true;home.style.display='none';
   moduleView.style.display='block';moduleView.classList.add('loading');
   homeButton.hidden=false;
-  frame.onload=()=>moduleView.classList.remove('loading');
   frame.src=new URL(url,location.href).href;
   history.pushState({module:name},'', '#'+encodeURIComponent(name.toLowerCase().replaceAll(' ','-')));
 }
 function goHome(){
+  if(moduleView.style.display!=='block')return;
+  returningHome=true;
   frame.src='about:blank';
   moduleView.style.display='none';moduleView.classList.remove('loading');
   home.hidden=false;home.style.display='block';
