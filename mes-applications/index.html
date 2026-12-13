@@ -84,7 +84,6 @@ const home=document.getElementById('home');
 const moduleView=document.getElementById('module');
 const vaultView=document.getElementById('vault');
 const vaultButton=document.getElementById('vaultButton');
-const vaultHomeButton=document.getElementById('vaultHomeButton');
 const frame=document.getElementById('moduleFrame');
 const homeButton=document.getElementById('homeButton');
 const barTitle=document.getElementById('barTitle');
@@ -95,24 +94,22 @@ frame.addEventListener('load',()=>{
 });
 function openModule(name,url){
   barTitle.textContent=name;
-  home.hidden=true;home.style.display='none';vaultView.style.display='none';vaultButton.hidden=true;vaultHomeButton.hidden=true;
   moduleView.style.display='flex';moduleView.classList.add('loading');
   homeButton.hidden=false;
   frame.src=new URL(url,location.href).href;
   history.pushState({module:name},'', '#'+encodeURIComponent(name.toLowerCase().replaceAll(' ','-')));
 }
 function goHome(){
-  if(moduleView.style.display!=='block'&&vaultView.style.display!=='block')return;
+  if(moduleView.style.display!=='flex'&&vaultView.style.display!=='block')return;
   returningHome=true;
   frame.src='about:blank';
   moduleView.style.display='none';moduleView.classList.remove('loading');
-  home.hidden=false;home.style.display='block';vaultView.style.display='none';vaultButton.hidden=false;vaultHomeButton.hidden=false;
   homeButton.hidden=true;barTitle.textContent='Mes applications';
   if(location.hash)history.replaceState({},'',location.pathname+location.search);
 }
 
 homeButton.addEventListener('click',goHome);
-window.addEventListener('popstate',()=>{if(moduleView.style.display==='block'||vaultView.style.display==='block')goHome()});
+window.addEventListener('popstate',()=>{if(moduleView.style.display==='flex'||vaultView.style.display==='block')goHome()});
 
 /* Coffre-fort des sauvegardes */
 const VAULT_URL='https://wimxwebgokzqmnsdukkm.supabase.co';
@@ -175,13 +172,11 @@ async function loadVault(){
  vaultMessage(ok+' sauvegarde(s) actuelle(s) accessible(s). '+history.length+' ancienne(s) version(s) conservée(s). Compte : '+(user.email||'connecté')+'.');
 }
 function openVault(){
- if(moduleView.style.display==='block'){frame.src='about:blank';moduleView.style.display='none';moduleView.classList.remove('loading')}
- home.hidden=true;home.style.display='none';vaultView.style.display='block';vaultButton.hidden=true;vaultHomeButton.hidden=true;homeButton.hidden=false;barTitle.textContent='Coffre-fort';
+ if(moduleView.style.display==='flex'){frame.src='about:blank';moduleView.style.display='none';moduleView.classList.remove('loading')}
  history.pushState({vault:true},'','#coffre-fort');loadVault();
 }
 
 vaultButton.addEventListener('click',openVault);
-vaultHomeButton.addEventListener('click',openVault);
 document.getElementById('vaultRefresh').addEventListener('click',loadVault);
 
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
