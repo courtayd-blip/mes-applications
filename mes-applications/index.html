@@ -32,6 +32,18 @@ h1{font-size:clamp(26px,6vw,34px);letter-spacing:-.7px;margin:0}
 #module{display:none;flex:1;min-height:0;position:relative;background:var(--bg)}
 #module iframe{width:100%;height:100%;border:0;background:#fff}
 #module.loading:after{content:"Ouverture du module…";position:absolute;inset:0;display:grid;place-items:center;background:var(--bg);color:var(--aqua);font-weight:650}
+
+#vault{display:none;flex:1;min-height:0;overflow:auto;padding:20px 16px 36px;width:min(760px,100%);margin:0 auto}
+.vault-head{text-align:center;padding:8px 0 20px}.vault-head h2{margin:0;font-size:26px}.vault-head p{color:var(--muted);font-size:13px;line-height:1.5}
+.vault-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px 0}
+.vault-card{border:1px solid var(--line);border-radius:17px;padding:15px;margin:12px 0;background:linear-gradient(145deg,#123443,#0b2634)}
+.vault-card h3{margin:0;font-size:17px}.vault-meta{color:var(--muted);font-size:12px;margin:6px 0 12px}
+.vault-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 0;border-top:1px solid #285466}
+.vault-row small{display:block;color:var(--muted);font-size:11px;margin-top:3px}
+.vault-row button,.vault-actions button{border:1px solid var(--line);background:#164354;color:var(--text);border-radius:10px;padding:8px 10px;font-weight:650;font-size:12px}
+.vault-row button.restore{border-color:#318c80;color:var(--aqua2)}
+.vault-status{border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--muted);font-size:13px;line-height:1.5}
+.vault-empty{color:var(--muted);font-size:12px;padding:9px 0}
 @media(max-width:390px){.top{height:56px;padding:0 11px}.grid{gap:10px}.tile{min-height:132px;padding:15px}.name{font-size:15px}#home{padding:18px 13px 28px}}
 </style>
 </head>
@@ -39,7 +51,7 @@ h1{font-size:clamp(26px,6vw,34px);letter-spacing:-.7px;margin:0}
 <div id="app">
 <header class="top">
   <div class="brand"><div class="logo">✦</div><strong id="barTitle">Mes applications</strong></div>
-  <button id="homeButton" type="button" hidden>⌂ Accueil</button>
+  <button id="vaultButton" type="button">☁ Sauvegardes</button><button id="homeButton" type="button" hidden>⌂ Accueil</button>
 </header>
 <main id="home">
   <section class="intro">
@@ -55,13 +67,23 @@ h1{font-size:clamp(26px,6vw,34px);letter-spacing:-.7px;margin:0}
   </section>
   <p class="hint">Choisis un module pour l’ouvrir ici. Chaque module conserve son fonctionnement et son apparence propres.</p>
 </main>
+<section id="vault" aria-label="Coffre-fort de sauvegardes">
+  <div class="vault-head"><h2>☁ Coffre-fort</h2><p>Tes sauvegardes Supabase et leurs anciennes versions.<br>Tu peux télécharger une copie ou restaurer une version précédente.</p>
+    <div class="vault-actions"><button id="vaultRefresh" type="button">↻ Actualiser</button></div>
+  </div>
+  <div id="vaultStatus" class="vault-status">Vérification de ta connexion…</div>
+  <div id="vaultCards"></div>
+</section>
 <section id="module" class="loading" aria-label="Module ouvert">
   <iframe id="moduleFrame" title="Module de l’application" allow="clipboard-read; clipboard-write; notifications"></iframe>
 </section>
 </div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const home=document.getElementById('home');
 const moduleView=document.getElementById('module');
+const vaultView=document.getElementById('vault');
+const vaultButton=document.getElementById('vaultButton');
 const frame=document.getElementById('moduleFrame');
 const homeButton=document.getElementById('homeButton');
 const barTitle=document.getElementById('barTitle');
@@ -75,24 +97,93 @@ frame.addEventListener('load',()=>{
 });
 function openModule(name,url){
   barTitle.textContent=name;
-  home.hidden=true;home.style.display='none';
+  home.hidden=true;home.style.display='none';vaultView.style.display='none';vaultButton.hidden=true;
   moduleView.style.display='block';moduleView.classList.add('loading');
   homeButton.hidden=false;
   frame.src=new URL(url,location.href).href;
   history.pushState({module:name},'', '#'+encodeURIComponent(name.toLowerCase().replaceAll(' ','-')));
 }
 function goHome(){
-  if(moduleView.style.display!=='block')return;
+  if(moduleView.style.display!=='block'&&vaultView.style.display!=='block')return;
   returningHome=true;
   frame.src='about:blank';
   moduleView.style.display='none';moduleView.classList.remove('loading');
-  home.hidden=false;home.style.display='block';
+  home.hidden=false;home.style.display='block';vaultView.style.display='none';vaultButton.hidden=false;
   homeButton.hidden=true;barTitle.textContent='Mes applications';
   if(location.hash)history.replaceState({},'',location.pathname+location.search);
 }
 document.querySelectorAll('.tile').forEach(button=>button.addEventListener('click',()=>openModule(button.dataset.name,button.dataset.url)));
 homeButton.addEventListener('click',goHome);
-window.addEventListener('popstate',()=>{if(moduleView.style.display==='block')goHome()});
+window.addEventListener('popstate',()=>{if(moduleView.style.display==='block'||vaultView.style.display==='block')goHome()});
+
+/* Coffre-fort des sauvegardes */
+const VAULT_URL='https://wimxwebgokzqmnsdukkm.supabase.co';
+const VAULT_KEY='sb_publishable__OBYbGkI-M5tjjjZ8zP6fA_IYORHKmV';
+const vaultClient=window.supabase?.createClient(VAULT_URL,VAULT_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const vaultModules=[
+ {key:'budget',name:'Mon Budget',table:'budget_backups'},
+ {key:'maison',name:'Ma Maison',table:'maison_backups'},
+ {key:'quotidien',name:'Mon Quotidien',table:'quotidien_backups'},
+ {key:'auto',name:'Mon Entretien Auto',table:'auto_backups'}
+];
+const vaultStatus=document.getElementById('vaultStatus');
+const vaultCards=document.getElementById('vaultCards');
+function vaultMessage(message){vaultStatus.textContent=message}
+function vaultDate(value){if(!value)return 'Date inconnue';const d=new Date(value);return Number.isNaN(d.getTime())?'Date inconnue':d.toLocaleString('fr-FR')}
+function vaultDownload(moduleName,backup,when){const blob=new Blob([JSON.stringify({application:moduleName,exportedAt:when,backup},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='sauvegarde-'+moduleName.toLowerCase().replaceAll(' ','-')+'-'+(when||new Date().toISOString()).slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function vaultRow(label,date,buttons){const row=document.createElement('div');row.className='vault-row';const info=document.createElement('div');const strong=document.createElement('strong');strong.textContent=label;const small=document.createElement('small');small.textContent=vaultDate(date);info.append(strong,small);row.append(info,...buttons);return row}
+function vaultButton(label,action,extra=''){const b=document.createElement('button');b.type='button';b.textContent=label;if(extra)b.className=extra;b.addEventListener('click',action);return b}
+async function loadVault(){
+ if(!vaultClient){vaultMessage('Impossible de charger le service de sauvegarde.');return}
+ vaultCards.replaceChildren();vaultMessage('Lecture des sauvegardes…');
+ const {data:sessionData,error:sessionError}=await vaultClient.auth.getSession();
+ if(sessionError||!sessionData?.session?.user){vaultMessage('Tu n’es pas connecté à Supabase dans cette session. Ouvre un module, connecte-toi à ton compte, puis reviens ici.');return}
+ const user=sessionData.session.user;
+ const [historyResult,...liveResults]=await Promise.all([
+  vaultClient.from('app_backup_history').select('id,module,backup_data,source_updated_at,archived_at').eq('user_id',user.id).order('archived_at',{ascending:false}).limit(100),
+  ...vaultModules.map(m=>vaultClient.from(m.table).select('backup_data,updated_at').eq('user_id',user.id).maybeSingle())
+ ]);
+ if(historyResult.error){vaultMessage('Lecture de l’historique impossible : '+historyResult.error.message);return}
+ const history=historyResult.data||[];
+ let ok=0;
+ for(let i=0;i<vaultModules.length;i++){
+  const m=vaultModules[i],live=liveResults[i],card=document.createElement('article');card.className='vault-card';
+  const title=document.createElement('h3');title.textContent=m.name;card.append(title);
+  if(live.error){const err=document.createElement('div');err.className='vault-empty';err.textContent='Sauvegarde actuelle inaccessible : '+live.error.message;card.append(err);vaultCards.append(card);continue}
+  const current=live.data;
+  const meta=document.createElement('div');meta.className='vault-meta';meta.textContent=current?.backup_data?'Sauvegarde actuelle · '+vaultDate(current.updated_at):'Aucune sauvegarde actuelle trouvée';card.append(meta);
+  if(current?.backup_data){
+   card.append(vaultRow('Version actuelle',current.updated_at,[
+    vaultButton('Télécharger',()=>vaultDownload(m.name,current.backup_data,current.updated_at))
+   ]));ok++;
+  }
+  const versions=history.filter(h=>h.module===m.key);
+  if(!versions.length){const empty=document.createElement('div');empty.className='vault-empty';empty.textContent='Aucune ancienne version pour le moment.';card.append(empty)}
+  versions.forEach(v=>{
+   card.append(vaultRow('Ancienne version',v.source_updated_at||v.archived_at,[
+    vaultButton('Télécharger',()=>vaultDownload(m.name,v.backup_data,v.source_updated_at||v.archived_at)),
+    vaultButton('Restaurer',async()=>{
+      const when=vaultDate(v.source_updated_at||v.archived_at);
+      if(!confirm('Restaurer '+m.name+' avec la sauvegarde du '+when+' ?\n\nLa sauvegarde actuelle sera d’abord conservée dans l’historique. Ferme le module correspondant sur tes autres appareils avant de continuer.'))return;
+      const {error}=await vaultClient.from(m.table).upsert({user_id:user.id,backup_data:v.backup_data,updated_at:new Date().toISOString()},{onConflict:'user_id'});
+      if(error){vaultMessage('Restauration impossible : '+error.message);return}
+      vaultMessage('Version restaurée pour '+m.name+'. La version remplacée a été conservée dans l’historique.');
+      await loadVault();
+    },'restore')
+   ]));
+  });
+  vaultCards.append(card);
+ }
+ vaultMessage(ok+' sauvegarde(s) actuelle(s) accessible(s). '+history.length+' ancienne(s) version(s) conservée(s). Compte : '+(user.email||'connecté')+'.');
+}
+function openVault(){
+ if(moduleView.style.display==='block'){frame.src='about:blank';moduleView.style.display='none';moduleView.classList.remove('loading')}
+ home.hidden=true;home.style.display='none';vaultView.style.display='block';vaultButton.hidden=true;homeButton.hidden=false;barTitle.textContent='Coffre-fort';
+ history.pushState({vault:true},'','#coffre-fort');loadVault();
+}
+vaultButton.addEventListener('click',openVault);
+document.getElementById('vaultRefresh').addEventListener('click',loadVault);
+
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
 </script>
 </body>
