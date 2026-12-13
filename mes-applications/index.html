@@ -97,7 +97,10 @@ function openModule(name,url){
   barTitle.textContent=name;
   moduleView.style.display='flex';moduleView.classList.add('loading');
   homeButton.hidden=false;
-  frame.src=new URL(url,location.href).href;
+  const targetUrl=new URL(url,location.href).href;
+  // Remplacer l’adresse de l’iframe évite d’empiler l’historique des modules :
+  // la flèche Retour revient ainsi au menu Mes applications.
+  try{frame.contentWindow.location.replace(targetUrl)}catch(e){frame.src=targetUrl}
   history.pushState({module:name},'', '#'+encodeURIComponent(name.toLowerCase().replaceAll(' ','-')));
 }
 function goHome(){
