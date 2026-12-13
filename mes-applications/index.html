@@ -90,16 +90,13 @@ const homeButton=document.getElementById('homeButton');
 const barTitle=document.getElementById('barTitle');
 let returningHome=false;
 frame.addEventListener('load',()=>{
-  if(returningHome){returningHome=false;return;}
-  if(moduleView.style.display==='block'){
-    try{if(frame.contentWindow.location.href==='about:blank')goHome();}catch(e){}
-  }
+  returningHome=false;
   moduleView.classList.remove('loading');
 });
 function openModule(name,url){
   barTitle.textContent=name;
   home.hidden=true;home.style.display='none';vaultView.style.display='none';vaultButton.hidden=true;vaultHomeButton.hidden=true;
-  moduleView.style.display='block';moduleView.classList.add('loading');
+  moduleView.style.display='flex';moduleView.classList.add('loading');
   homeButton.hidden=false;
   frame.src=new URL(url,location.href).href;
   history.pushState({module:name},'', '#'+encodeURIComponent(name.toLowerCase().replaceAll(' ','-')));
