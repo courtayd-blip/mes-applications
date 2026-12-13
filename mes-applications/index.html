@@ -34,6 +34,18 @@ h1{font-size:clamp(26px,6vw,34px);letter-spacing:-.7px;margin:0}
 #module.loading:after{content:"Ouverture du module…";position:absolute;inset:0;display:grid;place-items:center;background:var(--bg);color:var(--aqua);font-weight:650}
 
 #vault{display:none;flex:1;min-height:0;overflow:auto;padding:20px 16px 36px;width:min(760px,100%);margin:0 auto}
+.dashboard-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0 18px}
+.dashboard-tile{border:1px solid var(--line);border-radius:15px;padding:13px;background:linear-gradient(145deg,#153b4a,#0d2937);min-width:0}
+.dashboard-top{display:flex;align-items:center;justify-content:space-between;gap:7px}
+.dashboard-name{font-weight:750;font-size:14px}
+.dashboard-state{font-size:10px;font-weight:750;border-radius:20px;padding:4px 7px;background:#1a514d;color:var(--aqua2);white-space:nowrap}
+.dashboard-state.missing{background:#59451f;color:#ffe0a0}
+.dashboard-state.error{background:#5b2931;color:#ffc1c8}
+.dashboard-date{font-size:11px;color:var(--muted);margin-top:9px;line-height:1.45}
+.dashboard-total{border:1px solid var(--line);border-radius:14px;padding:13px 15px;background:#102f3c;margin:12px 0 8px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.dashboard-total strong{font-size:21px;color:var(--aqua2)}
+.dashboard-total span{font-size:12px;color:var(--muted);text-align:right}
+@media(max-width:360px){.dashboard-summary{gap:7px}.dashboard-tile{padding:10px}.dashboard-name{font-size:12px}}
 .vault-head{text-align:center;padding:8px 0 20px}.vault-head h2{margin:0;font-size:26px}.vault-head p{color:var(--muted);font-size:13px;line-height:1.5}
 .vault-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px 0}
 .vault-card{border:1px solid var(--line);border-radius:17px;padding:15px;margin:12px 0;background:linear-gradient(145deg,#123443,#0b2634)}
@@ -51,7 +63,7 @@ h1{font-size:clamp(26px,6vw,34px);letter-spacing:-.7px;margin:0}
 <div id="app">
 <header class="top">
   <div class="brand"><div class="logo">✦</div><strong id="barTitle">Mes applications</strong></div>
-  <button id="vaultButton" type="button">☁ Sauvegardes</button><button id="homeButton" type="button" hidden>⌂ Accueil</button>
+  <button id="vaultButton" type="button">☁ Tableau de bord</button><button id="homeButton" type="button" hidden>⌂ Accueil</button>
 </header>
 <main id="home">
   <section class="intro">
@@ -68,10 +80,11 @@ h1{font-size:clamp(26px,6vw,34px);letter-spacing:-.7px;margin:0}
   <p class="hint">Choisis un module pour l’ouvrir ici. Chaque module conserve son fonctionnement et son apparence propres.</p>
 </main>
 <section id="vault" aria-label="Coffre-fort de sauvegardes">
-  <div class="vault-head"><h2>☁ Coffre-fort</h2><p>Tes sauvegardes Supabase et leurs anciennes versions.<br>Tu peux télécharger une copie ou restaurer une version précédente.</p>
+  <div class="vault-head"><h2>☁ Tableau de bord</h2><p>L’état de tes quatre sauvegardes, en un seul coup d’œil.<br>Les anciennes versions restent disponibles plus bas.</p>
     <div class="vault-actions"><button id="vaultRefresh" type="button">↻ Actualiser</button></div>
   </div>
   <div id="vaultStatus" class="vault-status">Vérification de ta connexion…</div>
+  <div id="vaultOverview"></div>
   <div id="vaultCards"></div>
 </section>
 <section id="module" class="loading" aria-label="Module ouvert">
@@ -134,6 +147,7 @@ const vaultModules=[
 ];
 const vaultStatus=document.getElementById('vaultStatus');
 const vaultCards=document.getElementById('vaultCards');
+const vaultOverview=document.getElementById('vaultOverview');
 function vaultMessage(message){vaultStatus.textContent=message}
 function vaultDate(value){if(!value)return 'Date inconnue';const d=new Date(value);return Number.isNaN(d.getTime())?'Date inconnue':d.toLocaleString('fr-FR')}
 function vaultDownload(moduleName,backup,when){const blob=new Blob([JSON.stringify({application:moduleName,exportedAt:when,backup},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='sauvegarde-'+moduleName.toLowerCase().replaceAll(' ','-')+'-'+(when||new Date().toISOString()).slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
@@ -141,7 +155,7 @@ function vaultRow(label,date,buttons){const row=document.createElement('div');ro
 function makeVaultActionButton(label,action,extra=''){const b=document.createElement('button');b.type='button';b.textContent=label;if(extra)b.className=extra;b.addEventListener('click',action);return b}
 async function loadVault(){
  if(!vaultClient){vaultMessage('Impossible de charger le service de sauvegarde.');return}
- vaultCards.replaceChildren();vaultMessage('Lecture des sauvegardes…');
+ vaultCards.replaceChildren();vaultOverview.replaceChildren();vaultMessage('Lecture des sauvegardes…');
  const {data:sessionData,error:sessionError}=await vaultClient.auth.getSession();
  if(sessionError||!sessionData?.session?.user){vaultMessage('Tu n’es pas connecté à Supabase dans cette session. Ouvre un module, connecte-toi à ton compte, puis reviens ici.');return}
  const user=sessionData.session.user;
@@ -151,19 +165,28 @@ async function loadVault(){
  ]);
  if(historyResult.error){vaultMessage('Lecture de l’historique impossible : '+historyResult.error.message);return}
  const history=historyResult.data||[];
- let ok=0;
+ const overviewGrid=document.createElement('div');overviewGrid.className='dashboard-summary';
+ let ok=0,available=0;
  for(let i=0;i<vaultModules.length;i++){
   const m=vaultModules[i],live=liveResults[i],card=document.createElement('article');card.className='vault-card';
+  const versions=history.filter(h=>h.module===m.key);
+  const tile=document.createElement('div');tile.className='dashboard-tile';
+  const tileTop=document.createElement('div');tileTop.className='dashboard-top';
+  const tileName=document.createElement('div');tileName.className='dashboard-name';tileName.textContent=m.name;
+  const tileState=document.createElement('span');tileState.className='dashboard-state';
+  const tileDate=document.createElement('div');tileDate.className='dashboard-date';
+  tileTop.append(tileName,tileState);tile.append(tileTop,tileDate);
   const title=document.createElement('h3');title.textContent=m.name;card.append(title);
-  if(live.error){const err=document.createElement('div');err.className='vault-empty';err.textContent='Sauvegarde actuelle inaccessible : '+live.error.message;card.append(err);vaultCards.append(card);continue}
+  if(live.error){tileState.textContent='Erreur';tileState.classList.add('error');tileDate.textContent='Lecture impossible pour le moment.';overviewGrid.append(tile);const err=document.createElement('div');err.className='vault-empty';err.textContent='Sauvegarde actuelle inaccessible : '+live.error.message;card.append(err);vaultCards.append(card);continue}
   const current=live.data;
+  if(current?.backup_data){tileState.textContent='Protégée';tileDate.textContent='Dernière sauvegarde : '+vaultDate(current.updated_at)+' · '+versions.length+' ancienne(s) version(s)';available++}else{tileState.textContent='À vérifier';tileState.classList.add('missing');tileDate.textContent='Aucune sauvegarde actuelle trouvée · '+versions.length+' ancienne(s) version(s)'}
+  overviewGrid.append(tile);
   const meta=document.createElement('div');meta.className='vault-meta';meta.textContent=current?.backup_data?'Sauvegarde actuelle · '+vaultDate(current.updated_at):'Aucune sauvegarde actuelle trouvée';card.append(meta);
   if(current?.backup_data){
    card.append(vaultRow('Version actuelle',current.updated_at,[
     makeVaultActionButton('Télécharger',()=>vaultDownload(m.name,current.backup_data,current.updated_at))
    ]));ok++;
   }
-  const versions=history.filter(h=>h.module===m.key);
   if(!versions.length){const empty=document.createElement('div');empty.className='vault-empty';empty.textContent='Aucune ancienne version pour le moment.';card.append(empty)}
   versions.forEach(v=>{
    card.append(vaultRow('Ancienne version',v.source_updated_at||v.archived_at,[
@@ -180,7 +203,8 @@ async function loadVault(){
   });
   vaultCards.append(card);
  }
- vaultMessage(ok+' sauvegarde(s) actuelle(s) accessible(s). '+history.length+' ancienne(s) version(s) conservée(s). Compte : '+(user.email||'connecté')+'.');
+ const total=document.createElement('div');total.className='dashboard-total';const totalStrong=document.createElement('strong');totalStrong.textContent=available+' / 4';const totalText=document.createElement('span');totalText.textContent='applications avec une sauvegarde actuelle disponible';total.append(totalStrong,totalText);vaultOverview.append(total,overviewGrid);
+ vaultMessage(available+' sauvegarde(s) actuelle(s) disponible(s) sur 4. '+history.length+' ancienne(s) version(s) conservée(s). Compte : '+(user.email||'connecté')+'.');
 }
 function openVault(){
  if(moduleView.style.display==='flex'){moduleView.style.display='none';moduleView.classList.remove('loading')}
