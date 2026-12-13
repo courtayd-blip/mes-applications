@@ -742,11 +742,15 @@ if('serviceWorker' in navigator){
   let sup={state:'waiting',label:'Vérification…'};
   let nas={state:'waiting',label:'Vérification…'};
   try{
-   if(!window.supabase?.createClient)throw new Error('Service indisponible');
-   const client=window.supabase.createClient('https://wimxwebgokzqmnsdukkm.supabase.co','sb_publishable__OBYbGkI-M5tjjjZ8zP6fA_IYORHKmV',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-   const {data,error}=await client.auth.getSession();
-   if(error)throw error;
-   sup=data?.session?.user?{state:'good',label:'connecté'}:{state:'bad',label:'non connecté'};
+   if(!window.vaultClient)throw new Error('Service indisponible');
+   const {data:sessionData,error:sessionError}=await vaultClient.auth.getSession();
+   if(sessionError)throw sessionError;
+   if(!sessionData?.session?.user){sup={state:'bad',label:'non connecté'};}
+   else{
+    const {data:userData,error:userError}=await vaultClient.auth.getUser();
+    if(userError)throw userError;
+    sup=userData?.user?{state:'good',label:'connecté'}:{state:'bad',label:'non connecté'};
+   }
   }catch(e){sup={state:'bad',label:'indisponible'};}
   try{
    const response=await fetch(nasUrl,{cache:'no-store'});
