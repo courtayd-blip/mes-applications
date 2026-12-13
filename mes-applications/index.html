@@ -14,11 +14,11 @@
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font:15px system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 button{font:inherit}
 #app{height:100%;height:100dvh;display:flex;flex-direction:column;background:radial-gradient(ellipse at 50% -18%,#17606a 0,transparent 46%),var(--bg)}
-.top{height:62px;flex:none;display:flex;align-items:center;gap:12px;padding:0 16px;border-bottom:1px solid #285466;background:#081f2dcc;backdrop-filter:blur(16px);z-index:2}
+.top{position:relative;z-index:20;pointer-events:auto;height:62px;flex:none;display:flex;align-items:center;gap:12px;padding:0 16px;border-bottom:1px solid #285466;background:#081f2dcc;backdrop-filter:blur(16px);z-index:2}
 .brand{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
 .logo{width:36px;height:36px;border-radius:12px;background:linear-gradient(145deg,var(--aqua2),#169e9c);display:grid;place-items:center;color:#06252b;font-size:21px;font-weight:800}
 .brand strong{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.top button{border:1px solid var(--line);background:#123343;color:var(--text);border-radius:12px;padding:9px 12px;font-weight:650}
+.top button{position:relative;z-index:21;pointer-events:auto;touch-action:manipulation;border:1px solid var(--line);background:#123343;color:var(--text);border-radius:12px;padding:9px 12px;font-weight:650}
 .top button:active,.tile:active{transform:scale(.98)}
 #home{flex:1;overflow:auto;padding:26px 18px 34px;width:min(760px,100%);margin:0 auto}
 .intro{text-align:center;padding:18px 0 25px}
@@ -51,7 +51,7 @@ h1{font-size:clamp(26px,6vw,34px);letter-spacing:-.7px;margin:0}
 <div id="app">
 <header class="top">
   <div class="brand"><div class="logo">✦</div><strong id="barTitle">Mes applications</strong></div>
-  <button id="vaultButton" type="button">☁ Sauvegardes</button><button id="homeButton" type="button" hidden>⌂ Accueil</button>
+  <button id="vaultButton" type="button" onclick="openVault()">☁ Sauvegardes</button><button id="homeButton" type="button" hidden>⌂ Accueil</button>
 </header>
 <main id="home">
   <section class="intro">
@@ -181,7 +181,7 @@ function openVault(){
  home.hidden=true;home.style.display='none';vaultView.style.display='block';vaultButton.hidden=true;homeButton.hidden=false;barTitle.textContent='Coffre-fort';
  history.pushState({vault:true},'','#coffre-fort');loadVault();
 }
-vaultButton.addEventListener('click',openVault);
+
 document.getElementById('vaultRefresh').addEventListener('click',loadVault);
 
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
