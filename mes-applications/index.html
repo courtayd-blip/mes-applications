@@ -202,7 +202,7 @@ async function loadVault(){
   if(current?.backup_data){
    card.append(vaultRow('Version actuelle',current.updated_at,[
     makeVaultActionButton('Télécharger',()=>vaultDownload(m.name,current.backup_data,current.updated_at))
-   ]));ok++;
+   ]));
   }
   if(!versions.length){const empty=document.createElement('div');empty.className='vault-empty';empty.textContent='Aucune ancienne version pour le moment.';card.append(empty)}
   versions.forEach(v=>{
