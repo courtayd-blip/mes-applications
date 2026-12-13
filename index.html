@@ -63,9 +63,13 @@ footer{color:#8299b6}
 .item input[type=checkbox]{accent-color:#278cff}
 @media(prefers-reduced-motion:no-preference){button,.panel,.stat{transition:background .2s,border-color .2s,transform .2s}}
 .home-cloud-indicator{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;margin:0;padding:0;border:0;background:transparent;cursor:pointer;flex:0 0 30px}.home-cloud-indicator .cloud-dot{width:13px;height:13px;border-radius:50%;display:block}.home-cloud-indicator .cloud-dot.online{background:#22c55e;box-shadow:0 0 0 4px #22c55e25}.home-cloud-indicator .cloud-dot.offline{background:#ef4444;box-shadow:0 0 0 4px #ef444422}
+</style><style id="nas-status-style">
+.nas-status-indicator{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;flex:0 0 30px;margin:0 4px}
+.nas-status-dot{width:13px;height:13px;border-radius:50%;display:block;background:#ef4444;box-shadow:0 0 0 4px #ef444422}
+.nas-status-indicator.online .nas-status-dot{background:#22c55e;box-shadow:0 0 0 4px #22c55e25}
 </style></head>
 <body>
-<header><div class="topline"><div><h1>Mon Quotidien</h1><div class="sub">Ton espace personnel, simplement.</div></div><div class="date" id="today"></div></div><button type="button" id="home-cloud-indicator" class="home-cloud-indicator offline" onclick="showTab('settings')" aria-label="État de la connexion Supabase" title="Déconnecté"><span class="cloud-dot offline"></span></button></header>
+<header><div class="topline"><div><h1>Mon Quotidien</h1><div class="sub">Ton espace personnel, simplement.</div></div><div class="date" id="today"></div></div><button type="button" id="home-cloud-indicator" class="home-cloud-indicator offline" onclick="showTab('settings')" aria-label="État de la connexion Supabase" title="Déconnecté"><span class="cloud-dot offline"></span></button><span id="nas-status-indicator" class="nas-status-indicator offline" role="status" aria-label="NAS éteint" title="NAS éteint"><span class="nas-status-dot"></span></span></header>
 <main>
 <nav id="nav">
 <button class="active" data-tab="home">Accueil</button><button data-tab="tasks">Tâches</button><button data-tab="agenda">Agenda</button><button data-tab="reminders">Rappels</button><button data-tab="lists">Listes</button><button data-tab="leave">Mes congés</button><button data-tab="hours">Heures sup.</button><button data-tab="settings">Réglages</button>
@@ -296,4 +300,10 @@ function quotidienUrlBase64ToUint8Array(base64String){const padding='='.repeat((
 
 if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{});
 render();
+</script><script>
+(()=>{const el=document.getElementById('nas-status-indicator');if(!el)return;
+const url='https://wimxwebgokzqmnsdukkm.supabase.co/functions/v1/nas-status';
+async function refreshNasStatus(){try{const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw new Error('status');const s=await r.json();const online=s.online===true;el.classList.toggle('online',online);el.classList.toggle('offline',!online);const label=online?'NAS allumé':'NAS éteint';el.title=label;el.setAttribute('aria-label',label)}catch(e){el.classList.remove('online');el.classList.add('offline');el.title='État du NAS indisponible';el.setAttribute('aria-label','État du NAS indisponible')}}
+refreshNasStatus();setInterval(refreshNasStatus,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshNasStatus()});
+})();
 </script></body></html>
