@@ -114,6 +114,7 @@ input[type="date"],input[type="time"]{color-scheme:light!important;background:#0
 <div class="panel" style="margin-top:14px"><h3>📅 Synchronisation Google</h3>
 <p class="note">Récupère tes rendez-vous de Google Agenda et tes tâches Google Tasks dans Mon Quotidien. Les éléments créés ici sans lien Google seront également envoyés à Google. Les suppressions ne sont jamais répercutées automatiquement.</p>
 <button type="button" id="google-sync-all" onclick="requestGoogleFullSync()">Synchroniser avec Google</button>
+<button type="button" class="danger" style="margin-top:10px" onclick="resetAgendaAndTasks()">Remettre à zéro rendez-vous, tâches et rappels</button>
 <p id="google-sync-status" class="note google-sync-indicator" role="status" aria-live="polite">Vérification de la connexion Google…</p>
 </div>
 <div class="panel" style="margin-top:14px"><h3>🔔 Notifications même application fermée</h3>
@@ -322,6 +323,7 @@ function normalizeQuotidienData(value){const defaults=blank();return {...default
 let data;try{data=normalizeQuotidienData(JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){data=blank()}
 const $=id=>document.getElementById(id), today=()=>new Date().toISOString().slice(0,10);
 function save(){localStorage.setItem(KEY,JSON.stringify(data));render();scheduleQuotidienBackup()}
+function resetAgendaAndTasks(){if(!confirm('Remettre à zéro les rendez-vous, événements, tâches et rappels de Mon Quotidien ? Les autres données de l’application et les autres applications ne seront pas touchées. Les éléments présents dans Google Agenda ou Google Tasks ne seront pas supprimés.'))return;data.tasks=[];data.events=[];data.reminders=[];save();alert('C’est fait : rendez-vous, tâches et rappels de Mon Quotidien ont été remis à zéro.');}
 function changeNotificationPreference(kind,enabled){if(!data.settings)data.settings=blank().settings;if(!data.settings.notifications)data.settings.notifications={...blank().settings.notifications};data.settings.notifications[kind]=!!enabled;save()}
 function showTab(id){document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));window.scrollTo({top:0,behavior:'smooth'})}
 $('nav').addEventListener('click',e=>{let b=e.target.closest('button[data-tab]');if(b)showTab(b.dataset.tab)});
