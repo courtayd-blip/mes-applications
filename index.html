@@ -235,6 +235,21 @@ async function enableNotifications(){
   show('✅ Notifications activées sur cet appareil. Une notification test vient d’être envoyée.');
  }catch(e){console.error(e);show('Impossible d’activer les notifications : '+(e.message||'vérifie ta connexion et réessaie.'))}
 }
+async function restoreQuotidienPushSubscription(){
+ const status=$('push-status');
+ const show=s=>{if(status)status.textContent=s};
+ if(!monQuotidienUser||!('Notification'in window)||!('serviceWorker'in navigator)||!('PushManager'in window))return;
+ if(Notification.permission!=='granted')return;
+ try{
+  const registration=await navigator.serviceWorker.ready;
+  const subscription=await registration.pushManager.getSubscription();
+  if(!subscription){show('Autorisation accordée, mais abonnement Push absent. Appuie une fois sur « Activer les notifications Push ».');return}
+  const {data,error}=await monQuotidienSupabase.functions.invoke('mon-quotidien-notifications',{body:{action:'subscribe',subscription:subscription.toJSON()}});
+  if(error)throw error;
+  if(!data?.success)throw new Error(data?.error||'Abonnement non confirmé');
+  show('✅ Notifications Push actives sur cet appareil. Abonnement retrouvé automatiquement.');
+ }catch(e){console.error('Restauration Push Mon Quotidien:',e);show('Vérification automatique des notifications impossible. Réessaie avec le bouton si nécessaire.')}
+}
 function checkNotifications(){/* Les alertes sont désormais envoyées par Supabase Push, même application fermée. */}
 /* Les notifications sont traitées par le serveur Supabase. */
 function addReminder(){let t=$('remTitle').value.trim();if(!t||!$('remDate').value)return;data.reminders.push({id:crypto.randomUUID(),title:t,date:$('remDate').value,time:$('remTime').value,done:false});$('remTitle').value='';save()}
@@ -314,6 +329,7 @@ async function setQuotidienSession(session){
  updateHomeCloudIndicator(!!monQuotidienUser);
  if(!monQuotidienUser){quotidienCloudReady=false;quotidienCloudStatus('Non connecté. Connecte-toi pour activer la sauvegarde automatique.');return}
  await loadQuotidienCloud();
+ await restoreQuotidienPushSubscription();
 }
 function getQuotidienBackupSummary(payload){const d=payload?.data||payload||{};return [Array.isArray(d.tasks)?d.tasks.length+' tâche(s)':null,Array.isArray(d.events)?d.events.length+' rendez-vous':null,Array.isArray(d.reminders)?d.reminders.length+' rappel(s)':null,Array.isArray(d.lists)?d.lists.length+' élément(s) de liste':null].filter(Boolean).join(', ')||'données de l’application'}
 async function getQuotidienCloudBackup(){if(!monQuotidienUser)throw new Error('Connecte-toi à Supabase.');const {data,error}=await monQuotidienSupabase.from('quotidien_backups').select('backup_data,updated_at').eq('user_id',monQuotidienUser.id).maybeSingle();if(error)throw error;if(!data?.backup_data)throw new Error('Aucune sauvegarde en ligne trouvée.');return data}
