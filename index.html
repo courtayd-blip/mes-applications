@@ -182,7 +182,7 @@ async function syncAllGoogleData(){
   show('Lecture des listes de tâches Google…');
   const listsPage=await googleApi('https://tasks.googleapis.com/tasks/v1/users/@me/lists?maxResults=100');
   const taskLists=listsPage.items||[];
-  let importedTasks=0,updatedTasks=0;
+  let importedTasks=0,updatedTasks=0,allGoogleTasks=[];
   for(const list of taskLists){
    let tasks=[],taskPageToken='';
    do{
@@ -191,6 +191,7 @@ async function syncAllGoogleData(){
     const page=await googleApi('https://tasks.googleapis.com/tasks/v1/lists/'+encodeURIComponent(list.id)+'/tasks?'+q.toString());
     tasks.push(...(page.items||[]));taskPageToken=page.nextPageToken||'';
    }while(taskPageToken);
+   allGoogleTasks.push(...tasks.map(task=>({task,listId:list.id})));
    for(const item of tasks){
     if(item.deleted||!item.id||!item.title)continue;
     const date=item.due?item.due.slice(0,10):'';
@@ -208,13 +209,8 @@ async function syncAllGoogleData(){
    item.googleEventId=result.id;sentEvents++;
   }
   for(const item of data.tasks.filter(x=>!x.googleTaskId)){
-   let match=null;
-   for(const list of taskLists){
-    const page=await googleApi('https://tasks.googleapis.com/tasks/v1/lists/'+encodeURIComponent(list.id)+'/tasks?maxResults=100&showCompleted=true&showHidden=true');
-    match=(page.items||[]).find(remote=>!remote.deleted&&remote.title.trim().toLowerCase()===item.title.trim().toLowerCase()&&(remote.due?remote.due.slice(0,10):'')===(item.date||''));
-    if(match){item.googleTaskId=match.id;item.googleTaskListId=list.id;break}
-   }
-   if(match)continue;
+   const match=allGoogleTasks.find(entry=>!entry.task.deleted&&entry.task.title.trim().toLowerCase()===item.title.trim().toLowerCase()&&(entry.task.due?entry.task.due.slice(0,10):'')===(item.date||''));
+   if(match){item.googleTaskId=match.task.id;item.googleTaskListId=match.listId;continue}
    const result=await googleApi('https://tasks.googleapis.com/tasks/v1/lists/@default/tasks',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(googleTaskPayload(item))});
    item.googleTaskId=result.id;item.googleTaskListId='@default';sentTasks++;
   }
