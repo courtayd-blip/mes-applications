@@ -124,29 +124,47 @@ footer{color:#8299b6}
 <footer>Mon Quotidien</footer>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://accounts.google.com/gsi/client" async defer onload="initGoogleTasks()"></script>
 <script>
-const GOOGLE_OAUTH_CLIENT_ID='716912739682-86fpgrmjkm1c4tj36fs8bhk47khmefg7.apps.googleusercontent.com';
-let googleTasksTokenClient=null,googleTasksAccessToken=null,googleTasksPending=null,googleCalendarPending=null,googleCalendarAuthorized=false,googleFullSyncPending=false;
-function initGoogleTasks(){
- if(!window.google?.accounts?.oauth2)return;
- googleTasksTokenClient=google.accounts.oauth2.initTokenClient({
-  client_id:GOOGLE_OAUTH_CLIENT_ID,
-  scope:'https://www.googleapis.com/auth/tasks https://www.googleapis.com/auth/calendar.events',
-  callback:async response=>{
-   if(response.error){alert('Connexion Google impossible : '+response.error);return}
-   googleTasksAccessToken=response.access_token;
-   if(googleTasksPending){const pending=googleTasksPending;googleTasksPending=null;await runGoogleTaskAction(pending.action,pending.id)}
-   if(googleCalendarPending){const pending=googleCalendarPending;googleCalendarPending=null;googleCalendarAuthorized=true;if(pending.action==='sync')await syncEventToGoogle(pending.id);if(pending.action==='delete')await deleteGoogleCalendarEvent(pending.id)}
-   if(googleFullSyncPending){googleFullSyncPending=false;await syncAllGoogleData()}
-  }
- });
+let googleTasksAccessToken=null,googleTasksAccessTokenExpiresAt=0;
+const GOOGLE_OAUTH_FUNCTION='https://wimxwebgokzqmnsdukkm.supabase.co/functions/v1/google-oauth';
+async function googleOAuthCall(action){
+ const {data:{session}}=await monQuotidienSupabase.auth.getSession();
+ if(!session?.access_token)throw new Error('Connecte-toi d’abord à la sauvegarde en ligne de Mon Quotidien.');
+ const response=await fetch(GOOGLE_OAUTH_FUNCTION,{method:'POST',headers:{'Content-Type':'application/json','apikey':QUOTIDIEN_SUPABASE_KEY,'Authorization':'Bearer '+session.access_token},body:JSON.stringify({action})});
+ const result=await response.json().catch(()=>({}));
+ if(!response.ok)throw new Error(result.error||'Service de connexion Google indisponible.');
+ return result;
 }
-function requestGoogleFullSync(){
- if(!googleTasksTokenClient){const status=$('google-sync-status');if(status)status.textContent='Google est encore en cours de chargement. Attends quelques secondes puis réessaie.';return}
- const status=$('google-sync-status');if(status)status.textContent='Connexion à Google…';
- googleFullSyncPending=true;
- googleTasksTokenClient.requestAccessToken({prompt:''});
+async function beginGoogleOAuth(){
+ const result=await googleOAuthCall('start');
+ if(!result.authUrl)throw new Error('Google n’a pas fourni de lien de connexion.');
+ location.assign(result.authUrl);
+}
+async function ensureGoogleAccessToken(){
+ if(googleTasksAccessToken&&Date.now()<googleTasksAccessTokenExpiresAt-60000)return true;
+ const result=await googleOAuthCall('token');
+ if(!result.access_token){googleTasksAccessToken=null;googleTasksAccessTokenExpiresAt=0;return false}
+ googleTasksAccessToken=result.access_token;
+ googleTasksAccessTokenExpiresAt=Date.now()+Number(result.expires_in||3600)*1000;
+ return true;
+}
+function handleGoogleOAuthReturn(){
+ const params=new URLSearchParams(location.search);
+ const result=params.get('google_oauth');
+ if(!result)return;
+ const status=$('google-sync-status');
+ if(status)status.textContent=result==='success'?'Compte Google mémorisé. Tu peux maintenant lancer la synchronisation.':'La connexion Google n’a pas abouti. Vérifie les réglages Google et réessaie.';
+ params.delete('google_oauth');
+ const query=params.toString();
+ history.replaceState({},'',location.pathname+(query?'?'+query:'')+location.hash);
+}
+async function requestGoogleFullSync(){
+ const status=$('google-sync-status');
+ if(status)status.textContent='Vérification de la connexion Google…';
+ try{
+  if(!await ensureGoogleAccessToken()){if(status)status.textContent='Première connexion : ouverture de Google…';await beginGoogleOAuth();return}
+  await syncAllGoogleData();
+ }catch(e){if(status)status.textContent='Connexion impossible : '+e.message}
 }
 async function googleApi(url,options={}){
  const response=await fetch(url,{...options,headers:{Authorization:'Bearer '+googleTasksAccessToken,...(options.headers||{})}});
@@ -221,11 +239,9 @@ async function syncAllGoogleData(){
  finally{if(button)button.disabled=false}
 }
 function addToGoogleTasks(id){requestGoogleTaskAction('sync',id)}
-function requestGoogleTaskAction(action,id){
- if(!googleTasksTokenClient){alert('Google est encore en cours de chargement. Attends quelques secondes puis réessaie.');return}
- googleTasksPending={action,id};
- if(googleTasksAccessToken){const p=googleTasksPending;googleTasksPending=null;runGoogleTaskAction(p.action,p.id);return}
- googleTasksTokenClient.requestAccessToken({prompt:'consent'});
+async function requestGoogleTaskAction(action,id){
+ try{if(!await ensureGoogleAccessToken()){await beginGoogleOAuth();return}await runGoogleTaskAction(action,id)}
+ catch(e){alert('Connexion Google impossible : '+e.message)}
 }
 async function runGoogleTaskAction(action,id){
  if(action==='delete'){await deleteTaskFromGoogle(id);return}
@@ -289,7 +305,7 @@ function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;',
 function del(arr,id){if(arr==='tasks'){deleteTask(id);return}data[arr]=data[arr].filter(x=>x.id!==id);save()}
 function addTask(){let t=$('taskTitle').value.trim();if(!t)return;data.tasks.push({id:crypto.randomUUID(),title:t,date:$('taskDate').value,time:$('taskTime').value,priority:$('taskPriority').value,done:false,googleTaskId:null});$('taskTitle').value='';$('taskTime').value='';save()}
 function addEvent(){let t=$('eventTitle').value.trim();if(!t||!$('eventDate').value)return;data.events.push({id:crypto.randomUUID(),title:t,date:$('eventDate').value,time:$('eventTime').value,googleEventId:null});$('eventTitle').value='';save()}
-function requestGoogleCalendar(action,id){if(!googleTasksTokenClient){alert('Google est encore en cours de chargement. Attends quelques secondes puis réessaie.');return}googleCalendarPending={action,id};if(googleTasksAccessToken&&googleCalendarAuthorized){const p=googleCalendarPending;googleCalendarPending=null;if(action==='sync')syncEventToGoogle(id);else deleteGoogleCalendarEvent(id);return}googleTasksTokenClient.requestAccessToken(googleCalendarAuthorized?{}:{prompt:'consent'})}
+async function requestGoogleCalendar(action,id){try{if(!await ensureGoogleAccessToken()){await beginGoogleOAuth();return}if(action==='sync')await syncEventToGoogle(id);else await deleteGoogleCalendarEvent(id)}catch(e){alert('Connexion Google impossible : '+e.message)}}
 function calendarPayload(x){if(x.time){const start=new Date(x.date+'T'+x.time+':00');const end=new Date(start.getTime()+60*60*1000);return {summary:x.title,start:{dateTime:start.toISOString()},end:{dateTime:end.toISOString()}}}const d=new Date(x.date+'T12:00:00');d.setDate(d.getDate()+1);return {summary:x.title,start:{date:x.date},end:{date:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}}}
 async function syncEventToGoogle(id){const x=data.events.find(e=>e.id===id);if(!x)return;try{const existing=!!x.googleEventId;const url='https://www.googleapis.com/calendar/v3/calendars/primary/events'+(existing?'/'+encodeURIComponent(x.googleEventId):'');const response=await fetch(url,{method:existing?'PATCH':'POST',headers:{Authorization:'Bearer '+googleTasksAccessToken,'Content-Type':'application/json'},body:JSON.stringify(calendarPayload(x))});const result=await response.json().catch(()=>({}));if(!response.ok){if(response.status===401)googleTasksAccessToken=null;throw new Error(result.error?.message||'Google Agenda a refusé la synchronisation.')}if(!existing)x.googleEventId=result.id;save();alert(existing?'Rendez-vous mis à jour dans Google Agenda !':'Rendez-vous ajouté à Google Agenda !')}catch(e){alert('Synchronisation impossible : '+e.message)}}
 async function deleteGoogleCalendarEvent(id){const x=data.events.find(e=>e.id===id);if(!x?.googleEventId)return;try{const response=await fetch('https://www.googleapis.com/calendar/v3/calendars/primary/events/'+encodeURIComponent(x.googleEventId),{method:'DELETE',headers:{Authorization:'Bearer '+googleTasksAccessToken}});if(!response.ok&&response.status!==404){const result=await response.json().catch(()=>({}));if(response.status===401)googleTasksAccessToken=null;throw new Error(result.error?.message||'Google Agenda a refusé la suppression.')}x.googleEventId=null;del('events',id)}catch(e){alert('Suppression impossible dans Google Agenda : '+e.message)}}
@@ -370,6 +386,7 @@ $('hourList').innerHTML=data.hours.length?data.hours.slice().sort((a,b)=>b.date.
 function exportData(){let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='sauvegarde-mon-quotidien.json';a.click();URL.revokeObjectURL(a.href)}
 function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);data=normalizeQuotidienData(x);save();alert('Sauvegarde importée.')}catch(err){alert('Fichier de sauvegarde invalide.')}};r.readAsText(f)}
 
+/* Retour de l’autorisation Google après la redirection du navigateur. */
 /* Sauvegarde cloud Mon Quotidien et notifications Push */
 const QUOTIDIEN_SUPABASE_URL='https://wimxwebgokzqmnsdukkm.supabase.co';
 const QUOTIDIEN_SUPABASE_KEY='sb_publishable__OBYbGkI-M5tjjjZ8zP6fA_IYORHKmV';
