@@ -456,6 +456,7 @@ async function signupMonQuotidien(){
 }
 function quotidienUrlBase64ToUint8Array(base64String){const padding='='.repeat((4-base64String.length%4)%4);const raw=atob((base64String+padding).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from([...raw].map(c=>c.charCodeAt(0)))}
 (async()=>{
+ handleGoogleOAuthReturn();
  const {data:{session}}=await monQuotidienSupabase.auth.getSession();
  if(session)await setQuotidienSession(session);
  else quotidienCloudStatus('Non connecté. Si tu utilises déjà Ma Maison avec ce compte sur cet appareil, la connexion peut être partagée automatiquement.');
