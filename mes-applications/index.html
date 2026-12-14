@@ -86,6 +86,7 @@ h1{font-size:clamp(26px,6vw,34px);letter-spacing:-.7px;margin:0}
 .backup-symbol{width:43px;height:43px;flex:none;border-radius:14px;background:#05b9b755;color:#9efff2;display:grid;place-items:center;font-size:25px}.backup-copy{display:grid;gap:3px;flex:1}.backup-copy strong{font-size:15px}.backup-copy small{font-size:11px;color:#b9dfe2}.backup-arrow{font-size:27px;color:#8efff0}
 .home-modern .hint{font-size:11px;margin:14px 8px 0;color:#91b8c0}
 @media(max-width:390px){#home.home-modern{padding:18px 13px 30px}.home-modern .tile{min-height:143px;padding:12px}.tile-visual{height:57px;font-size:38px}.home-modern .name{font-size:15px}.welcome-line{padding:13px}.welcome-line strong{font-size:15px}}
+.home-push-status{display:flex;align-items:center;gap:11px;margin-top:12px;padding:12px 14px;border:1px solid #d5aa4a66;border-radius:15px;background:linear-gradient(110deg,#5b451f55,#102f48cc);color:#ffe3a3}.home-push-status>span:last-child{display:grid;gap:2px}.home-push-status strong{font-size:13px}.home-push-status small{font-size:11px;color:#d8c99f}.home-push-dot{width:11px;height:11px;flex:none;border-radius:50%;background:#e5b64d;box-shadow:0 0 0 4px #e5b64d22}.home-push-status.active{border-color:#45d49b88;background:linear-gradient(110deg,#145b4c77,#102f48cc);color:#aaffdf}.home-push-status.active small{color:#b8e9dc}.home-push-status.active .home-push-dot{background:#45d49b;box-shadow:0 0 0 4px #45d49b26}.home-push-status.inactive{border-color:#e06b7688;background:linear-gradient(110deg,#5b293155,#102f48cc);color:#ffc1c8}.home-push-status.inactive small{color:#e8b8bf}.home-push-status.inactive .home-push-dot{background:#e06b76;box-shadow:0 0 0 4px #e06b7626}
 @media(prefers-reduced-motion:no-preference){.home-modern .tile{animation:lagoonIn .45s both}.home-modern .tile:nth-child(2){animation-delay:.05s}.home-modern .tile:nth-child(3){animation-delay:.1s}.home-modern .tile:nth-child(4){animation-delay:.15s}@keyframes lagoonIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}}
 
 /* Icônes vectorielles élégantes pour les applications */
@@ -169,7 +170,7 @@ h1{font-size:clamp(26px,6vw,34px);letter-spacing:-.7px;margin:0}
   <button id="notifButton" type="button">🔔 Alertes <span id="notifCount" class="nav-alert-count" hidden>0</span></button><button id="vaultButton" type="button">☁ Tableau de bord</button><button id="homeButton" type="button" hidden>⌂ Accueil</button>
 </header>
 <main id="home" class="home-modern">
-<section class="intro"><div class="intro-top"><span class="intro-mark">✦</span><span class="intro-kicker">TON ESPACE PERSONNEL</span></div><h1>Bienvenue David</h1><p>Ravi de te retrouver dans ton espace personnel.</p><div class="welcome-line"><div><span class="welcome-small">Voici ton espace du jour</span><strong id="homeDate">Ton espace est prêt</strong></div><span class="welcome-orb">⌁</span></div></section>
+<section class="intro"><div class="intro-top"><span class="intro-mark">✦</span><span class="intro-kicker">TON ESPACE PERSONNEL</span></div><h1>Bienvenue David</h1><p>Ravi de te retrouver dans ton espace personnel.</p><div class="welcome-line"><div><span class="welcome-small">Voici ton espace du jour</span><strong id="homeDate">Ton espace est prêt</strong></div><span class="welcome-orb">⌁</span></div><div id="homePushStatus" class="home-push-status pending"><span class="home-push-dot"></span><span><strong>Notifications</strong><small>Vérification de leur état…</small></span></div></section>
 <button class="daily-home-card" type="button" onclick="openDailySummary()"><span class="daily-home-icon">☀</span><span class="daily-home-copy"><strong>Mon résumé du jour</strong><small id="dailyHomeText">Préparation de ta journée…</small></span><span class="daily-home-arrow">›</span></button>
 <div class="home-section-title"><span>✧</span><div><h2>Tes applications</h2><p>Choisis celle que tu veux ouvrir</p></div></div>
 <section class="grid" aria-label="Modules">
@@ -792,6 +793,22 @@ if('serviceWorker' in navigator){
  }
  const pushButton=document.getElementById('infraEnablePush');
  const pushStatus=document.getElementById('infraPushStatus');
+ const homePushStatus=document.getElementById('homePushStatus');
+ function syncHomePushStatus(){
+  if(!homePushStatus||!pushStatus)return;
+  const message=pushStatus.textContent||'';
+  const state=message.includes('retrouvées et abonnement vérifié')||message.includes('Alertes activées')
+   ?'active'
+   :message.includes('Vérification')||message.includes('Envoi d’une notification')
+    ?'pending':'inactive';
+  homePushStatus.className='home-push-status '+state;
+  const label=homePushStatus.querySelector('small');
+  if(label)label.textContent=state==='active'?'Activées sur ce téléphone':state==='pending'?'Vérification en cours…':'Désactivées ou à vérifier';
+ }
+ if(pushStatus&&homePushStatus){
+  new MutationObserver(syncHomePushStatus).observe(pushStatus,{childList:true,subtree:true,characterData:true});
+  syncHomePushStatus();
+ }
  const PUSH_PUBLIC_KEY='BFQkwiW3D_NC97nfWx8JQMQPtC3gyOik_zYg8WegU0cZTnzGbf3-mSMhTOlINEhrqVXNbJKSUjfyl0KnWXtACTM';
  function pushKeyBytes(value){
   const padding='='.repeat((4-value.length%4)%4);
