@@ -160,7 +160,7 @@ h1{font-size:clamp(26px,6vw,34px);letter-spacing:-.7px;margin:0}
 .infra-push{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 12px}
 .infra-push button{border:1px solid #318c80;background:linear-gradient(145deg,#17665f,#104653);color:#eafffb;border-radius:10px;padding:10px 12px;font-size:12px;font-weight:750}
 #infraPushStatus{font-size:11px;color:var(--muted);line-height:1.45}
-@media(max-width:390px){.infra-panel{padding:11px}.infra-app-row{gap:5px}.infra-app-name{font-size:11px}.infra-chip{font-size:9px;padding:5px 6px;gap:4px}}
+@media(max-width:390px){.infra-panel{padding:11px}}
 </style>
 </head>
 <body>
@@ -195,7 +195,6 @@ h1{font-size:clamp(26px,6vw,34px);letter-spacing:-.7px;margin:0}
     <div class="infra-heading"><div><h3>État des connexions</h3><p>Surveillance commune de tes quatre applications.</p></div><button id="infraRefresh" type="button">↻ Actualiser</button></div>
     <div id="infraStatus" class="infra-summary"><span class="infra-dot waiting"></span> Vérification des connexions…</div>
     <div class="infra-push"><button id="infraEnablePush" type="button">🔔 Activer les notifications</button><span id="infraPushStatus">Alertes NAS sur ce téléphone.</span></div>
-    <div id="infraApps" class="infra-apps"></div>
     <p id="infraCheckedAt" class="infra-updated">Actualisation automatique toutes les 10 secondes.</p>
     <p class="infra-note">Les quatre applications utilisent le même service Supabase et le même NAS : leur état de connexion est donc commun. La rubrique des sauvegardes ci-dessous vérifie séparément les données de chaque application.</p>
   </section>
@@ -746,24 +745,15 @@ if('serviceWorker' in navigator){
 </script>
 <script id="infrastructure-status-script">
 (()=>{
- const apps=['Mon Budget','Mon Quotidien','Ma Maison','Mon Entretien Auto'];
- const root=document.getElementById('infraApps'),summary=document.getElementById('infraStatus'),updated=document.getElementById('infraCheckedAt');
+ const summary=document.getElementById('infraStatus'),updated=document.getElementById('infraCheckedAt');
  const nasUrl='https://wimxwebgokzqmnsdukkm.supabase.co/functions/v1/nas-status';
- if(!root||!summary||!updated)return;
+ if(!summary||!updated)return;
  const dot=(state)=>'<i class="infra-dot '+state+'"></i>';
  const stateChip=(name,state,label)=>'<span class="infra-chip">'+dot(state)+name+' : '+label+'</span>';
  function render(supabase,nas){
   const homeSupabaseDot=document.getElementById("homeSupabaseDot"),homeNasDot=document.getElementById("homeNasDot");
   if(homeSupabaseDot)homeSupabaseDot.className="home-service-dot "+supabase.state;
   if(homeNasDot)homeNasDot.className="home-service-dot "+nas.state;
-  root.replaceChildren();
-  apps.forEach(name=>{
-   const row=document.createElement('div');row.className='infra-app-row';
-   const title=document.createElement('span');title.className='infra-app-name';title.textContent=name;
-   const sup=document.createElement('span');sup.className='infra-chip';sup.innerHTML=dot(supabase.state)+ 'Supabase : '+supabase.label;
-   const n=document.createElement('span');n.className='infra-chip';n.innerHTML=dot(nas.state)+ 'NAS : '+nas.label;
-   row.append(title,sup,n);root.append(row);
-  });
   const allGood=supabase.state==='good'&&nas.state==='good';
   const anyBad=supabase.state==='bad'||nas.state==='bad';
   const overall=allGood?'good':anyBad?'bad':'waiting';
