@@ -12,7 +12,7 @@
 :root{color-scheme:dark;--bg:#071d2b;--panel:#102d3b;--panel2:#15394a;--line:#285466;--text:#effcfb;--muted:#a9c7cd;--aqua:#63e2d2;--aqua2:#a0f4e7}
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font:15px system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-button{font:inherit}
+button{font:inherit}\n.nav-alert-count{display:inline-flex;align-items:center;justify-content:center;min-width:19px;height:19px;margin-left:4px;padding:0 5px;border-radius:20px;background:#e05262;color:#fff;font-size:11px;font-weight:850;line-height:1}
 #app{height:100%;height:100dvh;display:flex;flex-direction:column;background:radial-gradient(ellipse at 50% -18%,#17606a 0,transparent 46%),var(--bg)}
 .top{position:relative;z-index:100;pointer-events:auto;height:62px;flex:none;display:flex;align-items:center;gap:12px;padding:0 16px;border-bottom:1px solid #285466;background:#081f2dcc;backdrop-filter:blur(16px);z-index:2}
 .brand{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
@@ -164,7 +164,7 @@ h1{font-size:clamp(26px,6vw,34px);letter-spacing:-.7px;margin:0}
 <div id="app">
 <header class="top">
   <div class="brand"><div class="logo">✦</div><strong id="barTitle">Mes applications</strong></div>
-  <button id="notifButton" type="button">🔔 Alertes</button><button id="vaultButton" type="button">☁ Tableau de bord</button><button id="homeButton" type="button" hidden>⌂ Accueil</button>
+  <button id="notifButton" type="button">🔔 Alertes <span id="notifCount" class="nav-alert-count" hidden>0</span></button><button id="vaultButton" type="button">☁ Tableau de bord</button><button id="homeButton" type="button" hidden>⌂ Accueil</button>
 </header>
 <main id="home" class="home-modern">
 <section class="intro"><div class="intro-top"><span class="intro-mark">✦</span><span class="intro-kicker">TON ESPACE PERSONNEL</span></div><h1>Bienvenue David</h1><p>Ravi de te retrouver dans ton espace personnel.</p><div class="welcome-line"><div><span class="welcome-small">Voici ton espace du jour</span><strong id="homeDate">Ton espace est prêt</strong></div><span class="welcome-orb">⌁</span></div></section>
@@ -518,7 +518,7 @@ function renderNotifications(){
  const items=collectNotifications();
  const overdue=items.filter(x=>x.tag==='En retard');
  const upcoming=items.filter(x=>x.tag!=='En retard');
- const count=document.createElement('strong');count.textContent=String(upcoming.length);
+ const total=items.length;const navCount=document.getElementById('notifCount');if(navCount){navCount.textContent=total>99?'99+':String(total);navCount.hidden=total===0}\n const count=document.createElement('strong');count.textContent=String(upcoming.length);
  const label=document.createElement('span');
  label.textContent=overdue.length?overdue.length+' élément(s) en retard · '+upcoming.length+' élément(s) à venir ou à suivre':'Éléments à venir ou à suivre dans tes applications';
  summary.replaceChildren(count,label);
@@ -709,7 +709,7 @@ document.getElementById('calendarRefresh').addEventListener('click',()=>{renderC
 notifButton.addEventListener('click',openNotifications);
 document.getElementById('noticeRefresh').addEventListener('click',renderNotifications);
 document.getElementById('dailySummaryRefresh').addEventListener('click',()=>{renderDailySummary();renderDailyHomeTeaser()});
-renderDailySummary();renderDailyHomeTeaser();
+renderDailySummary();renderDailyHomeTeaser();renderNotifications();
 
 document.getElementById('vaultRefresh').addEventListener('click',loadVault);
 
