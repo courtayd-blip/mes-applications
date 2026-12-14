@@ -70,6 +70,9 @@ footer{color:#8299b6}
 .nas-status-dot{width:13px;height:13px;border-radius:50%;display:block;background:#ef4444;box-shadow:0 0 0 4px #ef444422}
 .nas-status-indicator.online .nas-status-dot{background:#22c55e;box-shadow:0 0 0 4px #22c55e25}
 .connection-caption{font-size:11px;font-weight:650;white-space:nowrap;opacity:.82;margin-right:8px}@media(max-width:430px){.connection-caption{font-size:10px;margin-right:3px}}
+
+/* Correctif Android : garder le champ sombre, mais afficher le sélecteur date/heure en clair pour rendre « Définir » lisible. */
+input[type="date"],input[type="time"]{color-scheme:light!important;background:#091a30!important;color:#f0f6ff!important}
 </style></head>
 <body>
 <header><div class="topline"><div><h1>Mon Quotidien</h1><div class="sub">Ton espace personnel, simplement.</div></div><div class="date" id="today"></div></div><button type="button" id="home-cloud-indicator" class="home-cloud-indicator offline" onclick="showTab('settings')" aria-label="État de la connexion Supabase" title="Déconnecté"><span class="cloud-dot offline"></span></button><span id="supabase-status-label" class="connection-caption">Supabase déconnecté</span><span id="nas-status-indicator" class="nas-status-indicator offline" role="status" aria-label="NAS éteint" title="NAS éteint"><span class="nas-status-dot"></span></span><span id="nas-status-label" class="connection-caption">NAS déconnecté</span></header>
