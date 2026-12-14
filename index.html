@@ -106,6 +106,11 @@ footer{color:#8299b6}
 </div>
 <p id="cloud-status" class="note" role="status" aria-live="polite">Connexion à la sauvegarde automatique…</p>
 </div>
+<div class="panel" style="margin-top:14px"><h3>📅 Synchronisation Google</h3>
+<p class="note">Récupère tes rendez-vous de Google Agenda et tes tâches Google Tasks dans Mon Quotidien. Les éléments créés ici sans lien Google seront également envoyés à Google. Les suppressions ne sont jamais répercutées automatiquement.</p>
+<button type="button" id="google-sync-all" onclick="requestGoogleFullSync()">Synchroniser avec Google</button>
+<p id="google-sync-status" class="note" role="status" aria-live="polite">Pas encore synchronisé depuis cette application.</p>
+</div>
 <div class="panel" style="margin-top:14px"><h3>🔔 Notifications même application fermée</h3>
 <p class="note">Choisis les notifications à conserver dans ta sauvegarde automatique. Ces réglages seront restaurés avec tes données.</p>
 <label class="checkline"><input id="notify-events" type="checkbox" checked onchange="changeNotificationPreference('events',this.checked)"> Notifications des rendez-vous (10 minutes avant)</label>
@@ -122,7 +127,7 @@ footer{color:#8299b6}
 <script src="https://accounts.google.com/gsi/client" async defer onload="initGoogleTasks()"></script>
 <script>
 const GOOGLE_OAUTH_CLIENT_ID='716912739682-86fpgrmjkm1c4tj36fs8bhk47khmefg7.apps.googleusercontent.com';
-let googleTasksTokenClient=null,googleTasksAccessToken=null,googleTasksPending=null,googleCalendarPending=null,googleCalendarAuthorized=false;
+let googleTasksTokenClient=null,googleTasksAccessToken=null,googleTasksPending=null,googleCalendarPending=null,googleCalendarAuthorized=false,googleFullSyncPending=false;
 function initGoogleTasks(){
  if(!window.google?.accounts?.oauth2)return;
  googleTasksTokenClient=google.accounts.oauth2.initTokenClient({
@@ -133,8 +138,81 @@ function initGoogleTasks(){
    googleTasksAccessToken=response.access_token;
    if(googleTasksPending){const pending=googleTasksPending;googleTasksPending=null;await runGoogleTaskAction(pending.action,pending.id)}
    if(googleCalendarPending){const pending=googleCalendarPending;googleCalendarPending=null;googleCalendarAuthorized=true;if(pending.action==='sync')await syncEventToGoogle(pending.id);if(pending.action==='delete')await deleteGoogleCalendarEvent(pending.id)}
+   if(googleFullSyncPending){googleFullSyncPending=false;await syncAllGoogleData()}
   }
  });
+}
+function requestGoogleFullSync(){
+ if(!googleTasksTokenClient){const status=$('google-sync-status');if(status)status.textContent='Google est encore en cours de chargement. Attends quelques secondes puis réessaie.';return}
+ const status=$('google-sync-status');if(status)status.textContent='Connexion à Google…';
+ googleFullSyncPending=true;
+ googleTasksTokenClient.requestAccessToken(googleTasksAccessToken?{prompt:''}:{prompt:'consent'});
+}
+async function googleApi(url,options={}){
+ const response=await fetch(url,{...options,headers:{Authorization:'Bearer '+googleTasksAccessToken,...(options.headers||{})}});
+ const result=await response.json().catch(()=>({}));
+ if(!response.ok){if(response.status===401)googleTasksAccessToken=null;throw new Error(result.error?.message||'Erreur lors de la communication avec Google.')}
+ return result;
+}
+function googleDateParts(item){
+ const start=item.start||{};
+ if(start.dateTime){const d=new Date(start.dateTime);return {date:[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-'),time:String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}}
+ return {date:start.date||'',time:''};
+}
+async function syncAllGoogleData(){
+ const status=$('google-sync-status');const show=m=>{if(status)status.textContent=m};
+ const button=$('google-sync-all');if(button)button.disabled=true;
+ try{
+  show('Lecture de Google Agenda…');
+  let events=[],pageToken='';
+  do{
+   const q=new URLSearchParams({maxResults:'2500',singleEvents:'true',orderBy:'startTime',showDeleted:'false',timeMin:new Date(Date.now()-30*86400000).toISOString()});
+   if(pageToken)q.set('pageToken',pageToken);
+   const page=await googleApi('https://www.googleapis.com/calendar/v3/calendars/primary/events?'+q.toString());
+   events.push(...(page.items||[]));pageToken=page.nextPageToken||'';
+  }while(pageToken);
+  let importedEvents=0,updatedEvents=0;
+  for(const item of events){
+   if(item.status==='cancelled'||!item.id||!item.summary)continue;
+   const parts=googleDateParts(item);if(!parts.date)continue;
+   let local=data.events.find(x=>x.googleEventId===item.id);
+   if(local){local.title=item.summary;local.date=parts.date;local.time=parts.time;updatedEvents++}
+   else{data.events.push({id:crypto.randomUUID(),title:item.summary,date:parts.date,time:parts.time,googleEventId:item.id});importedEvents++}
+  }
+  show('Lecture des listes de tâches Google…');
+  const listsPage=await googleApi('https://tasks.googleapis.com/tasks/v1/users/@me/lists?maxResults=100');
+  const taskLists=listsPage.items||[];
+  let importedTasks=0,updatedTasks=0;
+  for(const list of taskLists){
+   let tasks=[],taskPageToken='';
+   do{
+    const q=new URLSearchParams({maxResults:'100',showCompleted:'true',showHidden:'true'});
+    if(taskPageToken)q.set('pageToken',taskPageToken);
+    const page=await googleApi('https://tasks.googleapis.com/tasks/v1/lists/'+encodeURIComponent(list.id)+'/tasks?'+q.toString());
+    tasks.push(...(page.items||[]));taskPageToken=page.nextPageToken||'';
+   }while(taskPageToken);
+   for(const item of tasks){
+    if(item.deleted||!item.id||!item.title)continue;
+    const date=item.due?item.due.slice(0,10):'';
+    let local=data.tasks.find(x=>x.googleTaskId===item.id);
+    if(local){local.title=item.title;local.date=date;local.done=item.status==='completed';local.googleTaskListId=list.id;updatedTasks++}
+    else{data.tasks.push({id:crypto.randomUUID(),title:item.title,date,time:'',priority:'Normale',done:item.status==='completed',googleTaskId:item.id,googleTaskListId:list.id});importedTasks++}
+   }
+  }
+  show('Envoi des éléments créés dans Mon Quotidien vers Google…');
+  let sentEvents=0,sentTasks=0;
+  for(const item of data.events.filter(x=>!x.googleEventId)){
+   const result=await googleApi('https://www.googleapis.com/calendar/v3/calendars/primary/events',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(calendarPayload(item))});
+   item.googleEventId=result.id;sentEvents++;
+  }
+  for(const item of data.tasks.filter(x=>!x.googleTaskId)){
+   const result=await googleApi('https://tasks.googleapis.com/tasks/v1/lists/@default/tasks',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(googleTaskPayload(item))});
+   item.googleTaskId=result.id;item.googleTaskListId='@default';sentTasks++;
+  }
+  save();
+  show('Synchronisation terminée : '+importedEvents+' rendez-vous importé(s), '+importedTasks+' tâche(s) importée(s), '+sentEvents+' rendez-vous et '+sentTasks+' tâche(s) envoyés à Google. Les éléments déjà liés ont été actualisés.');
+ }catch(e){show('Synchronisation interrompue : '+e.message+' Tu peux réessayer.');}
+ finally{if(button)button.disabled=false}
 }
 function addToGoogleTasks(id){requestGoogleTaskAction('sync',id)}
 function requestGoogleTaskAction(action,id){
@@ -155,11 +233,11 @@ async function syncTaskToGoogle(id){
  const task=data.tasks.find(x=>x.id===id);if(!task)return;
  try{
   const existing=!!task.googleTaskId;
-  const url='https://tasks.googleapis.com/tasks/v1/lists/@default/tasks'+(existing?'/'+encodeURIComponent(task.googleTaskId):'');
+  const listId=task.googleTaskListId||'@default';const url='https://tasks.googleapis.com/tasks/v1/lists/'+encodeURIComponent(listId)+'/tasks'+(existing?'/'+encodeURIComponent(task.googleTaskId):'');
   const response=await fetch(url,{method:existing?'PATCH':'POST',headers:{Authorization:'Bearer '+googleTasksAccessToken,'Content-Type':'application/json'},body:JSON.stringify(googleTaskPayload(task))});
   const result=await response.json().catch(()=>({}));
   if(!response.ok){if(response.status===401)googleTasksAccessToken=null;throw new Error(result.error?.message||'Google Tasks a refusé la synchronisation.')}
-  if(!existing)task.googleTaskId=result.id;
+  if(!existing){task.googleTaskId=result.id;task.googleTaskListId=listId;}
   save();
   alert(existing?'Tâche mise à jour dans Google Tasks !':'Tâche ajoutée à Google Tasks !');
  }catch(e){alert('Synchronisation impossible : '+e.message)}
@@ -168,7 +246,7 @@ async function deleteTaskFromGoogle(id){
  const task=data.tasks.find(x=>x.id===id);if(!task)return;
  try{
   if(task.googleTaskId){
-   const response=await fetch('https://tasks.googleapis.com/tasks/v1/lists/@default/tasks/'+encodeURIComponent(task.googleTaskId),{method:'DELETE',headers:{Authorization:'Bearer '+googleTasksAccessToken}});
+   const response=await fetch('https://tasks.googleapis.com/tasks/v1/lists/'+encodeURIComponent(task.googleTaskListId||'@default')+'/tasks/'+encodeURIComponent(task.googleTaskId),{method:'DELETE',headers:{Authorization:'Bearer '+googleTasksAccessToken}});
    if(!response.ok&&response.status!==404){const result=await response.json().catch(()=>({}));if(response.status===401)googleTasksAccessToken=null;throw new Error(result.error?.message||'Google Tasks a refusé la suppression.')}
   }
   data.tasks=data.tasks.filter(x=>x.id!==id);save();
