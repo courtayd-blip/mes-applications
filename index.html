@@ -109,7 +109,7 @@ footer{color:#8299b6}
 <div class="panel" style="margin-top:14px"><h3>📅 Synchronisation Google</h3>
 <p class="note">Récupère tes rendez-vous de Google Agenda et tes tâches Google Tasks dans Mon Quotidien. Les éléments créés ici sans lien Google seront également envoyés à Google. Les suppressions ne sont jamais répercutées automatiquement.</p>
 <button type="button" id="google-sync-all" onclick="requestGoogleFullSync()">Synchroniser avec Google</button>
-<p id="google-sync-status" class="note" role="status" aria-live="polite">Pas encore synchronisé depuis cette application.</p>
+<p id="google-sync-status" class="note" role="status" aria-live="polite">Vérification de la connexion Google…</p>
 </div>
 <div class="panel" style="margin-top:14px"><h3>🔔 Notifications même application fermée</h3>
 <p class="note">Choisis les notifications à conserver dans ta sauvegarde automatique. Ces réglages seront restaurés avec tes données.</p>
@@ -147,6 +147,15 @@ async function ensureGoogleAccessToken(){
  googleTasksAccessToken=result.access_token;
  googleTasksAccessTokenExpiresAt=Date.now()+Number(result.expires_in||3600)*1000;
  return true;
+}
+async function refreshGoogleConnectionStatus(){
+ const status=$('google-sync-status');
+ try{
+  const result=await googleOAuthCall('status');
+  if(status)status.textContent=result.connected?'✅ Compte Google connecté. Prêt à synchroniser.':'Google non connecté. Appuie sur « Synchroniser avec Google » pour connecter ton compte.';
+ }catch(e){
+  if(status)status.textContent='État de la connexion Google indisponible. Tu peux réessayer avec le bouton de synchronisation.';
+ }
 }
 function handleGoogleOAuthReturn(){
  const params=new URLSearchParams(location.search);
@@ -428,9 +437,10 @@ async function setQuotidienSession(session){
  if(signed){signed.hidden=!monQuotidienUser;signed.textContent=monQuotidienUser?'Connecté avec '+(monQuotidienUser.email||'ton compte Supabase'):''}
  if(monQuotidienUser){if($('cloud-email'))$('cloud-email').value='';if($('cloud-password'))$('cloud-password').value=''}
  updateHomeCloudIndicator(!!monQuotidienUser);
- if(!monQuotidienUser){quotidienCloudReady=false;quotidienCloudStatus('Non connecté. Connecte-toi pour activer la sauvegarde automatique.');return}
+ if(!monQuotidienUser){quotidienCloudReady=false;quotidienCloudStatus('Non connecté. Connecte-toi pour activer la sauvegarde automatique.');const googleStatus=$('google-sync-status');if(googleStatus)googleStatus.textContent='Connecte-toi à la sauvegarde en ligne pour vérifier la connexion Google.';return}
  await loadQuotidienCloud();
  await restoreQuotidienPushSubscription();
+ await refreshGoogleConnectionStatus();
 }
 function getQuotidienBackupSummary(payload){const d=payload?.data||payload||{};return [Array.isArray(d.tasks)?d.tasks.length+' tâche(s)':null,Array.isArray(d.events)?d.events.length+' rendez-vous':null,Array.isArray(d.reminders)?d.reminders.length+' rappel(s)':null,Array.isArray(d.lists)?d.lists.length+' élément(s) de liste':null].filter(Boolean).join(', ')||'données de l’application'}
 async function getQuotidienCloudBackup(){if(!monQuotidienUser)throw new Error('Connecte-toi à Supabase.');const {data,error}=await monQuotidienSupabase.from('quotidien_backups').select('backup_data,updated_at').eq('user_id',monQuotidienUser.id).maybeSingle();if(error)throw error;if(!data?.backup_data)throw new Error('Aucune sauvegarde en ligne trouvée.');return data}
