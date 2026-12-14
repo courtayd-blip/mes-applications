@@ -73,6 +73,8 @@ footer{color:#8299b6}
 
 /* Correctif Android : garder le champ sombre, mais afficher le sélecteur date/heure en clair pour rendre « Définir » lisible. */
 input[type="date"],input[type="time"]{color-scheme:light!important;background:#091a30!important;color:#f0f6ff!important}
+
+.google-sync-indicator{display:flex;align-items:center;gap:9px}.google-sync-indicator:before{content:"";display:inline-block;flex:0 0 11px;width:11px;height:11px;border-radius:50%;background:#8793a3;box-shadow:0 0 0 3px #8793a322}.google-sync-indicator.connected:before{background:#22c55e;box-shadow:0 0 0 3px #22c55e30}
 </style></head>
 <body>
 <header><div class="topline"><div><h1>Mon Quotidien</h1><div class="sub">Ton espace personnel, simplement.</div></div><div class="date" id="today"></div></div><button type="button" id="home-cloud-indicator" class="home-cloud-indicator offline" onclick="showTab('settings')" aria-label="État de la connexion Supabase" title="Déconnecté"><span class="cloud-dot offline"></span></button><span id="supabase-status-label" class="connection-caption">Supabase déconnecté</span><span id="nas-status-indicator" class="nas-status-indicator offline" role="status" aria-label="NAS éteint" title="NAS éteint"><span class="nas-status-dot"></span></span><span id="nas-status-label" class="connection-caption">NAS déconnecté</span></header>
@@ -112,7 +114,7 @@ input[type="date"],input[type="time"]{color-scheme:light!important;background:#0
 <div class="panel" style="margin-top:14px"><h3>📅 Synchronisation Google</h3>
 <p class="note">Récupère tes rendez-vous de Google Agenda et tes tâches Google Tasks dans Mon Quotidien. Les éléments créés ici sans lien Google seront également envoyés à Google. Les suppressions ne sont jamais répercutées automatiquement.</p>
 <button type="button" id="google-sync-all" onclick="requestGoogleFullSync()">Synchroniser avec Google</button>
-<p id="google-sync-status" class="note" role="status" aria-live="polite">Vérification de la connexion Google…</p>
+<p id="google-sync-status" class="note google-sync-indicator" role="status" aria-live="polite">Vérification de la connexion Google…</p>
 </div>
 <div class="panel" style="margin-top:14px"><h3>🔔 Notifications même application fermée</h3>
 <p class="note">Choisis les notifications à conserver dans ta sauvegarde automatique. Ces réglages seront restaurés avec tes données.</p>
@@ -155,9 +157,9 @@ async function refreshGoogleConnectionStatus(){
  const status=$('google-sync-status');
  try{
   const result=await googleOAuthCall('status');
-  if(status)status.textContent=result.connected?'✅ Compte Google connecté. Prêt à synchroniser.':'Google non connecté. Appuie sur « Synchroniser avec Google » pour connecter ton compte.';
+  if(status){status.textContent=result.connected?'Compte Google connecté. Prêt à synchroniser.':'Google non connecté. Appuie sur « Synchroniser avec Google » pour connecter ton compte.';status.classList.toggle('connected',!!result.connected)}
  }catch(e){
-  if(status)status.textContent='État de la connexion Google indisponible. Tu peux réessayer avec le bouton de synchronisation.';
+  if(status){status.textContent='État de la connexion Google indisponible. Tu peux réessayer avec le bouton de synchronisation.';status.classList.remove('connected')}
  }
 }
 function handleGoogleOAuthReturn(){
@@ -203,7 +205,7 @@ function googleDateParts(item){
  return {date:start.date||'',time:''};
 }
 async function syncAllGoogleData(){
- const status=$('google-sync-status');const show=m=>{if(status)status.textContent=m};
+ const status=$('google-sync-status');const show=m=>{if(status){status.textContent=m;status.classList.toggle('connected',m.startsWith('Synchronisation terminée'))}};
  const button=$('google-sync-all');if(button)button.disabled=true;
  try{
   show('Lecture de Google Agenda…');
