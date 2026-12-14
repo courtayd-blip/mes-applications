@@ -515,22 +515,31 @@ function openNotifications(){
 }
 function renderNotifications(){
  const list=document.getElementById('noticeList'),summary=document.getElementById('noticeSummary');list.replaceChildren();
- const items=collectNotifications(),urgent=items.filter(x=>x.tag==='En retard'||x.tag==='Kilométrage atteint').length;
- const count=document.createElement('strong');count.textContent=String(items.length);
- const label=document.createElement('span');label.textContent=urgent?urgent+' alerte(s) à traiter · '+items.length+' élément(s) au total':'Éléments à suivre dans tes applications';
+ const items=collectNotifications();
+ const overdue=items.filter(x=>x.tag==='En retard');
+ const upcoming=items.filter(x=>x.tag!=='En retard');
+ const count=document.createElement('strong');count.textContent=String(upcoming.length);
+ const label=document.createElement('span');
+ label.textContent=overdue.length?overdue.length+' élément(s) en retard · '+upcoming.length+' élément(s) à venir ou à suivre':'Éléments à venir ou à suivre dans tes applications';
  summary.replaceChildren(count,label);
  if(!items.length){const empty=document.createElement('div');empty.className='notice-empty';empty.textContent='Tout est à jour ! Aucun rappel à afficher pour le moment.';list.append(empty);return}
- items.forEach(item=>{
-  const card=document.createElement('article');card.className='notice-item';
-  const top=document.createElement('div');top.className='notice-item-top';
-  const source=document.createElement('span');source.className='notice-source';source.textContent=item.source;
-  const tag=document.createElement('span');tag.className='notice-tag '+(item.tag==='En retard'||item.tag==='Kilométrage atteint'?'urgent':['À venir','Rappel','Agenda','Récurrent','À surveiller'].includes(item.tag)?'upcoming':'pending');tag.textContent=item.tag;
-  top.append(source,tag);
-  const title=document.createElement('h3');title.textContent=item.title;
-  const detail=document.createElement('p');detail.textContent=(item.date?shortDate(item.date)+' · ':'')+item.detail;
-  const button=document.createElement('button');button.type='button';button.textContent='Ouvrir le module';button.addEventListener('click',()=>{const routes={budget:'/Mon-budget/',maison:'/Ma-maison/',daily:'../',auto:'/Mon-entretien-auto/'};const names={budget:'Mon Budget',maison:'Ma Maison',daily:'Mon Quotidien',auto:'Mon Entretien Auto'};openModule(names[item.route],routes[item.route])});
-  card.append(top,title,detail,button);list.append(card);
- });
+ const renderGroup=(title,group)=>{
+  if(!group.length)return;
+  const heading=document.createElement('h3');heading.className='notice-group-title';heading.textContent=title;list.append(heading);
+  group.forEach(item=>{
+   const card=document.createElement('article');card.className='notice-item';
+   const top=document.createElement('div');top.className='notice-item-top';
+   const source=document.createElement('span');source.className='notice-source';source.textContent=item.source;
+   const tag=document.createElement('span');tag.className='notice-tag '+(item.tag==='En retard'||item.tag==='Kilométrage atteint'?'urgent':['À venir','Rappel','Agenda','Récurrent','À surveiller'].includes(item.tag)?'upcoming':'pending');tag.textContent=item.tag;
+   top.append(source,tag);
+   const title=document.createElement('h3');title.textContent=item.title;
+   const detail=document.createElement('p');detail.textContent=(item.date?shortDate(item.date)+' · ':'')+item.detail;
+   const button=document.createElement('button');button.type='button';button.textContent='Ouvrir le module';button.addEventListener('click',()=>{const routes={budget:'/Mon-budget/',maison:'/Ma-maison/',daily:'../',auto:'/Mon-entretien-auto/'};const names={budget:'Mon Budget',maison:'Ma Maison',daily:'Mon Quotidien',auto:'Mon Entretien Auto'};openModule(names[item.route],routes[item.route])});
+   card.append(top,title,detail,button);list.append(card);
+  });
+ };
+ renderGroup('À venir et à suivre',upcoming);
+ renderGroup('En retard',overdue);
 }
 
 /* Connexion Google Agenda */
