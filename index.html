@@ -28,7 +28,9 @@ button:active,.btn:active{transform:translateY(1px)}
 input,textarea,select{width:100%;background:#fff;color:var(--txt);border:1px solid #dce4ef;border-radius:12px;padding:11px;font:inherit;min-width:0}
 input:focus,textarea:focus,select:focus{outline:2px solid #3997ff;border-color:transparent}
 label{display:block;color:#34435a;font-size:12px;margin:10px 0 5px}
-.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.formgrid .full{grid-column:1/-1}
+.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+/* Masquer réellement les formulaires de connexion quand l’attribut hidden est actif. */
+#cloud-login-fields[hidden],#cloud-actions[hidden],#cloud-signed-in[hidden]{display:none!important}.formgrid .full{grid-column:1/-1}
 .item{display:flex;gap:10px;align-items:flex-start;padding:12px 0;border-bottom:1px solid #e4eaf3}.item:last-child{border:0}.item input[type=checkbox]{width:19px;height:19px;margin-top:2px;accent-color:#17477f}
 .itemtext{flex:1;min-width:0}.itemtext strong{display:block;overflow-wrap:anywhere}.itemtext small{color:var(--muted)}.done strong{text-decoration:line-through;color:#758195}
 .pill{font-size:11px;padding:4px 8px;border-radius:99px;background:#edf3fb;border:1px solid #d5e4fa;color:#31577f}
