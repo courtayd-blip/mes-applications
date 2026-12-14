@@ -202,10 +202,19 @@ async function syncAllGoogleData(){
   show('Envoi des éléments créés dans Mon Quotidien vers Google…');
   let sentEvents=0,sentTasks=0;
   for(const item of data.events.filter(x=>!x.googleEventId)){
+   const match=events.find(remote=>remote.status!=='cancelled'&&remote.summary&&remote.summary.trim().toLowerCase()===item.title.trim().toLowerCase()&&googleDateParts(remote).date===item.date&&googleDateParts(remote).time===(item.time||''));
+   if(match){item.googleEventId=match.id;continue}
    const result=await googleApi('https://www.googleapis.com/calendar/v3/calendars/primary/events',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(calendarPayload(item))});
    item.googleEventId=result.id;sentEvents++;
   }
   for(const item of data.tasks.filter(x=>!x.googleTaskId)){
+   let match=null;
+   for(const list of taskLists){
+    const page=await googleApi('https://tasks.googleapis.com/tasks/v1/lists/'+encodeURIComponent(list.id)+'/tasks?maxResults=100&showCompleted=true&showHidden=true');
+    match=(page.items||[]).find(remote=>!remote.deleted&&remote.title.trim().toLowerCase()===item.title.trim().toLowerCase()&&(remote.due?remote.due.slice(0,10):'')===(item.date||''));
+    if(match){item.googleTaskId=match.id;item.googleTaskListId=list.id;break}
+   }
+   if(match)continue;
    const result=await googleApi('https://tasks.googleapis.com/tasks/v1/lists/@default/tasks',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(googleTaskPayload(item))});
    item.googleTaskId=result.id;item.googleTaskListId='@default';sentTasks++;
   }
