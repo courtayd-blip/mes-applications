@@ -146,7 +146,7 @@ function requestGoogleFullSync(){
  if(!googleTasksTokenClient){const status=$('google-sync-status');if(status)status.textContent='Google est encore en cours de chargement. Attends quelques secondes puis réessaie.';return}
  const status=$('google-sync-status');if(status)status.textContent='Connexion à Google…';
  googleFullSyncPending=true;
- googleTasksTokenClient.requestAccessToken(googleTasksAccessToken?{prompt:''}:{prompt:'consent'});
+ googleTasksTokenClient.requestAccessToken({prompt:''});
 }
 async function googleApi(url,options={}){
  const response=await fetch(url,{...options,headers:{Authorization:'Bearer '+googleTasksAccessToken,...(options.headers||{})}});
