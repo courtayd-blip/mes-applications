@@ -780,40 +780,50 @@ if('serviceWorker' in navigator){
   const raw=atob((value+padding).replace(/-/g,'+').replace(/_/g,'/'));
   return Uint8Array.from([...raw].map(c=>c.charCodeAt(0)));
  }
- async function enableInfrastructurePush(){
+ async function enableInfrastructurePush(silent=false){
   if(!('Notification'in window)||!('serviceWorker'in navigator)||!('PushManager'in window)){
-   pushStatus.textContent='Les notifications Push ne sont pas prises en charge par ce navigateur.';return;
+   if(pushStatus)pushStatus.textContent='Les notifications Push ne sont pas prises en charge par ce navigateur.';return;
   }
-  if(!vaultClient){pushStatus.textContent='Service Supabase indisponible.';return;}
+  if(!vaultClient){if(pushStatus)pushStatus.textContent='Service Supabase indisponible.';return;}
   try{
-   pushButton.disabled=true;pushStatus.textContent='Vérification de ton compte…';
+   if(pushButton)pushButton.disabled=true;
+   if(pushStatus)pushStatus.textContent=silent?'Vérification automatique des notifications…':'Vérification de ton compte…';
    const {data:sessionData,error:sessionError}=await vaultClient.auth.getSession();
    if(sessionError)throw sessionError;
-   if(!sessionData?.session?.user){pushStatus.textContent='Connecte-toi d’abord dans le Tableau de bord, puis réessaie ici.';return;}
+   if(!sessionData?.session?.user){if(pushStatus&&!silent)pushStatus.textContent='Connecte-toi d’abord dans le Tableau de bord, puis réessaie ici.';return;}
    let permission=Notification.permission;
-   if(permission!=='granted')permission=await Notification.requestPermission();
-   if(permission!=='granted'){pushStatus.textContent='Autorise les notifications dans la fenêtre Android pour continuer.';return;}
+   if(permission!=='granted'){
+    if(silent)return;
+    permission=await Notification.requestPermission();
+   }
+   if(permission!=='granted'){if(pushStatus)pushStatus.textContent='Autorise les notifications dans les paramètres Android.';return;}
    const registration=await navigator.serviceWorker.ready;
    let subscription=await registration.pushManager.getSubscription();
-   if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pushKeyBytes(PUSH_PUBLIC_KEY)});
+   if(!subscription){
+    if(silent){if(pushStatus)pushStatus.textContent='Aucun abonnement Push enregistré sur cet appareil.';return;}
+    subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pushKeyBytes(PUSH_PUBLIC_KEY)});
+   }
    const {data,error}=await vaultClient.functions.invoke('infrastructure-alerts',{body:{action:'subscribe',subscription:subscription.toJSON()}});
    if(error)throw error;
    if(!data?.success)throw new Error(data?.error||'Abonnement non confirmé');
-   pushStatus.textContent='Envoi d’une notification de test…';
+   if(silent){
+    if(pushStatus)pushStatus.textContent='✅ Notifications retrouvées et abonnement vérifié automatiquement.';
+    return;
+   }
+   if(pushStatus)pushStatus.textContent='Envoi d’une notification de test…';
    const test=await vaultClient.functions.invoke('infrastructure-alerts',{body:{action:'test'}});
    if(test.error)throw test.error;
    if(!test.data?.success)throw new Error(test.data?.message||'Notification de test non reçue');
-   pushStatus.textContent='✅ Alertes activées sur ce téléphone. Tu recevras les alertes NAS et le message de reprise de Supabase.';
+   if(pushStatus)pushStatus.textContent='✅ Alertes activées sur ce téléphone. Tu recevras les alertes NAS et le message de reprise de Supabase.';
   }catch(error){
    console.error('Activation des alertes infrastructure:',error);
-   pushStatus.textContent='Activation impossible : '+(error.message||'réessaie plus tard.');
-  }finally{pushButton.disabled=false}
+   if(pushStatus)pushStatus.textContent='Vérification des notifications impossible : '+(error.message||'réessaie plus tard.');
+  }finally{if(pushButton)pushButton.disabled=false}
  }
- pushButton?.addEventListener('click',enableInfrastructurePush);
+ pushButton?.addEventListener('click',()=>enableInfrastructurePush(false));
+ // À chaque ouverture, réenregistrer silencieusement l'abonnement Push déjà autorisé.
  if('Notification'in window&&Notification.permission==='granted'&&'serviceWorker'in navigator){
-  navigator.serviceWorker.ready.then(reg=>reg.pushManager.getSubscription()).then(sub=>{
-   if(sub&&pushStatus)pushStatus.textContent='Notifications autorisées. Appuie sur le bouton pour enregistrer ou vérifier les alertes.';
-  }).catch(()=>{});
+  navigator.serviceWorker.ready.then(()=>enableInfrastructurePush(true)).catch(error=>console.warn('Restauration automatique des notifications impossible',error));
  }
  document.getElementById('infraRefresh')?.addEventListener('click',check);
  check();setInterval(check,10000);
