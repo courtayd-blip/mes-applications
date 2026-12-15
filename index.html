@@ -475,6 +475,28 @@ async function disableDailySummaryPush(){
  }catch(e){dailySummaryStatus(e.message||'Désactivation impossible.')}
  finally{b.disabled=false}
 }
+async function restoreDailySummaryPushSubscription(){
+ if(!monQuotidienUser||!('Notification'in window)||!('serviceWorker'in navigator)||!('PushManager'in window))return;
+ if(Notification.permission!=='granted')return;
+ try{
+  let registration=await navigator.serviceWorker.getRegistration('./');
+  if(!registration)registration=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});
+  await navigator.serviceWorker.ready;
+  const subscription=await registration.pushManager.getSubscription();
+  if(!subscription){
+   dailySummaryStatus('Autorisation accordée, mais abonnement du résumé de 6 h absent. Appuie une fois sur « Activer la notification quotidienne ».');
+   return;
+  }
+  await dailySummaryPushRequest('subscribe',{subscription:subscription.toJSON()});
+  $('daily-push-enable').textContent='✅ Résumé quotidien activé';
+  $('daily-push-test').classList.remove('hidden');
+  $('daily-push-disable').classList.remove('hidden');
+  dailySummaryStatus('✅ Résumé quotidien actif. Abonnement retrouvé automatiquement sur cet appareil.');
+ }catch(e){
+  console.error('Restauration du résumé quotidien:',e);
+  dailySummaryStatus('Vérification du résumé quotidien impossible : '+(e.message||'réessaie plus tard.'));
+ }
+}
 async function restoreQuotidienPushSubscription(){
  const status=$('push-status');
  const show=s=>{if(status)status.textContent=s};
@@ -620,6 +642,7 @@ async function setQuotidienSession(session){
  if(!monQuotidienUser){quotidienCloudReady=false;quotidienCloudStatus('Non connecté. Connecte-toi pour activer la sauvegarde automatique.');const googleStatus=$('google-sync-status');if(googleStatus)googleStatus.textContent='Connecte-toi à la sauvegarde en ligne pour vérifier la connexion Google.';return}
  await loadQuotidienCloud();
  await restoreQuotidienPushSubscription();
+ await restoreDailySummaryPushSubscription();
  await refreshGoogleConnectionStatus();
  if((await googleOAuthCall('status').catch(()=>({connected:false}))).connected)autoSyncGoogleAfterChange();
 }
