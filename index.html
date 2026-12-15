@@ -210,6 +210,23 @@ function handleGoogleOAuthReturn(){
  const query=params.toString();
  history.replaceState({},'',location.pathname+(query?'?'+query:'')+location.hash);
 }
+let googleAutoSyncBusy=false,googleAutoSyncTimer=null;
+function autoSyncGoogleAfterChange(){
+ clearTimeout(googleAutoSyncTimer);
+ googleAutoSyncTimer=setTimeout(async()=>{
+  if(googleAutoSyncBusy)return;
+  googleAutoSyncBusy=true;
+  const status=$('google-sync-status');
+  try{
+   const connection=await googleOAuthCall('status');
+   if(!connection.connected){if(status)status.textContent='Modification enregistrée. Connecte Google Agenda dans Réglages pour activer la synchronisation automatique.';return}
+   if(!await ensureGoogleAccessToken()){if(status)status.textContent='Reconnecte Google dans Réglages pour synchroniser automatiquement.';return}
+   if(status)status.textContent='Synchronisation automatique avec Google en cours…';
+   await syncAllGoogleData();
+  }catch(e){if(status)status.textContent='Modification enregistrée, mais synchronisation automatique impossible : '+e.message}
+  finally{googleAutoSyncBusy=false}
+ },500);
+}
 async function requestGoogleFullSync(){
  const status=$('google-sync-status');
  if(status)status.textContent='Vérification de la connexion Google…';
@@ -334,7 +351,7 @@ function editTask(id){
  const priority=prompt('Priorité (Normale, Importante ou Urgente) :',task.priority||'Normale');if(priority===null)return;
  if((date&&!/^\\d{4}-\\d{2}-\\d{2}$/.test(date))||(time&&!/^([01]\\d|2[0-3]):[0-5]\\d$/.test(time))){alert('Date ou heure invalide.');return}
  task.title=title.trim()||task.title;task.date=date;task.time=time;task.priority=['Normale','Importante','Urgente'].includes(priority)?priority:task.priority;
- save();if(task.googleTaskId)requestGoogleTaskAction('sync',id);
+ save();autoSyncGoogleAfterChange();
 }
 function deleteTask(id){
  const task=data.tasks.find(x=>x.id===id);if(!task)return;
@@ -360,8 +377,8 @@ $('today').textContent=new Intl.DateTimeFormat('fr-FR',{weekday:'long',day:'nume
 $('greeting').textContent=(new Date().getHours()<12?'Bonjour':new Date().getHours()<18?'Bon après-midi':'Bonsoir')+' !';
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function del(arr,id){if(arr==='tasks'){deleteTask(id);return}data[arr]=data[arr].filter(x=>x.id!==id);save()}
-function addTask(){if(!validTimeFields('taskTime'))return;let t=$('taskTitle').value.trim();if(!t)return;data.tasks.push({id:crypto.randomUUID(),title:t,date:$('taskDate').value,time:$('taskTime').value,priority:$('taskPriority').value,done:false,googleTaskId:null});$('taskTitle').value='';$('taskTime').value='';save()}
-function addEvent(){if(!validTimeFields('eventTime'))return;let t=$('eventTitle').value.trim();if(!t||!$('eventDate').value)return;data.events.push({id:crypto.randomUUID(),title:t,date:$('eventDate').value,time:$('eventTime').value,googleEventId:null});$('eventTitle').value='';save()}
+function addTask(){if(!validTimeFields('taskTime'))return;let t=$('taskTitle').value.trim();if(!t)return;data.tasks.push({id:crypto.randomUUID(),title:t,date:$('taskDate').value,time:$('taskTime').value,priority:$('taskPriority').value,done:false,googleTaskId:null});$('taskTitle').value='';$('taskTime').value='';save();autoSyncGoogleAfterChange()}
+function addEvent(){if(!validTimeFields('eventTime'))return;let t=$('eventTitle').value.trim();if(!t||!$('eventDate').value)return;data.events.push({id:crypto.randomUUID(),title:t,date:$('eventDate').value,time:$('eventTime').value,googleEventId:null});$('eventTitle').value='';save();autoSyncGoogleAfterChange()}
 async function requestGoogleCalendar(action,id){try{if(!await ensureGoogleAccessToken()){await beginGoogleOAuth();return}if(action==='sync')await syncEventToGoogle(id);else await deleteGoogleCalendarEvent(id)}catch(e){alert('Connexion Google impossible : '+e.message)}}
 function calendarPayload(x){if(x.time){const start=new Date(x.date+'T'+x.time+':00');const end=new Date(start.getTime()+60*60*1000);return {summary:x.title,start:{dateTime:start.toISOString()},end:{dateTime:end.toISOString()}}}const d=new Date(x.date+'T12:00:00');d.setDate(d.getDate()+1);return {summary:x.title,start:{date:x.date},end:{date:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}}}
 async function syncEventToGoogle(id){const x=data.events.find(e=>e.id===id);if(!x)return;try{const existing=!!x.googleEventId;const url='https://www.googleapis.com/calendar/v3/calendars/primary/events'+(existing?'/'+encodeURIComponent(x.googleEventId):'');const response=await fetch(url,{method:existing?'PATCH':'POST',headers:{Authorization:'Bearer '+googleTasksAccessToken,'Content-Type':'application/json'},body:JSON.stringify(calendarPayload(x))});const result=await response.json().catch(()=>({}));if(!response.ok){if(response.status===401)googleTasksAccessToken=null;throw new Error(result.error?.message||'Google Agenda a refusé la synchronisation.')}if(!existing)x.googleEventId=result.id;save();alert(existing?'Rendez-vous mis à jour dans Google Agenda !':'Rendez-vous ajouté à Google Agenda !')}catch(e){alert('Synchronisation impossible : '+e.message)}}
@@ -522,7 +539,7 @@ if($('notify-reminders'))$('notify-reminders').checked=data.settings?.notificati
 let pending=data.tasks.filter(x=>!x.done),done=data.tasks.filter(x=>x.done).length,pct=data.tasks.length?Math.round(done/data.tasks.length*100):0;
 $('statTasks').textContent=pending.length;$('progressText').textContent=pct+' %';$('progressBar').style.width=pct+'%';
 $('taskList').innerHTML=data.tasks.length?data.tasks.slice().sort((a,b)=>(a.date||'').localeCompare(b.date||'')).map(x=>`<div class="item ${x.done?'done':''}"><input type="checkbox" ${x.done?'checked':''} onchange="toggleTask('${x.id}')"><div class="itemtext"><strong>${esc(x.title)}</strong><small>${fmtWeekdayDate(x.date)}${x.time?' · '+esc(formatDisplayTime(x.time)):''} · ${esc(x.priority)} · ${x.googleTaskId?'Synchronisée avec Google Tasks':'Non synchronisée'}</small><div class="row wrap" style="margin-top:7px"><button class="secondary smallbtn" onclick="addToGoogleTasks('${x.id}')">${x.googleTaskId?'Mettre à jour Google Tasks':'Ajouter à Google Tasks'}</button><button class="secondary smallbtn" onclick="editTask('${x.id}')">Modifier</button></div></div><button class="danger smallbtn" onclick="del('tasks','${x.id}')">✕</button></div>`).join(''):'<div class="empty">Aucune tâche pour le moment.</div>';
-window.toggleTask=id=>{let x=data.tasks.find(x=>x.id===id);if(x){x.done=!x.done;save();if(x.googleTaskId)requestGoogleTaskAction('sync',id)}};
+window.toggleTask=id=>{let x=data.tasks.find(x=>x.id===id);if(x){x.done=!x.done;save();autoSyncGoogleAfterChange()}};
 let todays=data.tasks.filter(x=>x.date===today()&&!x.done);$('todayTasks').innerHTML=todays.length?todays.map(x=>`<div class="item"><div class="itemtext"><strong>${esc(x.title)}</strong><small>${esc(formatDisplayTime(x.time||''))} ${esc(x.priority)}</small></div></div>`).join(''):'<div class="empty">Rien de prévu aujourd’hui 🎉</div>';
 let now=new Date(),todayKey=today(),currentTime=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');let events=data.events.slice().filter(x=>!x.done&&(x.date>todayKey||(x.date===todayKey&&(!x.time||x.time>=currentTime)))).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));$('statEvents').textContent=events.length;const activeReminders=data.reminders.filter(x=>!x.done&&x.date&&x.date>=todayKey).length;const alertCount=pending.length+events.length+activeReminders;const homeAlertBadge=$('homeAlertCount');if(homeAlertBadge){homeAlertBadge.textContent=alertCount>99?'99+':String(alertCount);homeAlertBadge.style.display=alertCount?'flex':'none';}$('upcoming').innerHTML=events.slice(0,4).map(x=>`<div class="item"><div class="itemtext"><strong>${esc(x.title)}</strong><small>${fmtDate(x.date)} ${esc(formatDisplayTime(x.time||''))}</small></div></div>`).join('')||'<div class="empty">Aucun rendez-vous à venir.</div>';
 renderAgendaCalendar();
@@ -589,6 +606,7 @@ async function setQuotidienSession(session){
  await loadQuotidienCloud();
  await restoreQuotidienPushSubscription();
  await refreshGoogleConnectionStatus();
+ if((await googleOAuthCall('status').catch(()=>({connected:false}))).connected)autoSyncGoogleAfterChange();
 }
 function getQuotidienBackupSummary(payload){const d=payload?.data||payload||{};return [Array.isArray(d.tasks)?d.tasks.length+' tâche(s)':null,Array.isArray(d.events)?d.events.length+' rendez-vous':null,Array.isArray(d.reminders)?d.reminders.length+' rappel(s)':null,Array.isArray(d.lists)?d.lists.length+' élément(s) de liste':null].filter(Boolean).join(', ')||'données de l’application'}
 async function getQuotidienCloudBackup(){if(!monQuotidienUser)throw new Error('Connecte-toi à Supabase.');const {data,error}=await monQuotidienSupabase.from('quotidien_backups').select('backup_data,updated_at').eq('user_id',monQuotidienUser.id).maybeSingle();if(error)throw error;if(!data?.backup_data)throw new Error('Aucune sauvegarde en ligne trouvée.');return data}
