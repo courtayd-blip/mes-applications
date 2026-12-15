@@ -42,6 +42,8 @@ footer{color:#758195;text-align:center;font-size:11px;padding:16px}.checkline{di
 @media(min-width:700px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.two{display:grid;grid-template-columns:1fr 1fr;gap:13px}}
 .agenda-actions{display:flex;flex-direction:column;gap:15px;margin-top:5px}.agenda-actions button{width:100%;min-height:48px}
 @media(min-width:700px){.agenda-actions{max-width:420px}}
+
+.agenda-detail-backdrop{position:fixed;inset:0;z-index:9999;background:#020b16cc;display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(5px)}.agenda-detail{width:min(100%,420px);background:linear-gradient(155deg,#173b5b,#0b2038);border:1px solid #43899a;border-radius:22px;padding:22px;color:#eff8ff;box-shadow:0 20px 60px #0009}.agenda-detail h3{font-size:21px;margin:0 30px 12px 0}.agenda-detail p{color:#c0d7e8;margin:8px 0}.agenda-detail .agenda-detail-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.agenda-detail-close{float:right;border:0;background:#234b68;color:#fff;border-radius:50%;width:34px;height:34px;font-size:20px}.agenda-chip{cursor:pointer}.agenda-chip:active{filter:brightness(1.2)}
 </style>
 <style id="ma-maison-dark-theme">
 :root{color-scheme:dark;--bg:#061326;--panel:#10243e;--panel2:#102e50;--line:#263c59;--txt:#edf4ff;--muted:#a9bad1;--blue:#123d70;--cyan:#2684ff;--green:#43a0ff}
@@ -486,19 +488,32 @@ function renderAgendaCalendar(){
   const dayNum=i-offset+1;const date=new Date(year,month,dayNum);const key=agendaDateKey(date);const inMonth=dayNum>=1&&dayNum<=days;
   const items=[];
   if(inMonth){
-   data.events.filter(x=>x.date===key).forEach(x=>items.push({title:x.title,type:'event'}));
-   data.tasks.filter(x=>x.date===key&&!x.done).forEach(x=>items.push({title:x.title,type:'task'}));
-   data.reminders.filter(x=>x.date===key&&!x.done).forEach(x=>items.push({title:x.title,type:'reminder'}));
-   (data.leaves||[]).filter(x=>x.start&&x.end&&key>=x.start&&key<=x.end).forEach(x=>items.push({title:'Congés',type:'leave'}));
+   data.events.filter(x=>x.date===key).forEach(x=>items.push({title:x.title,type:'event',id:x.id,time:x.time||''}));
+   data.tasks.filter(x=>x.date===key&&!x.done).forEach(x=>items.push({title:x.title,type:'task',id:x.id,time:x.time||''}));
+   data.reminders.filter(x=>x.date===key&&!x.done).forEach(x=>items.push({title:x.title,type:'reminder',id:x.id,time:x.time||''}));
+   (data.leaves||[]).filter(x=>x.start&&x.end&&key>=x.start&&key<=x.end).forEach(x=>items.push({title:'Congés',type:'leave',id:x.id}));
   }
   const cls=['agenda-day',inMonth?'':'outside',key===todayKey?'today':'',key===agendaSelectedDate?'selected':''].filter(Boolean).join(' ');
   html+='<button type="button" class="'+cls+'" '+(inMonth?'onclick="selectAgendaDate(\''+key+'\')"':'disabled')+'><span class="agenda-day-number">'+date.getDate()+'</span>';
-  items.slice(0,2).forEach(x=>html+='<span class="agenda-chip '+x.type+'">'+esc(x.title)+'</span>');
+  items.slice(0,2).forEach(x=>html+='<span class="agenda-chip '+x.type+'" title="Afficher le détail" onclick="event.stopPropagation();openAgendaItem(\''+x.type+'\',\''+x.id+'\')">'+esc(x.title)+(x.time?' · '+esc(formatDisplayTime(x.time)):'')+'</span>');
   if(items.length>2)html+='<span class="agenda-more">+'+(items.length-2)+' autre(s)</span>';
   html+='</button>';
  }
  html+='</div><div class="agenda-cal-legend"><span><i style="background:#42bfc0"></i>Événements</span><span><i style="background:#568bd0"></i>Tâches</span><span><i style="background:#a77ac5"></i>Rappels</span><span><i style="background:#d6ad56"></i>Congés</span></div><div class="agenda-cal-hint">Appuie sur un jour pour préparer un rendez-vous à cette date.</div>';
  root.innerHTML=html;
+}
+function closeAgendaDetail(){document.getElementById('agendaDetailOverlay')?.remove()}
+function openAgendaItem(type,id){
+ let x=(type==='event'?data.events:type==='task'?data.tasks:type==='reminder'?data.reminders:data.leaves).find(item=>item.id===id);if(!x)return;
+ const root=document.getElementById('agendaCalendar');if(!root)return;
+ const title=x.title||(type==='leave'?'Congés':'Élément');const date=type==='leave'?x.start:x.date;
+ const dateText=type==='leave'?fmtDate(x.start)+' au '+fmtDate(x.end):fmtWeekdayDate(date);
+ const time=x.time?formatDisplayTime(x.time):'Journée entière';
+ const typeText={event:'Rendez-vous',task:'Tâche',reminder:'Rappel',leave:'Congés'}[type]||'Événement';
+ let actions='';
+ if(type==='event')actions='<button class="secondary" onclick="closeAgendaDetail();editAgendaEvent(\''+x.id+'\')">Modifier le rendez-vous</button>'+(x.googleEventId?'<button onclick="window.open(\'https://calendar.google.com/calendar/u/0/r/eventedit/'+encodeURIComponent(x.googleEventId)+'\',\'_blank\')">Ouvrir dans Google Agenda</button>':'');
+ const overlay=document.createElement('div');overlay.id='agendaDetailOverlay';overlay.className='agenda-detail-backdrop';overlay.innerHTML='<div class="agenda-detail" role="dialog" aria-modal="true" aria-label="Détail du rendez-vous"><button class="agenda-detail-close" aria-label="Fermer" onclick="closeAgendaDetail()">×</button><div style="font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:#7fe3db;font-weight:800;margin-bottom:8px">'+typeText+'</div><h3>'+esc(title)+'</h3><p>📅 '+esc(dateText)+'</p><p>🕒 '+esc(time)+'</p>'+(type==='event'?'<p>'+(x.googleEventId?'Synchronisé avec Google Agenda':'Enregistré dans Mon Quotidien')+'</p>':'')+'<div class="agenda-detail-actions">'+actions+'<button class="secondary" onclick="closeAgendaDetail()">Fermer</button></div></div>';
+ overlay.addEventListener('click',e=>{if(e.target===overlay)closeAgendaDetail()});root.appendChild(overlay);
 }
 function agendaGoToday(){agendaCalendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);agendaSelectedDate=agendaDateKey(new Date());renderAgendaCalendar()}
 function render(){
