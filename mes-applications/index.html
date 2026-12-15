@@ -838,13 +838,14 @@ if('serviceWorker' in navigator){
    const registration=await navigator.serviceWorker.ready;
    let subscription=await registration.pushManager.getSubscription();
    if(!subscription){
-    if(silent){if(pushStatus)pushStatus.textContent='Aucun abonnement Push enregistré sur cet appareil.';return;}
+    if(silent){if(pushButton)pushButton.textContent='🔔 Activer les notifications';if(pushStatus)pushStatus.textContent='Aucun abonnement Push enregistré sur cet appareil.';return;}
     subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pushKeyBytes(PUSH_PUBLIC_KEY)});
    }
    const {data,error}=await vaultClient.functions.invoke('infrastructure-alerts',{body:{action:'subscribe',subscription:subscription.toJSON()}});
    if(error)throw error;
    if(!data?.success)throw new Error(data?.error||'Abonnement non confirmé');
    if(silent){
+    if(pushButton)pushButton.textContent='🔔 Alertes activées';
     if(pushStatus)pushStatus.textContent='✅ Notifications retrouvées et abonnement vérifié automatiquement.';
     return;
    }
@@ -852,6 +853,7 @@ if('serviceWorker' in navigator){
    const test=await vaultClient.functions.invoke('infrastructure-alerts',{body:{action:'test'}});
    if(test.error)throw test.error;
    if(!test.data?.success)throw new Error(test.data?.message||'Notification de test non reçue');
+   if(pushButton)pushButton.textContent='🔔 Alertes activées';
    if(pushStatus)pushStatus.textContent='✅ Alertes activées sur ce téléphone. Tu recevras les alertes NAS et le message de reprise de Supabase.';
   }catch(error){
    console.error('Activation des alertes infrastructure:',error);
