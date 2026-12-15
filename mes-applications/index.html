@@ -288,9 +288,6 @@ function renderLifeOverview(){
   card.append(lifeNode('div','life-indicator '+indicatorType,indicator));
   lines.forEach(line=>card.append(lifeNode('p','',line)));
   const btn=lifeNode('button','', 'Ouvrir');btn.type='button';btn.addEventListener('click',()=>openModule(title,url));card.append(btn);grid.append(card);
-  .notice-summary{gap:10px;padding:12px 14px;margin:10px 0 14px}
-  .notice-summary strong{font-size:22px}
-  .notice-summary span{font-size:12px}
  };
  const budget=lifeRead('monBudgetClean_v1',{});
  const expenses=Array.isArray(budget.expenses)?budget.expenses:[];
