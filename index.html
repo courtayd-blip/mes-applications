@@ -292,48 +292,16 @@ input[type="date"],input[type="time"]{color-scheme:light!important;background:#0
 </style>
 <style id="visual-polish-and-smooth-navigation">
 /* Navigation plus fluide, lisible et adaptée au tactile */
-/* Navigation fixe en bas, pensée comme une barre Android */
-body{padding-bottom:calc(94px + env(safe-area-inset-bottom))}
-#nav{position:fixed;z-index:500;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(560px,calc(100% - 20px));display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;padding:8px 6px calc(8px + env(safe-area-inset-bottom));margin:0;border:1px solid #2b5368;border-radius:22px;background:rgba(5,20,36,.94);box-shadow:0 10px 32px #0008, inset 0 1px #ffffff16;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
-#nav button{min-width:0;min-height:56px;padding:7px 2px 6px;border:1px solid transparent;border-radius:15px;background:transparent;color:#9eb8ca;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:10px;line-height:1.15;font-weight:600;white-space:nowrap;box-shadow:none;transition:background .18s ease,color .18s ease,transform .18s ease;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-#nav button::before{font-size:19px;line-height:1.15;font-weight:400}
-#nav button[data-tab="home"]::before{content:"⌂"}
-#nav button[data-tab="lists"]::before{content:"☷"}
-#nav button[data-tab="leave"]::before{content:"▦"}
-#nav button[data-tab="hours"]::before{content:"◷"}
-#nav button[data-tab="settings"]::before{content:"⚙"}
-#nav button.active{background:linear-gradient(155deg,#087e89,#116b78);border-color:#35b9ae;color:#fff;box-shadow:0 4px 14px #10b7a733,inset 0 1px #ffffff24}
-#nav button:active{transform:scale(.96)}
-.section.active{animation:tabFade .2s ease-out both}
-@keyframes tabFade{from{opacity:.55;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
-main{position:relative;overflow-x:clip}
-@media(min-width:700px){#nav{bottom:16px}}
-@media(prefers-reduced-motion:reduce){.section.active{animation:none}#nav button,.leave-cal-day{transition:none}}
-@media(prefers-reduced-motion:reduce){#nav button,.leave-cal-day{transition:none}}
-button,a{-webkit-tap-highlight-color:transparent}
-button:focus-visible,a:focus-visible{outline:2px solid #6be4d6;outline-offset:3px}
-/* Congés : compteur plus affirmé et hiérarchie visuelle renforcée */
-.leave-hero{background:radial-gradient(circle at 92% 8%,#31c9bd32,transparent 34%),linear-gradient(140deg,#0b4255,#10354d 62%,#0b2038);border-color:#3a9b9b}
-.leave-balance-card{background:linear-gradient(135deg,#062536ed,#0b3c4a);border-color:#3a9b9b;box-shadow:inset 0 1px #ffffff12,0 9px 22px #0003}
-.leave-balance-card strong{font-size:clamp(43px,12vw,56px);letter-spacing:-1.8px;text-shadow:0 0 22px #55e2c52b}
-.leave-balance-progress-track{height:11px;background:#1a4553}
-.leave-balance-progress-track i{box-shadow:0 0 13px #40dbc477}
-.leave-mini-stats>div{background:linear-gradient(145deg,#10384a,#0a263b);border-color:#32677b;box-shadow:inset 0 1px #ffffff0a}
-.leave-calendar-card{background:radial-gradient(circle at 100% 0%,#1b9c9b25,transparent 32%),linear-gradient(155deg,#102f49,#091d32);border-color:#32677b}
-.leave-cal-day{transition:transform .16s ease,border-color .16s ease,background .16s ease}
-.leave-cal-day:active{transform:scale(.94)}
-/* Heures : solde central et statistiques plus contrastés */
-.hours-hero{background:radial-gradient(circle at 90% 5%,#39d8c733,transparent 35%),linear-gradient(140deg,#0b4054,#10354d 62%,#0b2038);border-color:#3a9b9b}
-.hours-main-balance{background:linear-gradient(135deg,#062536ed,#0b3c4a);border-color:#3a9b9b;box-shadow:inset 0 1px #ffffff12,0 9px 22px #0003}
-.hours-main-balance strong{font-size:clamp(43px,12vw,56px);letter-spacing:-1.8px;text-shadow:0 0 22px #55e2c52b}
-.hours-mini-stats>div,.hours-period-grid>div{background:linear-gradient(145deg,#10384a,#0a263b);border-color:#32677b;box-shadow:inset 0 1px #ffffff0a}
-.hours-period-grid strong{font-size:20px;color:#a8f3e8}
-.hours-chart-bars{border-color:#3a7180}
-.hours-chart-bar{filter:drop-shadow(0 0 5px #35cdbd55);transition:height .3s ease}
-.hours-chart-bar.take{filter:drop-shadow(0 0 5px #75aaff44)}
-.hours-insights,.leave-form-panel,.hours-form-panel{border-color:#315c70}
-@media(max-width:430px){#nav{margin-left:-10px;margin-right:-10px;padding-left:10px;padding-right:10px}#nav button{padding-inline:13px;font-size:13px}.leave-balance-card,.hours-main-balance{padding:18px 15px}}
-@media(prefers-reduced-motion:reduce){.section.active{animation:none}#nav button,.leave-cal-day{transition:none}}
+/* Navigation classique en haut, sans barre flottante */
+body{padding-bottom:24px}
+#nav{position:relative;z-index:20;display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;padding:12px 2px 17px;margin:0 -2px 2px;scrollbar-width:thin;overscroll-behavior-x:contain;background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;border:0;border-radius:0;box-shadow:none}
+#nav button{flex:0 0 auto;min-height:43px;padding:10px 15px;border-radius:14px;background:#102842;border:1px solid #294965;color:#c5d8e9;box-shadow:none;display:inline-flex;flex-direction:row;gap:0;font-size:14px;white-space:nowrap;transition:background .18s ease,border-color .18s ease,box-shadow .18s ease;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#nav button::before{content:none!important}
+#nav button.active{background:linear-gradient(135deg,#087e89,#16a99e);border-color:#35c9ba;color:#fff;box-shadow:0 5px 16px #10b7a733}
+#nav button:active{transform:scale(.97)}
+.section.active{animation:tabFade .18s ease-out both}
+@keyframes tabFade{from{opacity:.7;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.section.active{animation:none}#nav button{transition:none}}
 </style>
 </head>
 <body>
