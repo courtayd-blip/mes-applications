@@ -104,7 +104,42 @@ input[type="date"],input[type="time"]{color-scheme:light!important;background:#0
 .agenda-cal-legend i{width:7px;height:7px;border-radius:50%;display:inline-block}
 .agenda-cal-hint{margin:10px 2px 0;color:#9eb4cb;font-size:11px}
 @media(max-width:390px){.agenda-month-grid,.agenda-weekdays{gap:3px}.agenda-day{min-height:69px;padding:4px 2px}.agenda-chip{font-size:8px;padding:2px}.agenda-cal-month{font-size:17px}}
-</style></head>
+</style><style id="home-redesign">
+#home{display:flex;flex-direction:column;gap:14px}
+#home .panel{margin:0}
+#home .home-hero{position:relative;overflow:hidden;padding:21px;background:linear-gradient(145deg,#123b58 0%,#102b49 58%,#0d2038 100%);border:1px solid #34718a}
+#home .home-hero:after{content:"";position:absolute;width:190px;height:190px;right:-75px;top:-95px;border-radius:50%;background:radial-gradient(circle,#4bd6ca35,transparent 70%);pointer-events:none}
+#home .home-hero-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#home .home-eyebrow{font-size:10px;font-weight:850;letter-spacing:1.6px;color:#75dcd3}
+#home .home-greeting{font-size:17px;font-weight:750;color:#d9f3f1;margin-top:5px}
+#home .home-orb{display:grid;place-items:center;width:45px;height:45px;border-radius:15px;background:#1c5260;border:1px solid #438d91;font-size:21px}
+#home .home-hero h2{font-size:23px;letter-spacing:-.5px;margin:17px 0 4px}
+#home .home-intro{margin:0;color:#b5ccdc;font-size:13px}
+#home .home-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:18px}
+#home .home-stat{display:flex;align-items:center;gap:11px;min-width:0;padding:13px;border-radius:16px;background:#071c30a8;border:1px solid #315875}
+#home .home-stat-icon{display:grid;place-items:center;flex:0 0 34px;height:34px;border-radius:11px;background:#1d5960;color:#a8f3e8;font-size:18px;font-weight:800}
+#home .home-stat strong{display:block;font-size:23px;line-height:1.1;color:#fff}
+#home .home-stat small{display:block;margin-top:4px;font-size:10px;line-height:1.3;color:#b5ccdc}
+#home .home-columns{display:grid;grid-template-columns:1fr;gap:14px}
+#home .home-card{padding:17px}
+#home .home-card-heading{display:flex;align-items:center;gap:11px;margin-bottom:12px}
+#home .home-card-heading h2{margin:0 0 3px;font-size:17px}
+#home .home-card-heading p{margin:0;color:#9fb5cb;font-size:11px}
+#home .home-card-icon{display:grid;place-items:center;flex:0 0 39px;height:39px;border-radius:13px;background:#16445a;border:1px solid #286a78;color:#8ce5dc;font-size:19px}
+#home .home-card .empty{padding:17px 7px}
+#home .home-action{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:11px;text-align:left;padding:11px 13px}
+#home .home-action span{font-size:18px;color:#8ce5dc}
+#home .home-progress{padding:16px 18px}
+#home .home-progress-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#home .home-progress-head h2{margin:3px 0 0;font-size:16px}
+#home .home-progress-head>strong{font-size:21px;color:#8ce5dc}
+#home .home-leave{padding:17px}
+#home .home-leave-dates{margin:0 0 8px}
+#home .home-leave-dates>div{padding:10px 12px!important;margin:6px 0;border-radius:11px;background:#0b1d32;border:1px solid #294662}
+@media(min-width:700px){#home .home-columns{grid-template-columns:1fr 1fr}}
+@media(max-width:360px){#home .home-stats{grid-template-columns:1fr}#home .home-hero h2{font-size:21px}}
+</style>
+</head>
 <body>
 <header><div class="topline"><div><h1>Mon Quotidien</h1><div class="sub">Ton espace personnel, simplement.</div></div><div class="home-head-actions"><div class="date" id="today"></div></div></div></header>
 <main>
@@ -112,10 +147,21 @@ input[type="date"],input[type="time"]{color-scheme:light!important;background:#0
 <button class="active" data-tab="home">Accueil</button><button data-tab="tasks">Tâches</button><button data-tab="agenda">Agenda</button><button data-tab="reminders">Rappels</button><button data-tab="lists">Listes</button><button data-tab="leave">Mes congés</button><button data-tab="hours">Heures sup.</button><button data-tab="settings">Réglages</button>
 </nav>
 <section id="home" class="section active">
-<div class="panel"><div class="row between"><div><div class="muted" id="greeting">Bonjour !</div><h2 style="margin:4px 0">Voici ta journée</h2></div><span class="pill">Turquoise Lagon</span></div><div class="grid" style="margin-top:14px">
-<div class="stat"><small>Tâches à faire</small><strong id="statTasks">0</strong><span>à terminer</span></div><div class="stat" style="grid-column:1/-1"><small>🏖️ Mes dates de congé</small><div id="homeLeaveDates" style="margin-top:8px"><span class="muted">Aucune date de congé enregistrée.</span></div></div><div class="stat"><small>Événements dans les 30 jours</small><strong id="statEvents">0</strong><span>dans ton agenda</span></div></div></div>
-<div class="two"><div class="panel"><h2>À faire aujourd'hui</h2><div id="todayTasks"></div><button class="secondary" onclick="showTab('tasks')">Voir mes tâches</button></div><div class="panel"><h2>Prochains rendez-vous</h2><div id="upcoming"></div><button class="secondary" onclick="showTab('agenda')">Ouvrir l'agenda</button></div></div>
-<div class="panel"><h2>Progression du jour</h2><div class="row between"><span class="muted">Tâches terminées</span><strong id="progressText">0 %</strong></div><div class="progress"><i id="progressBar"></i></div></div>
+<div class="panel home-hero">
+  <div class="home-hero-top"><div><div class="home-eyebrow">TON ESPACE PERSONNEL</div><div class="home-greeting" id="greeting">Bonjour !</div></div><span class="home-orb" aria-hidden="true">☀️</span></div>
+  <h2>Ta journée en un coup d’œil</h2>
+  <p class="home-intro">Retrouve ici l’essentiel de ton quotidien.</p>
+  <div class="home-stats">
+    <div class="home-stat"><span class="home-stat-icon">✓</span><div><strong id="statTasks">0</strong><small>Tâches à terminer</small></div></div>
+    <div class="home-stat"><span class="home-stat-icon">▦</span><div><strong id="statEvents">0</strong><small>Événements à venir · 30 jours</small></div></div>
+  </div>
+</div>
+<div class="home-columns">
+  <div class="panel home-card"><div class="home-card-heading"><span class="home-card-icon">☑</span><div><h2>À faire aujourd’hui</h2><p>Les tâches prévues pour ta journée</p></div></div><div id="todayTasks"></div><button class="secondary home-action" onclick="showTab('tasks')">Voir toutes mes tâches <span>→</span></button></div>
+  <div class="panel home-card"><div class="home-card-heading"><span class="home-card-icon">▣</span><div><h2>Prochains rendez-vous</h2><p>Ce qui arrive dans ton agenda</p></div></div><div id="upcoming"></div><button class="secondary home-action" onclick="showTab('agenda')">Ouvrir mon agenda <span>→</span></button></div>
+</div>
+<div class="panel home-progress"><div class="home-progress-head"><div><div class="home-eyebrow">TON AVANCÉE</div><h2>Progression du jour</h2></div><strong id="progressText">0 %</strong></div><div class="progress"><i id="progressBar"></i></div></div>
+<div class="panel home-leave"><div class="home-card-heading"><span class="home-card-icon">🏖️</span><div><h2>Mes prochains congés</h2><p>Retrouve les périodes déjà enregistrées</p></div></div><div id="homeLeaveDates" class="home-leave-dates"><span class="muted">Aucune date de congé enregistrée.</span></div><button class="secondary home-action" onclick="showTab('leave')">Gérer mes congés <span>→</span></button></div>
 </section>
 <section id="tasks" class="section"><div class="panel"><h2>Mes tâches</h2><div class="formgrid"><div class="full"><label>Nouvelle tâche</label><input id="taskTitle" placeholder="Ex. Faire les courses"></div><div><label>Date</label><input id="taskDate" type="date"></div><div><label>Heure (facultative)</label><input id="taskTime" type="text" inputmode="numeric" maxlength="5" placeholder="14:30" aria-label="Heure au format 24 heures" oninput="formatTimeInput(this)"></div><div><label>Priorité</label><select id="taskPriority"><option>Normale</option><option>Importante</option><option>Urgente</option></select></div><div class="full"><button onclick="addTask()">＋ Ajouter la tâche</button></div></div><div class="row wrap" style="margin:14px 0 8px"><button class="secondary smallbtn" onclick="selectAllItems('tasks')">Tout sélectionner</button><button class="secondary smallbtn" onclick="clearItemSelection('tasks')">Tout désélectionner</button><button class="danger smallbtn" onclick="bulkDeleteItems('tasks')">Supprimer la sélection</button></div><div id="taskList"></div></div></section>
 <section id="agenda" class="section"><div class="agenda-calendar" id="agendaCalendar"></div><div class="panel"><h2>Mon agenda</h2><p class="note">Ajoute tes rendez-vous ici, puis envoie-les dans Google Agenda. Les modifications et suppressions seront également répercutées après autorisation Google.</p><div class="formgrid"><div class="full"><label>Événement</label><input id="eventTitle" placeholder="Ex. Rendez-vous"></div><div><label>Date</label><input id="eventDate" type="date"></div><div><label>Heure</label><input id="eventTime" type="text" inputmode="numeric" maxlength="5" placeholder="14:30" aria-label="Heure au format 24 heures" oninput="formatTimeInput(this)"></div><div class="full agenda-actions"><button onclick="addEvent()">＋ Ajouter à mon agenda</button><button class="secondary" onclick="exportICS()">Exporter vers Google Agenda (.ics)</button><button class="secondary" onclick="enableNotifications()">Activer les notifications Push</button></div></div><div class="row wrap" style="margin:14px 0 8px"><button class="secondary smallbtn" onclick="selectAllItems('events')">Tout sélectionner</button><button class="secondary smallbtn" onclick="clearItemSelection('events')">Tout désélectionner</button><button class="danger smallbtn" onclick="bulkDeleteItems('events')">Supprimer la sélection</button></div><div id="eventList"></div></div></section>
