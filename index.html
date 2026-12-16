@@ -212,12 +212,6 @@ input[type="date"],input[type="time"]{color-scheme:light!important;background:#0
 </div>
 <p id="cloud-status" class="note" role="status" aria-live="polite">Connexion à la sauvegarde automatique…</p>
 </div>
-<div class="panel" style="margin-top:14px"><h3>📅 Synchronisation Google</h3>
-<p class="note">Google Agenda reste la référence pour les rendez-vous. La synchronisation importe les rendez-vous dans Mon Quotidien pour les consulter, et synchronise tes tâches avec Google Tasks.</p>
-<button type="button" id="google-sync-all" onclick="requestGoogleFullSync()">Synchroniser avec Google</button>
-<button type="button" class="danger" style="margin-top:10px" onclick="resetAgendaAndTasks()">Remettre à zéro rendez-vous, tâches et rappels</button>
-<p id="google-sync-status" class="note google-sync-indicator" role="status" aria-live="polite">Vérification de la connexion Google…</p>
-</div>
 <div class="panel" style="margin-top:14px"><h3>🔔 Notifications même application fermée</h3>
 <p class="note">Choisis les notifications à conserver dans ta sauvegarde automatique. Ces réglages seront restaurés avec tes données.</p>
 <label class="checkline"><input id="notify-events" type="checkbox" checked onchange="changeNotificationPreference('events',this.checked)"> Notifications des rendez-vous (10 minutes avant)</label>
