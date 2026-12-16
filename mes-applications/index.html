@@ -184,6 +184,20 @@ h1{font-size:clamp(26px,6vw,34px);letter-spacing:-.7px;margin:0}
 
 /* En dehors de l'accueil, masquer les raccourcis globaux */
 .top.subview #notifButton,.top.subview #vaultButton{display:none!important}
+
+/* Accueil personnalisable : photo ou dégradé choisi par l'utilisateur. */
+.home-modern .welcome-hero{position:relative;isolation:isolate;overflow:hidden;min-height:290px;padding:22px 19px 19px;margin:0 0 17px;border:1px solid #65e9e299;border-radius:26px;background-image:linear-gradient(105deg,rgba(3,20,42,.88) 0%,rgba(4,40,65,.66) 58%,rgba(4,40,65,.28) 100%),var(--welcome-photo,linear-gradient(135deg,#07516a,#087f83 48%,#142e67));background-size:cover;background-position:center;box-shadow:inset 0 1px #ffffff35,0 13px 32px #00131e88}
+.home-modern .welcome-hero:after{content:"";position:absolute;z-index:-1;inset:0;background:radial-gradient(ellipse at 82% 18%,#62f4e733,transparent 42%),linear-gradient(0deg,#031a2b88,transparent 62%);pointer-events:none}
+.home-modern .welcome-hero .intro-top{position:relative;z-index:1}.welcome-customize{margin-left:auto;border:1px solid #b5fff477;border-radius:12px;padding:8px 10px;background:#062d48aa;color:#efffff;font-size:11px;font-weight:750;backdrop-filter:blur(10px)}
+.home-modern .welcome-hero h1,.home-modern .welcome-hero>p,.home-modern .welcome-hero .welcome-line{position:relative;z-index:1}
+.home-modern .welcome-hero h1{margin-top:24px;text-shadow:0 2px 18px #00101e}.home-modern .welcome-hero>p{max-width:290px;color:#e0ffff;text-shadow:0 1px 9px #00101e}
+.home-modern .welcome-hero .welcome-line{margin-top:25px;background:#06283c99;border-color:#a1fff077}
+.welcome-editor{margin:-4px 0 18px;padding:15px;border:1px solid #48d8d088;border-radius:19px;background:linear-gradient(145deg,#123b4c,#092738);box-shadow:0 10px 24px #00131e66}
+.welcome-editor[hidden]{display:none!important}.welcome-editor-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px}.welcome-editor-head strong{font-size:15px}.welcome-editor-head button,.welcome-reset{border:1px solid #3c7180;border-radius:10px;background:#143f50;color:#eaffff;padding:8px 11px}
+.welcome-photo-button{display:flex;align-items:center;justify-content:center;min-height:46px;padding:10px;border:1px solid #42d9d0;border-radius:13px;background:linear-gradient(100deg,#087e83,#126a83);color:#fff;font-size:13px;font-weight:750;text-align:center;cursor:pointer}
+.welcome-presets{margin:14px 0 12px}.welcome-presets>span{display:block;color:#a9c7cd;font-size:11px;margin-bottom:8px}.welcome-preset-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.welcome-preset-row button{display:grid;gap:6px;justify-items:center;border:1px solid #315d6c;border-radius:12px;background:#0b2939;color:#eaffff;padding:8px 4px;font-size:10px}.welcome-preset-row button:focus,.welcome-preset-row button:active{border-color:#7af4e5;box-shadow:0 0 0 2px #37d6d744}.welcome-preset-row i{display:block;width:100%;height:34px;border-radius:8px}.preset-lagoon{background:linear-gradient(130deg,#052e50,#08a99e,#75e2c4)}.preset-sunset{background:linear-gradient(130deg,#182b63,#b45b83,#ffb36b)}.preset-ocean{background:linear-gradient(130deg,#031c43,#086c9a,#52c5e8)}
+.welcome-reset{width:100%;font-size:12px}.welcome-editor-note{margin:10px 0 0;color:#9bbdc5;font-size:10px;text-align:center}
+@media(max-width:390px){.home-modern .welcome-hero{min-height:270px;padding:17px 14px}.home-modern .welcome-hero h1{margin-top:20px}.welcome-customize{padding:7px 8px;font-size:10px}}
 </style>
 <style id="infrastructure-status-style">
 .infra-panel{border:1px solid #318c80;border-radius:17px;padding:14px;margin:12px 0 18px;background:linear-gradient(145deg,#123b48,#0b2635)}
@@ -210,7 +224,22 @@ h1{font-size:clamp(26px,6vw,34px);letter-spacing:-.7px;margin:0}
   <button id="notifButton" type="button">🔔 Alertes <span id="notifPaymentCount" class="nav-alert-count nav-alert-payment" title="Prélèvements à cocher" hidden>💶 0</span><span id="notifOtherCount" class="nav-alert-count nav-alert-other" title="Autres notifications" hidden>📌 0</span></button><button id="vaultButton" type="button">☁ Tableau de bord</button><button id="homeButton" type="button" hidden>⌂ Accueil</button>
 </header>
 <main id="home" class="home-modern">
-<section class="intro"><div class="intro-top"><span class="intro-mark">✦</span><span class="intro-kicker">TON ESPACE PERSONNEL</span></div><h1>Bienvenue David</h1><p>Ravi de te retrouver dans ton espace personnel.</p><div class="welcome-line"><div><span class="welcome-small">Voici ton espace du jour</span><strong id="homeDate">Ton espace est prêt</strong></div><button type="button" class="dashboard-weather" id="dashboardWeather" onclick="window.refreshDashboardWeather()" title="Actualiser la météo" aria-label="Météo : toucher pour actualiser"><span id="dashboardWeatherIcon">🌤️</span><strong id="dashboardWeatherTemp">--°</strong></button></div></section>
+<section class="intro welcome-hero" id="welcomeHero">
+<div class="intro-top"><span class="intro-mark">✦</span><span class="intro-kicker">TON ESPACE PERSONNEL</span><button class="welcome-customize" id="welcomeCustomize" type="button" aria-expanded="false">⚙ Personnaliser</button></div>
+<h1>Bienvenue David</h1><p>Ravi de te retrouver dans ton espace personnel.</p>
+<div class="welcome-line"><div><span class="welcome-small">Voici ton espace du jour</span><strong id="homeDate">Ton espace est prêt</strong></div><button type="button" class="dashboard-weather" id="dashboardWeather" onclick="window.refreshDashboardWeather()" title="Actualiser la météo" aria-label="Météo : toucher pour actualiser"><span id="dashboardWeatherIcon">🌤️</span><strong id="dashboardWeatherTemp">--°</strong></button></div>
+</section>
+<section class="welcome-editor" id="welcomeEditor" hidden aria-label="Personnaliser l'accueil">
+<div class="welcome-editor-head"><strong>Personnaliser mon accueil</strong><button id="welcomeClose" type="button" aria-label="Fermer">✕</button></div>
+<label class="welcome-photo-button" for="welcomePhotoInput">📷 Choisir une photo dans ma galerie</label><input id="welcomePhotoInput" type="file" accept="image/*" hidden>
+<div class="welcome-presets"><span>Ou choisir un fond</span><div class="welcome-preset-row">
+<button type="button" data-welcome-bg="lagoon"><i class="preset-lagoon"></i>Lagon</button>
+<button type="button" data-welcome-bg="sunset"><i class="preset-sunset"></i>Coucher de soleil</button>
+<button type="button" data-welcome-bg="ocean"><i class="preset-ocean"></i>Océan</button>
+</div></div>
+<button class="welcome-reset" id="welcomeReset" type="button">↺ Revenir au fond d'origine</button>
+<p class="welcome-editor-note">Ton choix reste enregistré sur ce téléphone.</p>
+</section>
 <div class="home-service-status" aria-label="État des services"><div class="home-service-item"><div class="home-service-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg></div><span class="home-service-name">Supabase</span><span class="home-service-state"><i id="homeSupabaseDot" class="home-service-dot waiting"></i><span id="homeSupabaseLabel">Vérification…</span></span></div><div class="home-service-item"><div class="home-service-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01M11 7.5h6M11 16.5h6"/></svg></div><span class="home-service-name">NAS</span><span class="home-service-state"><i id="homeNasDot" class="home-service-dot waiting"></i><span id="homeNasLabel">Vérification…</span></span></div><div class="home-service-item"><div class="home-service-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></div><span class="home-service-name">Notifications</span><span class="home-service-state"><i id="homePushDot" class="home-service-dot waiting"></i><span id="homePushLabel">Vérification…</span></span></div></div>
  <button class="daily-home-card" type="button" onclick="openDailySummary()"><span class="daily-home-icon">☀</span><span class="daily-home-copy"><strong>Mon résumé du jour</strong><small id="dailyHomeText">Préparation de ta journée…</small></span><span class="daily-home-arrow">›</span></button>
 <div class="home-section-title"><span>✧</span><div><h2>Tes applications</h2><p>Choisis celle que tu veux ouvrir</p></div></div>
@@ -948,6 +977,35 @@ if('serviceWorker' in navigator){
  }
  document.getElementById('infraRefresh')?.addEventListener('click',check);
  check();setInterval(check,10000);
+})();
+
+/* Personnalisation du visuel de bienvenue : photo compressée et conservée localement. */
+(()=>{
+ const hero=document.getElementById('welcomeHero'),editor=document.getElementById('welcomeEditor'),toggle=document.getElementById('welcomeCustomize'),photoInput=document.getElementById('welcomePhotoInput');
+ if(!hero||!editor||!toggle||!photoInput)return;
+ const PHOTO_KEY='mesApplications_welcomePhoto_v1',BG_KEY='mesApplications_welcomeBackground_v1';
+ const presets={lagoon:'linear-gradient(135deg,#07516a,#087f83 48%,#142e67)',sunset:'linear-gradient(135deg,#182b63,#a64f7c 55%,#f2a66d)',ocean:'linear-gradient(135deg,#031c43,#086c9a 55%,#52c5e8)'};
+ function setBackground(name){hero.style.setProperty('--welcome-photo',presets[name]||presets.lagoon);hero.style.backgroundImage='linear-gradient(105deg,rgba(3,20,42,.88) 0%,rgba(4,40,65,.66) 58%,rgba(4,40,65,.28) 100%),var(--welcome-photo)';localStorage.setItem(BG_KEY,name)}
+ function setPhoto(data){hero.style.setProperty('--welcome-photo','url("'+data+'")');hero.style.backgroundImage='linear-gradient(105deg,rgba(3,20,42,.78) 0%,rgba(4,40,65,.48) 58%,rgba(4,40,65,.18) 100%),var(--welcome-photo)'}
+ const savedPhoto=localStorage.getItem(PHOTO_KEY),savedBg=localStorage.getItem(BG_KEY);
+ if(savedPhoto){setPhoto(savedPhoto)}else{setBackground(savedBg||'lagoon')}
+ toggle.addEventListener('click',()=>{const open=editor.hidden;editor.hidden=!open;toggle.setAttribute('aria-expanded',String(open));if(open)editor.scrollIntoView({behavior:'smooth',block:'nearest'})});
+ document.getElementById('welcomeClose')?.addEventListener('click',()=>{editor.hidden=true;toggle.setAttribute('aria-expanded','false')});
+ document.querySelectorAll('[data-welcome-bg]').forEach(button=>button.addEventListener('click',()=>{localStorage.removeItem(PHOTO_KEY);setBackground(button.dataset.welcomeBg);photoInput.value=''}));
+ document.getElementById('welcomeReset')?.addEventListener('click',()=>{localStorage.removeItem(PHOTO_KEY);localStorage.removeItem(BG_KEY);photoInput.value='';setBackground('lagoon')});
+ photoInput.addEventListener('change',()=>{
+  const file=photoInput.files?.[0];if(!file)return;
+  if(!file.type.startsWith('image/')){alert('Choisis un fichier image.');photoInput.value='';return}
+  const reader=new FileReader();
+  reader.onload=()=>{const img=new Image();img.onload=()=>{
+   const max=1500,scale=Math.min(1,max/Math.max(img.width,img.height)),canvas=document.createElement('canvas');
+   canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);
+   const ctx=canvas.getContext('2d');ctx.drawImage(img,0,0,canvas.width,canvas.height);
+   const data=canvas.toDataURL('image/jpeg',.78);
+   try{localStorage.setItem(PHOTO_KEY,data);localStorage.removeItem(BG_KEY);setPhoto(data)}catch(error){alert('Cette photo est trop volumineuse. Essaie une autre image.')}
+  };img.onerror=()=>alert('Impossible de lire cette image.');img.src=reader.result};
+  reader.readAsDataURL(file);
+ });
 })();
 </script>
 </body>
