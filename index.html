@@ -290,6 +290,39 @@ input[type="date"],input[type="time"]{color-scheme:light!important;background:#0
 #home .home-dashboard-support{display:none!important}
 @media(max-width:360px){#home .home-shortcut{min-height:132px;padding:14px 12px}#home .home-hours-copy strong{font-size:13px}#home .home-hours-balance{font-size:12px}#home .home-leave-highlight .home-leave-range{font-size:30px}}
 </style>
+<style id="visual-polish-and-smooth-navigation">
+/* Navigation plus fluide, lisible et adaptée au tactile */
+#nav{position:sticky;top:0;z-index:100;padding:10px 4px 13px;margin:0 -4px 12px;background:linear-gradient(180deg,#061326f5 78%,#06132600);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);scroll-padding-inline:12px}
+#nav button{min-height:44px;transition:transform .18s ease,background .22s ease,border-color .22s ease,box-shadow .22s ease;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#nav button:active{transform:scale(.95)}
+#nav button.active{transform:translateY(-1px);box-shadow:0 6px 18px #12b8ad38,inset 0 1px #ffffff25}
+.section.active{animation:sectionEnter .26s cubic-bezier(.2,.75,.25,1) both;will-change:opacity,transform}
+@keyframes sectionEnter{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+button,a{-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible{outline:2px solid #6be4d6;outline-offset:3px}
+/* Congés : compteur plus affirmé et hiérarchie visuelle renforcée */
+.leave-hero{background:radial-gradient(circle at 92% 8%,#31c9bd32,transparent 34%),linear-gradient(140deg,#0b4255,#10354d 62%,#0b2038);border-color:#3a9b9b}
+.leave-balance-card{background:linear-gradient(135deg,#062536ed,#0b3c4a);border-color:#3a9b9b;box-shadow:inset 0 1px #ffffff12,0 9px 22px #0003}
+.leave-balance-card strong{font-size:clamp(43px,12vw,56px);letter-spacing:-1.8px;text-shadow:0 0 22px #55e2c52b}
+.leave-balance-progress-track{height:11px;background:#1a4553}
+.leave-balance-progress-track i{box-shadow:0 0 13px #40dbc477}
+.leave-mini-stats>div{background:linear-gradient(145deg,#10384a,#0a263b);border-color:#32677b;box-shadow:inset 0 1px #ffffff0a}
+.leave-calendar-card{background:radial-gradient(circle at 100% 0%,#1b9c9b25,transparent 32%),linear-gradient(155deg,#102f49,#091d32);border-color:#32677b}
+.leave-cal-day{transition:transform .16s ease,border-color .16s ease,background .16s ease}
+.leave-cal-day:active{transform:scale(.94)}
+/* Heures : solde central et statistiques plus contrastés */
+.hours-hero{background:radial-gradient(circle at 90% 5%,#39d8c733,transparent 35%),linear-gradient(140deg,#0b4054,#10354d 62%,#0b2038);border-color:#3a9b9b}
+.hours-main-balance{background:linear-gradient(135deg,#062536ed,#0b3c4a);border-color:#3a9b9b;box-shadow:inset 0 1px #ffffff12,0 9px 22px #0003}
+.hours-main-balance strong{font-size:clamp(43px,12vw,56px);letter-spacing:-1.8px;text-shadow:0 0 22px #55e2c52b}
+.hours-mini-stats>div,.hours-period-grid>div{background:linear-gradient(145deg,#10384a,#0a263b);border-color:#32677b;box-shadow:inset 0 1px #ffffff0a}
+.hours-period-grid strong{font-size:20px;color:#a8f3e8}
+.hours-chart-bars{border-color:#3a7180}
+.hours-chart-bar{filter:drop-shadow(0 0 5px #35cdbd55);transition:height .3s ease}
+.hours-chart-bar.take{filter:drop-shadow(0 0 5px #75aaff44)}
+.hours-insights,.leave-form-panel,.hours-form-panel{border-color:#315c70}
+@media(max-width:430px){#nav{margin-left:-10px;margin-right:-10px;padding-left:10px;padding-right:10px}#nav button{padding-inline:13px;font-size:13px}.leave-balance-card,.hours-main-balance{padding:18px 15px}}
+@media(prefers-reduced-motion:reduce){.section.active{animation:none}#nav button,.leave-cal-day{transition:none}}
+</style>
 </head>
 <body>
 <header><div class="topline"><div><h1>Mon Quotidien</h1><div class="sub">Ton espace personnel, simplement.</div></div><div class="home-head-actions"><div class="date" id="today"></div><div id="backup-indicator" class="backup-indicator local" role="status" aria-live="polite" title="Sauvegarde locale"><i></i><span id="backup-indicator-text">Local</span></div></div></div></header>
@@ -914,10 +947,15 @@ refreshNasStatus();setInterval(refreshNasStatus,10000);document.addEventListener
 window.__switchTab=function(id){
  const section=document.getElementById(id);
  if(!section||!section.classList.contains('section'))return;
+ const alreadyActive=section.classList.contains('active');
  document.querySelectorAll('main .section').forEach(item=>item.classList.toggle('active',item===section));
- document.querySelectorAll('#nav button[data-tab]').forEach(button=>button.classList.toggle('active',button.dataset.tab===id));
+ document.querySelectorAll('#nav button[data-tab]').forEach(button=>{
+  const selected=button.dataset.tab===id;
+  button.classList.toggle('active',selected);
+  button.setAttribute('aria-current',selected?'page':'false');
+ });
  if(id==='agenda'&&typeof window.renderAgendaCalendar==='function'){try{window.renderAgendaCalendar()}catch(e){console.error(e)}}
- window.scrollTo({top:0,behavior:'auto'});
+ if(!alreadyActive)window.scrollTo({top:0,behavior:'smooth'});
 };
 </script>
 <script id="app-tab-back-navigation">
