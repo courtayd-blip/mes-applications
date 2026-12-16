@@ -220,14 +220,7 @@ input[type="date"],input[type="time"]{color-scheme:light!important;background:#0
 <button onclick="enableNotifications()">Activer les notifications Push</button>
 <p id="push-status" class="note" role="status" aria-live="polite">Active les notifications sur cet appareil.</p>
 </div>
-<div class="panel" style="margin-top:14px" id="daily-summary-notifications">
-<h3>🌅 Résumé quotidien à 6 h 00</h3>
-<p class="note">Chaque matin, Mon Quotidien t’envoie un résumé de tes rendez-vous, tâches et rappels du jour. S’il n’y a rien, tu reçois « Rien de prévu aujourd’hui ».</p>
-<button type="button" id="daily-push-enable" onclick="enableDailySummaryPush()">Activer la notification quotidienne</button>
-<button type="button" class="secondary hidden" id="daily-push-test" onclick="testDailySummaryPush()">Envoyer une notification test</button>
-<button type="button" class="secondary hidden" id="daily-push-disable" onclick="disableDailySummaryPush()">Désactiver la notification quotidienne</button>
-<p id="daily-push-status" class="note" role="status" aria-live="polite">Connecte-toi à la sauvegarde en ligne pour activer cette fonction.</p>
-</div>
+
 <div class="panel" style="margin-top:14px"><h3>💾 Sauvegarde sur fichier</h3><div class="row wrap"><button onclick="exportData()">Exporter mes données</button><label class="btn secondary" style="margin:0">Importer une sauvegarde<input type="file" id="importFile" accept="application/json" hidden onchange="importData(event)"></label></div></div>
 <button class="danger" style="margin-top:14px" onclick="if(confirm('Effacer toutes les données de cette application sur cet appareil ?')){localStorage.removeItem(KEY);data=blank();save()}">Effacer toutes mes données</button>
 </div></section>
@@ -485,78 +478,13 @@ async function enableNotifications(){
   show('✅ Notifications activées sur cet appareil. Une notification test vient d’être envoyée.');
  }catch(e){console.error(e);show('Impossible d’activer les notifications : '+(e.message||'vérifie ta connexion et réessaie.'))}
 }
-// Résumé quotidien à 6 h 00 (service dédié Mon Budget, piloté depuis Mon Quotidien)
-function dailySummaryStatus(message){const el=$('daily-push-status');if(el)el.textContent=message}
+// Le résumé quotidien n'est plus utilisé : désabonnement serveur sans toucher aux Push des rappels personnels.
 async function dailySummaryPushRequest(action,extra={}){
  if(!monQuotidienUser)throw new Error('Connecte-toi d’abord à la sauvegarde en ligne.');
  const {data,error}=await monQuotidienSupabase.functions.invoke('mon-budget-notifications',{body:{action,...extra}});
  if(error)throw new Error(data?.error||error.message||'Erreur du service de notifications.');
  if(data?.error)throw new Error(data.error);
  return data;
-}
-async function enableDailySummaryPush(){
- const button=$('daily-push-enable');button.disabled=true;
- try{
-  if(!('Notification'in window)||!('serviceWorker'in navigator)||!('PushManager'in window))throw new Error('Les notifications Push ne sont pas prises en charge par ce navigateur.');
-  if(!monQuotidienUser)throw new Error('Connecte-toi d’abord à la sauvegarde en ligne.');
-  dailySummaryStatus('Vérification de l’autorisation…');
-  let permission=Notification.permission;
-  if(permission!=='granted'&&permission!=='denied')permission=await Notification.requestPermission();
-  if(permission!=='granted')throw new Error('Autorisation non accordée. Vérifie les réglages de Chrome pour ce site.');
-  dailySummaryStatus('Connexion au service de notifications…');
-  const config=await dailySummaryPushRequest('config');
-  if(!config.publicKey)throw new Error('La clé publique Push est indisponible.');
-  let registration=await navigator.serviceWorker.getRegistration('./');
-  if(!registration)registration=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});
-  await navigator.serviceWorker.ready;
-  dailySummaryStatus('Enregistrement de cet appareil…');
-  let subscription=await registration.pushManager.getSubscription();
-  if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:quotidienUrlBase64ToUint8Array(config.publicKey)});
-  await dailySummaryPushRequest('subscribe',{subscription:subscription.toJSON()});
-  $('daily-push-test').classList.remove('hidden');$('daily-push-disable').classList.remove('hidden');
-  dailySummaryStatus('Notifications quotidiennes activées. Envoie un test pour vérifier la réception.');
- }catch(e){console.error('Activation résumé quotidien:',e);dailySummaryStatus(e.message||'Activation impossible.')}
- finally{button.disabled=false}
-}
-async function testDailySummaryPush(){
- const b=$('daily-push-test');b.disabled=true;
- try{const result=await dailySummaryPushRequest('test');if(!result.success)throw new Error(result.message||'Aucun appareil enregistré.');dailySummaryStatus('Notification test envoyée. Vérifie ton téléphone.')}
- catch(e){dailySummaryStatus(e.message||'Test impossible.')}
- finally{b.disabled=false}
-}
-async function disableDailySummaryPush(){
- const b=$('daily-push-disable');b.disabled=true;
- try{
-  const registration=await navigator.serviceWorker.getRegistration('./');
-  const subscription=registration?await registration.pushManager.getSubscription():null;
-  await dailySummaryPushRequest('unsubscribe');
-  if(subscription)await subscription.unsubscribe();
-  $('daily-push-test').classList.add('hidden');$('daily-push-disable').classList.add('hidden');
-  dailySummaryStatus('Notification quotidienne désactivée.');
- }catch(e){dailySummaryStatus(e.message||'Désactivation impossible.')}
- finally{b.disabled=false}
-}
-async function restoreDailySummaryPushSubscription(){
- if(!monQuotidienUser||!('Notification'in window)||!('serviceWorker'in navigator)||!('PushManager'in window))return;
- if(Notification.permission!=='granted')return;
- try{
-  let registration=await navigator.serviceWorker.getRegistration('./');
-  if(!registration)registration=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});
-  await navigator.serviceWorker.ready;
-  const subscription=await registration.pushManager.getSubscription();
-  if(!subscription){
-   dailySummaryStatus('Autorisation accordée, mais abonnement du résumé de 6 h absent. Appuie une fois sur « Activer la notification quotidienne ».');
-   return;
-  }
-  await dailySummaryPushRequest('subscribe',{subscription:subscription.toJSON()});
-  $('daily-push-enable').textContent='✅ Résumé quotidien activé';
-  $('daily-push-test').classList.remove('hidden');
-  $('daily-push-disable').classList.remove('hidden');
-  dailySummaryStatus('✅ Résumé quotidien actif. Abonnement retrouvé automatiquement sur cet appareil.');
- }catch(e){
-  console.error('Restauration du résumé quotidien:',e);
-  dailySummaryStatus('Vérification du résumé quotidien impossible : '+(e.message||'réessaie plus tard.'));
- }
 }
 async function restoreQuotidienPushSubscription(){
  const status=$('push-status');
@@ -738,7 +666,7 @@ async function setQuotidienSession(session){
  if(!monQuotidienUser){quotidienCloudReady=false;quotidienCloudStatus('Non connecté. Connecte-toi pour activer la sauvegarde automatique.');const googleStatus=$('google-sync-status');if(googleStatus)googleStatus.textContent='Connecte-toi à la sauvegarde en ligne pour vérifier la connexion Google.';return}
  await loadQuotidienCloud();
  await restoreQuotidienPushSubscription();
- await restoreDailySummaryPushSubscription();
+ try{await dailySummaryPushRequest('unsubscribe')}catch(e){console.warn('Désactivation du résumé quotidien :',e)}
  await refreshGoogleConnectionStatus();
  
 }
