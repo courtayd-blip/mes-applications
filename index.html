@@ -576,9 +576,11 @@ function deleteTask(id){
  if(task.googleTaskId)requestGoogleTaskAction('delete',id);else{data.tasks=data.tasks.filter(x=>x.id!==id);save()}
 }
 const KEY='monQuotidien_v1';
-const blank=()=>({tasks:[],events:[],reminders:[],lists:[],leaves:[],balance:25,leavePriorUsed:9,leavePriorYearStart:'2026-06-01',hours:[],settings:{notifications:{events:true,reminders:true}}});
+const blank=()=>({tasks:[],events:[],lists:[],leaves:[],balance:25,leavePriorUsed:9,leavePriorYearStart:'2026-06-01',hours:[],settings:{notifications:{events:true}}});
 function normalizeQuotidienData(value){const defaults=blank();return {...defaults,...(value||{}),settings:{...defaults.settings,...(value?.settings||{}),notifications:{...defaults.settings.notifications,...(value?.settings?.notifications||{})}}}}
 let data;try{data=normalizeQuotidienData(JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){data=blank()}
+// Migration : suppression définitive des anciens rappels, remplacés par Google Tasks.
+delete data.reminders;delete data.settings.notifications.reminders;
 // Migration du compteur : 16 correspondait au solde avant décembre, pas au droit annuel de 25 jours.
 if(Number(data.balance)===16&&Number(data.leavePriorUsed)===9)data.balance=25;
 // Recalcule les jours des périodes déjà enregistrées avec les jours fériés non travaillés.
@@ -824,7 +826,7 @@ const monQuotidienSupabase=window.supabase.createClient(QUOTIDIEN_SUPABASE_URL,Q
 let monQuotidienUser=null,quotidienCloudReady=false,quotidienCloudBusy=false,quotidienBackupTimer=null;
 function quotidienCloudStatus(message){const el=$('cloud-status');if(el)el.textContent=message}
 function updateHomeCloudIndicator(connected){const el=$('home-cloud-indicator');if(el){el.classList.toggle('online',!!connected);el.classList.toggle('offline',!connected);el.title=connected?'Connecté à Supabase':'Déconnecté de Supabase';el.setAttribute('aria-label',el.title);el.innerHTML='<span class="cloud-dot '+(connected?'online':'offline')+'"></span>'}const label=$('supabase-status-label');if(label)label.textContent=connected?'Supabase connecté':'Supabase déconnecté'}
-function quotidienHasLocalData(){return data.tasks.length||data.events.length||data.reminders.length||data.lists.length||data.leaves.length||data.hours.length||data.balance!==null}
+function quotidienHasLocalData(){return data.tasks.length||data.events.length||data.lists.length||data.leaves.length||data.hours.length||data.balance!==null}
 function quotidienPayload(){return {app:'Mon Quotidien',version:1,data,updatedAt:new Date().toISOString()}}
 function scheduleQuotidienBackup(){if(!quotidienCloudReady||!monQuotidienUser||quotidienCloudBusy)return;clearTimeout(quotidienBackupTimer);quotidienBackupTimer=setTimeout(uploadQuotidienBackup,1200)}
 async function uploadQuotidienBackup(){
@@ -864,7 +866,7 @@ async function setQuotidienSession(session){
  await refreshGoogleConnectionStatus();
  
 }
-function getQuotidienBackupSummary(payload){const d=payload?.data||payload||{};return [Array.isArray(d.tasks)?d.tasks.length+' tâche(s)':null,Array.isArray(d.events)?d.events.length+' rendez-vous':null,Array.isArray(d.reminders)?d.reminders.length+' rappel(s)':null,Array.isArray(d.lists)?d.lists.length+' élément(s) de liste':null].filter(Boolean).join(', ')||'données de l’application'}
+function getQuotidienBackupSummary(payload){const d=payload?.data||payload||{};return [Array.isArray(d.tasks)?d.tasks.length+' tâche(s)':null,Array.isArray(d.events)?d.events.length+' rendez-vous':null,Array.isArray(d.lists)?d.lists.length+' élément(s) de liste':null].filter(Boolean).join(', ')||'données de l’application'}
 async function getQuotidienCloudBackup(){if(!monQuotidienUser)throw new Error('Connecte-toi à Supabase.');const {data,error}=await monQuotidienSupabase.from('quotidien_backups').select('backup_data,updated_at').eq('user_id',monQuotidienUser.id).maybeSingle();if(error)throw error;if(!data?.backup_data)throw new Error('Aucune sauvegarde en ligne trouvée.');return data}
 async function verifyQuotidienBackup(){const b=$('cloud-verify');b.disabled=true;try{const row=await getQuotidienCloudBackup();const when=new Date(row.updated_at||row.backup_data.updatedAt||Date.now()).toLocaleString('fr-FR');quotidienCloudStatus('✅ Sauvegarde en ligne vérifiée · '+when+' · '+getQuotidienBackupSummary(row.backup_data)+'. Aucune donnée n’a été modifiée.')}catch(e){quotidienCloudStatus('Vérification impossible : '+e.message)}finally{b.disabled=false}}
 async function restoreQuotidienBackup(){const b=$('cloud-restore');b.disabled=true;try{const row=await getQuotidienCloudBackup();const cloud=row.backup_data;const when=new Date(row.updated_at||cloud.updatedAt||Date.now()).toLocaleString('fr-FR');if(!cloud.data||typeof cloud.data!=='object')throw new Error('Le contenu de la sauvegarde est invalide.');if(!confirm('Restaurer la sauvegarde Supabase du '+when+' ('+getQuotidienBackupSummary(cloud)+') ?\\n\\nLes données actuellement présentes sur cet appareil seront remplacées.'))return;clearTimeout(quotidienBackupTimer);data=normalizeQuotidienData(cloud.data);localStorage.setItem(KEY,JSON.stringify(data));render();quotidienCloudStatus('✅ Sauvegarde en ligne restaurée sur cet appareil · '+when);scheduleQuotidienBackup()}catch(e){quotidienCloudStatus('Restauration impossible : '+e.message)}finally{b.disabled=false}}
