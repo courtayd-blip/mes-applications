@@ -163,7 +163,7 @@ input[type="date"],input[type="time"]{color-scheme:light!important;background:#0
 <header><div class="topline"><div><h1>Mon Quotidien</h1><div class="sub">Ton espace personnel, simplement.</div></div><div class="home-head-actions"><div class="date" id="today"></div></div></div></header>
 <main>
 <nav id="nav">
-<button class="active" data-tab="home">Accueil</button><button data-tab="tasks">Tâches</button><button data-tab="agenda">Agenda</button><button data-tab="reminders">Rappels</button><button data-tab="lists">Listes</button><button data-tab="leave">Mes congés</button><button data-tab="hours">Heures sup.</button><button data-tab="settings">Réglages</button>
+<button type="button" class="active" data-tab="home" onclick="window.__switchTab('home')">Accueil</button><button type="button" data-tab="tasks" onclick="window.__switchTab('tasks')">Tâches</button><button type="button" data-tab="agenda" onclick="window.__switchTab('agenda')">Agenda</button><button type="button" data-tab="reminders" onclick="window.__switchTab('reminders')">Rappels</button><button type="button" data-tab="lists" onclick="window.__switchTab('lists')">Listes</button><button type="button" data-tab="leave" onclick="window.__switchTab('leave')">Mes congés</button><button type="button" data-tab="hours" onclick="window.__switchTab('hours')">Heures sup.</button><button type="button" data-tab="settings" onclick="window.__switchTab('settings')">Réglages</button>
 </nav>
 <section id="home" class="section active">
 <div class="panel home-hero">
@@ -751,10 +751,13 @@ async function refreshNasStatus(){try{const r=await fetch(url,{cache:'no-store'}
 refreshNasStatus();setInterval(refreshNasStatus,10000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshNasStatus()});
 })();
 </script><script id="home-nav-recovery">
-/* Navigation de secours : garantit le changement d’onglet même si un ancien gestionnaire ne répond pas. */
-(()=>{const nav=document.getElementById('nav');if(!nav||nav.dataset.recoveryBound)return;nav.dataset.recoveryBound='1';
-nav.addEventListener('click',event=>{const button=event.target.closest('button[data-tab]');if(!button)return;const id=button.dataset.tab;const target=document.getElementById(id);if(!target)return;
-if(typeof window.showTab==='function'){window.showTab(id)}else{document.querySelectorAll('main .section').forEach(section=>section.classList.toggle('active',section.id===id));nav.querySelectorAll('button[data-tab]').forEach(item=>item.classList.toggle('active',item===button));}
-},true);
-})();
+/* Navigation directe et indépendante du reste du script de l'application. */
+window.__switchTab=function(id){
+ const section=document.getElementById(id);
+ if(!section||!section.classList.contains('section'))return;
+ document.querySelectorAll('main .section').forEach(item=>item.classList.toggle('active',item===section));
+ document.querySelectorAll('#nav button[data-tab]').forEach(button=>button.classList.toggle('active',button.dataset.tab===id));
+ if(id==='agenda'&&typeof window.renderAgendaCalendar==='function'){try{window.renderAgendaCalendar()}catch(e){console.error(e)}}
+ window.scrollTo({top:0,behavior:'auto'});
+};
 </script></body></html>
