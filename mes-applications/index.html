@@ -308,6 +308,33 @@ h1{font-size:clamp(26px,6vw,34px);letter-spacing:-.7px;margin:0}
 #home.home-modern .tile-copy{z-index:2}
 @media(max-width:390px){#home.home-modern .tile-echo{right:9px;width:65px;height:65px}}
 </style>
+<style id="portal-final-polish">
+/* Finition visuelle proche de la maquette : cartes lumineuses, profondes et bien détachées. */
+#app{background:
+ radial-gradient(ellipse at 50% 34%,rgba(18,161,171,.13),transparent 54%),
+ radial-gradient(ellipse at 100% 0%,rgba(27,128,220,.2),transparent 38%),
+ radial-gradient(ellipse at 0% 85%,rgba(0,218,190,.13),transparent 42%),
+ linear-gradient(155deg,#031321 0%,#062536 48%,#071b32 100%)!important}
+#home.home-modern .grid{gap:16px!important;padding:3px 2px 12px}
+#home.home-modern .grid>.tile,#home.home-modern .grid>.budget-tile-wrap>.tile{
+ min-height:178px!important;border-radius:26px!important;
+ border:1px solid rgba(222,255,251,.78)!important;
+ box-shadow:inset 0 2px 0 rgba(255,255,255,.62),inset 0 -18px 26px rgba(0,12,35,.3),0 5px 9px rgba(0,0,0,.32),0 18px 30px rgba(0,0,0,.46),0 0 24px rgba(38,235,216,.2)!important;
+}
+#home.home-modern .tile-home{background:linear-gradient(145deg,#45f0d2 0%,#0ba9a4 38%,#07516d 100%)!important}
+#home.home-modern .tile-daily{background:linear-gradient(145deg,#8de8ff 0%,#269bd1 40%,#173d7c 100%)!important}
+#home.home-modern .tile-budget{background:linear-gradient(145deg,#fff0b0 0%,#e8b44e 42%,#80502d 100%)!important}
+#home.home-modern .tile-auto{background:linear-gradient(145deg,#9bd5ff 0%,#398acb 42%,#17365f 100%)!important}
+#home.home-modern .grid>.tile:before,#home.home-modern .grid>.budget-tile-wrap>.tile:before{
+ background:radial-gradient(ellipse at 78% 0%,rgba(255,255,255,.68),transparent 38%),radial-gradient(ellipse at 12% 100%,rgba(255,255,255,.2),transparent 46%),linear-gradient(125deg,rgba(255,255,255,.18),transparent 45%)!important;
+}
+#home.home-modern .tile-visual{width:70px!important;height:70px!important;border-radius:22px!important;background:linear-gradient(145deg,rgba(255,255,255,.58),rgba(255,255,255,.12) 55%,rgba(0,25,48,.26))!important;border:1px solid rgba(255,255,255,.9)!important;box-shadow:inset 0 2px 4px rgba(255,255,255,.8),inset 0 -7px 12px rgba(0,25,48,.25),0 10px 18px rgba(0,0,0,.28),0 0 20px rgba(255,255,255,.2)!important}
+#home.home-modern .tile-visual svg{filter:drop-shadow(0 2px 2px rgba(0,0,0,.42)) drop-shadow(0 0 8px currentColor)!important}
+#home.home-modern .tile-echo{filter:drop-shadow(0 8px 9px rgba(0,0,0,.35))!important;opacity:.38!important}
+#home.home-modern .tile .arrow{width:34px!important;height:34px!important;border-radius:12px!important}
+#home.home-modern .welcome-hero{border-radius:31px!important;border:1px solid rgba(175,255,244,.68)!important;box-shadow:inset 0 2px 0 rgba(255,255,255,.48),inset 0 -24px 38px rgba(0,12,30,.3),0 20px 42px rgba(0,0,0,.48),0 0 34px rgba(0,231,211,.28)!important}
+@media(max-width:520px){#home.home-modern .grid>.tile,#home.home-modern .grid>.budget-tile-wrap>.tile{min-height:170px!important}#home.home-modern .tile-visual{width:64px!important;height:64px!important}}
+</style>
 </head>
 <body>
 <div id="app">
