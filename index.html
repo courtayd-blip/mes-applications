@@ -264,8 +264,8 @@ input[type="date"],input[type="time"]{color-scheme:light!important;background:#0
  <div class="leave-calendar-legend"><span><i class="leave-legend-booked"></i>Congé décompté</span><span><i class="leave-legend-rest"></i>Jour de repos</span><span><i class="leave-legend-today"></i>Aujourd’hui</span></div>
  <div id="leaveCalendarDetail" class="leave-calendar-detail">Sélectionne un jour pour voir le détail.</div>
 </div>
-<div class="panel leave-form-panel"><div class="section-heading"><span class="section-icon">＋</span><div><h3>Ajouter des congés</h3><p>Enregistre une nouvelle période.</p></div></div>
-<div class="leave-balance-edit"><div><label for="leaveBalance">Mon solde initial (en jours)</label><input id="leaveBalance" type="number" min="0" step=".5" placeholder="Ex. 25"></div><button onclick="saveBalance()">Mettre à jour</button></div>
+<div class="panel leave-form-panel"><div class="section-heading"><span class="section-icon">＋</span><div><h3>Ajouter des congés</h3><p>Enregistre une nouvelle période. Ton compteur suit l’année du 1er juin au 31 mai.</p></div></div>
+<div class="leave-balance-edit"><div><label for="leaveBalance">Droit annuel (en jours)</label><input id="leaveBalance" type="number" min="0" step=".5" placeholder="Ex. 25"></div><button onclick="saveBalance()">Mettre à jour</button></div>
 <div class="formgrid"><div><label for="leaveStart">Date de début</label><input type="date" id="leaveStart"></div><div><label for="leaveEnd">Date de fin</label><input type="date" id="leaveEnd"></div><div class="full"><button class="primary-wide" onclick="addLeave()">＋ Enregistrer cette période</button></div></div>
 <p class="note leave-rule">ℹ️ Décompte selon ton rythme : lundi, mardi, jeudi, vendredi et samedi travaillés. Mercredi et dimanche exclus.</p>
 </div>
@@ -499,7 +499,7 @@ function deleteTask(id){
  if(task.googleTaskId)requestGoogleTaskAction('delete',id);else{data.tasks=data.tasks.filter(x=>x.id!==id);save()}
 }
 const KEY='monQuotidien_v1';
-const blank=()=>({tasks:[],events:[],reminders:[],lists:[],leaves:[],balance:null,hours:[],settings:{notifications:{events:true,reminders:true}}});
+const blank=()=>({tasks:[],events:[],reminders:[],lists:[],leaves:[],balance:25,leavePriorUsed:9,leavePriorYearStart:'2026-06-01',hours:[],settings:{notifications:{events:true,reminders:true}}});
 function normalizeQuotidienData(value){const defaults=blank();return {...defaults,...(value||{}),settings:{...defaults.settings,...(value?.settings||{}),notifications:{...defaults.settings.notifications,...(value?.settings?.notifications||{})}}}}
 let data;try{data=normalizeQuotidienData(JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){data=blank()}
 const $=id=>document.getElementById(id), today=()=>new Date().toISOString().slice(0,10);
@@ -592,6 +592,8 @@ function checkNotifications(){/* Les alertes sont désormais envoyées par Supab
 function addReminder(){if(!validTimeFields('remTime'))return;let t=$('remTitle').value.trim();if(!t||!$('remDate').value)return;data.reminders.push({id:crypto.randomUUID(),title:t,date:$('remDate').value,time:$('remTime').value,done:false});$('remTitle').value='';save()}
 function addList(){let t=$('listTitle').value.trim();if(!t)return;data.lists.push({id:crypto.randomUUID(),title:t,done:false});$('listTitle').value='';save()}
 function daysCount(a,b){let n=0,d=new Date(a+'T12:00:00'),end=new Date(b+'T12:00:00');while(d<=end){let day=d.getDay();if(day!==0&&day!==3)n++;d.setDate(d.getDate()+1)}return n}
+function currentLeaveYearStart(date=new Date()){const y=date.getFullYear(),start=new Date(y,5,1);if(date<start)start.setFullYear(y-1);return start.toISOString().slice(0,10)}
+function daysInLeaveYear(a,b,yearStart){const start=new Date(yearStart+'T12:00:00'),end=new Date(start.getFullYear()+1,4,31,12),from=new Date(a+'T12:00:00'),to=new Date(b+'T12:00:00'),first=from>start?from:start,last=to<end?to:end;return first>last?0:daysCount(first.toISOString().slice(0,10),last.toISOString().slice(0,10))}
 function addLeave(){let a=$('leaveStart').value,b=$('leaveEnd').value;if(!a||!b||b<a){alert('Vérifie les dates de début et de fin.');return}data.leaves.push({id:crypto.randomUUID(),start:a,end:b,days:daysCount(a,b)});save()}
 function saveBalance(){let v=$('leaveBalance').value;if(v===''||Number(v)<0)return;data.balance=Number(v);save()}
 function addHour(){let amount=Number($('hourAmount').value);if(!amount||amount<=0||!$('hourDate').value){alert('Indique une date et un nombre d’heures valide.');return}data.hours.push({id:crypto.randomUUID(),type:$('hourType').value,date:$('hourDate').value,amount,note:$('hourNote').value.trim()});$('hourAmount').value='';$('hourNote').value='';save()}
@@ -679,9 +681,9 @@ $('remList').innerHTML=data.reminders.length?data.reminders.map(x=>`<div class="
 window.toggleReminder=id=>{let x=data.reminders.find(x=>x.id===id);if(x)x.done=!x.done;save()};
 $('listItems').innerHTML=data.lists.length?data.lists.map(x=>`<div class="item ${x.done?'done':''}"><input type="checkbox" ${x.done?'checked':''} onchange="toggleList('${x.id}')"><div class="itemtext"><strong>${esc(x.title)}</strong></div><button class="danger smallbtn" onclick="del('lists','${x.id}')">✕</button></div>`).join(''):'<div class="empty">Ta liste est vide.</div>';
 window.toggleList=id=>{let x=data.lists.find(x=>x.id===id);if(x)x.done=!x.done;save()};
-let used=data.leaves.reduce((s,x)=>s+x.days,0),remaining=data.balance===null?null:data.balance-used;
-$('leaveInitial').textContent=data.balance===null?'—':data.balance;$('leaveUsed').textContent=used;$('leaveRemain').textContent=remaining===null?'—':remaining;
-$('leaveBalance').value=data.balance===null?'':data.balance;
+const leaveYearStart=currentLeaveYearStart(),priorUsed=data.leavePriorYearStart===leaveYearStart?Number(data.leavePriorUsed||0):0;let used=priorUsed+data.leaves.reduce((sum,x)=>sum+daysInLeaveYear(x.start,x.end,leaveYearStart),0),remaining=Number(data.balance??25)-used;
+$('leaveInitial').textContent=Number(data.balance??25);$('leaveUsed').textContent=used;$('leaveRemain').textContent=remaining;
+$('leaveBalance').value=Number(data.balance??25);
 $('leaveList').innerHTML=data.leaves.length?data.leaves.slice().sort((a,b)=>b.start.localeCompare(a.start)).map(x=>`<div class="leave-entry"><span class="entry-icon">🏖️</span><div class="entry-content"><strong>${fmtDate(x.start)} → ${fmtDate(x.end)}</strong><small>Du ${fmtWeekdayDate(x.start)} au ${fmtWeekdayDate(x.end)}</small><span class="entry-tag">${x.days} jour(s) décompté(s)</span></div><button class="danger smallbtn" aria-label="Supprimer cette période" onclick="del('leaves','${x.id}')">✕</button></div>`).join(''):'<div class="empty">Aucune période enregistrée pour le moment.</div>';
 renderLeaveCalendar();
 let upcomingLeaves=data.leaves.slice().filter(x=>x.end>=today()).sort((a,b)=>a.start.localeCompare(b.start));$('homeLeaveDates').innerHTML=upcomingLeaves.length?upcomingLeaves.map(x=>`<div style="padding:8px 0;border-top:1px solid var(--line,rgba(255,255,255,.15))"><strong>${fmtDate(x.start)} → ${fmtDate(x.end)}</strong></div>`).join(''):'<span class="muted">Aucune date de congé à venir. Ajoute tes périodes dans « Mes congés ».</span>';
