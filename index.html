@@ -159,6 +159,21 @@ input[type="date"],input[type="time"]{color-scheme:light!important;background:#0
 #home .progress i{background:linear-gradient(90deg,#159c9c,#69e0c8);box-shadow:0 0 12px #38d7c955}
 @media(min-width:700px){#nav{overflow:visible;flex-wrap:wrap}}
 </style>
+<style id="leave-calendar-style">
+.leave-calendar-card{padding:17px;border-radius:23px;border:1px solid #286d7c;background:linear-gradient(155deg,#102d49,#0b2037);box-shadow:0 10px 28px #0005}
+.leave-calendar-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:15px}
+.leave-calendar-head h3{margin:4px 0;font-size:17px;color:#effaff}.leave-calendar-head p{margin:0;color:#a9c2d7;font-size:11px}
+.leave-calendar-controls{display:flex;align-items:center;gap:5px}.leave-calendar-controls button{min-width:34px;padding:7px 9px;font-size:12px}
+.leave-cal-month{font-size:19px;font-weight:850;color:#eafaff;text-transform:capitalize;margin:0 0 12px}
+.leave-cal-weekdays,.leave-cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.leave-cal-weekdays{margin-bottom:6px}.leave-cal-weekdays span{text-align:center;color:#9ebbd4;font-size:10px;font-weight:800;padding:4px 0}
+.leave-cal-day{min-width:0;min-height:53px;padding:5px 2px;border-radius:10px;border:1px solid #203c56;background:#091a2d;color:#eaf5ff;box-shadow:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px}
+.leave-cal-day.outside{opacity:.28}.leave-cal-day.rest{background:#15263a;border-color:#26394e;color:#839bb4}.leave-cal-day.booked{background:linear-gradient(145deg,#087e83,#0e626e);border-color:#39cfc0;color:#fff}.leave-cal-day.today{outline:2px solid #f3cf75;outline-offset:1px}
+.leave-cal-day.selected{box-shadow:0 0 0 2px #b4fff3 inset}.leave-cal-number{font-size:12px;font-weight:850}.leave-cal-mark{font-size:8px;line-height:1.1;white-space:nowrap;overflow:hidden;max-width:100%;text-overflow:ellipsis}
+.leave-calendar-legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:13px;color:#adc4d8;font-size:10px}.leave-calendar-legend span{display:inline-flex;align-items:center;gap:5px}.leave-calendar-legend i{width:8px;height:8px;border-radius:50%;display:inline-block}.leave-legend-booked{background:#39cfc0}.leave-legend-rest{background:#53677d}.leave-legend-today{background:#f3cf75}
+.leave-calendar-detail{margin-top:12px;padding:10px 12px;border-radius:12px;background:#0a1a2c;border:1px solid #29455f;color:#bad2e5;font-size:11px;line-height:1.5}
+@media(max-width:390px){.leave-cal-grid,.leave-cal-weekdays{gap:3px}.leave-cal-day{min-height:47px;padding:4px 1px}.leave-cal-mark{font-size:7px}.leave-calendar-controls button{padding:6px 7px}}
+</style>
 <style id="leave-hours-redesign">
 #leave.section.active,#hours.section.active{display:flex;flex-direction:column;gap:13px}
 .leave-hero,.hours-hero{position:relative;overflow:hidden;padding:20px;border-radius:23px;border:1px solid #347b87;background:linear-gradient(140deg,#0d394d,#105264 58%,#102d48);box-shadow:0 12px 30px #0005;color:#efffff}
@@ -242,6 +257,12 @@ input[type="date"],input[type="time"]{color-scheme:light!important;background:#0
  <div class="leave-hero-top"><div><span class="section-kicker">MES ABSENCES</span><h2>Mes congés payés</h2><p>Un aperçu clair de tes jours disponibles.</p></div><span class="section-symbol">🏖️</span></div>
  <div class="leave-balance-card"><span>Solde restant</span><strong id="leaveRemain">—</strong><small>jours disponibles</small></div>
  <div class="leave-mini-stats"><div><span>Solde initial</span><strong id="leaveInitial">—</strong></div><div><span>Jours pris</span><strong id="leaveUsed">0</strong></div><div><span>Repos hebdo.</span><strong>Mercredi</strong></div></div>
+</div>
+<div class="leave-calendar-card">
+ <div class="leave-calendar-head"><div><span class="section-kicker">PLANNING</span><h3>Calendrier de mes congés</h3><p>Visualise tes jours posés et tes jours de repos.</p></div><div class="leave-calendar-controls"><button class="secondary" type="button" aria-label="Mois précédent" onclick="changeLeaveMonth(-1)">‹</button><button class="secondary" type="button" onclick="leaveGoToday()">Aujourd’hui</button><button class="secondary" type="button" aria-label="Mois suivant" onclick="changeLeaveMonth(1)">›</button></div></div>
+ <div id="leaveCalendar"></div>
+ <div class="leave-calendar-legend"><span><i class="leave-legend-booked"></i>Congé décompté</span><span><i class="leave-legend-rest"></i>Jour de repos</span><span><i class="leave-legend-today"></i>Aujourd’hui</span></div>
+ <div id="leaveCalendarDetail" class="leave-calendar-detail">Sélectionne un jour pour voir le détail.</div>
 </div>
 <div class="panel leave-form-panel"><div class="section-heading"><span class="section-icon">＋</span><div><h3>Ajouter des congés</h3><p>Enregistre une nouvelle période.</p></div></div>
 <div class="leave-balance-edit"><div><label for="leaveBalance">Mon solde initial (en jours)</label><input id="leaveBalance" type="number" min="0" step=".5" placeholder="Ex. 25"></div><button onclick="saveBalance()">Mettre à jour</button></div>
@@ -628,6 +649,21 @@ function openAgendaItem(type,id){
  overlay.addEventListener('click',e=>{if(e.target===overlay)closeAgendaDetail()});root.appendChild(overlay);
 }
 function agendaGoToday(){agendaCalendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);agendaSelectedDate=agendaDateKey(new Date());renderAgendaCalendar()}
+let leaveCalendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1),leaveSelectedDate='';
+function leaveDateKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function changeLeaveMonth(delta){leaveCalendarMonth=new Date(leaveCalendarMonth.getFullYear(),leaveCalendarMonth.getMonth()+delta,1);renderLeaveCalendar()}
+function leaveGoToday(){leaveCalendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);leaveSelectedDate=leaveDateKey(new Date());renderLeaveCalendar()}
+function selectLeaveDate(key){leaveSelectedDate=key;renderLeaveCalendar()}
+function renderLeaveCalendar(){
+ const root=$('leaveCalendar');if(!root)return;
+ const year=leaveCalendarMonth.getFullYear(),month=leaveCalendarMonth.getMonth(),first=new Date(year,month,1),offset=(first.getDay()+6)%7,days=new Date(year,month+1,0).getDate(),todayKey=leaveDateKey(new Date());
+ const booked=new Set();data.leaves.forEach(period=>{let d=new Date(period.start+'T12:00:00'),end=new Date(period.end+'T12:00:00');while(d<=end){const weekday=d.getDay();if(weekday!==0&&weekday!==3)booked.add(leaveDateKey(d));d.setDate(d.getDate()+1)}});
+ const weekdays=['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'];let html='<div class="leave-cal-month">'+new Intl.DateTimeFormat('fr-FR',{month:'long',year:'numeric'}).format(leaveCalendarMonth)+'</div><div class="leave-cal-weekdays">'+weekdays.map(x=>'<span>'+x+'</span>').join('')+'</div><div class="leave-cal-grid">';
+ const total=Math.ceil((offset+days)/7)*7;
+ for(let i=0;i<total;i++){const num=i-offset+1,d=new Date(year,month,num),key=leaveDateKey(d),inMonth=num>=1&&num<=days,rest=d.getDay()===0||d.getDay()===3,isBooked=inMonth&&booked.has(key);const classes=['leave-cal-day',!inMonth?'outside':'',rest?'rest':'',isBooked?'booked':'',key===todayKey?'today':'',key===leaveSelectedDate?'selected':''].filter(Boolean).join(' ');html+='<button type="button" class="'+classes+'" '+(!inMonth?'disabled':'')+' onclick="selectLeaveDate(\''+key+'\')"><span class="leave-cal-number">'+d.getDate()+'</span><span class="leave-cal-mark">'+(isBooked?'Congé':rest?'Repos':'')+'</span></button>'}
+ html+='</div>';root.innerHTML=html;
+ const detail=$('leaveCalendarDetail');if(detail){if(!leaveSelectedDate){detail.textContent='Sélectionne un jour pour voir le détail.'}else{const d=new Date(leaveSelectedDate+'T12:00:00'),period=data.leaves.find(x=>leaveSelectedDate>=x.start&&leaveSelectedDate<=x.end),rest=d.getDay()===0||d.getDay()===3;detail.textContent=new Intl.DateTimeFormat('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(d)+' · '+(period?(rest?'Jour de repos — non décompté':'Jour de congé — décompté'):(rest?'Jour de repos hebdomadaire — non décompté':'Aucun congé enregistré'))}}
+}
 function render(){
 if($('notify-events'))$('notify-events').checked=data.settings?.notifications?.events!==false;
 if($('notify-reminders'))$('notify-reminders').checked=data.settings?.notifications?.reminders!==false;
@@ -647,6 +683,7 @@ let used=data.leaves.reduce((s,x)=>s+x.days,0),remaining=data.balance===null?nul
 $('leaveInitial').textContent=data.balance===null?'—':data.balance;$('leaveUsed').textContent=used;$('leaveRemain').textContent=remaining===null?'—':remaining;
 $('leaveBalance').value=data.balance===null?'':data.balance;
 $('leaveList').innerHTML=data.leaves.length?data.leaves.slice().sort((a,b)=>b.start.localeCompare(a.start)).map(x=>`<div class="leave-entry"><span class="entry-icon">🏖️</span><div class="entry-content"><strong>${fmtDate(x.start)} → ${fmtDate(x.end)}</strong><small>Du ${fmtWeekdayDate(x.start)} au ${fmtWeekdayDate(x.end)}</small><span class="entry-tag">${x.days} jour(s) décompté(s)</span></div><button class="danger smallbtn" aria-label="Supprimer cette période" onclick="del('leaves','${x.id}')">✕</button></div>`).join(''):'<div class="empty">Aucune période enregistrée pour le moment.</div>';
+renderLeaveCalendar();
 let upcomingLeaves=data.leaves.slice().filter(x=>x.end>=today()).sort((a,b)=>a.start.localeCompare(b.start));$('homeLeaveDates').innerHTML=upcomingLeaves.length?upcomingLeaves.map(x=>`<div style="padding:8px 0;border-top:1px solid var(--line,rgba(255,255,255,.15))"><strong>${fmtDate(x.start)} → ${fmtDate(x.end)}</strong></div>`).join(''):'<span class="muted">Aucune date de congé à venir. Ajoute tes périodes dans « Mes congés ».</span>';
 let added=data.hours.filter(x=>x.type==='add').reduce((s,x)=>s+x.amount,0),taken=data.hours.filter(x=>x.type==='take').reduce((s,x)=>s+x.amount,0),bal=added-taken;
 $('hoursDone').textContent=added+' h';$('hoursTaken').textContent=taken+' h';$('hoursBalance').textContent=bal+' h';
