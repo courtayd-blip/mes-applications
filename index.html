@@ -250,6 +250,43 @@ input[type="date"],input[type="time"]{color-scheme:light!important;background:#0
 #home .home-leave .home-action span{color:#08756d}
 @media(max-width:370px){#home #dashReminders{grid-template-columns:1fr}#home .home-leave-range{font-size:30px}}
 </style>
+<style id="home-dashboard-tiles-v3">
+#home{gap:15px}
+#home .home-hero{padding:23px;border-radius:25px;background:linear-gradient(135deg,#0d304b 0%,#10465a 52%,#0d263f 100%)}
+#home .home-hero-top{align-items:center}
+#home .home-greeting{font-size:25px;line-height:1.15;font-weight:850;margin-top:7px;color:#fff}
+#home .home-intro{margin-top:7px;color:#b9d5df;font-size:13px}
+#home .home-dashboard-title{padding:2px 3px 0}
+#home .home-dashboard-title>span{font-size:9px;font-weight:900;letter-spacing:1.7px;color:#75dcd3}
+#home .home-dashboard-title h2{margin:4px 0 0;font-size:21px;color:#f1fbff}
+#home .home-shortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#home .home-shortcut{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:7px;min-width:0;min-height:145px;padding:17px 15px;border-radius:22px;text-decoration:none;text-align:left;color:#fff;border:1px solid #3b7888;box-shadow:0 10px 24px #00172955;cursor:pointer;touch-action:manipulation}
+#home .home-shortcut-tasks{background:linear-gradient(145deg,#1d5360,#12374c)}
+#home .home-shortcut-leave{background:linear-gradient(145deg,#263f68,#152c4b)}
+#home .home-shortcut-icon{display:grid;place-items:center;width:49px;height:49px;border-radius:16px;background:#ffffff18;font-size:27px}
+#home .home-shortcut strong{font-size:17px;line-height:1.15}
+#home .home-shortcut small{font-size:11px;color:#c5dbe3}
+#home .home-shortcut-arrow{position:absolute;right:14px;bottom:13px;font-size:20px;color:#91eee0}
+#home .home-shortcut:active,#home .home-hours-tile:active{transform:scale(.985)}
+#home .home-hours-tile{display:flex;align-items:center;gap:13px;width:100%;min-height:88px;padding:15px;border-radius:21px;background:linear-gradient(120deg,#34465c,#1c344b);border:1px solid #526e83;color:#fff;text-align:left;box-shadow:0 10px 24px #00172955;cursor:pointer;touch-action:manipulation}
+#home .home-hours-icon{display:grid;place-items:center;flex:0 0 51px;height:51px;border-radius:16px;background:#ffffff18;font-size:27px}
+#home .home-hours-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:5px}
+#home .home-hours-copy strong{font-size:15px;line-height:1.2}
+#home .home-hours-copy small{font-size:11px;color:#c5d5e1}
+#home .home-hours-balance{font-size:14px;font-weight:850;color:#91eee0;white-space:nowrap}
+#home .home-leave-highlight{padding:18px;border-radius:23px;background:linear-gradient(130deg,#0d6565 0%,#104c5a 48%,#102b46 100%);border:1px solid #45b9ad;box-shadow:0 12px 30px #001c2b88}
+#home .home-leave-highlight .home-card-heading{margin-bottom:13px}
+#home .home-leave-highlight .home-card-heading h2{font-size:18px}
+#home .home-leave-highlight .home-card-heading p{color:#c1e8e2}
+#home .home-leave-highlight .home-leave-dates{margin:0}
+#home .home-leave-highlight .home-leave-feature{padding:15px;border-radius:18px;background:linear-gradient(145deg,#092e43dd,#0a263b);border:1px solid #56c9b8}
+#home .home-leave-highlight .home-leave-range{font-size:34px}
+#home .home-balance-strip{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:13px;padding:12px 13px;border-radius:15px;background:#062d3c80;border:1px solid #ffffff20;color:#d1f2ec;font-size:12px}
+#home .home-balance-strip strong{font-size:20px;color:#fff;white-space:nowrap}
+#home .home-leave-highlight .home-action{margin-top:12px;background:#d0fff2!important;color:#07534f!important;border-color:#9cebd9!important}
+#home .home-dashboard-support{display:none!important}
+@media(max-width:360px){#home .home-shortcut{min-height:132px;padding:14px 12px}#home .home-hours-copy strong{font-size:13px}#home .home-hours-balance{font-size:12px}#home .home-leave-highlight .home-leave-range{font-size:30px}}
+</style>
 </head>
 <body>
 <header><div class="topline"><div><h1>Mon Quotidien</h1><div class="sub">Ton espace personnel, simplement.</div></div><div class="home-head-actions"><div class="date" id="today"></div></div></div></header>
@@ -259,22 +296,31 @@ input[type="date"],input[type="time"]{color-scheme:light!important;background:#0
 </nav>
 <section id="home" class="section active">
 <div class="panel home-hero">
-  <div class="home-hero-top"><div><div class="home-eyebrow">TON ESPACE PERSONNEL</div><div class="home-greeting" id="greeting">Bonjour !</div></div><button type="button" class="home-weather" id="homeWeather" onclick="window.refreshHomeWeather()" title="Actualiser la météo" aria-label="Météo : toucher pour actualiser"><span id="homeWeatherIcon">🌤️</span><span id="homeWeatherTemp">--°</span></button></div>
-  <h2>Ton quotidien, en un coup d’œil</h2>
-  <p class="home-intro">Un espace pour tes rappels, tes listes, tes congés et tes heures supplémentaires. Tes rendez-vous et tes tâches restent dans Google.</p>
-  <div class="home-stats">
-    <div class="home-stat"><span class="home-stat-icon">⏰</span><div><strong id="dashReminderCount">0</strong><small>Rappels à venir</small></div></div>
-    <div class="home-stat"><span class="home-stat-icon">☑</span><div><strong id="dashListCount">0</strong><small>Éléments dans tes listes</small></div></div>
+  <div class="home-hero-top">
+    <div><div class="home-eyebrow">TON ESPACE PERSONNEL</div><div class="home-greeting" id="greeting">Bonjour !</div><div class="home-intro">Prêt pour ta journée ?</div></div>
+    <button type="button" class="home-weather" id="homeWeather" onclick="window.refreshHomeWeather()" title="Actualiser la météo" aria-label="Météo : toucher pour actualiser"><span id="homeWeatherIcon">🌤️</span><span id="homeWeatherTemp">--°</span></button>
   </div>
 </div>
-<div class="home-columns">
-  <div class="panel home-card"><div class="home-card-heading"><span class="home-card-icon">🔔</span><div><h2>Mes rappels</h2><p>Les prochaines choses à ne pas oublier</p></div></div><div id="dashReminders" class="home-leave-dates"><span class="muted">Aucun rappel à venir.</span></div><button class="secondary home-action" onclick="showTab('reminders')">Gérer mes rappels <span>→</span></button></div>
-  <div class="panel home-card"><div class="home-card-heading"><span class="home-card-icon">📝</span><div><h2>Mes listes</h2><p>Courses et éléments à ne pas oublier</p></div></div><div id="dashLists" class="home-leave-dates"><span class="muted">Aucune liste pour le moment.</span></div><button class="secondary home-action" onclick="showTab('lists')">Ouvrir mes listes <span>→</span></button></div>
+<div class="home-dashboard-title"><span>TON QUOTIDIEN</span><h2>En un clin d'œil</h2></div>
+<div class="home-shortcuts">
+  <a class="home-shortcut home-shortcut-tasks" href="https://tasks.google.com" target="_blank" rel="noopener">
+    <span class="home-shortcut-icon">☑️</span><strong>Mes tâches</strong><small>Google Tasks</small><span class="home-shortcut-arrow">↗</span>
+  </a>
+  <button type="button" class="home-shortcut home-shortcut-leave" onclick="showTab('leave')">
+    <span class="home-shortcut-icon">🏖️</span><strong>Mes congés</strong><small>Calendrier et solde</small><span class="home-shortcut-arrow">↗</span>
+  </button>
 </div>
-<div class="panel home-leave"><div class="home-card-heading"><span class="home-card-icon">🏖️</span><div><h2>Mes prochains congés</h2><p>Retrouve les périodes déjà enregistrées</p></div></div><div id="homeLeaveDates" class="home-leave-dates"><span class="muted">Aucune date de congé enregistrée.</span></div><button class="secondary home-action" onclick="showTab('leave')">Gérer mes congés <span>→</span></button></div>
-<div class="home-columns">
-  <div class="panel home-card"><div class="home-card-heading"><span class="home-card-icon">⌛</span><div><h2>Heures supplémentaires</h2><p>Consulte ton compteur</p></div></div><div class="home-leave-dates"><strong id="dashHoursBalance">0 h</strong> disponibles</div><button class="secondary home-action" onclick="showTab('hours')">Voir mon compteur <span>→</span></button></div>
-  <div class="panel home-card"><div class="home-card-heading"><span class="home-card-icon">☁️</span><div><h2>Sauvegarde</h2><p>Protège les données de ton application</p></div></div><div id="home-cloud-indicator" class="cloud-indicator" aria-label="État de la sauvegarde"><span class="cloud-dot offline"></span></div><button class="secondary home-action" onclick="showTab('settings')">Gérer la sauvegarde <span>→</span></button></div>
+<button type="button" class="home-hours-tile" onclick="showTab('hours')">
+  <span class="home-hours-icon">⏱️</span><span class="home-hours-copy"><strong>Heures supplémentaires</strong><small>Mon suivi des heures</small></span><span class="home-hours-balance" id="dashHoursBalance">0 h</span><span class="home-shortcut-arrow">↗</span>
+</button>
+<div class="panel home-leave home-leave-highlight">
+  <div class="home-card-heading"><span class="home-card-icon">🌴</span><div><h2>Mes prochains congés</h2><p>Ta prochaine pause approche</p></div></div>
+  <div id="homeLeaveDates" class="home-leave-dates"><span class="muted">Aucune date de congé enregistrée.</span></div>
+  <div class="home-balance-strip"><span>Mon solde restant</span><strong><span id="homeLeaveBalance">—</span> jours</strong></div>
+  <button class="secondary home-action" onclick="showTab('leave')">Voir mon calendrier <span>→</span></button>
+</div>
+<div class="home-dashboard-support" hidden>
+  <span id="dashReminderCount">0</span><span id="dashListCount">0</span><div id="dashReminders"></div><div id="dashLists"></div><div id="home-cloud-indicator" class="cloud-indicator"><span class="cloud-dot offline"></span></div>
 </div>
 </section>
 <div id="legacy-render-targets" hidden>
@@ -726,7 +772,7 @@ window.toggleReminder=id=>{let x=data.reminders.find(x=>x.id===id);if(x)x.done=!
 $('listItems').innerHTML=data.lists.length?data.lists.map(x=>`<div class="item ${x.done?'done':''}"><input type="checkbox" ${x.done?'checked':''} onchange="toggleList('${x.id}')"><div class="itemtext"><strong>${esc(x.title)}</strong></div><button class="danger smallbtn" onclick="del('lists','${x.id}')">✕</button></div>`).join(''):'<div class="empty">Ta liste est vide.</div>';
 window.toggleList=id=>{let x=data.lists.find(x=>x.id===id);if(x)x.done=!x.done;save()};
 const leaveYearStart=currentLeaveYearStart(),priorUsed=data.leavePriorYearStart===leaveYearStart?Number(data.leavePriorUsed||0):0;let used=priorUsed+data.leaves.reduce((sum,x)=>sum+daysInLeaveYear(x.start,x.end,leaveYearStart),0),remaining=Number(data.balance??25)-used;
-$('leaveInitial').textContent=Number(data.balance??25);$('leaveUsed').textContent=used;$('leaveRemain').textContent=remaining;
+$('leaveInitial').textContent=Number(data.balance??25);$('leaveUsed').textContent=used;$('leaveRemain').textContent=remaining;const homeBalance=$('homeLeaveBalance');if(homeBalance)homeBalance.textContent=remaining;
 $('leaveBalance').value=Number(data.balance??25);
 $('leaveList').innerHTML=data.leaves.length?data.leaves.slice().sort((a,b)=>b.start.localeCompare(a.start)).map(x=>`<div class="leave-entry"><span class="entry-icon">🏖️</span><div class="entry-content"><strong>${fmtDate(x.start)} → ${fmtDate(x.end)}</strong><small>Du ${fmtWeekdayDate(x.start)} au ${fmtWeekdayDate(x.end)}</small><span class="entry-tag">${x.days} jour(s) décompté(s)</span></div><button class="danger smallbtn" aria-label="Supprimer cette période" onclick="del('leaves','${x.id}')">✕</button></div>`).join(''):'<div class="empty">Aucune période enregistrée pour le moment.</div>';
 renderLeaveCalendar();
