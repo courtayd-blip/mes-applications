@@ -924,29 +924,61 @@ const url='https://wimxwebgokzqmnsdukkm.supabase.co/functions/v1/nas-status';
 async function refreshNasStatus(){try{const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw new Error('status');const s=await r.json();const online=s.online===true;el.classList.toggle('online',online);el.classList.toggle('offline',!online);const label=online?'NAS connecté':'NAS déconnecté';el.title=label;el.setAttribute('aria-label',label);const text=document.getElementById('nas-status-label');if(text)text.textContent=label}catch(e){el.classList.remove('online');el.classList.add('offline');el.title='NAS indisponible';el.setAttribute('aria-label','NAS indisponible');const text=document.getElementById('nas-status-label');if(text)text.textContent='NAS indisponible'}}
 refreshNasStatus();setInterval(refreshNasStatus,10000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshNasStatus()});
 })();
-</script><script id="home-nav-recovery">
-/* Navigation directe et indépendante du reste du script de l'application. */
-window.__switchTab=function(id){
- const section=document.getElementById(id);
- if(!section||!section.classList.contains('section'))return;
- const alreadyActive=section.classList.contains('active');
- document.querySelectorAll('main .section').forEach(item=>item.classList.toggle('active',item===section));
- document.querySelectorAll('#nav button[data-tab]').forEach(button=>{
-  const selected=button.dataset.tab===id;
-  button.classList.toggle('active',selected);
-  button.setAttribute('aria-current',selected?'page':'false');
- });
- if(id==='agenda'&&typeof window.renderAgendaCalendar==='function'){try{window.renderAgendaCalendar()}catch(e){console.error(e)}}
- if(!alreadyActive)window.scrollTo({top:0,behavior:'smooth'});
-};
-</script>
-<script id="app-tab-back-navigation">
+</script><script id="native-app-tab-navigation">
 (()=>{
- const active=()=>(document.querySelector('.section.active')?.id||'home');
- let current=active(),restoring=false;
- history.replaceState({...history.state,appTab:current},'',location.href);
- document.addEventListener('click',()=>{setTimeout(()=>{const next=active();if(!restoring&&next&&next!==current){current=next;history.pushState({...history.state,appTab:next},'',location.href)}},0)});
- window.addEventListener('popstate',event=>{const id=event.state?.appTab;if(!id||id===current)return;restoring=true;try{if(typeof window.__switchTab==='function')window.__switchTab(id);current=active()}finally{setTimeout(()=>{restoring=false;current=active()},30)}});
+ const nav=document.getElementById('nav');
+ const sections=()=>Array.from(document.querySelectorAll('main .section'));
+ const active=()=>sections().find(section=>section.classList.contains('active'))?.id||'home';
+ const scrollPositions={};
+ let current=active(),changing=false;
+ if('scrollRestoration' in history)history.scrollRestoration='manual';
+ const valid=id=>sections().some(section=>section.id===id);
+ const paint=id=>{
+  const section=sections().find(item=>item.id===id);
+  if(!section)return false;
+  sections().forEach(item=>item.classList.toggle('active',item===section));
+  nav?.querySelectorAll('button[data-tab]').forEach(button=>{
+   const selected=button.dataset.tab===id;
+   button.classList.toggle('active',selected);
+   if(selected)button.setAttribute('aria-current','page');
+   else button.removeAttribute('aria-current');
+  });
+  if(id==='agenda'&&typeof window.renderAgendaCalendar==='function'){
+   try{window.renderAgendaCalendar()}catch(error){console.error('Agenda:',error)}
+  }
+  return true;
+ };
+ const navigate=(id,{fromHistory=false,replace=false}={})=>{
+  if(!valid(id)||changing)return;
+  if(id===current){paint(id);return}
+  scrollPositions[current]=window.scrollY||document.documentElement.scrollTop||0;
+  if(!fromHistory){
+   const state={...(history.state||{}),appTab:id,appNavigation:true};
+   if(replace)history.replaceState(state,'',location.href);
+   else history.pushState(state,'',location.href);
+  }
+  changing=true;
+  paint(id);
+  current=id;
+  requestAnimationFrame(()=>{
+   window.scrollTo({top:scrollPositions[id]||0,behavior:'instant'});
+   changing=false;
+  });
+ };
+ window.__switchTab=id=>navigate(id);
+ nav?.querySelectorAll('button[data-tab]').forEach(button=>{
+  button.addEventListener('click',event=>{
+   event.preventDefault();
+   navigate(button.dataset.tab);
+  });
+ });
+ history.replaceState({...history.state,appTab:current,appNavigation:true},'',location.href);
+ window.addEventListener('popstate',event=>{
+  const id=event.state?.appTab;
+  if(id&&valid(id)&&id!==current)navigate(id,{fromHistory:true});
+  else if(!id){navigate('home',{fromHistory:true})}
+ });
+ paint(current);
 })();
 </script>
 <!-- Navigation par balayage retirée : les onglets fixes sont la navigation principale. -->
