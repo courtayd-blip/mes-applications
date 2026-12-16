@@ -146,6 +146,41 @@ h1{font-size:clamp(26px,6vw,34px);letter-spacing:-.7px;margin:0}
  .top button{flex:1 1 0;min-width:0;padding:10px 6px;font-size:12px;white-space:nowrap;text-align:center}
 }
 @media(max-width:360px){.top{gap:6px;padding:9px 9px}.top button{font-size:11px;padding:9px 3px}}
+
+/* Barre supérieure adaptée aux petits écrans */
+@media(max-width:520px){
+  .top{
+    height:auto;
+    min-height:62px;
+    flex-wrap:wrap;
+    gap:8px;
+    padding:9px 12px;
+  }
+  .brand{
+    flex:1 1 100%;
+    min-height:36px;
+  }
+  .top button{
+    flex:1 1 0;
+    min-width:0;
+    white-space:nowrap;
+    padding:9px 5px;
+    font-size:12px;
+  }
+  #notifButton{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:4px;
+  }
+  .nav-alert-count{
+    margin-left:0;
+  }
+}
+@media(max-width:360px){
+  .top{gap:6px;padding-left:9px;padding-right:9px}
+  .top button{font-size:11px;padding:8px 3px}
+}
 </style>
 <style id="infrastructure-status-style">
 .infra-panel{border:1px solid #318c80;border-radius:17px;padding:14px;margin:12px 0 18px;background:linear-gradient(145deg,#123b48,#0b2635)}
