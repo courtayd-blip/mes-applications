@@ -1,4 +1,4 @@
-const CACHE="mon-quotidien-v25-navigation-home";
+const CACHE="mon-quotidien-v26-direct-navigation";
 const FILES=["./","./index.html","./manifest.webmanifest","./icon.svg"];
 self.addEventListener("install",event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)).then(()=>self.skipWaiting())));
 self.addEventListener("activate",event=>event.waitUntil(Promise.all([
