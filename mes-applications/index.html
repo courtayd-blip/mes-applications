@@ -181,6 +181,9 @@ h1{font-size:clamp(26px,6vw,34px);letter-spacing:-.7px;margin:0}
   .top{gap:6px;padding-left:9px;padding-right:9px}
   .top button{font-size:11px;padding:8px 3px}
 }
+
+/* En dehors de l'accueil, masquer les raccourcis globaux */
+.top.subview #notifButton,.top.subview #vaultButton{display:none!important}
 </style>
 <style id="infrastructure-status-style">
 .infra-panel{border:1px solid #318c80;border-radius:17px;padding:14px;margin:12px 0 18px;background:linear-gradient(145deg,#123b48,#0b2635)}
@@ -261,6 +264,8 @@ const vaultButton=document.getElementById('vaultButton');
 const frame=document.getElementById('moduleFrame');
 const homeButton=document.getElementById('homeButton');
 const barTitle=document.getElementById('barTitle');
+const topBar=document.querySelector('.top');
+function setSubview(active){topBar.classList.toggle('subview',active)}
 let returningHome=false;
 frame.addEventListener('load',()=>{
   returningHome=false;
@@ -274,6 +279,7 @@ frame.addEventListener('load',()=>{
   }catch(e){}
 });
 function openModule(name,url){
+  setSubview(true);
   home.style.display='none';vaultView.style.display='none';notificationView.style.display='none';calendarView.style.display='none';dailySummaryView.style.display='none';
   barTitle.textContent=name;
   moduleView.style.display='flex';moduleView.classList.add('loading');
@@ -285,6 +291,7 @@ function openModule(name,url){
   history.pushState({module:name},'', '#'+encodeURIComponent(name.toLowerCase().replaceAll(' ','-')));
 }
 function goHome(){
+  setSubview(false);
   if(moduleView.style.display!=='flex'&&vaultView.style.display!=='block'&&notificationView.style.display!=='block'&&calendarView.style.display!=='block'&&dailySummaryView.style.display!=='block')return;
   returningHome=true;
   moduleView.style.display='none';moduleView.classList.remove('loading');
@@ -432,6 +439,7 @@ async function loadVault(){
  vaultMessage(recent+' sauvegarde(s) récente(s) sur 4 · '+available+' sauvegarde(s) actuelle(s) disponible(s). '+history.length+' ancienne(s) version(s) conservée(s). Compte : '+(user.email||'connecté')+'.');
 }
 function openVault(){
+ setSubview(true);
  if(moduleView.style.display==='flex'){moduleView.style.display='none';moduleView.classList.remove('loading')}
  home.style.display='none';notificationView.style.display='none';calendarView.style.display='none';dailySummaryView.style.display='none';vaultView.style.display='block';homeButton.hidden=false;barTitle.textContent='Tableau de bord';
  history.pushState({vault:true},'','#coffre-fort');loadVault();
@@ -547,12 +555,14 @@ function renderDailySummary(){
  root.append(budgetSection);
 }
 function openDailySummary(){
+ setSubview(true);
  if(moduleView.style.display==='flex'){moduleView.style.display='none';moduleView.classList.remove('loading')}
  home.style.display='none';vaultView.style.display='none';notificationView.style.display='none';calendarView.style.display='none';dailySummaryView.style.display='block';
  homeButton.hidden=false;barTitle.textContent='Mon résumé du jour';renderDailySummary();
  history.pushState({dailySummary:true},'','#resume-du-jour');
 }
 function openNotifications(){
+ setSubview(true);
  if(moduleView.style.display==='flex'){moduleView.style.display='none';moduleView.classList.remove('loading')}
  home.style.display='none';vaultView.style.display='none';calendarView.style.display='none';dailySummaryView.style.display='none';notificationView.style.display='block';homeButton.hidden=false;barTitle.textContent='Notifications';
  history.pushState({notifications:true},'','#notifications');renderNotifications();
@@ -711,6 +721,7 @@ function calendarItems(){
  return all.sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
 }
 function openCalendar(){
+ setSubview(true);
  if(moduleView.style.display==='flex'){moduleView.style.display='none';moduleView.classList.remove('loading')}
  home.style.display='none';vaultView.style.display='none';notificationView.style.display='none';dailySummaryView.style.display='none';calendarView.style.display='block';
  homeButton.hidden=false;barTitle.textContent='Calendrier général';
@@ -774,7 +785,7 @@ if('serviceWorker' in navigator){
  });
  window.addEventListener('load',async()=>{
   try{
-   const registration=await navigator.serviceWorker.register('./sw.js?v=50',{updateViaCache:'none'});
+   const registration=await navigator.serviceWorker.register('./sw.js?v=51',{updateViaCache:'none'});
    await registration.update();
    document.addEventListener('visibilitychange',()=>{
     if(document.visibilityState==='visible')registration.update().catch(()=>{});
