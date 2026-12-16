@@ -601,7 +601,7 @@ let agendaCalendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),
 let agendaSelectedDate='';
 function agendaDateKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function changeAgendaMonth(delta){agendaCalendarMonth.setMonth(agendaCalendarMonth.getMonth()+delta);renderAgendaCalendar()}
-function selectAgendaDate(key){agendaSelectedDate=key;$('eventDate').value=key;renderAgendaCalendar();$('eventTitle').focus({preventScroll:true});}
+function selectAgendaDate(key){agendaSelectedDate=key;renderAgendaCalendar();}
 function renderAgendaCalendar(){
  const root=$('agendaCalendar');if(!root)return;
  const year=agendaCalendarMonth.getFullYear(),month=agendaCalendarMonth.getMonth();
