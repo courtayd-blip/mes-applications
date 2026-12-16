@@ -768,6 +768,8 @@ function renderCalendar(){
   const detail=document.createElement('p');detail.textContent=item.detail;
   if(item.route==='google'){
    const edit=document.createElement('button');edit.type='button';edit.className='google-edit';edit.textContent='✎ Modifier';edit.addEventListener('click',()=>openGoogleCalendarForm(item.googleEvent));card.append(top,title,detail,edit);
+  }else if(item.route==='holiday'||item.route==='school'){
+   card.append(top,title,detail);
   }else{
    const btn=document.createElement('button');btn.type='button';btn.textContent='Ouvrir '+(item.route==='daily'?'Mon Quotidien':item.route==='maison'?'Ma Maison':'Mon Entretien Auto');
    btn.addEventListener('click',()=>{const routes={daily:'../',maison:'/Ma-maison/',auto:'/Mon-entretien-auto/'},names={daily:'Mon Quotidien',maison:'Ma Maison',auto:'Mon Entretien Auto'};openModule(names[item.route],routes[item.route])});
