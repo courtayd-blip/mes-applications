@@ -502,6 +502,11 @@ const KEY='monQuotidien_v1';
 const blank=()=>({tasks:[],events:[],reminders:[],lists:[],leaves:[],balance:25,leavePriorUsed:9,leavePriorYearStart:'2026-06-01',hours:[],settings:{notifications:{events:true,reminders:true}}});
 function normalizeQuotidienData(value){const defaults=blank();return {...defaults,...(value||{}),settings:{...defaults.settings,...(value?.settings||{}),notifications:{...defaults.settings.notifications,...(value?.settings?.notifications||{})}}}}
 let data;try{data=normalizeQuotidienData(JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){data=blank()}
+// Migration du compteur : 16 correspondait au solde avant décembre, pas au droit annuel de 25 jours.
+if(Number(data.balance)===16&&Number(data.leavePriorUsed)===9)data.balance=25;
+// Recalcule les jours des périodes déjà enregistrées avec les jours fériés non travaillés.
+(data.leaves||[]).forEach(x=>{x.days=daysCount(x.start,x.end)});
+localStorage.setItem(KEY,JSON.stringify(data));
 const $=id=>document.getElementById(id), today=()=>new Date().toISOString().slice(0,10);
 function save(){localStorage.setItem(KEY,JSON.stringify(data));render();scheduleQuotidienBackup()}
 function formatDisplayTime(value){return value?String(value).replace(/^([0-2]\\d):([0-5]\\d)$/,'$1h$2'):''}
@@ -591,7 +596,7 @@ function checkNotifications(){/* Les alertes sont désormais envoyées par Supab
 /* Les notifications sont traitées par le serveur Supabase. */
 function addReminder(){if(!validTimeFields('remTime'))return;let t=$('remTitle').value.trim();if(!t||!$('remDate').value)return;data.reminders.push({id:crypto.randomUUID(),title:t,date:$('remDate').value,time:$('remTime').value,done:false});$('remTitle').value='';save()}
 function addList(){let t=$('listTitle').value.trim();if(!t)return;data.lists.push({id:crypto.randomUUID(),title:t,done:false});$('listTitle').value='';save()}
-function daysCount(a,b){let n=0,d=new Date(a+'T12:00:00'),end=new Date(b+'T12:00:00');while(d<=end){let day=d.getDay();if(day!==0&&day!==3)n++;d.setDate(d.getDate()+1)}return n}
+function daysCount(a,b){let n=0,d=new Date(a+'T12:00:00'),end=new Date(b+'T12:00:00');while(d<=end){let day=d.getDay(),key=d.toISOString().slice(0,10);if(day!==0&&day!==3&&key.slice(5)!=='12-25')n++;d.setDate(d.getDate()+1)}return n}
 function currentLeaveYearStart(date=new Date()){let y=date.getFullYear();if(date<new Date(y,5,1))y--;return y+'-06-01'}
 function daysInLeaveYear(a,b,yearStart){const start=new Date(yearStart+'T12:00:00'),end=new Date(start.getFullYear()+1,4,31,12),from=new Date(a+'T12:00:00'),to=new Date(b+'T12:00:00'),first=from>start?from:start,last=to<end?to:end;return first>last?0:daysCount(first.toISOString().slice(0,10),last.toISOString().slice(0,10))}
 function addLeave(){let a=$('leaveStart').value,b=$('leaveEnd').value;if(!a||!b||b<a){alert('Vérifie les dates de début et de fin.');return}data.leaves.push({id:crypto.randomUUID(),start:a,end:b,days:daysCount(a,b)});save()}
