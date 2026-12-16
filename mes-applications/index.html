@@ -216,6 +216,73 @@ h1{font-size:clamp(26px,6vw,34px);letter-spacing:-.7px;margin:0}
 #infraPushStatus{font-size:11px;color:var(--muted);line-height:1.45}
 @media(max-width:390px){.infra-panel{padding:11px}}
 </style>
+<style id="portal-mockup-match">
+/* Refonte fidèle à la maquette validée : accueil immersif et cartes illustrées. */
+#app{background:
+ radial-gradient(ellipse at 92% 8%,rgba(0,224,205,.24),transparent 34%),
+ radial-gradient(ellipse at 8% 78%,rgba(34,112,220,.22),transparent 40%),
+ linear-gradient(145deg,#041321 0%,#062b3b 48%,#073d49 100%)}
+#home.home-modern{width:min(820px,100%);padding:20px 17px 42px}
+.home-modern .welcome-hero{min-height:320px;padding:24px 22px 21px;margin:0 0 20px;border:1px solid rgba(133,255,235,.42);border-radius:30px;background-image:linear-gradient(112deg,rgba(2,20,39,.88) 0%,rgba(3,46,66,.66) 52%,rgba(5,69,76,.25) 100%),var(--welcome-photo,linear-gradient(125deg,#062c58 0%,#087e83 48%,#36cdb0 100%));background-size:cover;background-position:center;box-shadow:inset 0 1px 0 #ffffff35,0 18px 42px #00101dcc,0 0 34px #00d9c522}
+.home-modern .welcome-hero:before{content:"";position:absolute;z-index:-1;width:270px;height:270px;right:-65px;top:-95px;border-radius:50%;background:radial-gradient(circle,#68fff077 0%,#00cbb733 36%,transparent 70%);filter:blur(2px);pointer-events:none}
+.home-modern .welcome-hero:after{background:radial-gradient(ellipse at 82% 18%,#62f4e744,transparent 42%),linear-gradient(0deg,#031a2bc9 0%,transparent 70%)}
+.home-modern .welcome-hero .intro-top{margin-bottom:20px}
+.home-modern .welcome-hero .intro-mark{width:43px;height:43px;border-radius:15px;font-size:25px;background:linear-gradient(145deg,#5fffe2,#078e9b);color:#063342;border:1px solid #c1fff4;box-shadow:0 0 25px #00e6d966}
+.welcome-customize{border-color:#b9fff488;background:#062d48bb;padding:9px 12px;font-size:12px}
+.home-modern .welcome-hero h1{font-size:clamp(39px,9vw,54px);line-height:1.02;letter-spacing:-1.8px;margin-top:27px;max-width:540px}
+.home-modern .welcome-hero>p{font-size:15px;max-width:330px;line-height:1.5;margin-top:12px;color:#e5ffff}
+.home-modern .welcome-hero .welcome-line{margin-top:30px;padding:15px 17px;border-radius:18px;background:rgba(3,29,48,.72);border:1px solid #a1fff077;backdrop-filter:blur(14px);box-shadow:inset 0 1px #ffffff18}
+.welcome-line strong{font-size:18px}
+.dashboard-weather{min-width:88px;height:48px;border-radius:16px;background:linear-gradient(145deg,#168d91dd,#10516eee);border-color:#9cfff0aa}
+.home-section-title{margin:8px 4px 16px;gap:13px}
+.home-section-title>span{width:43px;height:43px;display:grid;place-items:center;border:1px solid #6df7e877;border-radius:15px;background:linear-gradient(145deg,#0b8d8a66,#174b70aa);font-size:26px}
+.home-section-title h2{font-size:22px;letter-spacing:-.4px}
+.home-section-title p{font-size:12px;color:#a8d7dc}
+.home-modern .grid{gap:15px}
+.home-modern .tile{min-height:184px;padding:17px 16px 16px;border-radius:25px;border:1px solid #9af9e866;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:12px;box-shadow:inset 0 1px #ffffff35,0 14px 30px #00121dcc,0 0 24px #00d9df18;isolation:isolate}
+.home-modern .tile:before{z-index:-1;width:210px;height:210px;right:-72px;top:-100px;background:radial-gradient(circle,#b2fff077 0%,#25e3d344 35%,transparent 70%)}
+.home-modern .tile:after{height:4px;bottom:0;background:linear-gradient(90deg,transparent,#a4fff3,#49d5e8,transparent)}
+.home-modern .tile-visual{width:74px;height:74px;border-radius:23px;border:1px solid #c4fff088;background:linear-gradient(145deg,#ffffff25,#00c9c344);box-shadow:inset 0 1px #ffffff55,0 8px 22px #001a2a44,0 0 25px #00e4df33}
+.home-modern .tile-visual svg{width:47px;height:47px;stroke-width:1.75}
+.home-modern .tile-copy{gap:6px;padding:0 27px 0 2px}
+.home-modern .name{font-size:18px;font-weight:800;letter-spacing:-.25px}
+.home-modern .desc{font-size:12px;white-space:normal;line-height:1.35;color:#d0eef0}
+.home-modern .tile .arrow{right:14px;bottom:14px;width:32px;height:32px;font-size:18px;background:#062f46cc;border-color:#a1fff088}
+.home-modern .tile:nth-child(1){background:linear-gradient(145deg,#079b91 0%,#087080 42%,#092c4b 100%)}
+.home-modern .tile:nth-child(2){background:linear-gradient(145deg,#168fc0 0%,#145b91 46%,#102d59 100%)}
+.home-modern .tile:nth-child(3){background:linear-gradient(145deg,#b38a3c 0%,#80643a 42%,#28384c 100%)}
+.home-modern .tile:nth-child(4){background:linear-gradient(145deg,#277fba 0%,#205a86 45%,#102d4c 100%)}
+.home-modern .visual-house{color:#c5fff3}.home-modern .visual-daily{color:#c4edff}.home-modern .visual-budget{color:#fff0b8}.home-modern .visual-auto{color:#d1edff}
+.budget-tile-wrap{min-height:184px}
+.budget-tile-wrap>.tile{height:100%;padding-right:54px}
+.budget-add-btn{top:15px;right:15px;width:37px;height:37px;border-radius:13px;border:1px solid #fff4bd;background:linear-gradient(145deg,#ffe39a,#d79a35);color:#392a12;box-shadow:0 5px 16px #28190066}
+.home-backup{border-radius:21px;padding:16px 17px;margin-top:21px;background:linear-gradient(110deg,#087d82dd,#10516eee);border-color:#83f5e4aa;box-shadow:inset 0 1px #ffffff2a,0 12px 28px #00131e88}
+.backup-symbol{width:48px;height:48px;border-radius:16px;background:#9efff233;font-size:27px}
+.home-modern .hint{margin-top:16px;color:#a5cbd1}
+@media(max-width:520px){
+ #home.home-modern{padding:15px 13px 32px}
+ .home-modern .welcome-hero{min-height:300px;padding:19px 16px 16px;border-radius:25px}
+ .home-modern .welcome-hero .intro-top{margin-bottom:16px}
+ .home-modern .welcome-hero h1{font-size:clamp(36px,10vw,46px);margin-top:24px}
+ .home-modern .welcome-hero>p{font-size:13px;max-width:260px}
+ .home-modern .welcome-hero .welcome-line{margin-top:25px;padding:13px}
+ .home-modern .grid{gap:11px}
+ .home-modern .tile,.budget-tile-wrap{min-height:166px}
+ .home-modern .tile{padding:13px;border-radius:21px}
+ .home-modern .tile-visual{width:62px;height:62px;border-radius:19px}
+ .home-modern .tile-visual svg{width:40px;height:40px}
+ .home-modern .name{font-size:16px}
+ .home-modern .desc{font-size:11px}
+ .home-modern .tile .arrow{width:28px;height:28px;right:10px;bottom:10px}
+ .budget-add-btn{top:11px;right:11px;width:32px;height:32px}
+}
+@media(max-width:360px){
+ .home-modern .tile,.budget-tile-wrap{min-height:155px}
+ .home-modern .tile{padding:11px}
+ .home-modern .name{font-size:15px}
+ .home-modern .desc{font-size:10px}
+}
+</style>
 </head>
 <body>
 <div id="app">
