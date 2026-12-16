@@ -339,9 +339,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #6be4d6;outline-offset:3p
 <body>
 <header><div class="topline"><div><h1>Mon Quotidien</h1><div class="sub">Ton espace personnel, simplement.</div></div><div class="home-head-actions"><div class="date" id="today"></div><div id="backup-indicator" class="backup-indicator local" role="status" aria-live="polite" title="Sauvegarde locale"><i></i><span id="backup-indicator-text">Local</span></div></div></div></header>
 <main>
-<nav id="nav">
-<button type="button" class="active" data-tab="home" onclick="window.__switchTab('home')">Accueil</button><button type="button" data-tab="lists" onclick="window.__switchTab('lists')">Listes</button><button type="button" data-tab="leave" onclick="window.__switchTab('leave')">Mes congés</button><button type="button" data-tab="hours" onclick="window.__switchTab('hours')">Heures sup.</button><button type="button" data-tab="settings" onclick="window.__switchTab('settings')">Réglages</button>
-</nav>
+
 <section id="home" class="section active">
 <div class="panel home-hero">
   <div class="home-hero-top">
@@ -438,6 +436,10 @@ button:focus-visible,a:focus-visible{outline:2px solid #6be4d6;outline-offset:3p
 </div></section>
 <footer>Mon Quotidien</footer>
 </main>
+<nav id="nav">
+<button type="button" class="active" data-tab="home" onclick="window.__switchTab('home')">Accueil</button><button type="button" data-tab="lists" onclick="window.__switchTab('lists')">Listes</button><button type="button" data-tab="leave" onclick="window.__switchTab('leave')">Mes congés</button><button type="button" data-tab="hours" onclick="window.__switchTab('hours')">Heures sup.</button><button type="button" data-tab="settings" onclick="window.__switchTab('settings')">Réglages</button>
+</nav>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 let googleTasksAccessToken=null,googleTasksAccessTokenExpiresAt=0;
