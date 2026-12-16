@@ -928,10 +928,11 @@ refreshNasStatus();setInterval(refreshNasStatus,10000);document.addEventListener
 </script><script id="native-app-tab-navigation">
 (()=>{
  const nav=document.getElementById('nav');
+ const main=document.querySelector('main');
  const sections=()=>Array.from(document.querySelectorAll('main .section'));
  const active=()=>sections().find(section=>section.classList.contains('active'))?.id||'home';
  const scrollPositions={};
- let current=active(),changing=false;
+ let current=active(),changing=false,touchStart=null;
  if('scrollRestoration' in history)history.scrollRestoration='manual';
  const valid=id=>sections().some(section=>section.id===id);
  const paint=id=>{
@@ -968,19 +969,38 @@ refreshNasStatus();setInterval(refreshNasStatus,10000);document.addEventListener
  };
  window.__switchTab=id=>navigate(id);
  nav?.querySelectorAll('button[data-tab]').forEach(button=>{
+  button.removeAttribute('onclick');
   button.addEventListener('click',event=>{
    event.preventDefault();
    navigate(button.dataset.tab);
   });
  });
+ // Balayage horizontal : gauche = onglet suivant, droite = onglet précédent.
+ main?.addEventListener('pointerdown',event=>{
+  if(event.pointerType!=='touch'||!event.isPrimary)return;
+  if(event.target.closest('button,a,input,textarea,select,[contenteditable="true"],[data-no-swipe]')){touchStart=null;return}
+  touchStart={x:event.clientX,y:event.clientY};
+ },{passive:true});
+ document.addEventListener('pointerup',event=>{
+  if(!touchStart||event.pointerType!=='touch')return;
+  const dx=event.clientX-touchStart.x;
+  const dy=event.clientY-touchStart.y;
+  touchStart=null;
+  if(Math.abs(dx)<65||Math.abs(dx)<Math.abs(dy)*1.3)return;
+  const tabs=Array.from(nav?.querySelectorAll('button[data-tab]')||[]).map(button=>button.dataset.tab).filter(valid);
+  const index=tabs.indexOf(current);
+  const next=tabs[index+(dx<0?1:-1)];
+  if(next)navigate(next);
+ },{passive:true});
+ document.addEventListener('pointercancel',()=>{touchStart=null},{passive:true});
  history.replaceState({...history.state,appTab:current,appNavigation:true},'',location.href);
  window.addEventListener('popstate',event=>{
   const id=event.state?.appTab;
   if(id&&valid(id)&&id!==current)navigate(id,{fromHistory:true});
-  else if(!id){navigate('home',{fromHistory:true})}
+  else if(!id)navigate('home',{fromHistory:true});
  });
  paint(current);
 })();
 </script>
-<!-- Navigation par balayage retirée : les onglets fixes sont la navigation principale. -->
+
 </body></html>
