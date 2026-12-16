@@ -113,6 +113,7 @@ input[type="date"],input[type="time"]{color-scheme:light!important;background:#0
 #home .home-eyebrow{font-size:10px;font-weight:850;letter-spacing:1.6px;color:#75dcd3}
 #home .home-greeting{font-size:17px;font-weight:750;color:#d9f3f1;margin-top:5px}
 #home .home-orb{display:grid;place-items:center;width:45px;height:45px;border-radius:15px;background:#1c5260;border:1px solid #438d91;font-size:21px}
+#home .home-weather{display:flex;align-items:center;gap:7px;min-height:42px;padding:7px 12px;border-radius:14px;background:#1c5260;border:1px solid #438d91;color:#e8fffb;font-size:15px;font-weight:800;box-shadow:0 5px 16px #06192a40;cursor:pointer}#home .home-weather span:first-child{font-size:21px;line-height:1}#home .home-weather:active{transform:scale(.97)}
 #home .home-hero h2{font-size:23px;letter-spacing:-.5px;margin:17px 0 4px}
 #home .home-intro{margin:0;color:#b5ccdc;font-size:13px}
 #home .home-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:18px}
@@ -167,7 +168,7 @@ input[type="date"],input[type="time"]{color-scheme:light!important;background:#0
 </nav>
 <section id="home" class="section active">
 <div class="panel home-hero">
-  <div class="home-hero-top"><div><div class="home-eyebrow">TON ESPACE PERSONNEL</div><div class="home-greeting" id="greeting">Bonjour !</div></div><span class="home-orb" aria-hidden="true">🌊</span></div>
+  <div class="home-hero-top"><div><div class="home-eyebrow">TON ESPACE PERSONNEL</div><div class="home-greeting" id="greeting">Bonjour !</div></div><button type="button" class="home-weather" id="homeWeather" onclick="window.refreshHomeWeather()" title="Actualiser la météo" aria-label="Météo : toucher pour actualiser"><span id="homeWeatherIcon">🌤️</span><span id="homeWeatherTemp">--°</span></button></div>
   <h2>Ton quotidien, en un coup d’œil</h2>
   <p class="home-intro">Un espace pour tes rappels, tes listes, tes congés et tes heures supplémentaires. Tes rendez-vous et tes tâches restent dans Google.</p>
   <div class="home-stats">
@@ -668,6 +669,24 @@ function renderOptimizedDashboard(){
  const ld=$('dashLists');if(ld)ld.innerHTML=activeList.length?activeList.slice(0,4).map(x=>'<div style="padding:8px 0;border-top:1px solid var(--line,rgba(255,255,255,.15))">'+esc(x.title)+'</div>').join(''):'<span class="muted">Aucun élément en attente dans tes listes.</span>';
  const balance=$('dashHoursBalance');if(balance){const added=data.hours.filter(x=>x.type==='add').reduce((n,x)=>n+x.amount,0),taken=data.hours.filter(x=>x.type==='take').reduce((n,x)=>n+x.amount,0);balance.textContent=(added-taken)+' h'}
 }
+
+const WEATHER_LABELS={0:['☀️','Ensoleillé'],1:['🌤️','Peu nuageux'],2:['⛅','Partiellement nuageux'],3:['☁️','Couvert'],45:['🌫️','Brouillard'],48:['🌫️','Brouillard givrant'],51:['🌦️','Bruine légère'],53:['🌦️','Bruine'],55:['🌧️','Bruine forte'],56:['🌧️','Bruine verglaçante'],57:['🌧️','Bruine verglaçante'],61:['🌦️','Pluie faible'],63:['🌧️','Pluie'],65:['🌧️','Forte pluie'],66:['🌧️','Pluie verglaçante'],67:['🌧️','Pluie verglaçante'],71:['🌨️','Neige faible'],73:['❄️','Neige'],75:['❄️','Forte neige'],77:['🌨️','Grains de neige'],80:['🌦️','Averses'],81:['🌧️','Averses'],82:['⛈️','Fortes averses'],85:['🌨️','Averses de neige'],86:['❄️','Fortes averses de neige'],95:['⛈️','Orage'],96:['⛈️','Orage et grêle'],99:['⛈️','Orage et grêle']};
+window.refreshHomeWeather=function(){
+ const icon=$('homeWeatherIcon'),temp=$('homeWeatherTemp'),button=$('homeWeather');if(!icon||!temp||!button)return;
+ button.title='Recherche de la météo…';
+ if(!navigator.geolocation){icon.textContent='🌤️';temp.textContent='--°';button.title='Géolocalisation indisponible';return}
+ navigator.geolocation.getCurrentPosition(async pos=>{
+  try{
+   const url='https://api.open-meteo.com/v1/forecast?latitude='+encodeURIComponent(pos.coords.latitude)+'&longitude='+encodeURIComponent(pos.coords.longitude)+'&current=temperature_2m,weather_code&timezone=auto';
+   const response=await fetch(url,{cache:'no-store'});if(!response.ok)throw new Error('Météo indisponible');
+   const result=await response.json(),current=result.current,condition=WEATHER_LABELS[current.weather_code]||['🌡️','Conditions météo'];
+   icon.textContent=condition[0];temp.textContent=Math.round(current.temperature_2m)+'°';button.title=condition[1]+' · '+Math.round(current.temperature_2m)+' °C · Appuyer pour actualiser';button.setAttribute('aria-label',button.title);
+  }catch(e){icon.textContent='🌤️';temp.textContent='--°';button.title='Météo indisponible. Appuyer pour réessayer'}
+ },()=>{icon.textContent='📍';temp.textContent='--°';button.title='Autorise la localisation pour afficher la météo. Appuyer pour réessayer'},{enableHighAccuracy:false,timeout:12000,maximumAge:1800000});
+};
+setTimeout(()=>window.refreshHomeWeather(),1200);
+setInterval(()=>{if(!document.hidden)window.refreshHomeWeather()},1800000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)window.refreshHomeWeather()});
 const originalQuotidienRender=render;
 render=function(){originalQuotidienRender();renderOptimizedDashboard()};
 
