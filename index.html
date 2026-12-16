@@ -139,7 +139,33 @@ input[type="date"],input[type="time"]{color-scheme:light!important;background:#0
 @media(min-width:700px){#home .home-columns{grid-template-columns:1fr 1fr}}
 @media(max-width:360px){#home .home-stats{grid-template-columns:1fr}#home .home-hero h2{font-size:21px}}
 </style>
-</head>
+<style id="home-redesign-v2">
+/* Navigation plus lisible et accueil plus soigné */
+#nav{position:relative;z-index:20;display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;padding:12px 2px 17px;margin:0 -2px 2px;scrollbar-width:thin;overscroll-behavior-x:contain}
+#nav button{flex:0 0 auto;min-height:43px;padding:10px 15px;border-radius:14px;background:#102842;border:1px solid #294965;color:#c5d8e9;box-shadow:none;touch-action:manipulation}
+#nav button.active{background:linear-gradient(135deg,#087e89,#16a99e);border-color:#35c9ba;color:#fff;box-shadow:0 5px 16px #10b7a733}
+#nav button:focus-visible{outline:2px solid #6be4d6;outline-offset:3px}
+#home .home-hero{padding:23px;border-radius:24px;background:linear-gradient(135deg,#0d304b 0%,#10465a 52%,#0d263f 100%);box-shadow:0 14px 32px #0005}
+#home .home-hero h2{font-size:25px;line-height:1.15;margin-top:20px}
+#home .home-stat{background:linear-gradient(145deg,#0b2137dd,#123b50);border-color:#326579;min-height:76px}
+#home .home-stat-icon{background:linear-gradient(145deg,#176c73,#17475d);border-color:#3a8b8b}
+#home .home-card{border-radius:21px;background:linear-gradient(155deg,#122c48,#0c2036);border-color:#294b68;box-shadow:0 9px 24px #0004}
+#home .home-card-heading{align-items:flex-start}
+#home .home-card-icon{background:linear-gradient(145deg,#14535f,#173e59);border-color:#347a83}
+#home .home-action{border-radius:13px;border-color:#32677b;background:#12384b!important;color:#d9f7f3!important}
+#home .home-progress,#home .home-leave{border-radius:21px;background:linear-gradient(145deg,#112b45,#0d2038);border-color:#294b68}
+#home .progress{height:11px;background:#203d54}
+#home .progress i{background:linear-gradient(90deg,#159c9c,#69e0c8);box-shadow:0 0 12px #38d7c955}
+@media(min-width:700px){#nav{overflow:visible;flex-wrap:wrap}}
+</style>
+<script id="home-nav-recovery">
+/* Navigation de secours : garantit le changement d’onglet même si un ancien gestionnaire ne répond pas. */
+(()=>{const nav=document.getElementById('nav');if(!nav||nav.dataset.recoveryBound)return;nav.dataset.recoveryBound='1';
+nav.addEventListener('click',event=>{const button=event.target.closest('button[data-tab]');if(!button)return;const id=button.dataset.tab;const target=document.getElementById(id);if(!target)return;
+if(typeof window.showTab==='function'){window.showTab(id)}else{document.querySelectorAll('main .section').forEach(section=>section.classList.toggle('active',section.id===id));nav.querySelectorAll('button[data-tab]').forEach(item=>item.classList.toggle('active',item===button));}
+},true);
+})();
+</script></head>
 <body>
 <header><div class="topline"><div><h1>Mon Quotidien</h1><div class="sub">Ton espace personnel, simplement.</div></div><div class="home-head-actions"><div class="date" id="today"></div></div></div></header>
 <main>
