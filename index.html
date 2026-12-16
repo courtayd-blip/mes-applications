@@ -303,6 +303,23 @@ body{padding-bottom:24px}
 @keyframes tabFade{from{opacity:.7;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){.section.active{animation:none}#nav button{transition:none}}
 </style>
+<style id="shared-lagoon-finish">
+:root{--bg:#061326;--panel:#10243e;--line:#28536a;--txt:#edf7ff;--muted:#a9bfd2;--blue:#087f83;--cyan:#20c7c3;--green:#57dfc8;--radius:22px}
+html{color-scheme:dark;scroll-behavior:smooth}
+body{background:radial-gradient(ellipse at 12% -8%,#0b5861 0,transparent 36%),radial-gradient(ellipse at 100% 20%,#123b61 0,transparent 42%),linear-gradient(155deg,#061326,#071b2c 60%,#061326)!important;color:var(--txt)!important}
+header{background:linear-gradient(125deg,#062b3c,#07545d 58%,#087f83)!important;border:1px solid #287b7d;box-shadow:0 12px 32px #0008,inset 0 1px 0 #ffffff20}
+.sub{color:#d4f3f1}.date{color:#9eece5}
+nav button{background:linear-gradient(145deg,#17344d,#10283e)!important;border:1px solid #31546c!important;color:#c5dbea!important;border-radius:15px!important;box-shadow:inset 0 1px 0 #ffffff10}
+nav button.active{background:linear-gradient(135deg,#087f83,#20b8b2)!important;border-color:#42d7cc!important;color:#fff!important;box-shadow:0 7px 20px #00a99b44,inset 0 1px 0 #ffffff45!important}
+.panel,.stat{background:linear-gradient(150deg,#17344d 0%,#10283f 55%,#0c2036 100%)!important;border:1px solid #31536c!important;border-radius:22px!important;box-shadow:0 10px 28px #0007,inset 0 1px 0 #ffffff14!important;color:var(--txt)}
+.stat{border-radius:19px!important}
+button,.btn{border-radius:14px;box-shadow:0 6px 16px #00a99b25,inset 0 1px 0 #ffffff35}
+button:focus-visible,.btn:focus-visible{outline:3px solid #67e9df;outline-offset:3px}
+input,textarea,select{background:#091b30!important;border:1px solid #355671!important;color:#f1f8ff!important;border-radius:13px}
+label,.muted,.note,footer{color:var(--muted)}
+.progress{background:#18364d}.progress i{background:linear-gradient(90deg,#087f83,#20c7c3,#8af0df)}
+@media(prefers-reduced-motion:no-preference){.panel,.stat,button,.btn,nav button{transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease,filter .2s ease}.panel:hover,.stat:hover{box-shadow:0 14px 32px #0008,inset 0 1px 0 #ffffff1c!important}button:active,.btn:active{transform:scale(.985)}}
+</style>
 </head>
 <body>
 <header><div class="topline"><div><h1>Mon Quotidien</h1><div class="sub">Ton espace personnel, simplement.</div></div><div class="home-head-actions"><div class="date" id="today"></div><div id="backup-indicator" class="backup-indicator local" role="status" aria-live="polite" title="Sauvegarde locale"><i></i><span id="backup-indicator-text">Local</span></div></div></div></header>
