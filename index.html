@@ -160,19 +160,19 @@ input[type="date"],input[type="time"]{color-scheme:light!important;background:#0
 @media(min-width:700px){#nav{overflow:visible;flex-wrap:wrap}}
 </style>
 <style id="leave-calendar-style">
-.leave-calendar-card{padding:17px;border-radius:23px;border:1px solid #286d7c;background:linear-gradient(155deg,#102d49,#0b2037);box-shadow:0 10px 28px #0005}
-.leave-calendar-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:15px}
-.leave-calendar-head h3{margin:4px 0;font-size:17px;color:#effaff}.leave-calendar-head p{margin:0;color:#a9c2d7;font-size:11px}
-.leave-calendar-controls{display:flex;align-items:center;gap:5px}.leave-calendar-controls button{min-width:34px;padding:7px 9px;font-size:12px}
-.leave-cal-month{font-size:19px;font-weight:850;color:#eafaff;text-transform:capitalize;margin:0 0 12px}
-.leave-cal-weekdays,.leave-cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
-.leave-cal-weekdays{margin-bottom:6px}.leave-cal-weekdays span{text-align:center;color:#9ebbd4;font-size:10px;font-weight:800;padding:4px 0}
-.leave-cal-day{min-width:0;min-height:53px;padding:5px 2px;border-radius:10px;border:1px solid #203c56;background:#091a2d;color:#eaf5ff;box-shadow:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px}
-.leave-cal-day.outside{opacity:.28}.leave-cal-day.rest{background:#15263a;border-color:#26394e;color:#839bb4}.leave-cal-day.booked{background:linear-gradient(145deg,#087e83,#0e626e);border-color:#39cfc0;color:#fff}.leave-cal-day.today{outline:2px solid #f3cf75;outline-offset:1px}
-.leave-cal-day.selected{box-shadow:0 0 0 2px #b4fff3 inset}.leave-cal-number{font-size:12px;font-weight:850}.leave-cal-mark{font-size:8px;line-height:1.1;white-space:nowrap;overflow:hidden;max-width:100%;text-overflow:ellipsis}
+.leave-calendar-card{padding:18px;border-radius:25px;border:1px solid #347b87;background:linear-gradient(150deg,#123650 0%,#0b2239 72%,#102d40 100%);box-shadow:0 14px 34px #0005;position:relative;overflow:hidden}
+.leave-calendar-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:17px}
+.leave-calendar-head h3{margin:5px 0;font-size:19px;letter-spacing:-.35px;color:#f2fffe}.leave-calendar-head p{margin:0;color:#b5cedb;font-size:11px}
+.leave-calendar-controls{display:flex;align-items:center;gap:5px;flex-shrink:0}.leave-calendar-controls button{min-width:35px;min-height:35px;padding:7px 10px;font-size:12px;border-radius:11px}
+.leave-cal-month{font-size:20px;font-weight:850;color:#eafaff;text-transform:capitalize;margin:0 0 13px;letter-spacing:-.4px}
+.leave-cal-weekdays,.leave-cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.leave-cal-weekdays{margin-bottom:7px}.leave-cal-weekdays span{text-align:center;color:#9fc4d5;font-size:10px;font-weight:850;padding:5px 0;letter-spacing:.3px}
+.leave-cal-day{min-width:0;min-height:57px;padding:7px 2px;border-radius:13px;border:1px solid #29465e;background:linear-gradient(145deg,#102a42,#0b2035);color:#eaf5ff;box-shadow:inset 0 1px #ffffff08;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px;transition:transform .15s,border-color .15s}
+.leave-cal-day:active{transform:scale(.96)}.leave-cal-day.outside{opacity:.2}.leave-cal-day.rest{background:#172a3c;border-color:#2b4052;color:#819bad}.leave-cal-day.booked{background:linear-gradient(145deg,#0d9993,#087078);border-color:#55e0cc;color:#fff;box-shadow:0 4px 12px #00b8a52b}.leave-cal-day.today{outline:2px solid #f3cf75;outline-offset:1px}
+.leave-cal-day.selected{box-shadow:0 0 0 2px #c2fff2 inset,0 5px 14px #0004;border-color:#b4fff3}.leave-cal-number{font-size:13px;font-weight:850}.leave-cal-mark{font-size:8px;line-height:1.1;white-space:nowrap;overflow:hidden;max-width:100%;text-overflow:ellipsis;font-weight:750}
 .leave-calendar-legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:13px;color:#adc4d8;font-size:10px}.leave-calendar-legend span{display:inline-flex;align-items:center;gap:5px}.leave-calendar-legend i{width:8px;height:8px;border-radius:50%;display:inline-block}.leave-legend-booked{background:#39cfc0}.leave-legend-rest{background:#53677d}.leave-legend-today{background:#f3cf75}
 .leave-calendar-detail{margin-top:12px;padding:10px 12px;border-radius:12px;background:#0a1a2c;border:1px solid #29455f;color:#bad2e5;font-size:11px;line-height:1.5}
-@media(max-width:390px){.leave-cal-grid,.leave-cal-weekdays{gap:3px}.leave-cal-day{min-height:47px;padding:4px 1px}.leave-cal-mark{font-size:7px}.leave-calendar-controls button{padding:6px 7px}}
+@media(max-width:430px){.leave-calendar-card{padding:14px;border-radius:21px}.leave-calendar-head{align-items:flex-start;flex-direction:column;gap:11px}.leave-calendar-controls{width:100%;justify-content:flex-end}.leave-cal-grid,.leave-cal-weekdays{gap:4px}.leave-cal-day{min-height:49px;padding:5px 1px;border-radius:10px}.leave-cal-mark{font-size:7px}}
 </style>
 <style id="leave-hours-redesign">
 #leave.section.active,#hours.section.active{display:flex;flex-direction:column;gap:13px}
@@ -253,18 +253,18 @@ input[type="date"],input[type="time"]{color-scheme:light!important;background:#0
 <section id="reminders" class="section"><div class="panel"><h2>Mes rappels</h2><div class="formgrid"><div class="full"><label>Rappel</label><input id="remTitle" placeholder="Ex. Penser à appeler"></div><div><label>Date</label><input id="remDate" type="date"></div><div><label>Heure</label><input id="remTime" type="text" inputmode="numeric" maxlength="5" placeholder="14:30" aria-label="Heure au format 24 heures" oninput="formatTimeInput(this)"></div><div class="full"><button onclick="addReminder()">＋ Ajouter un rappel</button></div></div><div id="remList"></div><button class="secondary" onclick="enableNotifications()">Activer les notifications Push</button><p class="note">Les notifications Push peuvent aussi être reçues lorsque l’application est fermée. Active-les dans Réglages.</p></div></section>
 <section id="lists" class="section"><div class="panel"><h2>Mes listes</h2><div class="row"><input id="listTitle" placeholder="Ajouter un élément à la liste"><button onclick="addList()">＋</button></div><div id="listItems"></div></div></section>
 <section id="leave" class="section">
-<div class="leave-hero">
- <div class="leave-hero-top"><div><span class="section-kicker">MES ABSENCES</span><h2>Mes congés payés</h2><p>Un aperçu clair de tes jours disponibles.</p></div><span class="section-symbol">🏖️</span></div>
- <div class="leave-balance-card"><span>Solde restant</span><strong id="leaveRemain">—</strong><small>jours disponibles</small></div>
- <div class="leave-mini-stats"><div><span>Solde initial</span><strong id="leaveInitial">—</strong></div><div><span>Jours pris</span><strong id="leaveUsed">0</strong></div><div><span>Repos hebdo.</span><strong>Mercredi</strong></div></div>
-</div>
 <div class="leave-calendar-card">
- <div class="leave-calendar-head"><div><span class="section-kicker">PLANNING</span><h3>Calendrier de mes congés</h3><p>Visualise tes jours posés et tes jours de repos.</p></div><div class="leave-calendar-controls"><button class="secondary" type="button" aria-label="Mois précédent" onclick="changeLeaveMonth(-1)">‹</button><button class="secondary" type="button" onclick="leaveGoToday()">Aujourd’hui</button><button class="secondary" type="button" aria-label="Mois suivant" onclick="changeLeaveMonth(1)">›</button></div></div>
- <div id="leaveCalendar"></div>
- <div class="leave-calendar-legend"><span><i class="leave-legend-booked"></i>Congé décompté</span><span><i class="leave-legend-rest"></i>Jour de repos</span><span><i class="leave-legend-today"></i>Aujourd’hui</span></div>
- <div id="leaveCalendarDetail" class="leave-calendar-detail">Sélectionne un jour pour voir le détail.</div>
-</div>
-<div class="panel leave-form-panel"><div class="section-heading"><span class="section-icon">＋</span><div><h3>Ajouter des congés</h3><p>Enregistre une nouvelle période. Ton compteur suit l’année du 1er juin au 31 mai.</p></div></div>
+  <div class="leave-calendar-head"><div><span class="section-kicker">TON PLANNING</span><h3>Calendrier de mes congés</h3><p>Visualise tes jours posés et tes jours de repos.</p></div><div class="leave-calendar-controls"><button class="secondary" type="button" aria-label="Mois précédent" onclick="changeLeaveMonth(-1)">‹</button><button class="secondary" type="button" onclick="leaveGoToday()">Aujourd’hui</button><button class="secondary" type="button" aria-label="Mois suivant" onclick="changeLeaveMonth(1)">›</button></div></div>
+  <div id="leaveCalendar"></div>
+  <div class="leave-calendar-legend"><span><i class="leave-legend-booked"></i>Congé décompté</span><span><i class="leave-legend-rest"></i>Jour de repos</span><span><i class="leave-legend-today"></i>Aujourd’hui</span></div>
+  <div id="leaveCalendarDetail" class="leave-calendar-detail">Sélectionne un jour pour voir le détail.</div>
+ </div>
+ <div class="leave-hero">
+  <div class="leave-hero-top"><div><span class="section-kicker">MES ABSENCES</span><h2>Mon solde de congés</h2><p>Un aperçu clair de tes jours disponibles.</p></div><span class="section-symbol">🏖️</span></div>
+  <div class="leave-balance-card"><span>Solde restant</span><strong id="leaveRemain">—</strong><small>jours disponibles</small></div>
+  <div class="leave-mini-stats"><div><span>Solde initial</span><strong id="leaveInitial">—</strong></div><div><span>Jours pris</span><strong id="leaveUsed">0</strong></div><div><span>Repos hebdo.</span><strong>Mercredi</strong></div></div>
+ </div>
+ <div class="panel leave-form-panel"><div class="section-heading"><span class="section-icon">＋</span><div><h3>Ajouter des congés</h3><p>Enregistre une nouvelle période. Ton compteur suit l’année du 1er juin au 31 mai.</p></div></div>
 <div class="leave-balance-edit"><div><label for="leaveBalance">Droit annuel (en jours)</label><input id="leaveBalance" type="number" min="0" step=".5" placeholder="Ex. 25"></div><button onclick="saveBalance()">Mettre à jour</button></div>
 <div class="formgrid"><div><label for="leaveStart">Date de début</label><input type="date" id="leaveStart"></div><div><label for="leaveEnd">Date de fin</label><input type="date" id="leaveEnd"></div><div class="full"><button class="primary-wide" onclick="addLeave()">＋ Enregistrer cette période</button></div></div>
 <p class="note leave-rule">ℹ️ Décompte selon ton rythme : lundi, mardi, jeudi, vendredi et samedi travaillés. Mercredi et dimanche exclus.</p>
