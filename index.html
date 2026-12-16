@@ -172,7 +172,7 @@ input[type="date"],input[type="time"]{color-scheme:light!important;background:#0
   <p class="home-intro">Retrouve ici l’essentiel de ton quotidien.</p>
   <div class="home-stats">
     <div class="home-stat"><span class="home-stat-icon">✓</span><div><strong id="statTasks">0</strong><small>Tâches à terminer</small></div></div>
-    <div class="home-stat"><span class="home-stat-icon">▦</span><div><strong id="statEvents">0</strong><small>Événements à venir · 30 jours</small></div></div>
+    <div class="home-stat"><span class="home-stat-icon">▦</span><div><strong id="statEvents">0</strong><small>Rendez-vous Google · 30 jours</small></div></div>
   </div>
 </div>
 <div class="home-columns">
@@ -629,7 +629,7 @@ function renderAgendaCalendar(){
   if(items.length>2)html+='<span class="agenda-more">+'+(items.length-2)+' autre(s)</span>';
   html+='</button>';
  }
- html+='</div><div class="agenda-cal-legend"><span><i style="background:#42bfc0"></i>Événements</span><span><i style="background:#568bd0"></i>Tâches</span><span><i style="background:#a77ac5"></i>Rappels</span><span><i style="background:#d6ad56"></i>Congés</span><span><i style="background:#984b83"></i>Vacances scolaires · zone B</span><span><i style="background:#a34c43"></i>Jours fériés</span></div><div class="agenda-cal-hint">Appuie sur un jour pour préparer un rendez-vous à cette date.</div>';
+ html+='</div><div class="agenda-cal-legend"><span><i style="background:#42bfc0"></i>Événements</span><span><i style="background:#568bd0"></i>Tâches</span><span><i style="background:#a77ac5"></i>Rappels</span><span><i style="background:#d6ad56"></i>Congés</span><span><i style="background:#984b83"></i>Vacances scolaires · zone B</span><span><i style="background:#a34c43"></i>Jours fériés</span></div><div class="agenda-cal-hint">Sélectionne un jour pour repérer tes rendez-vous, tâches et rappels. Pour créer ou modifier un rendez-vous, ouvre Google Agenda.</div>';
  root.innerHTML=html;
 }
 function closeAgendaDetail(){document.getElementById('agendaDetailOverlay')?.remove()}
