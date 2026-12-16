@@ -1,11 +1,13 @@
-const CACHE='mes-applications-hub-v48';
+const CACHE='mes-applications-hub-v49';
 const CORE=['./','./index.html','./manifest.webmanifest','./icon-v2.svg'];
 self.addEventListener('install',event=>{
  event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(CORE)).then(()=>self.skipWaiting()));
 });
 self.addEventListener('activate',event=>{
  event.waitUntil(Promise.all([
-  caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key)))),
+  // Cache Storage is shared by all apps on the same origin. Only remove
+  // previous caches owned by this dashboard, never another app's caches.
+  caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('mes-applications-hub-')&&key!==CACHE).map(key=>caches.delete(key)))),
   self.clients.claim()
  ]));
 });
