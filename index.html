@@ -163,40 +163,34 @@ input[type="date"],input[type="time"]{color-scheme:light!important;background:#0
 <header><div class="topline"><div><h1>Mon Quotidien</h1><div class="sub">Ton espace personnel, simplement.</div></div><div class="home-head-actions"><div class="date" id="today"></div></div></div></header>
 <main>
 <nav id="nav">
-<button type="button" class="active" data-tab="home" onclick="window.__switchTab('home')">Accueil</button><button type="button" data-tab="tasks" onclick="window.__switchTab('tasks')">Tâches</button><button type="button" data-tab="agenda" onclick="window.__switchTab('agenda')">Google Agenda</button><button type="button" data-tab="reminders" onclick="window.__switchTab('reminders')">Rappels</button><button type="button" data-tab="lists" onclick="window.__switchTab('lists')">Listes</button><button type="button" data-tab="leave" onclick="window.__switchTab('leave')">Mes congés</button><button type="button" data-tab="hours" onclick="window.__switchTab('hours')">Heures sup.</button><button type="button" data-tab="settings" onclick="window.__switchTab('settings')">Réglages</button>
+<button type="button" class="active" data-tab="home" onclick="window.__switchTab('home')">Accueil</button><button type="button" data-tab="reminders" onclick="window.__switchTab('reminders')">Rappels</button><button type="button" data-tab="lists" onclick="window.__switchTab('lists')">Listes</button><button type="button" data-tab="leave" onclick="window.__switchTab('leave')">Mes congés</button><button type="button" data-tab="hours" onclick="window.__switchTab('hours')">Heures sup.</button><button type="button" data-tab="settings" onclick="window.__switchTab('settings')">Réglages</button>
 </nav>
 <section id="home" class="section active">
 <div class="panel home-hero">
-  <div class="home-hero-top"><div><div class="home-eyebrow">TON ESPACE PERSONNEL</div><div class="home-greeting" id="greeting">Bonjour !</div></div><span class="home-orb" aria-hidden="true">☀️</span></div>
-  <h2>Ta journée en un coup d’œil</h2>
-  <p class="home-intro">Retrouve ici l’essentiel de ton quotidien.</p>
+  <div class="home-hero-top"><div><div class="home-eyebrow">TON ESPACE PERSONNEL</div><div class="home-greeting" id="greeting">Bonjour !</div></div><span class="home-orb" aria-hidden="true">🌊</span></div>
+  <h2>Ton quotidien, en un coup d’œil</h2>
+  <p class="home-intro">Un espace pour tes rappels, tes listes, tes congés et tes heures supplémentaires. Tes rendez-vous et tes tâches restent dans Google.</p>
   <div class="home-stats">
-    <div class="home-stat"><span class="home-stat-icon">✓</span><div><strong id="statTasks">0</strong><small>Tâches à terminer</small></div></div>
-    <div class="home-stat"><span class="home-stat-icon">▦</span><div><strong id="statEvents">0</strong><small>Rendez-vous Google · 30 jours</small></div></div>
+    <div class="home-stat"><span class="home-stat-icon">⏰</span><div><strong id="dashReminderCount">0</strong><small>Rappels à venir</small></div></div>
+    <div class="home-stat"><span class="home-stat-icon">☑</span><div><strong id="dashListCount">0</strong><small>Éléments dans tes listes</small></div></div>
   </div>
 </div>
 <div class="home-columns">
-  <div class="panel home-card"><div class="home-card-heading"><span class="home-card-icon">☑</span><div><h2>À faire aujourd’hui</h2><p>Les tâches prévues pour ta journée</p></div></div><div id="todayTasks"></div><button class="secondary home-action" onclick="showTab('tasks')">Voir toutes mes tâches <span>→</span></button></div>
-  <div class="panel home-card"><div class="home-card-heading"><span class="home-card-icon">▣</span><div><h2>Prochains rendez-vous</h2><p>Synchronisés depuis Google Agenda</p></div></div><div id="upcoming"></div><button class="secondary home-action" onclick="showTab('agenda')">Ouvrir Google Agenda <span>→</span></button></div>
+  <div class="panel home-card"><div class="home-card-heading"><span class="home-card-icon">🔔</span><div><h2>Mes rappels</h2><p>Les prochaines choses à ne pas oublier</p></div></div><div id="dashReminders" class="home-leave-dates"><span class="muted">Aucun rappel à venir.</span></div><button class="secondary home-action" onclick="showTab('reminders')">Gérer mes rappels <span>→</span></button></div>
+  <div class="panel home-card"><div class="home-card-heading"><span class="home-card-icon">📝</span><div><h2>Mes listes</h2><p>Courses et éléments à ne pas oublier</p></div></div><div id="dashLists" class="home-leave-dates"><span class="muted">Aucune liste pour le moment.</span></div><button class="secondary home-action" onclick="showTab('lists')">Ouvrir mes listes <span>→</span></button></div>
 </div>
-<div class="panel home-progress"><div class="home-progress-head"><div><div class="home-eyebrow">TON AVANCÉE</div><h2>Progression du jour</h2></div><strong id="progressText">0 %</strong></div><div class="progress"><i id="progressBar"></i></div></div>
 <div class="panel home-leave"><div class="home-card-heading"><span class="home-card-icon">🏖️</span><div><h2>Mes prochains congés</h2><p>Retrouve les périodes déjà enregistrées</p></div></div><div id="homeLeaveDates" class="home-leave-dates"><span class="muted">Aucune date de congé enregistrée.</span></div><button class="secondary home-action" onclick="showTab('leave')">Gérer mes congés <span>→</span></button></div>
-</section>
-<section id="tasks" class="section"><div class="panel"><h2>Mes tâches</h2><div class="formgrid"><div class="full"><label>Nouvelle tâche</label><input id="taskTitle" placeholder="Ex. Faire les courses"></div><div><label>Date</label><input id="taskDate" type="date"></div><div><label>Heure (facultative)</label><input id="taskTime" type="text" inputmode="numeric" maxlength="5" placeholder="14:30" aria-label="Heure au format 24 heures" oninput="formatTimeInput(this)"></div><div><label>Priorité</label><select id="taskPriority"><option>Normale</option><option>Importante</option><option>Urgente</option></select></div><div class="full"><button onclick="addTask()">＋ Ajouter la tâche</button></div></div><div class="row wrap" style="margin:14px 0 8px"><button class="secondary smallbtn" onclick="selectAllItems('tasks')">Tout sélectionner</button><button class="secondary smallbtn" onclick="clearItemSelection('tasks')">Tout désélectionner</button><button class="danger smallbtn" onclick="bulkDeleteItems('tasks')">Supprimer la sélection</button></div><div id="taskList"></div></div></section>
-<section id="agenda" class="section">
-<div class="agenda-calendar" id="agendaCalendar"></div>
-<div class="panel">
-<h2>Google Agenda</h2>
-<p class="note">Google Agenda est ton calendrier unique. Crée, modifie et supprime tes rendez-vous directement dans Google Agenda. Ici, tu retrouves une vue pratique de tes prochains événements, sans avoir à les saisir une deuxième fois.</p>
-<div class="agenda-actions">
-<button type="button" onclick="window.open('https://calendar.google.com/calendar/u/0/r','_blank','noopener')">↗ Ouvrir Google Agenda</button>
-<button type="button" class="secondary" onclick="requestGoogleFullSync()">↻ Actualiser les rendez-vous et les tâches Google</button>
-</div>
-<p class="note" id="google-agenda-help">Connecte ton compte Google dans Réglages pour afficher ici tes rendez-vous et tes tâches Google Tasks.</p>
-<h3 style="margin-top:18px">Rendez-vous synchronisés</h3>
-<div id="eventList"></div>
+<div class="home-columns">
+  <div class="panel home-card"><div class="home-card-heading"><span class="home-card-icon">⌛</span><div><h2>Heures supplémentaires</h2><p>Consulte ton compteur</p></div></div><div class="home-leave-dates"><strong id="dashHoursBalance">0 h</strong> disponibles</div><button class="secondary home-action" onclick="showTab('hours')">Voir mon compteur <span>→</span></button></div>
+  <div class="panel home-card"><div class="home-card-heading"><span class="home-card-icon">☁️</span><div><h2>Sauvegarde</h2><p>Protège les données de ton application</p></div></div><div id="home-cloud-indicator" class="cloud-indicator" aria-label="État de la sauvegarde"><span class="cloud-dot offline"></span></div><button class="secondary home-action" onclick="showTab('settings')">Gérer la sauvegarde <span>→</span></button></div>
 </div>
 </section>
+<div id="legacy-render-targets" hidden>
+<div id="statTasks"></div><div id="statEvents"></div><div id="progressText"></div><div id="progressBar"></div>
+<div id="taskList"></div><div id="todayTasks"></div><div id="upcoming"></div>
+<div id="agendaCalendar"></div><div id="eventList"></div>
+</div>
+
 <section id="reminders" class="section"><div class="panel"><h2>Mes rappels</h2><div class="formgrid"><div class="full"><label>Rappel</label><input id="remTitle" placeholder="Ex. Penser à appeler"></div><div><label>Date</label><input id="remDate" type="date"></div><div><label>Heure</label><input id="remTime" type="text" inputmode="numeric" maxlength="5" placeholder="14:30" aria-label="Heure au format 24 heures" oninput="formatTimeInput(this)"></div><div class="full"><button onclick="addReminder()">＋ Ajouter un rappel</button></div></div><div id="remList"></div><button class="secondary" onclick="enableNotifications()">Activer les notifications Push</button><p class="note">Les notifications Push peuvent aussi être reçues lorsque l’application est fermée. Active-les dans Réglages.</p></div></section>
 <section id="lists" class="section"><div class="panel"><h2>Mes listes</h2><div class="row"><input id="listTitle" placeholder="Ajouter un élément à la liste"><button onclick="addList()">＋</button></div><div id="listItems"></div></div></section>
 <section id="leave" class="section"><div class="panel"><h2>Mes congés payés</h2><div class="grid"><div class="stat"><small>Solde initial</small><strong id="leaveInitial">—</strong><span>jours saisis</span></div><div class="stat"><small>Jours pris</small><strong id="leaveUsed">0</strong><span>hors repos</span></div><div class="stat"><small>Solde restant</small><strong id="leaveRemain">—</strong><span>jours</span></div><div class="stat"><small>Repos hebdomadaire</small><strong>Mercredi</strong><span>et dimanche exclus</span></div></div><label>Ton solde initial de congés (en jours)</label><div class="row"><input id="leaveBalance" type="number" min="0" step=".5" placeholder="À renseigner"><button onclick="saveBalance()">Enregistrer</button></div><h3 style="margin-top:20px">Ajouter une période de congés</h3><div class="formgrid"><div><label>Du</label><input type="date" id="leaveStart"></div><div><label>Au</label><input type="date" id="leaveEnd"></div><div class="full"><button onclick="addLeave()">＋ Enregistrer mes congés</button></div></div><p class="note">Décompte selon ton rythme : lundi, mardi, jeudi, vendredi et samedi travaillés. Mercredi et dimanche non décomptés. Le calcul se fait sur les jours de la période inclusifs.</p><div id="leaveList"></div></div></section>
@@ -670,6 +664,19 @@ let added=data.hours.filter(x=>x.type==='add').reduce((s,x)=>s+x.amount,0),taken
 $('hoursDone').textContent=added+' h';$('hoursTaken').textContent=taken+' h';$('hoursBalance').textContent=bal+' h';
 $('hourList').innerHTML=data.hours.length?data.hours.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<div class="item"><div class="itemtext"><strong>${x.type==='add'?'+':'−'} ${x.amount} h · ${x.type==='add'?'Effectuées':'Récupérées'}</strong><small>${fmtWeekdayDate(x.date)} ${x.note?'· '+esc(x.note):''}</small></div><button class="danger smallbtn" onclick="del('hours','${x.id}')">✕</button></div>`).join(''):'<div class="empty">Aucune heure enregistrée.</div>';
 }
+function renderOptimizedDashboard(){
+ const pending=data.reminders.filter(x=>!x.done&&x.date&&x.date>=today()).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));
+ const activeList=data.lists.filter(x=>!x.done);
+ const r=$('dashReminderCount'),l=$('dashListCount');
+ if(r)r.textContent=pending.length;
+ if(l)l.textContent=activeList.length;
+ const rd=$('dashReminders');if(rd)rd.innerHTML=pending.length?pending.slice(0,4).map(x=>'<div style="padding:8px 0;border-top:1px solid var(--line,rgba(255,255,255,.15))"><strong>'+esc(x.title)+'</strong><small style="display:block">'+fmtDate(x.date)+(x.time?' · '+esc(formatDisplayTime(x.time)):'')+'</small></div>').join(''):'<span class="muted">Aucun rappel à venir. Ajoute-en dans l’onglet Rappels.</span>';
+ const ld=$('dashLists');if(ld)ld.innerHTML=activeList.length?activeList.slice(0,4).map(x=>'<div style="padding:8px 0;border-top:1px solid var(--line,rgba(255,255,255,.15))">'+esc(x.title)+'</div>').join(''):'<span class="muted">Aucun élément en attente dans tes listes.</span>';
+ const balance=$('dashHoursBalance');if(balance){const added=data.hours.filter(x=>x.type==='add').reduce((n,x)=>n+x.amount,0),taken=data.hours.filter(x=>x.type==='take').reduce((n,x)=>n+x.amount,0);balance.textContent=(added-taken)+' h'}
+}
+const originalQuotidienRender=render;
+render=function(){originalQuotidienRender();renderOptimizedDashboard()};
+
 function exportData(){let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='sauvegarde-mon-quotidien.json';a.click();URL.revokeObjectURL(a.href)}
 function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);data=normalizeQuotidienData(x);save();alert('Sauvegarde importée.')}catch(err){alert('Fichier de sauvegarde invalide.')}};r.readAsText(f)}
 
@@ -720,7 +727,7 @@ async function setQuotidienSession(session){
  await restoreQuotidienPushSubscription();
  await restoreDailySummaryPushSubscription();
  await refreshGoogleConnectionStatus();
- if((await googleOAuthCall('status').catch(()=>({connected:false}))).connected)autoSyncGoogleAfterChange();
+ 
 }
 function getQuotidienBackupSummary(payload){const d=payload?.data||payload||{};return [Array.isArray(d.tasks)?d.tasks.length+' tâche(s)':null,Array.isArray(d.events)?d.events.length+' rendez-vous':null,Array.isArray(d.reminders)?d.reminders.length+' rappel(s)':null,Array.isArray(d.lists)?d.lists.length+' élément(s) de liste':null].filter(Boolean).join(', ')||'données de l’application'}
 async function getQuotidienCloudBackup(){if(!monQuotidienUser)throw new Error('Connecte-toi à Supabase.');const {data,error}=await monQuotidienSupabase.from('quotidien_backups').select('backup_data,updated_at').eq('user_id',monQuotidienUser.id).maybeSingle();if(error)throw error;if(!data?.backup_data)throw new Error('Aucune sauvegarde en ligne trouvée.');return data}
