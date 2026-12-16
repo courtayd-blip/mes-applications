@@ -592,7 +592,7 @@ function checkNotifications(){/* Les alertes sont désormais envoyées par Supab
 function addReminder(){if(!validTimeFields('remTime'))return;let t=$('remTitle').value.trim();if(!t||!$('remDate').value)return;data.reminders.push({id:crypto.randomUUID(),title:t,date:$('remDate').value,time:$('remTime').value,done:false});$('remTitle').value='';save()}
 function addList(){let t=$('listTitle').value.trim();if(!t)return;data.lists.push({id:crypto.randomUUID(),title:t,done:false});$('listTitle').value='';save()}
 function daysCount(a,b){let n=0,d=new Date(a+'T12:00:00'),end=new Date(b+'T12:00:00');while(d<=end){let day=d.getDay();if(day!==0&&day!==3)n++;d.setDate(d.getDate()+1)}return n}
-function currentLeaveYearStart(date=new Date()){const y=date.getFullYear(),start=new Date(y,5,1);if(date<start)start.setFullYear(y-1);return start.toISOString().slice(0,10)}
+function currentLeaveYearStart(date=new Date()){let y=date.getFullYear();if(date<new Date(y,5,1))y--;return y+'-06-01'}
 function daysInLeaveYear(a,b,yearStart){const start=new Date(yearStart+'T12:00:00'),end=new Date(start.getFullYear()+1,4,31,12),from=new Date(a+'T12:00:00'),to=new Date(b+'T12:00:00'),first=from>start?from:start,last=to<end?to:end;return first>last?0:daysCount(first.toISOString().slice(0,10),last.toISOString().slice(0,10))}
 function addLeave(){let a=$('leaveStart').value,b=$('leaveEnd').value;if(!a||!b||b<a){alert('Vérifie les dates de début et de fin.');return}data.leaves.push({id:crypto.randomUUID(),start:a,end:b,days:daysCount(a,b)});save()}
 function saveBalance(){let v=$('leaveBalance').value;if(v===''||Number(v)<0)return;data.balance=Number(v);save()}
