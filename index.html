@@ -217,6 +217,39 @@ input[type="date"],input[type="time"]{color-scheme:light!important;background:#0
 @media(max-width:390px){.leave-hero,.hours-hero{padding:16px}.leave-balance-card strong,.hours-main-balance strong{font-size:34px}.leave-mini-stats>div,.hours-mini-stats>div{padding:9px 7px}.leave-mini-stats strong,.hours-mini-stats strong{font-size:14px}.leave-balance-edit{align-items:stretch;flex-direction:column}.leave-balance-edit button{width:100%}}
 @media(min-width:700px){.leave-hero,.hours-hero{padding:25px}.leave-balance-card,.hours-main-balance{max-width:440px}.leave-mini-stats,.hours-mini-stats{max-width:620px}}
 </style>
+<style id="home-visual-dashboard">
+/* Accueil visuel : cartes compactes, moins de lignes, congés mis en valeur */
+#home .home-card,#home .home-leave{border-radius:23px}
+#home .home-card-heading{margin-bottom:15px}
+#home #dashReminders{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#home .home-mini-tile{min-width:0;display:flex;align-items:flex-start;gap:9px;padding:12px 10px;border-radius:15px;background:linear-gradient(145deg,#123b50,#0b263d);border:1px solid #2d6575}
+#home .home-mini-symbol{display:grid;place-items:center;flex:0 0 29px;height:29px;border-radius:10px;background:#1a6267;font-size:15px}
+#home .home-mini-tile strong{display:block;font-size:12px;line-height:1.35;overflow-wrap:anywhere;color:#f0fffd}
+#home .home-mini-tile small{display:block;margin-top:5px;font-size:10px;color:#a8c9d5}
+#home #dashLists{display:flex;flex-wrap:wrap;gap:8px}
+#home .home-list-chip{display:inline-flex;align-items:center;gap:7px;max-width:100%;padding:9px 11px;border-radius:13px;background:#12394a;border:1px solid #2b6874;color:#e4f8f5;font-size:12px;overflow-wrap:anywhere}
+#home .home-list-chip span{color:#71dfc9;font-weight:900}
+#home .home-empty-state{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:5px;padding:17px 10px;border:1px dashed #31566d;border-radius:16px;background:#0a1e32;color:#d9f3f1}
+#home .home-empty-state>span{font-size:23px}
+#home .home-empty-state strong{font-size:13px}
+#home .home-empty-state small{font-size:11px;color:#9eb8cc}
+#home .home-leave{position:relative;overflow:hidden;padding:18px;background:linear-gradient(130deg,#0d6565 0%,#104c5a 48%,#102b46 100%);border:1px solid #45b9ad;box-shadow:0 12px 30px #001c2b88}
+#home .home-leave:after{content:"";position:absolute;width:170px;height:170px;right:-65px;bottom:-105px;border-radius:50%;background:#6cf0d522;pointer-events:none}
+#home .home-leave .home-card-heading{position:relative;z-index:1}
+#home .home-leave .home-card-icon{background:#1b7774;border-color:#56c7b4}
+#home .home-leave-dates{position:relative;z-index:1;margin:0}
+#home .home-leave-feature{padding:16px;border-radius:18px;background:linear-gradient(145deg,#092e43dd,#0a263b);border:1px solid #56c9b8;box-shadow:inset 0 1px #ffffff12}
+#home .home-leave-feature+.home-leave-feature{margin-top:9px}
+#home .home-leave-feature-top,#home .home-leave-feature-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#home .home-leave-feature-top span{font-size:9px;font-weight:900;letter-spacing:1.2px;color:#8ce9d9}
+#home .home-leave-feature-top b{font-size:10px;padding:5px 8px;border-radius:99px;background:#176d69;color:#dffff8}
+#home .home-leave-range{font-size:34px;line-height:1.1;font-weight:900;letter-spacing:-1px;color:#fff;margin-top:13px}
+#home .home-leave-month{font-size:13px;color:#b5e7df;text-transform:capitalize;margin-top:3px}
+#home .home-leave-feature-bottom{margin-top:13px;padding-top:10px;border-top:1px solid #ffffff20;color:#a9d8d1;font-size:10px}
+#home .home-leave .home-action{position:relative;z-index:1;background:#d0fff2!important;color:#07534f!important;border-color:#9cebd9!important}
+#home .home-leave .home-action span{color:#08756d}
+@media(max-width:370px){#home #dashReminders{grid-template-columns:1fr}#home .home-leave-range{font-size:30px}}
+</style>
 </head>
 <body>
 <header><div class="topline"><div><h1>Mon Quotidien</h1><div class="sub">Ton espace personnel, simplement.</div></div><div class="home-head-actions"><div class="date" id="today"></div></div></div></header>
@@ -708,8 +741,19 @@ function renderOptimizedDashboard(){
  const r=$('dashReminderCount'),l=$('dashListCount');
  if(r)r.textContent=pending.length;
  if(l)l.textContent=activeList.length;
- const rd=$('dashReminders');if(rd)rd.innerHTML=pending.length?pending.slice(0,4).map(x=>'<div style="padding:8px 0;border-top:1px solid var(--line,rgba(255,255,255,.15))"><strong>'+esc(x.title)+'</strong><small style="display:block">'+fmtDate(x.date)+(x.time?' · '+esc(formatDisplayTime(x.time)):'')+'</small></div>').join(''):'<span class="muted">Aucun rappel à venir. Ajoute-en dans l’onglet Rappels.</span>';
- const ld=$('dashLists');if(ld)ld.innerHTML=activeList.length?activeList.slice(0,4).map(x=>'<div style="padding:8px 0;border-top:1px solid var(--line,rgba(255,255,255,.15))">'+esc(x.title)+'</div>').join(''):'<span class="muted">Aucun élément en attente dans tes listes.</span>';
+ const rd=$('dashReminders');if(rd)rd.innerHTML=pending.length?pending.slice(0,4).map(x=>'<div class="home-mini-tile"><span class="home-mini-symbol">🔔</span><div><strong>'+esc(x.title)+'</strong><small>'+fmtDate(x.date)+(x.time?' · '+esc(formatDisplayTime(x.time)):'')+'</small></div></div>').join(''):'<div class="home-empty-state"><span>✨</span><strong>Tout est tranquille</strong><small>Aucun rappel à venir.</small></div>';
+ const ld=$('dashLists');if(ld)ld.innerHTML=activeList.length?activeList.slice(0,4).map(x=>'<div class="home-list-chip"><span>☑</span>'+esc(x.title)+'</div>').join(''):'<div class="home-empty-state"><span>📝</span><strong>Rien à cocher</strong><small>Aucun élément en attente.</small></div>';
+ const leaveBox=$('homeLeaveDates');
+ if(leaveBox){
+  const upcoming=data.leaves.filter(x=>x.end>=today()).sort((a,b)=>a.start.localeCompare(b.start));
+  leaveBox.innerHTML=upcoming.length?upcoming.slice(0,2).map(x=>{
+   const start=new Date(x.start+'T12:00:00'),end=new Date(x.end+'T12:00:00');
+   const month=new Intl.DateTimeFormat('fr-FR',{month:'long',year:'numeric'}).format(start);
+   const sameMonth=start.getMonth()===end.getMonth()&&start.getFullYear()===end.getFullYear();
+   const range=sameMonth?start.getDate()+' – '+end.getDate():fmtDate(x.start)+' – '+fmtDate(x.end);
+   return '<div class="home-leave-feature"><div class="home-leave-feature-top"><span>🏖️ PROCHAINS CONGÉS</span><b>'+Number(x.days||0)+' jour(s) posé(s)</b></div><div class="home-leave-range">'+range+'</div><div class="home-leave-month">'+month+'</div><div class="home-leave-feature-bottom"><span>Profite bien de ta pause !</span><span>✦</span></div></div>';
+  }).join(''):'<div class="home-empty-state"><span>🌴</span><strong>Pas de congés programmés</strong><small>Ajoute ta prochaine période quand tu le souhaites.</small></div>';
+ }
  const balance=$('dashHoursBalance');if(balance){const added=data.hours.filter(x=>x.type==='add').reduce((n,x)=>n+x.amount,0),taken=data.hours.filter(x=>x.type==='take').reduce((n,x)=>n+x.amount,0);balance.textContent=(added-taken)+' h'}
 }
 
