@@ -296,8 +296,12 @@ input[type="date"],input[type="time"]{color-scheme:light!important;background:#0
 #nav button{min-height:44px;transition:transform .18s ease,background .22s ease,border-color .22s ease,box-shadow .22s ease;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #nav button:active{transform:scale(.95)}
 #nav button.active{transform:translateY(-1px);box-shadow:0 6px 18px #12b8ad38,inset 0 1px #ffffff25}
-.section.active{animation:sectionEnter .22s cubic-bezier(.22,.75,.25,1) both;will-change:opacity,transform}
-@keyframes sectionEnter{from{opacity:0;transform:translate3d(14px,0,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+/* Les pages restent stables : le geste pilote directement leur déplacement. */
+.section.active{animation:none;will-change:auto}
+#nav button{transition:background .18s ease,border-color .18s ease,box-shadow .18s ease}
+#main-swipe-preview{display:block;position:absolute;z-index:2;left:0;width:100%;pointer-events:none;will-change:transform}
+main{overflow-x:clip}
+@media(prefers-reduced-motion:reduce){#nav button,.leave-cal-day{transition:none}}
 button,a{-webkit-tap-highlight-color:transparent}
 button:focus-visible,a:focus-visible{outline:2px solid #6be4d6;outline-offset:3px}
 /* Congés : compteur plus affirmé et hiérarchie visuelle renforcée */
@@ -969,27 +973,60 @@ window.__switchTab=function(id){
 </script>
 <script id="android-swipe-tab-navigation">
 (()=>{
- const nav=document.getElementById('nav');
- const main=document.querySelector('main');
+ const nav=document.getElementById('nav'),main=document.querySelector('main');
  if(!nav||!main)return;
  const tabs=()=>Array.from(nav.querySelectorAll('button[data-tab]')).filter(b=>!b.disabled);
- let startX=0,startY=0,startTime=0,tracking=false;
  const ignored=target=>!!target.closest('input,textarea,select,button,a,[role="button"],.agenda-calendar,.leave-calendar-card,.hours-mini-chart,[data-no-swipe]');
- main.addEventListener('touchstart',event=>{
-  if(event.touches.length!==1||ignored(event.target)){tracking=false;return}
-  const touch=event.touches[0];startX=touch.clientX;startY=touch.clientY;startTime=Date.now();tracking=true;
+ let x=0,y=0,lastX=0,lastTime=0,active=null,next=null,preview=null,tracking=false,horizontal=false,locked=false;
+ const clear=()=>{
+  if(preview){preview.remove();preview=null}
+  if(active){active.style.transition='';active.style.transform=''}
+  active=next=null;tracking=horizontal=locked=false;
+ };
+ const settle=(commit,dx)=>{
+  if(!active||!next){clear();return}
+  locked=true;
+  const duration='transform 220ms cubic-bezier(.22,.75,.25,1)';
+  active.style.transition=duration;next.style.transition=duration;
+  const width=main.clientWidth;
+  active.style.transform=commit?'translate3d('+(dx<0?-width:width)+'px,0,0)':'translate3d(0,0,0)';
+  next.style.transform=commit?'translate3d(0,0,0)':'translate3d('+(dx<0?width:-width)+'px,0,0)';
+  if(commit){
+   const destination=next.dataset.tab;
+   setTimeout(()=>{const button=tabs().find(b=>b.dataset.tab===destination);if(button)button.click();clear()},225);
+  }else setTimeout(clear,225);
+ };
+ main.addEventListener('touchstart',e=>{
+  if(locked||e.touches.length!==1||ignored(e.target)){tracking=false;return}
+  const current=document.querySelector('main .section.active');
+  if(!current)return;
+  x=lastX=e.touches[0].clientX;y=e.touches[0].clientY;lastTime=Date.now();
+  active=current;tracking=true;horizontal=false;
  },{passive:true});
- main.addEventListener('touchend',event=>{
-  if(!tracking||event.changedTouches.length!==1)return;
-  tracking=false;
-  const touch=event.changedTouches[0],dx=touch.clientX-startX,dy=touch.clientY-startY;
-  if(Math.abs(dx)<55||Math.abs(dx)<Math.abs(dy)*1.5||Date.now()-startTime>1100)return;
-  const buttons=tabs(),activeId=document.querySelector('main .section.active')?.id;
-  const index=buttons.findIndex(button=>button.dataset.tab===activeId);
-  const next=buttons[index+(dx<0?1:-1)];
-  if(next&&typeof window.__switchTab==='function')window.__switchTab(next.dataset.tab);
+ main.addEventListener('touchmove',e=>{
+  if(!tracking||e.touches.length!==1)return;
+  const t=e.touches[0],dx=t.clientX-x,dy=t.clientY-y;
+  if(!horizontal){
+   if(Math.abs(dy)>Math.abs(dx)*1.15){tracking=false;return}
+   if(Math.abs(dx)<9)return;
+   const buttons=tabs(),idx=buttons.findIndex(b=>b.dataset.tab===active.id),direction=dx<0?1:-1,button=buttons[idx+direction];
+   if(!button){tracking=false;return}
+   next=document.getElementById(button.dataset.tab);if(!next){tracking=false;return}
+   horizontal=true;
+   preview=next.cloneNode(true);preview.id='main-swipe-preview';preview.classList.add('active');
+   preview.style.top=active.offsetTop+'px';preview.style.height=active.offsetHeight+'px';
+   preview.style.transform='translate3d('+(direction>0?main.clientWidth:-main.clientWidth)+'px,0,0)';
+   preview.style.transition='none';main.appendChild(preview);
+   active.style.transition='none';active.style.willChange='transform';
+  }
+  if(horizontal){e.preventDefault();const width=main.clientWidth;const bounded=Math.max(-width,Math.min(width,dx));active.style.transform='translate3d('+bounded+'px,0,0)';const direction=dx<0?1:-1;preview.style.transform='translate3d('+(bounded+direction*width)+'px,0,0)';lastX=t.clientX;lastTime=Date.now()}
+ },{passive:false});
+ main.addEventListener('touchend',e=>{
+  if(!tracking||!horizontal){tracking=false;return}
+  tracking=false;const dx=e.changedTouches[0].clientX-x,velocity=Math.abs(dx)/Math.max(1,Date.now()-lastTime+1);
+  settle(Math.abs(dx)>main.clientWidth*.23||Math.abs(dx)>45&&velocity>.45,dx);
  },{passive:true});
- main.addEventListener('touchcancel',()=>{tracking=false},{passive:true});
+ main.addEventListener('touchcancel',()=>{if(horizontal)settle(false,0);else tracking=false},{passive:true});
 })();
 </script>
 </body></html>
