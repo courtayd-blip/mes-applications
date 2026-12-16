@@ -97,7 +97,7 @@ input[type="date"],input[type="time"]{color-scheme:light!important;background:#0
 .agenda-day-number{font-size:12px;font-weight:800;align-self:center;display:grid;place-items:center;width:25px;height:25px;border-radius:50%}
 .agenda-day.today .agenda-day-number{background:#b9f1d0;color:#092b2b}
 .agenda-chip{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-radius:5px;padding:2px 3px;font-size:9px;line-height:1.35;font-weight:650}
-.agenda-chip.event{background:#287d83;color:#e4ffff}.agenda-chip.task{background:#315c9b;color:#e5efff}.agenda-chip.reminder{background:#795a9c;color:#fff0ff}.agenda-chip.leave{background:#bd913d;color:#201707}.agenda-chip.school{background:#984b83;color:#fff0fb}.agenda-chip.holiday{background:#a34c43;color:#fff0ed}
+.agenda-chip.event{background:#287d83;color:#e4ffff}.agenda-chip.task{background:#315c9b;color:#e5efff}.agenda-chip.leave{background:#bd913d;color:#201707}.agenda-chip.school{background:#984b83;color:#fff0fb}.agenda-chip.holiday{background:#a34c43;color:#fff0ed}
 .agenda-more{font-size:9px;color:#9edbd9;padding-left:3px}
 .agenda-cal-legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;color:#a9bfd5;font-size:10px}
 .agenda-cal-legend span{display:inline-flex;align-items:center;gap:5px}
@@ -292,7 +292,7 @@ input[type="date"],input[type="time"]{color-scheme:light!important;background:#0
 <header><div class="topline"><div><h1>Mon Quotidien</h1><div class="sub">Ton espace personnel, simplement.</div></div><div class="home-head-actions"><div class="date" id="today"></div></div></div></header>
 <main>
 <nav id="nav">
-<button type="button" class="active" data-tab="home" onclick="window.__switchTab('home')">Accueil</button><button type="button" data-tab="reminders" onclick="window.__switchTab('reminders')">Rappels</button><button type="button" data-tab="lists" onclick="window.__switchTab('lists')">Listes</button><button type="button" data-tab="leave" onclick="window.__switchTab('leave')">Mes congés</button><button type="button" data-tab="hours" onclick="window.__switchTab('hours')">Heures sup.</button><button type="button" data-tab="settings" onclick="window.__switchTab('settings')">Réglages</button>
+<button type="button" class="active" data-tab="home" onclick="window.__switchTab('home')">Accueil</button><button type="button" data-tab="lists" onclick="window.__switchTab('lists')">Listes</button><button type="button" data-tab="leave" onclick="window.__switchTab('leave')">Mes congés</button><button type="button" data-tab="hours" onclick="window.__switchTab('hours')">Heures sup.</button><button type="button" data-tab="settings" onclick="window.__switchTab('settings')">Réglages</button>
 </nav>
 <section id="home" class="section active">
 <div class="panel home-hero">
@@ -329,7 +329,6 @@ input[type="date"],input[type="time"]{color-scheme:light!important;background:#0
 <div id="agendaCalendar"></div><div id="eventList"></div>
 </div>
 
-<section id="reminders" class="section"><div class="panel"><h2>Mes rappels</h2><div class="formgrid"><div class="full"><label>Rappel</label><input id="remTitle" placeholder="Ex. Penser à appeler"></div><div><label>Date</label><input id="remDate" type="date"></div><div><label>Heure</label><input id="remTime" type="text" inputmode="numeric" maxlength="5" placeholder="14:30" aria-label="Heure au format 24 heures" oninput="formatTimeInput(this)"></div><div class="full"><button onclick="addReminder()">＋ Ajouter un rappel</button></div></div><div id="remList"></div><button class="secondary" onclick="enableNotifications()">Activer les notifications Push</button><p class="note">Les notifications Push peuvent aussi être reçues lorsque l’application est fermée. Active-les dans Réglages.</p></div></section>
 <section id="lists" class="section"><div class="panel"><h2>Mes listes</h2><div class="row"><input id="listTitle" placeholder="Ajouter un élément à la liste"><button onclick="addList()">＋</button></div><div id="listItems"></div></div></section>
 <section id="leave" class="section">
 <div class="leave-calendar-card">
@@ -381,7 +380,6 @@ input[type="date"],input[type="time"]{color-scheme:light!important;background:#0
 <div class="panel" style="margin-top:14px"><h3>🔔 Notifications même application fermée</h3>
 <p class="note">Choisis les notifications à conserver dans ta sauvegarde automatique. Ces réglages seront restaurés avec tes données.</p>
 <label class="checkline"><input id="notify-events" type="checkbox" checked onchange="changeNotificationPreference('events',this.checked)"> Notifications des rendez-vous (10 minutes avant)</label>
-<label class="checkline"><input id="notify-reminders" type="checkbox" checked onchange="changeNotificationPreference('reminders',this.checked)"> Notifications des rappels (à l’heure prévue)</label>
 <button onclick="enableNotifications()">Activer les notifications Push</button>
 <p id="push-status" class="note" role="status" aria-live="polite">Active les notifications sur cet appareil.</p>
 </div>
@@ -591,7 +589,7 @@ function save(){localStorage.setItem(KEY,JSON.stringify(data));render();schedule
 function formatDisplayTime(value){return value?String(value).replace(/^([0-2]\\d):([0-5]\\d)$/,'$1h$2'):''}
 function formatTimeInput(el){const digits=el.value.replace(/\D/g,'').slice(0,4);el.value=digits.length>2?digits.slice(0,2)+':'+digits.slice(2):digits}
 function validTimeFields(...ids){for(const id of ids){const value=$(id)?.value||'';if(value&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(value)){alert('Indique une heure au format 24 h, par exemple 14:30.');$(id).focus();return false}}return true}
-function showAlertSummary(){const tasks=data.tasks.filter(x=>!x.done).length;const todayKey=today();const now=new Date();const currentTime=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');const events=data.events.filter(x=>!x.done&&(x.date>todayKey||(x.date===todayKey&&(!x.time||x.time>=currentTime)))).length;const reminders=data.reminders.filter(x=>!x.done&&x.date&&x.date>=todayKey).length;alert('🔔 '+(tasks+events+reminders)+' alerte(s) à suivre\n\nTâches à faire : '+tasks+'\nRendez-vous à venir : '+events+'\nRappels actifs : '+reminders)}
+function showAlertSummary(){const tasks=data.tasks.filter(x=>!x.done).length;const todayKey=today();const now=new Date();const currentTime=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');const events=data.events.filter(x=>!x.done&&(x.date>todayKey||(x.date===todayKey&&(!x.time||x.time>=currentTime)))).length;const reminders=data.reminders.filter(x=>!x.done&&x.date&&x.date>=todayKey).length;alert('🔔 '+(tasks+events+reminders)+' alerte(s) à suivre\n\nTâches à faire : '+tasks+'\nRendez-vous à venir : '+events+'\n)}
 function resetAgendaAndTasks(){if(!confirm('Remettre à zéro les rendez-vous, événements, tâches et rappels de Mon Quotidien ? Les autres données de l’application et les autres applications ne seront pas touchées. Les éléments présents dans Google Agenda ou Google Tasks ne seront pas supprimés.'))return;data.tasks=[];data.events=[];data.reminders=[];save();alert('C’est fait : rendez-vous, tâches et rappels de Mon Quotidien ont été remis à zéro.');}
 function changeNotificationPreference(kind,enabled){if(!data.settings)data.settings=blank().settings;if(!data.settings.notifications)data.settings.notifications={...blank().settings.notifications};data.settings.notifications[kind]=!!enabled;save()}
 function showTab(id){document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));if(id==='agenda'){try{renderAgendaCalendar()}catch(error){const root=$('agendaCalendar');if(root)root.innerHTML='<div class="empty">Le calendrier rencontre une erreur : '+esc(error?.message||'chargement impossible')+'</div>';console.error('Agenda calendar:',error)}}window.scrollTo({top:0,behavior:'smooth'})}
@@ -673,7 +671,6 @@ async function restoreQuotidienPushSubscription(){
 }
 function checkNotifications(){/* Les alertes sont désormais envoyées par Supabase Push, même application fermée. */}
 /* Les notifications sont traitées par le serveur Supabase. */
-function addReminder(){if(!validTimeFields('remTime'))return;let t=$('remTitle').value.trim();if(!t||!$('remDate').value)return;data.reminders.push({id:crypto.randomUUID(),title:t,date:$('remDate').value,time:$('remTime').value,done:false});$('remTitle').value='';save()}
 function addList(){let t=$('listTitle').value.trim();if(!t)return;data.lists.push({id:crypto.randomUUID(),title:t,done:false});$('listTitle').value='';save()}
 function frenchPublicHolidayKeys(year){
  const fixed=[year+'-01-01',year+'-05-01',year+'-05-08',year+'-07-14',year+'-08-15',year+'-11-01',year+'-11-11',year+'-12-25'];
@@ -715,7 +712,6 @@ function renderAgendaCalendar(){
    AGENDA_PUBLIC_HOLIDAYS.filter(x=>x[1]===key).forEach(x=>items.push({title:x[0],type:'holiday'}));
    data.events.filter(x=>x.date===key).forEach(x=>items.push({title:x.title,type:'event',id:x.id,time:x.time||''}));
    data.tasks.filter(x=>x.date===key&&!x.done).forEach(x=>items.push({title:x.title,type:'task',id:x.id,time:x.time||''}));
-   data.reminders.filter(x=>x.date===key&&!x.done).forEach(x=>items.push({title:x.title,type:'reminder',id:x.id,time:x.time||''}));
    (data.leaves||[]).filter(x=>x.start&&x.end&&key>=x.start&&key<=x.end).forEach(x=>items.push({title:'Congés',type:'leave',id:x.id}));
   }
   const cls=['agenda-day',inMonth?'':'outside',key===todayKey?'today':'',key===agendaSelectedDate?'selected':''].filter(Boolean).join(' ');
@@ -724,17 +720,17 @@ function renderAgendaCalendar(){
   if(items.length>2)html+='<span class="agenda-more">+'+(items.length-2)+' autre(s)</span>';
   html+='</button>';
  }
- html+='</div><div class="agenda-cal-legend"><span><i style="background:#42bfc0"></i>Événements</span><span><i style="background:#568bd0"></i>Tâches</span><span><i style="background:#a77ac5"></i>Rappels</span><span><i style="background:#d6ad56"></i>Congés</span><span><i style="background:#984b83"></i>Vacances scolaires · zone B</span><span><i style="background:#a34c43"></i>Jours fériés</span></div><div class="agenda-cal-hint">Sélectionne un jour pour repérer tes rendez-vous, tâches et rappels. Pour créer ou modifier un rendez-vous, ouvre Google Agenda.</div>';
+ html+='</div><div class="agenda-cal-legend"><span><i style="background:#42bfc0"></i>Événements</span><span><i style="background:#568bd0"></i>Tâches</span><span><i style="background:#d6ad56"></i>Congés</span><span><i style="background:#984b83"></i>Vacances scolaires · zone B</span><span><i style="background:#a34c43"></i>Jours fériés</span></div><div class="agenda-cal-hint">Sélectionne un jour pour repérer tes rendez-vous et tes tâches. Pour créer ou modifier un rendez-vous, ouvre Google Agenda.</div>';
  root.innerHTML=html;
 }
 function closeAgendaDetail(){document.getElementById('agendaDetailOverlay')?.remove()}
 function openAgendaItem(type,id){
- let x=(type==='event'?data.events:type==='task'?data.tasks:type==='reminder'?data.reminders:data.leaves).find(item=>item.id===id);if(!x)return;
+ let x=(type==='event'?data.events:type==='task'?data.tasks:data.leaves).find(item=>item.id===id);if(!x)return;
  const root=document.getElementById('agendaCalendar');if(!root)return;
  const title=x.title||(type==='leave'?'Congés':'Élément');const date=type==='leave'?x.start:x.date;
  const dateText=type==='leave'?fmtDate(x.start)+' au '+fmtDate(x.end):fmtWeekdayDate(date);
  const time=x.time?formatDisplayTime(x.time):'Journée entière';
- const typeText={event:'Rendez-vous',task:'Tâche',reminder:'Rappel',leave:'Congés'}[type]||'Événement';
+ const typeText={event:'Rendez-vous',task:'Tâche',leave:'Congés'}[type]||'Événement';
  let actions='';
  if(type==='event')actions='<button class="secondary" onclick="closeAgendaDetail();editAgendaEvent(\''+x.id+'\')">Modifier le rendez-vous</button>'+(x.googleEventId?'<button onclick="window.open(\'https://calendar.google.com/calendar/u/0/r/eventedit/'+encodeURIComponent(x.googleEventId)+'\',\'_blank\')">Ouvrir dans Google Agenda</button>':'');
  const overlay=document.createElement('div');overlay.id='agendaDetailOverlay';overlay.className='agenda-detail-backdrop';overlay.innerHTML='<div class="agenda-detail" role="dialog" aria-modal="true" aria-label="Détail du rendez-vous"><button class="agenda-detail-close" aria-label="Fermer" onclick="closeAgendaDetail()">×</button><div style="font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:#7fe3db;font-weight:800;margin-bottom:8px">'+typeText+'</div><h3>'+esc(title)+'</h3><p>📅 '+esc(dateText)+'</p><p>🕒 '+esc(time)+'</p>'+(type==='event'?'<p>'+(x.googleEventId?'Synchronisé avec Google Agenda':'Enregistré dans Mon Quotidien')+'</p>':'')+'<div class="agenda-detail-actions">'+actions+'<button class="secondary" onclick="closeAgendaDetail()">Fermer</button></div></div>';
@@ -758,17 +754,14 @@ function renderLeaveCalendar(){
 }
 function render(){
 if($('notify-events'))$('notify-events').checked=data.settings?.notifications?.events!==false;
-if($('notify-reminders'))$('notify-reminders').checked=data.settings?.notifications?.reminders!==false;
 let pending=data.tasks.filter(x=>!x.done),done=data.tasks.filter(x=>x.done).length,pct=data.tasks.length?Math.round(done/data.tasks.length*100):0;
 $('statTasks').textContent=pending.length;$('progressText').textContent=pct+' %';$('progressBar').style.width=pct+'%';
 $('taskList').innerHTML=data.tasks.length?data.tasks.slice().sort((a,b)=>(a.date||'').localeCompare(b.date||'')).map(x=>`<div class="item ${x.done?'done':''}"><input type="checkbox" aria-label="Sélectionner la tâche" ${bulkSelections.tasks.has(x.id)?'checked':''} onchange="toggleBulkSelection('tasks','${x.id}',this.checked)"><input type="checkbox" ${x.done?'checked':''} onchange="toggleTask('${x.id}')"><div class="itemtext"><strong>${esc(x.title)}</strong><small>${fmtWeekdayDate(x.date)}${x.time?' · '+esc(formatDisplayTime(x.time)):''} · ${esc(x.priority)} · ${x.googleTaskId?'Synchronisée avec Google Tasks':'Non synchronisée'}</small><div class="row wrap" style="margin-top:7px"><button class="secondary smallbtn" onclick="addToGoogleTasks('${x.id}')">${x.googleTaskId?'Mettre à jour Google Tasks':'Ajouter à Google Tasks'}</button><button class="secondary smallbtn" onclick="editTask('${x.id}')">Modifier</button></div></div><button class="danger smallbtn" onclick="del('tasks','${x.id}')">✕</button></div>`).join(''):'<div class="empty">Aucune tâche pour le moment.</div>';
 window.toggleTask=id=>{let x=data.tasks.find(x=>x.id===id);if(x){x.done=!x.done;save();autoSyncGoogleAfterChange()}};
 let todays=data.tasks.filter(x=>x.date===today()&&!x.done);$('todayTasks').innerHTML=todays.length?todays.map(x=>`<div class="item"><div class="itemtext"><strong>${esc(x.title)}</strong><small>${esc(formatDisplayTime(x.time||''))} ${esc(x.priority)}</small></div></div>`).join(''):'<div class="empty">Rien de prévu aujourd’hui 🎉</div>';
-let now=new Date(),todayKey=today(),currentTime=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0'),limitDate=new Date(now.getFullYear(),now.getMonth(),now.getDate()+30).toISOString().slice(0,10);let events=data.events.slice().filter(x=>!x.done&&x.date<=limitDate&&(x.date>todayKey||(x.date===todayKey&&(!x.time||x.time>=currentTime)))).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));$('statEvents').textContent=events.length;const activeReminders=data.reminders.filter(x=>!x.done&&x.date&&x.date>=todayKey).length;const alertCount=pending.length+events.length+activeReminders;const homeAlertBadge=$('homeAlertCount');if(homeAlertBadge){homeAlertBadge.textContent=alertCount>99?'99+':String(alertCount);homeAlertBadge.style.display=alertCount?'flex':'none';}$('upcoming').innerHTML=events.slice(0,4).map(x=>`<div class="item"><div class="itemtext"><strong>${esc(x.title)}</strong><small>${fmtDate(x.date)} ${esc(formatDisplayTime(x.time||''))}</small></div></div>`).join('')||'<div class="empty">Aucun rendez-vous à venir.</div>';
+let now=new Date(),todayKey=today(),currentTime=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0'),limitDate=new Date(now.getFullYear(),now.getMonth(),now.getDate()+30).toISOString().slice(0,10);let events=data.events.slice().filter(x=>!x.done&&x.date<=limitDate&&(x.date>todayKey||(x.date===todayKey&&(!x.time||x.time>=currentTime)))).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));$('statEvents').textContent=events.length;const alertCount=pending.length+events.length;const homeAlertBadge=$('homeAlertCount');if(homeAlertBadge){homeAlertBadge.textContent=alertCount>99?'99+':String(alertCount);homeAlertBadge.style.display=alertCount?'flex':'none';}$('upcoming').innerHTML=events.slice(0,4).map(x=>`<div class="item"><div class="itemtext"><strong>${esc(x.title)}</strong><small>${fmtDate(x.date)} ${esc(formatDisplayTime(x.time||''))}</small></div></div>`).join('')||'<div class="empty">Aucun rendez-vous à venir.</div>';
 renderAgendaCalendar();
 $('eventList').innerHTML=data.events.length?data.events.slice().sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)).map(x=>`<div class="item"><div class="itemtext"><strong>${esc(x.title)}</strong><small>${fmtDate(x.date)} · ${esc(formatDisplayTime(x.time||''))} · ${x.googleEventId?'Google Agenda':'Ancien élément local — à vérifier dans Google Agenda'}</small></div></div>`).join(''):'<div class="empty">Aucun rendez-vous importé. Actualise Google Agenda pour les afficher ici.</div>';
-$('remList').innerHTML=data.reminders.length?data.reminders.map(x=>`<div class="item"><input type="checkbox" ${x.done?'checked':''} onchange="toggleReminder('${x.id}')"><div class="itemtext"><strong>${esc(x.title)}</strong><small>${fmtDate(x.date)} · ${esc(formatDisplayTime(x.time||''))}</small></div><button class="danger smallbtn" onclick="del('reminders','${x.id}')">✕</button></div>`).join(''):'<div class="empty">Aucun rappel.</div>';
-window.toggleReminder=id=>{let x=data.reminders.find(x=>x.id===id);if(x)x.done=!x.done;save()};
 $('listItems').innerHTML=data.lists.length?data.lists.map(x=>`<div class="item ${x.done?'done':''}"><input type="checkbox" ${x.done?'checked':''} onchange="toggleList('${x.id}')"><div class="itemtext"><strong>${esc(x.title)}</strong></div><button class="danger smallbtn" onclick="del('lists','${x.id}')">✕</button></div>`).join(''):'<div class="empty">Ta liste est vide.</div>';
 window.toggleList=id=>{let x=data.lists.find(x=>x.id===id);if(x)x.done=!x.done;save()};
 const leaveYearStart=currentLeaveYearStart(),priorUsed=data.leavePriorYearStart===leaveYearStart?Number(data.leavePriorUsed||0):0;let used=priorUsed+data.leaves.reduce((sum,x)=>sum+daysInLeaveYear(x.start,x.end,leaveYearStart),0),remaining=Number(data.balance??25)-used;
@@ -782,12 +775,8 @@ $('hoursDone').textContent=added+' h';$('hoursTaken').textContent=taken+' h';$('
 $('hourList').innerHTML=data.hours.length?data.hours.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<div class="hour-entry ${x.type==='add'?'add':'take'}"><span class="entry-icon">${x.type==='add'?'↗':'↘'}</span><div class="entry-content"><strong>${x.type==='add'?'+':'−'} ${x.amount} h · ${x.type==='add'?'Heures effectuées':'Heures récupérées'}</strong><small>${fmtWeekdayDate(x.date)} ${x.note?'· '+esc(x.note):''}</small><span class="entry-tag">${x.type==='add'?'Ajout au compteur':'Déduit du compteur'}</span></div><button class="danger smallbtn" aria-label="Supprimer cette opération" onclick="del('hours','${x.id}')">✕</button></div>`).join(''):'<div class="empty">Aucune opération enregistrée pour le moment.</div>';
 }
 function renderOptimizedDashboard(){
- const pending=data.reminders.filter(x=>!x.done&&x.date&&x.date>=today()).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));
  const activeList=data.lists.filter(x=>!x.done);
- const r=$('dashReminderCount'),l=$('dashListCount');
- if(r)r.textContent=pending.length;
- if(l)l.textContent=activeList.length;
- const rd=$('dashReminders');if(rd)rd.innerHTML=pending.length?pending.slice(0,4).map(x=>'<div class="home-mini-tile"><span class="home-mini-symbol">🔔</span><div><strong>'+esc(x.title)+'</strong><small>'+fmtDate(x.date)+(x.time?' · '+esc(formatDisplayTime(x.time)):'')+'</small></div></div>').join(''):'<div class="home-empty-state"><span>✨</span><strong>Tout est tranquille</strong><small>Aucun rappel à venir.</small></div>';
+  const l=$('dashListCount');if(l)l.textContent=activeList.length;
  const ld=$('dashLists');if(ld)ld.innerHTML=activeList.length?activeList.slice(0,4).map(x=>'<div class="home-list-chip"><span>☑</span>'+esc(x.title)+'</div>').join(''):'<div class="home-empty-state"><span>📝</span><strong>Rien à cocher</strong><small>Aucun élément en attente.</small></div>';
  const leaveBox=$('homeLeaveDates');
  if(leaveBox){
