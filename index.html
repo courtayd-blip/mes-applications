@@ -967,4 +967,29 @@ window.__switchTab=function(id){
  window.addEventListener('popstate',event=>{const id=event.state?.appTab;if(!id||id===current)return;restoring=true;try{if(typeof window.__switchTab==='function')window.__switchTab(id);current=active()}finally{setTimeout(()=>{restoring=false;current=active()},30)}});
 })();
 </script>
+<script id="android-swipe-tab-navigation">
+(()=>{
+ const nav=document.getElementById('nav');
+ const main=document.querySelector('main');
+ if(!nav||!main)return;
+ const tabs=()=>Array.from(nav.querySelectorAll('button[data-tab]')).filter(b=>!b.disabled);
+ let startX=0,startY=0,startTime=0,tracking=false;
+ const ignored=target=>!!target.closest('input,textarea,select,button,a,[role="button"],.agenda-calendar,.leave-calendar-card,.hours-mini-chart,[data-no-swipe]');
+ main.addEventListener('touchstart',event=>{
+  if(event.touches.length!==1||ignored(event.target)){tracking=false;return}
+  const touch=event.touches[0];startX=touch.clientX;startY=touch.clientY;startTime=Date.now();tracking=true;
+ },{passive:true});
+ main.addEventListener('touchend',event=>{
+  if(!tracking||event.changedTouches.length!==1)return;
+  tracking=false;
+  const touch=event.changedTouches[0],dx=touch.clientX-startX,dy=touch.clientY-startY;
+  if(Math.abs(dx)<65||Math.abs(dx)<Math.abs(dy)*1.35||Date.now()-startTime>850)return;
+  const buttons=tabs(),activeId=document.querySelector('main .section.active')?.id;
+  const index=buttons.findIndex(button=>button.dataset.tab===activeId);
+  const next=buttons[index+(dx<0?1:-1)];
+  if(next)next.click();
+ },{passive:true});
+ main.addEventListener('touchcancel',()=>{tracking=false},{passive:true});
+})();
+</script>
 </body></html>
