@@ -924,4 +924,14 @@ window.__switchTab=function(id){
  if(id==='agenda'&&typeof window.renderAgendaCalendar==='function'){try{window.renderAgendaCalendar()}catch(e){console.error(e)}}
  window.scrollTo({top:0,behavior:'auto'});
 };
-</script></body></html>
+</script>
+<script id="app-tab-back-navigation">
+(()=>{
+ const active=()=>(document.querySelector('.section.active')?.id||'home');
+ let current=active(),restoring=false;
+ history.replaceState({...history.state,appTab:current},'',location.href);
+ document.addEventListener('click',()=>{setTimeout(()=>{const next=active();if(!restoring&&next&&next!==current){current=next;history.pushState({...history.state,appTab:next},'',location.href)}},0)});
+ window.addEventListener('popstate',event=>{const id=event.state?.appTab;if(!id||id===current)return;restoring=true;try{if(typeof window.__switchTab==='function')window.__switchTab(id);current=active()}finally{setTimeout(()=>{restoring=false;current=active()},30)}});
+})();
+</script>
+</body></html>
