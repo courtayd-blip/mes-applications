@@ -1,4 +1,4 @@
-const CACHE="mon-quotidien-v40-rest-days-electric-blue";
+const CACHE="mon-quotidien-v41-rest-days-emerald";
 const FILES=["./","./index.html","./manifest.webmanifest","./icon.svg"];
 self.addEventListener("install",event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)).then(()=>self.skipWaiting())));
 self.addEventListener("activate",event=>event.waitUntil(Promise.all([
