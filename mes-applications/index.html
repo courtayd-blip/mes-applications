@@ -950,7 +950,28 @@ document.getElementById('calendarRefresh').addEventListener('click',()=>{renderC
 notifButton.addEventListener('click',openNotifications);
 document.getElementById('noticeRefresh').addEventListener('click',renderNotifications);
 document.getElementById('noticeClear').addEventListener('click',()=>{const dismissed=new Set(readLocalJson('mesApplications_dismissedNotifications_v1',[]));collectNotifications().forEach(item=>dismissed.add(notificationSignature(item)));localStorage.setItem('mesApplications_dismissedNotifications_v1',JSON.stringify([...dismissed]));renderNotifications()});
-async function refreshDailySummaryFromGoogle(){const button=document.getElementById('dailySummaryRefresh');if(button){button.disabled=true;button.textContent='↻ Actualisation…'}let updated=false;try{const appWindow=frame.contentWindow;if(appWindow&&typeof appWindow.refreshGoogleTasksForSummary==='function')updated=await appWindow.refreshGoogleTasksForSummary()===true}catch(error){console.warn('Synchronisation du résumé impossible',error)}renderDailySummary();renderDailyHomeTeaser();renderNotifications();if(button){button.textContent=updated?'✓ Actualisé':'Google non synchronisé';setTimeout(()=>{button.textContent='↻ Actualiser';button.disabled=false},2200)}}
+async function refreshDailySummaryFromGoogle(){
+ const button=document.getElementById('dailySummaryRefresh');
+ if(button){button.disabled=true;button.textContent='↻ Connexion à Google…'}
+ let updated=false;
+ try{
+  let appWindow=frame.contentWindow;
+  if(!appWindow||typeof appWindow.refreshGoogleTasksForSummary!=='function'){
+   if(button)button.textContent='↻ Chargement de Mon Quotidien…';
+   await new Promise((resolve,reject)=>{
+    const timer=setTimeout(()=>reject(new Error('Le module Mon Quotidien ne répond pas.')),15000);
+    frame.addEventListener('load',()=>{clearTimeout(timer);resolve()}, {once:true});
+    frame.src=new URL('../?apprefresh=20261217-google-refresh',location.href).href;
+   });
+   appWindow=frame.contentWindow;
+  }
+  if(typeof appWindow.refreshGoogleTasksForSummary!=='function')throw new Error('La fonction de synchronisation Google est introuvable.');
+  if(button)button.textContent='↻ Lecture de Google Tasks…';
+  updated=await appWindow.refreshGoogleTasksForSummary()===true;
+ }catch(error){console.warn('Synchronisation du résumé impossible',error)}
+ renderDailySummary();renderDailyHomeTeaser();renderNotifications();
+ if(button){button.textContent=updated?'✓ Google actualisé':'Échec de la synchronisation';setTimeout(()=>{button.textContent='↻ Actualiser';button.disabled=false},3000)}
+}
 document.getElementById('dailySummaryRefresh').addEventListener('click',refreshDailySummaryFromGoogle);
 window.addEventListener('storage',event=>{if(event.key==='monQuotidien_v1'){renderDailySummary();renderDailyHomeTeaser();renderNotifications()}});
 renderDailySummary();renderDailyHomeTeaser();renderNotifications();
