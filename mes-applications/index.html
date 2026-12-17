@@ -418,17 +418,27 @@ let returningHome=false;
 frame.addEventListener('load',()=>{
   returningHome=false;
   moduleView.classList.remove('loading');
-  // Sur Android, la flèche Retour peut d'abord agir dans l'historique
-  // de l'iframe plutôt que dans celui du menu parent.
+  // Si le module Mon Quotidien est préchargé au démarrage, la fonction
+  // de synchronisation est disponible dès que son document est prêt.
+  try{
+    if(typeof frame.contentWindow.refreshGoogleTasksForSummary==='function'){
+      frame.contentWindow.refreshGoogleTasksForSummary().then(ok=>{
+        if(ok){renderDailySummary();renderDailyHomeTeaser();renderNotifications()}
+      }).catch(error=>console.warn('Synchronisation Google au démarrage impossible',error));
+    }
+  }catch(e){}
   try{
     frame.contentWindow.addEventListener('popstate',()=>{
-      // Laisse Mon Quotidien gérer son historique interne (onglets).
-      // On ne revient au menu principal que lorsque l'historique du module est épuisé.
       const innerState=frame.contentWindow.history.state;
       if(moduleView.style.display==='flex'&&!(innerState&&innerState.appNavigation&&innerState.appTab))goHome();
     });
   }catch(e){}
 });
+// Précharge Mon Quotidien en arrière-plan dès l'ouverture de « Mes applications ».
+if(!window.__dailyModulePreloaded){
+ window.__dailyModulePreloaded=true;
+ frame.src=new URL('../?apprefresh=20261217-startup-google-sync',location.href).href;
+}
 function openModule(name,url){
   setSubview(true);
   home.style.display='none';vaultView.style.display='none';notificationView.style.display='none';calendarView.style.display='none';dailySummaryView.style.display='none';
