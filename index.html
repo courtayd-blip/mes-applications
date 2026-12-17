@@ -1006,7 +1006,7 @@ refreshNasStatus();setInterval(refreshNasStatus,10000);document.addEventListener
  const sections=()=>Array.from(document.querySelectorAll('main .section'));
  const active=()=>sections().find(section=>section.classList.contains('active'))?.id||'home';
  const scrollPositions={};
- let current=active(),changing=false,touchStart=null;
+ let current=active(),changing=false,touchStart=null,lastGestureAt=0;
  if('scrollRestoration' in history)history.scrollRestoration='manual';
  const valid=id=>sections().some(section=>section.id===id);
  const paint=id=>{
@@ -1020,7 +1020,7 @@ refreshNasStatus();setInterval(refreshNasStatus,10000);document.addEventListener
    else button.removeAttribute('aria-current');
   });
   if(id==='agenda'&&typeof window.renderAgendaCalendar==='function'){
-   try{window.renderAgendaCalendar()}catch(error){console.error('Agenda:',error)}
+   try{window.renderAgendaCalendar()}catch(error){console.error('Agenda calendar:',error)}
   }
   return true;
  };
@@ -1033,38 +1033,54 @@ refreshNasStatus();setInterval(refreshNasStatus,10000);document.addEventListener
    if(replace)history.replaceState(state,'',location.href);
    else history.pushState(state,'',location.href);
   }
-  changing=true;
-  paint(id);
-  current=id;
+  changing=true;paint(id);current=id;
   requestAnimationFrame(()=>{
    window.scrollTo({top:scrollPositions[id]||0,behavior:'instant'});
    changing=false;
   });
  };
- window.__switchTab=id=>navigate(id);
- nav?.querySelectorAll('button[data-tab]').forEach(button=>{
-  button.removeAttribute('onclick');
-  button.addEventListener('click',event=>{
-   event.preventDefault();
-   navigate(button.dataset.tab);
-  });
- });
- // Balayage horizontal : gauche = onglet suivant, droite = onglet précédent.
- main?.addEventListener('pointerdown',event=>{
-  if(event.pointerType!=='touch'||!event.isPrimary)return;
-  if(event.target.closest('button,a,input,textarea,select,[contenteditable="true"],[data-no-swipe]')){touchStart=null;return}
-  touchStart={x:event.clientX,y:event.clientY};
- },{passive:true});
- document.addEventListener('pointerup',event=>{
-  if(!touchStart||event.pointerType!=='touch')return;
-  const dx=event.clientX-touchStart.x;
-  const dy=event.clientY-touchStart.y;
-  touchStart=null;
-  if(Math.abs(dx)<65||Math.abs(dx)<Math.abs(dy)*1.3)return;
+ const swipeToTab=dx=>{
+  if(Math.abs(dx)<55)return;
   const tabs=Array.from(nav?.querySelectorAll('button[data-tab]')||[]).map(button=>button.dataset.tab).filter(valid);
   const index=tabs.indexOf(current);
   const next=tabs[index+(dx<0?1:-1)];
   if(next)navigate(next);
+ };
+ window.__switchTab=id=>navigate(id);
+ nav?.querySelectorAll('button[data-tab]').forEach(button=>{
+  button.removeAttribute('onclick');
+  button.addEventListener('click',event=>{event.preventDefault();navigate(button.dataset.tab)});
+ });
+ // Android/WebView : les événements tactiles natifs sont plus fiables que pointerup dans une iframe.
+ main?.addEventListener('touchstart',event=>{
+  if(event.touches.length!==1){touchStart=null;return}
+  const target=event.target;
+  if(target.closest('button,a,input,textarea,select,[contenteditable="true"],[data-no-swipe],#nav')){touchStart=null;return}
+  const touch=event.touches[0];
+  touchStart={x:touch.clientX,y:touch.clientY};
+ },{passive:true});
+ document.addEventListener('touchend',event=>{
+  if(!touchStart||!event.changedTouches.length)return;
+  const touch=event.changedTouches[0];
+  const dx=touch.clientX-touchStart.x,dy=touch.clientY-touchStart.y;
+  touchStart=null;
+  if(Math.abs(dx)<Math.abs(dy)*1.2)return;
+  lastGestureAt=Date.now();
+  swipeToTab(dx);
+ },{passive:true});
+ document.addEventListener('touchcancel',()=>{touchStart=null},{passive:true});
+ // Repli pour appareils qui émettent Pointer Events sans Touch Events.
+ main?.addEventListener('pointerdown',event=>{
+  if(event.pointerType!=='touch'||!event.isPrimary||Date.now()-lastGestureAt<500)return;
+  if(event.target.closest('button,a,input,textarea,select,[contenteditable="true"],[data-no-swipe],#nav')){touchStart=null;return}
+  touchStart={x:event.clientX,y:event.clientY};
+ },{passive:true});
+ document.addEventListener('pointerup',event=>{
+  if(!touchStart||event.pointerType!=='touch'||Date.now()-lastGestureAt<500)return;
+  const dx=event.clientX-touchStart.x,dy=event.clientY-touchStart.y;
+  touchStart=null;
+  if(Math.abs(dx)<Math.abs(dy)*1.2)return;
+  swipeToTab(dx);
  },{passive:true});
  document.addEventListener('pointercancel',()=>{touchStart=null},{passive:true});
  history.replaceState({...history.state,appTab:current,appNavigation:true},'',location.href);
