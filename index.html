@@ -346,6 +346,47 @@ input:focus,select:focus,textarea:focus{border-color:#62e8df!important;box-shado
 .leave-calendar-legend .leave-legend-booked{background:#ffb82e!important;box-shadow:0 0 8px #ffb82eaa}
 .leave-calendar-legend .leave-legend-rest{background:#10b981!important;box-shadow:0 0 8px #34d399aa}
 </style>
+<style id="premium-lagoon-polish">
+:root{
+ --lagoon:#42d9c5;--lagoon-soft:#9af3e7;--lagoon-deep:#0c746f;
+ --line:#285767;--cyan:#42d9c5;--green:#42d9c5;
+}
+body{background-image:radial-gradient(ellipse at 12% 0%,rgba(54,211,194,.13),transparent 34%),radial-gradient(ellipse at 92% 18%,rgba(26,139,157,.12),transparent 38%),linear-gradient(160deg,#061522 0%,#08283a 52%,#061a2b 100%)!important}
+header{background:linear-gradient(125deg,#071b2b 0%,#0b3c4b 58%,#126b70 100%)!important;border:1px solid rgba(115,231,218,.22)!important;box-shadow:0 12px 34px rgba(0,0,0,.32),inset 0 1px rgba(255,255,255,.07)!important}
+.date{color:#a1e9e2!important}
+nav{scroll-behavior:smooth}
+nav button{background:linear-gradient(145deg,#102d40,#0c2638)!important;border-color:#285163!important;color:#c5e1e4!important;transition:background .22s ease,border-color .22s ease,box-shadow .22s ease,color .22s ease!important}
+nav button.active{background:linear-gradient(135deg,#087d79,#24b9aa)!important;border-color:#59dfd0!important;color:#032b32!important;box-shadow:0 5px 18px rgba(37,205,187,.24),inset 0 1px rgba(255,255,255,.25)!important}
+.panel,.stat{position:relative;overflow:hidden;background:linear-gradient(145deg,rgba(18,54,69,.96),rgba(9,35,52,.98))!important;border:1px solid rgba(101,188,190,.25)!important;box-shadow:0 10px 28px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.055)!important}
+.panel:before,.stat:before{content:"";position:absolute;inset:0 0 auto;height:1px;background:linear-gradient(90deg,transparent,rgba(143,245,230,.38),transparent);pointer-events:none}
+.stat{background:linear-gradient(145deg,#123b4b,#0c293e)!important}
+h2,h3{letter-spacing:-.25px}
+button,.btn{transition:transform .18s cubic-bezier(.2,.8,.2,1),filter .18s ease,box-shadow .18s ease,background .2s ease!important}
+button:active,.btn:active{transform:scale(.975)!important;filter:brightness(1.12)}
+.secondary{background:linear-gradient(145deg,#153f50,#123446)!important;border-color:#376878!important;color:#c9f4ed!important}
+.item,.home-shortcut,.home-hours-tile{border-color:rgba(95,177,181,.28)!important;box-shadow:0 8px 22px rgba(0,0,0,.17),inset 0 1px rgba(255,255,255,.045)!important;transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease!important}
+.home-shortcut:active,.home-hours-tile:active,.item:active{transform:scale(.985)}
+.home-hero{background:linear-gradient(130deg,rgba(12,70,78,.98),rgba(13,43,61,.98))!important;border-color:rgba(91,220,204,.34)!important}
+.home-eyebrow{color:#83e9dc!important}
+.home-greeting{color:#eafffb!important}
+.home-balance-strip{border-color:rgba(104,210,198,.22)!important}
+.pill{background:rgba(34,139,135,.2)!important;border-color:rgba(92,206,194,.28)!important;color:#b9f4e9!important}
+.section.active>.panel,.section.active>.grid>.stat,.section.active>.home-shortcuts>*{animation:lagoon-rise .38s cubic-bezier(.2,.75,.25,1) both}
+.section.active>.panel:nth-of-type(2){animation-delay:.035s}
+.section.active>.panel:nth-of-type(3){animation-delay:.07s}
+.section.active>.panel:nth-of-type(4){animation-delay:.105s}
+.section.active>.grid>.stat:nth-child(2){animation-delay:.035s}
+.section.active>.grid>.stat:nth-child(3){animation-delay:.07s}
+.section.active>.grid>.stat:nth-child(4){animation-delay:.105s}
+@keyframes lagoon-rise{from{opacity:.82;transform:translate3d(0,9px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+@media(hover:hover){
+ .panel:hover,.stat:hover{border-color:rgba(105,225,211,.4)!important;box-shadow:0 13px 30px rgba(0,0,0,.23),0 0 0 1px rgba(78,203,190,.06),inset 0 1px rgba(255,255,255,.06)!important}
+ button:hover,.btn:hover{filter:brightness(1.08)}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
 </head>
 <body>
 <header><div class="topline"><div><h1>Mon Quotidien</h1><div class="sub">Ton espace personnel, simplement.</div></div><div class="home-head-actions"><div class="date" id="today"></div><div id="backup-indicator" class="backup-indicator local" role="status" aria-live="polite" title="Sauvegarde locale"><i></i><span id="backup-indicator-text">Local</span></div></div></div></header>
