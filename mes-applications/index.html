@@ -501,9 +501,9 @@ function renderLifeOverview(){
  const houseIndicatorType=reminder.reading?.enabled&&missingReadings?'alert':reminder.reading?.enabled?'ok':'muted';
  addCard('🏡 Ma Maison',String(Array.isArray(readings)?readings.length:0)+' relevé(s)',[...readingText,'Rappel des relevés : '+(reminder.reading?.enabled?'activé':'désactivé')],'/Ma-maison/',houseIndicator,houseIndicatorType);
  const daily=lifeRead('monQuotidien_v1',{});
- const tasks=(Array.isArray(daily.tasks)?daily.tasks:[]).filter(x=>!x.done).length;
- const reminders=(Array.isArray(daily.reminders)?daily.reminders:[]).filter(x=>!x.done).length;
- const events=(Array.isArray(daily.events)?daily.events:[]).filter(x=>!x.done).length;
+ const tasks=(Array.isArray(daily.tasks)?daily.tasks:[]).filter(x=>!isNoticeCompleted(x)).length;
+ const reminders=(Array.isArray(daily.reminders)?daily.reminders:[]).filter(x=>!isNoticeCompleted(x)).length;
+ const events=(Array.isArray(daily.events)?daily.events:[]).filter(x=>!isNoticeCompleted(x)).length;
  addCard('📅 Mon Quotidien',String(tasks+reminders)+' à faire',[tasks+' tâche(s) en attente',reminders+' rappel(s) non terminés',events+' événement(s) enregistré(s)'],'../',tasks+reminders?tasks+reminders+' élément(s) à traiter':'Tout est à jour',tasks+reminders?'alert':'ok');
  const auto=lifeRead('monEntretienAuto_v1',{vehicles:[]});
  const vehicles=Array.isArray(auto.vehicles)?auto.vehicles:[];
@@ -598,6 +598,7 @@ function readLocalJson(key,fallback){try{const value=JSON.parse(localStorage.get
 function localDay(value){if(!value)return null;const d=new Date(value+'T12:00:00');return Number.isNaN(d.getTime())?null:d}
 function shortDate(value){const d=localDay(value);return d?d.toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'}):'Date non définie'}
 function addNotice(items,source,title,detail,date,tag,route){items.push({source,title,detail,date:date||'',tag,route})}
+function isNoticeCompleted(item){return item.done===true||item.done==='true'||item.completed===true||item.status==='completed'||item.status==='done'}
 function collectNotifications(){
  const items=[],today=new Date();today.setHours(0,0,0,0);const todayStr=[today.getFullYear(),String(today.getMonth()+1).padStart(2,'0'),String(today.getDate()).padStart(2,'0')].join('-');
  const daily=readLocalJson('monQuotidien_v1',{});
@@ -650,8 +651,8 @@ function dailyDateLabel(date){
 function renderDailyHomeTeaser(){
  const el=document.getElementById('dailyHomeText');if(!el)return;
  const now=new Date(),today=calendarKey(now),daily=readLocalJson('monQuotidien_v1',{});
- const due=[...(Array.isArray(daily.tasks)?daily.tasks:[]),...(Array.isArray(daily.reminders)?daily.reminders:[])].filter(x=>!x.done&&x.date&&x.date<=today).length;
- const events=(Array.isArray(daily.events)?daily.events:[]).filter(x=>!x.done&&x.date===today).length;
+ const due=[...(Array.isArray(daily.tasks)?daily.tasks:[]),...(Array.isArray(daily.reminders)?daily.reminders:[])].filter(x=>!isNoticeCompleted(x)&&x.date&&x.date<=today).length;
+ const events=(Array.isArray(daily.events)?daily.events:[]).filter(x=>!isNoticeCompleted(x)&&x.date===today).length;
  const auto=readLocalJson('monEntretienAuto_v1',{}),vehicles=Array.isArray(auto.vehicles)?auto.vehicles:[];
  const autoDue=vehicles.reduce((n,v)=>{
   const km=(Array.isArray(v.records)?v.records:[]).map(r=>Number(r.km)).filter(x=>x>0).sort((a,b)=>b-a)[0]||0;
@@ -667,9 +668,9 @@ function renderDailySummary(){
  const daily=readLocalJson('monQuotidien_v1',{}),tasks=Array.isArray(daily.tasks)?daily.tasks:[],reminders=Array.isArray(daily.reminders)?daily.reminders:[],events=Array.isArray(daily.events)?daily.events:[];
  const overdue=[],todayItems=[],upcoming=[];
  const make=(source,title,detail,date,tag,route,urgent=false)=>({source,title,detail:(date?shortDate(date)+' · ':'')+detail,date,tag,route,urgent});
- tasks.filter(x=>!x.done&&x.date).forEach(x=>{const item=make('📅 Mon Quotidien',x.title||'Tâche','Tâche prévue'+(x.time?' à '+x.time:''),x.date,x.date<today?'En retard':'À faire','daily',x.date<today);if(x.date<today)overdue.push(item);else if(x.date===today)todayItems.push(item);else if(x.date<=weekKey)upcoming.push(item)});
- reminders.filter(x=>!x.done&&x.date).forEach(x=>{const item=make('📅 Mon Quotidien',x.title||'Rappel','Rappel personnel'+(x.time?' à '+x.time:''),x.date,x.date<today?'En retard':'Rappel','daily',x.date<today);if(x.date<today)overdue.push(item);else if(x.date===today)todayItems.push(item);else if(x.date<=weekKey)upcoming.push(item)});
- events.filter(x=>!x.done&&x.date).forEach(x=>{const item=make('📅 Mon Quotidien',x.title||x.name||'Rendez-vous','Événement dans ton agenda'+(x.time?' à '+x.time:''),x.date,'Agenda','daily');if(x.date===today)todayItems.push(item);else if(x.date>today&&x.date<=weekKey)upcoming.push(item)});
+ tasks.filter(x=>!isNoticeCompleted(x)&&x.date).forEach(x=>{const item=make('📅 Mon Quotidien',x.title||'Tâche','Tâche prévue'+(x.time?' à '+x.time:''),x.date,x.date<today?'En retard':'À faire','daily',x.date<today);if(x.date<today)overdue.push(item);else if(x.date===today)todayItems.push(item);else if(x.date<=weekKey)upcoming.push(item)});
+ reminders.filter(x=>!isNoticeCompleted(x)&&x.date).forEach(x=>{const item=make('📅 Mon Quotidien',x.title||'Rappel','Rappel personnel'+(x.time?' à '+x.time:''),x.date,x.date<today?'En retard':'Rappel','daily',x.date<today);if(x.date<today)overdue.push(item);else if(x.date===today)todayItems.push(item);else if(x.date<=weekKey)upcoming.push(item)});
+ events.filter(x=>!isNoticeCompleted(x)&&x.date).forEach(x=>{const item=make('📅 Mon Quotidien',x.title||x.name||'Rendez-vous','Événement dans ton agenda'+(x.time?' à '+x.time:''),x.date,'Agenda','daily');if(x.date===today)todayItems.push(item);else if(x.date>today&&x.date<=weekKey)upcoming.push(item)});
  const auto=readLocalJson('monEntretienAuto_v1',{}),vehicles=Array.isArray(auto.vehicles)?auto.vehicles:[];
  let autoDue=0;
  vehicles.forEach(v=>{
