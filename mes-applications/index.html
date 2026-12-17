@@ -453,19 +453,15 @@ function goHome(){
 }
 
 homeButton.addEventListener('click',goHome);
-// Navigation gestuelle du résumé du jour : balayage horizontal vers la droite pour revenir à l'accueil.
-(()=>{let startX=0,startY=0;let tracking=false;
- dailySummaryView.addEventListener('touchstart',event=>{
-  if(event.touches.length!==1||event.target.closest('button,a,input,textarea,select')){tracking=false;return}
-  startX=event.touches[0].clientX;startY=event.touches[0].clientY;tracking=true;
- },{passive:true});
- dailySummaryView.addEventListener('touchend',event=>{
-  if(!tracking||!event.changedTouches.length)return;
-  const dx=event.changedTouches[0].clientX-startX,dy=event.changedTouches[0].clientY-startY;tracking=false;
-  if(dx>85&&Math.abs(dy)<65&&dx>Math.abs(dy)*1.35)goHome();
- },{passive:true});
-})();
-window.addEventListener('popstate',()=>{if(moduleView.style.display==='flex'||vaultView.style.display==='block'||notificationView.style.display==='block'||calendarView.style.display==='block')goHome()});
+// Pas de balayage horizontal personnalisé sur le résumé : Android gère déjà
+// le geste Retour depuis le bord de l'écran. Un second détecteur provoquait
+// des retours intempestifs et pouvait vider l'historique du WebView.
+window.addEventListener('popstate',event=>{
+ const isSubview=moduleView.style.display==='flex'||vaultView.style.display==='block'||
+  notificationView.style.display==='block'||calendarView.style.display==='block'||
+  dailySummaryView.style.display==='block';
+ if(isSubview)goHome();
+});
 
 /* Coffre-fort des sauvegardes */
 const VAULT_URL='https://wimxwebgokzqmnsdukkm.supabase.co';
