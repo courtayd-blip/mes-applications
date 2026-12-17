@@ -338,13 +338,13 @@ input:focus,select:focus,textarea:focus{border-color:#62e8df!important;box-shado
 .bottom,.bottom-nav{background:linear-gradient(180deg,#102b40f5,#061326fa)!important;border-top:1px solid #39788a!important;box-shadow:0 -10px 28px #0008,inset 0 1px 0 #ffffff15!important;backdrop-filter:blur(16px)}
 @media(prefers-reduced-motion:no-preference){.panel,.stat,.card,.meter,.chart-card,.vehicle-card,.reminder-card,.summary-card,.tile,.app-card,button,.btn,.tab,nav button,.tabs button{transition:transform .22s ease,box-shadow .22s ease,filter .22s ease}.panel:active,.card:active,.meter:active,.tile:active{transform:translateY(1px) scale(.995)}button:active,.btn:active,.tab:active{transform:translateY(1px) scale(.98)}}
 
-/* Couleurs explicites du calendrier : priorité sur le style global des boutons */
-#leaveCalendar button.leave-cal-day.rest:not(.booked){background:linear-gradient(145deg,#344b65 0%,#263b53 100%)!important;border:1px solid #7893ad!important;color:#e0eaf5!important;box-shadow:inset 0 1px 0 #ffffff25,0 3px 8px #0005!important}
-#leaveCalendar button.leave-cal-day.booked{background:linear-gradient(145deg,#18cfc0 0%,#079b9d 55%,#08717d 100%)!important;border:1px solid #8bfff0!important;color:#fff!important;box-shadow:0 0 13px #18d6c477,inset 0 2px 0 #ffffff55,inset 0 -3px 7px #00565d!important}
-#leaveCalendar button.leave-cal-day.rest .leave-cal-mark{color:#d7e5f3!important}
-#leaveCalendar button.leave-cal-day.booked .leave-cal-mark{color:#fff!important}
-.leave-calendar-legend .leave-legend-booked{background:#18cfc0!important;box-shadow:0 0 8px #18cfc0aa}
-.leave-calendar-legend .leave-legend-rest{background:#7893ad!important}
+/* Contraste renforcé : congés ambre, repos bleu acier */
+#leaveCalendar button.leave-cal-day.rest:not(.booked){background:linear-gradient(145deg,#405a78 0%,#2d4562 100%)!important;border:1px solid #91b5d8!important;color:#f1f7ff!important;box-shadow:inset 0 1px 0 #ffffff35,0 3px 8px #0006!important}
+#leaveCalendar button.leave-cal-day.booked{background:linear-gradient(145deg,#ffcf55 0%,#f59e0b 58%,#c96b08 100%)!important;border:1px solid #ffe6a3!important;color:#2b1b04!important;box-shadow:0 0 13px #f59e0b66,inset 0 2px 0 #ffffff75,inset 0 -3px 7px #8c4700!important}
+#leaveCalendar button.leave-cal-day.rest .leave-cal-mark{color:#e5f1ff!important}
+#leaveCalendar button.leave-cal-day.booked .leave-cal-mark{color:#382306!important}
+.leave-calendar-legend .leave-legend-booked{background:#ffb82e!important;box-shadow:0 0 8px #ffb82eaa}
+.leave-calendar-legend .leave-legend-rest{background:#91b5d8!important}
 </style>
 </head>
 <body>
