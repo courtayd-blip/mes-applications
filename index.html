@@ -587,6 +587,7 @@ async function syncAllGoogleData(){
  }catch(e){show('Synchronisation interrompue : '+e.message+' Tu peux réessayer.');}
  finally{if(button)button.disabled=false}
 }
+window.refreshGoogleTasksForSummary=async function(){try{const connection=await googleOAuthCall('status');if(!connection.connected)return false;if(!await ensureGoogleAccessToken())return false;await syncAllGoogleData();return true}catch(error){console.warn('Actualisation Google Tasks depuis le résumé impossible',error);return false}};
 function addToGoogleTasks(id){requestGoogleTaskAction('sync',id)}
 async function requestGoogleTaskAction(action,id){
  try{if(!await ensureGoogleAccessToken()){await beginGoogleOAuth();return}await runGoogleTaskAction(action,id)}
