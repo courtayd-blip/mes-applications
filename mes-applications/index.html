@@ -422,7 +422,10 @@ frame.addEventListener('load',()=>{
   // de l'iframe plutôt que dans celui du menu parent.
   try{
     frame.contentWindow.addEventListener('popstate',()=>{
-      if(moduleView.style.display==='flex')goHome();
+      // Laisse Mon Quotidien gérer son historique interne (onglets).
+      // On ne revient au menu principal que lorsque l'historique du module est épuisé.
+      const innerState=frame.contentWindow.history.state;
+      if(moduleView.style.display==='flex'&&!(innerState&&innerState.appNavigation&&innerState.appTab))goHome();
     });
   }catch(e){}
 });
@@ -947,7 +950,7 @@ document.getElementById('calendarRefresh').addEventListener('click',()=>{renderC
 notifButton.addEventListener('click',openNotifications);
 document.getElementById('noticeRefresh').addEventListener('click',renderNotifications);
 document.getElementById('noticeClear').addEventListener('click',()=>{const dismissed=new Set(readLocalJson('mesApplications_dismissedNotifications_v1',[]));collectNotifications().forEach(item=>dismissed.add(notificationSignature(item)));localStorage.setItem('mesApplications_dismissedNotifications_v1',JSON.stringify([...dismissed]));renderNotifications()});
-async function refreshDailySummaryFromGoogle(){try{const appWindow=frame.contentWindow;if(appWindow&&typeof appWindow.refreshGoogleTasksForSummary==='function'){const updated=await appWindow.refreshGoogleTasksForSummary();if(updated){renderDailySummary();renderDailyHomeTeaser();renderNotifications();return}}}catch(error){console.warn('Synchronisation du résumé impossible',error)}renderDailySummary();renderDailyHomeTeaser()}
+async function refreshDailySummaryFromGoogle(){const button=document.getElementById('dailySummaryRefresh');if(button){button.disabled=true;button.textContent='↻ Actualisation…'}let updated=false;try{const appWindow=frame.contentWindow;if(appWindow&&typeof appWindow.refreshGoogleTasksForSummary==='function')updated=await appWindow.refreshGoogleTasksForSummary()===true}catch(error){console.warn('Synchronisation du résumé impossible',error)}renderDailySummary();renderDailyHomeTeaser();renderNotifications();if(button){button.textContent=updated?'✓ Actualisé':'Google non synchronisé';setTimeout(()=>{button.textContent='↻ Actualiser';button.disabled=false},2200)}}
 document.getElementById('dailySummaryRefresh').addEventListener('click',refreshDailySummaryFromGoogle);
 window.addEventListener('storage',event=>{if(event.key==='monQuotidien_v1'){renderDailySummary();renderDailyHomeTeaser();renderNotifications()}});
 renderDailySummary();renderDailyHomeTeaser();renderNotifications();
