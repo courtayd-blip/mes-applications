@@ -719,7 +719,7 @@ function openDailySummary(){
  setSubview(true);
  if(moduleView.style.display==='flex'){moduleView.style.display='none';moduleView.classList.remove('loading')}
  home.style.display='none';vaultView.style.display='none';notificationView.style.display='none';calendarView.style.display='none';dailySummaryView.style.display='block';
- homeButton.hidden=false;barTitle.textContent='Mon résumé du jour';renderDailySummary();
+ homeButton.hidden=false;barTitle.textContent='Mon résumé du jour';renderDailySummary();refreshDailySummaryFromGoogle();
  history.pushState({dailySummary:true},'','#resume-du-jour');
 }
 function openNotifications(){
