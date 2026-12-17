@@ -584,10 +584,11 @@ async function syncAllGoogleData(){
   }
   save();
   show('Synchronisation terminée : '+importedEvents+' rendez-vous Google importé(s), '+importedTasks+' tâche(s) Google importée(s), '+sentTasks+' tâche(s) envoyée(s) à Google Tasks.');
- }catch(e){show('Synchronisation interrompue : '+e.message+' Tu peux réessayer.');}
+  return true;
+ }catch(e){show('Synchronisation interrompue : '+e.message+' Tu peux réessayer.');return false;}
  finally{if(button)button.disabled=false}
 }
-window.refreshGoogleTasksForSummary=async function(){try{const connection=await googleOAuthCall('status');if(!connection.connected)return false;if(!await ensureGoogleAccessToken())return false;await syncAllGoogleData();return true}catch(error){console.warn('Actualisation Google Tasks depuis le résumé impossible',error);return false}};
+window.refreshGoogleTasksForSummary=async function(){try{const connection=await googleOAuthCall('status');if(!connection.connected)return false;if(!await ensureGoogleAccessToken())return false;return await syncAllGoogleData()===true}catch(error){console.warn('Actualisation Google Tasks depuis le résumé impossible',error);return false}};
 function addToGoogleTasks(id){requestGoogleTaskAction('sync',id)}
 async function requestGoogleTaskAction(action,id){
  try{if(!await ensureGoogleAccessToken()){await beginGoogleOAuth();return}await runGoogleTaskAction(action,id)}
