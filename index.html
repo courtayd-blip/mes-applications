@@ -649,6 +649,9 @@ window.refreshGoogleTasksForSummary=async function(){
       local.googleTaskId=remote.id;local.googleTaskListId=list.id;
       local.title=remote.title;local.date=due;local.done=remote.status==='completed';
       changed=true;
+     }else{
+      data.tasks.push({id:crypto.randomUUID(),title:remote.title,date:due,time:'',priority:'Normale',done:remote.status==='completed',googleTaskId:remote.id,googleTaskListId:list.id});
+      changed=true;
      }
     }
     pageToken=page.nextPageToken||'';
