@@ -947,7 +947,9 @@ document.getElementById('calendarRefresh').addEventListener('click',()=>{renderC
 notifButton.addEventListener('click',openNotifications);
 document.getElementById('noticeRefresh').addEventListener('click',renderNotifications);
 document.getElementById('noticeClear').addEventListener('click',()=>{const dismissed=new Set(readLocalJson('mesApplications_dismissedNotifications_v1',[]));collectNotifications().forEach(item=>dismissed.add(notificationSignature(item)));localStorage.setItem('mesApplications_dismissedNotifications_v1',JSON.stringify([...dismissed]));renderNotifications()});
-document.getElementById('dailySummaryRefresh').addEventListener('click',()=>{renderDailySummary();renderDailyHomeTeaser()});
+async function refreshDailySummaryFromGoogle(){try{const appWindow=frame.contentWindow;if(appWindow&&typeof appWindow.refreshGoogleTasksForSummary==='function'){const updated=await appWindow.refreshGoogleTasksForSummary();if(updated){renderDailySummary();renderDailyHomeTeaser();renderNotifications();return}}}catch(error){console.warn('Synchronisation du résumé impossible',error)}renderDailySummary();renderDailyHomeTeaser()}
+document.getElementById('dailySummaryRefresh').addEventListener('click',refreshDailySummaryFromGoogle);
+window.addEventListener('storage',event=>{if(event.key==='monQuotidien_v1'){renderDailySummary();renderDailyHomeTeaser();renderNotifications()}});
 renderDailySummary();renderDailyHomeTeaser();renderNotifications();
 
 document.getElementById('vaultRefresh').addEventListener('click',loadVault);
