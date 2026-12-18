@@ -418,6 +418,7 @@ function setSubview(active){topBar.classList.toggle('subview',active)}
 let returningHome=false;
 let googleTasksStartupSyncStarted=false;
 let googleTasksStartupSyncRunning=false;
+let googleTasksAutoSyncInterval=null;
 const waitForGoogleTasksStartupSync=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 async function startGoogleTasksStartupSync(){
  if(googleTasksStartupSyncStarted||googleTasksStartupSyncRunning)return;
@@ -433,6 +434,21 @@ async function startGoogleTasksStartupSync(){
      if(ok){
       googleTasksStartupSyncStarted=true;
       renderDailySummary();renderDailyHomeTeaser();renderNotifications();
+      // Actualiser Google Tasks pendant que le portail reste ouvert,
+      // afin de répercuter aussi les suppressions faites dans Google Tasks.
+      if(!googleTasksAutoSyncInterval){
+       googleTasksAutoSyncInterval=setInterval(async()=>{
+        if(document.hidden||googleTasksStartupSyncRunning)return;
+        googleTasksStartupSyncRunning=true;
+        try{
+         const refresh=frame.contentWindow?.refreshGoogleTasksForSummary;
+         if(typeof refresh==='function'&&await refresh()){
+          renderDailySummary();renderDailyHomeTeaser();renderNotifications();
+         }
+        }catch(error){console.warn('Actualisation automatique Google Tasks impossible',error)}
+        finally{googleTasksStartupSyncRunning=false}
+       },30000);
+      }
       return;
      }
     }
