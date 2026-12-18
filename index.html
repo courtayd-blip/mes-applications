@@ -636,14 +636,16 @@ window.refreshGoogleTasksForSummary=async function(){
   if(!await ensureGoogleAccessToken())return false;
   const listsPage=await googleApi('https://tasks.googleapis.com/tasks/v1/users/@me/lists?maxResults=100');
   let changed=false;
+  const seenGoogleTaskIds=new Set();
   for(const list of (listsPage.items||[])){
    let pageToken='';
    do{
-    const q=new URLSearchParams({maxResults:'100',showCompleted:'true',showHidden:'true'});
+    const q=new URLSearchParams({maxResults:'100',showCompleted:'true',showHidden:'true',showDeleted:'true'});
     if(pageToken)q.set('pageToken',pageToken);
     const page=await googleApi('https://tasks.googleapis.com/tasks/v1/lists/'+encodeURIComponent(list.id)+'/tasks?'+q.toString());
     for(const remote of (page.items||[])){
      if(!remote.id)continue;
+     seenGoogleTaskIds.add(remote.id);
      if(remote.deleted){
       const deletedIndex=data.tasks.findIndex(x=>x.googleTaskId===remote.id);
       if(deletedIndex!==-1){data.tasks.splice(deletedIndex,1);changed=true;}
@@ -665,6 +667,13 @@ window.refreshGoogleTasksForSummary=async function(){
     pageToken=page.nextPageToken||'';
    }while(pageToken);
   }
+  // Après lecture complète de toutes les listes, retirer les tâches liées à Google
+  // qui ne sont plus renvoyées par Google Tasks (suppression côté Google).
+  const staleIndexes=[];
+  data.tasks.forEach((task,index)=>{
+   if(task.googleTaskId&&!seenGoogleTaskIds.has(task.googleTaskId))staleIndexes.push(index);
+  });
+  for(let i=staleIndexes.length-1;i>=0;i--){data.tasks.splice(staleIndexes[i],1);changed=true;}
   if(changed)save();
   return true;
  }catch(error){console.warn('Actualisation Google Tasks depuis le résumé impossible',error);return false}
