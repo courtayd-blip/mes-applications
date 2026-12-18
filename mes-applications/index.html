@@ -416,13 +416,15 @@ const barTitle=document.getElementById('barTitle');
 const topBar=document.querySelector('.top');
 function setSubview(active){topBar.classList.toggle('subview',active)}
 let returningHome=false;
+let googleTasksStartupSyncStarted=false;
 frame.addEventListener('load',()=>{
   returningHome=false;
   moduleView.classList.remove('loading');
   // Si le module Mon Quotidien est préchargé au démarrage, la fonction
   // de synchronisation est disponible dès que son document est prêt.
   try{
-    if(typeof frame.contentWindow.refreshGoogleTasksForSummary==='function'){
+    if(!googleTasksStartupSyncStarted&&typeof frame.contentWindow.refreshGoogleTasksForSummary==='function'){
+      googleTasksStartupSyncStarted=true;
       frame.contentWindow.refreshGoogleTasksForSummary().then(ok=>{
         if(ok){renderDailySummary();renderDailyHomeTeaser();renderNotifications()}
       }).catch(error=>console.warn('Synchronisation Google au démarrage impossible',error));
@@ -982,8 +984,8 @@ async function refreshDailySummaryFromGoogle(){
 document.getElementById('dailySummaryRefresh').addEventListener('click',refreshDailySummaryFromGoogle);
 window.addEventListener('storage',event=>{if(event.key==='monQuotidien_v1'){renderDailySummary();renderDailyHomeTeaser();renderNotifications()}});
 renderDailySummary();renderDailyHomeTeaser();renderNotifications();
-// Synchroniser Google Tasks dès l’ouverture pour retirer les tâches terminées du résumé et des alertes.
-setTimeout(()=>refreshDailySummaryFromGoogle(),900);
+// La synchronisation de démarrage est déclenchée une seule fois lorsque l’iframe Mon Quotidien a fini de charger.
+
 
 document.getElementById('vaultRefresh').addEventListener('click',loadVault);
 
