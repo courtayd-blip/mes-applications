@@ -602,7 +602,7 @@ async function syncAllGoogleData(){
   for(const list of taskLists){
    let tasks=[],taskPageToken='';
    do{
-    const q=new URLSearchParams({maxResults:'100',showCompleted:'true',showHidden:'true'});
+    const q=new URLSearchParams({maxResults:'100',showCompleted:'true',showHidden:'true',showDeleted:'true'});
     if(taskPageToken)q.set('pageToken',taskPageToken);
     const page=await googleApi('https://tasks.googleapis.com/tasks/v1/lists/'+encodeURIComponent(list.id)+'/tasks?'+q.toString());
     tasks.push(...(page.items||[]));taskPageToken=page.nextPageToken||'';
@@ -643,7 +643,13 @@ window.refreshGoogleTasksForSummary=async function(){
     if(pageToken)q.set('pageToken',pageToken);
     const page=await googleApi('https://tasks.googleapis.com/tasks/v1/lists/'+encodeURIComponent(list.id)+'/tasks?'+q.toString());
     for(const remote of (page.items||[])){
-     if(remote.deleted||!remote.id||!remote.title)continue;
+     if(!remote.id)continue;
+     if(remote.deleted){
+      const deletedIndex=data.tasks.findIndex(x=>x.googleTaskId===remote.id);
+      if(deletedIndex!==-1){data.tasks.splice(deletedIndex,1);changed=true;}
+      continue;
+     }
+     if(!remote.title)continue;
      const due=remote.due?remote.due.slice(0,10):'';
      let local=data.tasks.find(x=>x.googleTaskId===remote.id);
      if(!local)local=data.tasks.find(x=>!x.googleTaskId&&(x.title||'').trim().toLowerCase()===remote.title.trim().toLowerCase()&&(x.date||'')===due);
