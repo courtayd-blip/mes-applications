@@ -667,13 +667,29 @@ window.refreshGoogleTasksForSummary=async function(){
     pageToken=page.nextPageToken||'';
    }while(pageToken);
   }
-  // Après lecture complète de toutes les listes, retirer les tâches liées à Google
-  // qui ne sont plus renvoyées par Google Tasks (suppression côté Google).
-  const staleIndexes=[];
-  data.tasks.forEach((task,index)=>{
-   if(task.googleTaskId&&!seenGoogleTaskIds.has(task.googleTaskId))staleIndexes.push(index);
-  });
-  for(let i=staleIndexes.length-1;i>=0;i--){data.tasks.splice(staleIndexes[i],1);changed=true;}
+  // Vérifier individuellement les tâches déjà liées à Google.
+  // Une tâche absente d'une liste peut être due à une réponse partielle :
+  // on ne la supprime que si Google confirme sa suppression (404/410 ou deleted=true).
+  for(const task of [...data.tasks]){
+   if(!task.googleTaskId)continue;
+   const listId=task.googleTaskListId||'@default';
+   const url='https://tasks.googleapis.com/tasks/v1/lists/'+encodeURIComponent(listId)+'/tasks/'+encodeURIComponent(task.googleTaskId);
+   const response=await fetch(url,{headers:{Authorization:'Bearer '+googleTasksAccessToken}});
+   if(response.status===404||response.status===410){
+    data.tasks=data.tasks.filter(x=>x.id!==task.id);
+    changed=true;
+    continue;
+   }
+   if(!response.ok){
+    if(response.status===401)googleTasksAccessToken=null;
+    throw new Error('Vérification d’une tâche Google impossible (HTTP '+response.status+').');
+   }
+   const remote=await response.json();
+   if(remote.deleted===true){
+    data.tasks=data.tasks.filter(x=>x.id!==task.id);
+    changed=true;
+   }
+  }
   if(changed)save();
   return true;
  }catch(error){console.warn('Actualisation Google Tasks depuis le résumé impossible',error);return false}
