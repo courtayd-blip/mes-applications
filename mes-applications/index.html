@@ -982,6 +982,8 @@ async function refreshDailySummaryFromGoogle(){
 document.getElementById('dailySummaryRefresh').addEventListener('click',refreshDailySummaryFromGoogle);
 window.addEventListener('storage',event=>{if(event.key==='monQuotidien_v1'){renderDailySummary();renderDailyHomeTeaser();renderNotifications()}});
 renderDailySummary();renderDailyHomeTeaser();renderNotifications();
+// Synchroniser Google Tasks dès l’ouverture pour retirer les tâches terminées du résumé et des alertes.
+setTimeout(()=>refreshDailySummaryFromGoogle(),900);
 
 document.getElementById('vaultRefresh').addEventListener('click',loadVault);
 
@@ -1014,7 +1016,7 @@ if('serviceWorker' in navigator){
  });
  window.addEventListener('load',async()=>{
   try{
-   const registration=await navigator.serviceWorker.register('./sw.js?v=58',{updateViaCache:'none'});
+   const registration=await navigator.serviceWorker.register('./sw.js?v=59',{updateViaCache:'none'});
    await registration.update();
    document.addEventListener('visibilitychange',()=>{
     if(document.visibilityState==='visible')registration.update().catch(()=>{});
