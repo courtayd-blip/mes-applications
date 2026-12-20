@@ -45,7 +45,12 @@ def fetch_backup() -> bytes:
         raise RuntimeError("Format de sauvegarde inattendu : aucun fichier écrit")
     current = payload.get("current")
     if not isinstance(current, dict) or not EXPECTED_TABLES.issubset(current.keys()):
-        raise RuntimeError("Une ou plusieurs sauvegardes d'applications manquent : aucun fichier écrit")
+        raise RuntimeError("Une ou plusieurs sauvegardes principales manquent : aucun fichier écrit")
+    secondary = payload.get("secondary")
+    if not isinstance(secondary, dict):
+        raise RuntimeError("Les sauvegardes du second projet Supabase sont absentes : aucun fichier écrit")
+    if not isinstance(secondary.get("entretien_auto_backups"), list) or not isinstance(secondary.get("invoices"), list):
+        raise RuntimeError("Les données Entretien Auto ou Factures sont incomplètes : aucun fichier écrit")
     # Normalize JSON for stable hashes and readable recovery files.
     return (json.dumps(payload, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
 
