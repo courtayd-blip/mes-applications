@@ -225,6 +225,27 @@ h1{font-size:clamp(26px,6vw,34px);letter-spacing:-.7px;margin:0}
 #nasView .nas-disk-status{padding:6px 9px;border:1px solid #50d7b955;border-radius:99px;background:#0e625044;color:#a8ffe5;font-size:9px;font-weight:800;letter-spacing:.3px}
 #nasView .nas-hardware-note{padding:10px 12px;border:1px solid #3a647255;border-radius:12px;background:#061b29a8;color:#91b3bc;font-size:10px}
 @media(max-width:390px){#nasView .nas-stat-card{padding:13px;border-radius:18px}#nasView .nas-gauge{width:70px;height:70px;flex-basis:70px}#nasView .nas-gauge strong{font-size:16px}#nasView .nas-stat-detail strong{font-size:14px}}
+
+/* Correction nette du commutateur NAS : compact, aligné, sans chevauchement */
+.nas-control-buttons{display:block!important}
+.nas-power-control{box-sizing:border-box!important;width:100%;min-height:94px!important;padding:16px 18px!important;display:grid!important;grid-template-columns:minmax(0,1fr) 82px!important;align-items:center!important;column-gap:14px!important}
+.nas-power-copy{min-width:0!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:5px!important;overflow:visible!important}
+.nas-power-copy strong{display:block!important;position:static!important;max-width:100%;font-size:16px!important;line-height:1.25!important;white-space:normal!important;overflow-wrap:anywhere!important}
+.nas-power-copy span{display:block!important;position:static!important;max-width:100%;font-size:11px!important;line-height:1.35!important}
+.nas-power-toggle{box-sizing:border-box!important;justify-self:end!important;align-self:center!important;position:relative!important;display:block!important;flex:none!important;width:82px!important;min-width:82px!important;max-width:82px!important;height:44px!important;min-height:44px!important;padding:0!important;margin:0!important;border-radius:24px!important;overflow:hidden!important}
+.nas-power-track{position:absolute!important;inset:0!important;border-radius:24px!important}
+.nas-power-knob{position:absolute!important;left:3px!important;top:3px!important;width:36px!important;height:36px!important;transform:translateX(0)!important}
+.nas-power-toggle[aria-checked=true] .nas-power-knob{transform:translateX(40px)!important}
+.nas-power-state{display:none!important}
+.nas-power-toggle[aria-checked=true] .nas-power-state{display:none!important}
+@media(max-width:430px){
+ .nas-power-control{grid-template-columns:minmax(0,1fr) 76px!important;column-gap:10px!important;padding:14px 13px!important;min-height:86px!important}
+ .nas-power-toggle{width:76px!important;min-width:76px!important;max-width:76px!important;height:42px!important;min-height:42px!important}
+ .nas-power-knob{width:34px!important;height:34px!important;top:3px!important;left:3px!important}
+ .nas-power-toggle[aria-checked=true] .nas-power-knob{transform:translateX(34px)!important}
+ .nas-power-copy strong{font-size:14px!important}
+ .nas-power-copy span{font-size:10px!important}
+}
 </style>
 <style id="home-nas-control-style">
 .home-nas-panel{margin:12px 0 19px;padding:15px;border:1px solid #35cdbb99;border-radius:19px;background:linear-gradient(125deg,#0c4c56ee,#102f48f5);box-shadow:inset 0 1px #ffffff18,0 8px 24px #00131e55}
@@ -1207,7 +1228,7 @@ if('serviceWorker' in navigator){
  });
  window.addEventListener('load',async()=>{
   try{
-   const registration=await navigator.serviceWorker.register('./sw.js?v=75',{updateViaCache:'none'});
+   const registration=await navigator.serviceWorker.register('./sw.js?v=76',{updateViaCache:'none'});
    await registration.update();
    document.addEventListener('visibilitychange',()=>{
     if(document.visibilityState==='visible')registration.update().catch(()=>{});
