@@ -395,6 +395,12 @@ body,button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}
 @media(max-width:560px){input:not([type=checkbox]):not([type=radio]),select,textarea{font-size:16px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
+<style id="daily-pulse-style">
+.daily-pulse{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 16px}
+.daily-pulse article{min-width:0;padding:13px 11px;border:1px solid #347286;border-radius:17px;background:linear-gradient(145deg,#173e55,#10283e);box-shadow:0 12px 25px #0005,inset 0 1px #ffffff18}
+.daily-pulse article span{display:block;font-size:19px}.daily-pulse article strong{display:block;margin:7px 0 3px;color:#8cefe0;font-size:22px;line-height:1.15}.daily-pulse article small{display:block;color:#a9bfd2;font-size:10px}
+@media(max-width:390px){.daily-pulse{gap:6px}.daily-pulse article{padding:10px 7px;border-radius:13px}.daily-pulse article strong{font-size:18px}.daily-pulse article small{font-size:9px}}
+</style>
 </head>
 <body>
 <header><div class="topline"><div><h1>Mon Quotidien</h1><div class="sub">Ton espace personnel, simplement.</div></div><div class="home-head-actions"><div class="date" id="today"></div><div id="backup-indicator" class="backup-indicator local" role="status" aria-live="polite" title="Sauvegarde locale"><i></i><span id="backup-indicator-text">Local</span></div></div></div></header>
@@ -411,6 +417,7 @@ body,button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}
   </div>
 </div>
 <div class="home-dashboard-title"><span>TON QUOTIDIEN</span><h2>En un clin d'œil</h2></div>
+<div id="dailyPulse" class="daily-pulse" aria-label="Résumé de la journée"><article><span>☑️</span><strong id="dailyPulseTasks">0</strong><small>Tâches restantes</small></article><article><span>📅</span><strong id="dailyPulseEvents">0</strong><small>Rendez-vous · 7 jours</small></article><article><span>🏁</span><strong id="dailyPulseProgress">0 %</strong><small>Tâches terminées</small></article></div>
 <div class="home-shortcuts">
   <a class="home-shortcut home-shortcut-tasks" href="https://tasks.google.com" target="_blank" rel="noopener">
     <span class="home-shortcut-icon">☑️</span><strong>Mes tâches</strong><small>Google Tasks</small><span class="home-shortcut-arrow">↗</span>
@@ -934,6 +941,8 @@ function renderLeaveCalendar(){
 function render(){
 if($('notify-events'))$('notify-events').checked=data.settings?.notifications?.events!==false;
 let pending=data.tasks.filter(x=>!x.done),done=data.tasks.filter(x=>x.done).length,pct=data.tasks.length?Math.round(done/data.tasks.length*100):0;
+const pulseToday=today(),pulseLimit=new Date(Date.now()+7*86400000).toISOString().slice(0,10),pulseEvents=data.events.filter(x=>!x.done&&x.date>=pulseToday&&x.date<=pulseLimit).length;
+$('dailyPulseTasks').textContent=pending.length;$('dailyPulseEvents').textContent=pulseEvents;$('dailyPulseProgress').textContent=pct+' %';
 $('statTasks').textContent=pending.length;$('progressText').textContent=pct+' %';$('progressBar').style.width=pct+'%';
 $('taskList').innerHTML=data.tasks.length?data.tasks.slice().sort((a,b)=>(a.date||'').localeCompare(b.date||'')).map(x=>`<div class="item ${x.done?'done':''}"><input type="checkbox" aria-label="Sélectionner la tâche" ${bulkSelections.tasks.has(x.id)?'checked':''} onchange="toggleBulkSelection('tasks','${x.id}',this.checked)"><input type="checkbox" ${x.done?'checked':''} onchange="toggleTask('${x.id}')"><div class="itemtext"><strong>${esc(x.title)}</strong><small>${fmtWeekdayDate(x.date)}${x.time?' · '+esc(formatDisplayTime(x.time)):''} · ${esc(x.priority)} · ${x.googleTaskId?'Synchronisée avec Google Tasks':'Non synchronisée'}</small><div class="row wrap" style="margin-top:7px"><button class="secondary smallbtn" onclick="addToGoogleTasks('${x.id}')">${x.googleTaskId?'Mettre à jour Google Tasks':'Ajouter à Google Tasks'}</button><button class="secondary smallbtn" onclick="editTask('${x.id}')">Modifier</button></div></div><button class="danger smallbtn" onclick="del('tasks','${x.id}')">✕</button></div>`).join(''):'<div class="empty">Aucune tâche pour le moment.</div>';
 window.toggleTask=id=>{let x=data.tasks.find(x=>x.id===id);if(x){x.done=!x.done;save();autoSyncGoogleAfterChange()}};
