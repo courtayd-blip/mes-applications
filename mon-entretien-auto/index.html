@@ -58,6 +58,7 @@ label{display:block;color:#b8c7ce;font-size:12px;font-weight:750;margin:13px 0 6
 <button class="module-card" data-module="revision"><span class="module-icon">☑️</span><b>Révisions</b><small>Contrôles et checklist du véhicule</small></button>
 <button class="module-card" data-module="battery"><span class="module-icon">🔋</span><b>Batterie</b><small>Tests de tension et remplacement</small></button>
 <button class="module-card" data-module="reminders"><span class="module-icon">⏰</span><b>Rappels</b><small>Dates et kilométrages à surveiller</small></button>
+<button class="module-card" data-module="technical"><span class="module-icon">📋</span><b>Contrôle technique</b><small>Dernier contrôle, échéance et notification</small></button>
 <button class="module-card" data-module="budget" style="grid-column:1/-1"><span class="module-icon">📊</span><b>Budget automobile</b><small>Vue d'ensemble et dépenses enregistrées</small></button>
 </div>
 <div id="modulePanel" class="module-panel hidden"></div>
@@ -118,7 +119,8 @@ const moduleDefs={
  parts:{title:'Pièces auto',intro:'Référence les pièces, leur fournisseur et leur prix.',icon:'⚙️',fields:[['title','Nom de la pièce','text'],['reference','Référence','text'],['supplier','Fournisseur','text'],['price','Prix (€)','number'],['date','Date d’achat','date'],['notes','Notes','textarea']]},
  revision:{title:'Révisions et contrôles',intro:'Enregistre les contrôles réalisés sur ton véhicule.',icon:'☑️',fields:[['title','Contrôle / révision','text'],['date','Date','date'],['km','Kilométrage','number'],['notes','Résultat / éléments vérifiés','textarea']]},
  battery:{title:'Batterie',intro:'Suis les tests de tension et les remplacements.',icon:'🔋',fields:[['date','Date du test','date'],['voltage','Tension mesurée (V)','number'],['status','État','select','Bonne / À surveiller / À remplacer'],['km','Kilométrage','number'],['notes','Observations','textarea']]},
- reminders:{title:'Rappels',intro:'Note les opérations à ne pas oublier.',icon:'⏰',fields:[['title','Entretien à prévoir','text'],['date','Date prévue','date'],['km','Kilométrage prévu','number'],['notes','Notes','textarea']]}
+ reminders:{title:'Rappels',intro:'Note les opérations à ne pas oublier.',icon:'⏰',fields:[['title','Entretien à prévoir','text'],['date','Date prévue','date'],['km','Kilométrage prévu','number'],['notes','Notes','textarea']]},
+ technical:{title:'Contrôle technique',intro:'Enregistre le dernier contrôle et la prochaine date limite.',icon:'📋',fields:[['date','Date du dernier contrôle','date'],['nextDate','Date limite du prochain contrôle','date'],['result','Résultat','select','Favorable / Défavorable / Contre-visite'],['center','Centre de contrôle','text'],['km','Kilométrage','number'],['notes','Observations','textarea']]}
 };
 function openModulePanel(key){const p=$('modulePanel');p.dataset.module=key;show('modulePanel',true);drawModule(key);p.scrollIntoView({behavior:'smooth',block:'start'})}
 function drawModule(key){
@@ -128,8 +130,29 @@ function drawModule(key){
  const fields=def.fields.map(([name,label,type,opts])=>'<div class="'+(type==='textarea'?'full':'')+'"><label>'+label+'</label>'+(type==='textarea'?'<textarea name="'+name+'" placeholder="'+label+'"></textarea>':type==='select'?'<select name="'+name+'">'+opts.split(' / ').map(x=>'<option>'+x+'</option>').join('')+'</select>':'<input name="'+name+'" type="'+type+'" '+(type==='number'?'step="any"':'')+' placeholder="'+label+'">')+'</div>').join('');
  p.innerHTML='<div class="eyebrow">'+def.icon+' Module véhicule</div><h3>'+def.title+'</h3><p class="muted">'+def.intro+'</p><div class="module-form"><div class="formgrid">'+fields+'</div><div class="form-actions"><button class="primary" data-save-module>Enregistrer</button><button data-close>Fermer</button></div></div><div class="sectionhead"><h2>Historique</h2><span class="pill">'+items.length+' entrée(s)</span></div><div id="moduleEntries">'+(items.length?'':'<div class="empty">Aucune information enregistrée pour le moment.</div>')+'</div>';
  p.querySelector('[data-close]').onclick=()=>show('modulePanel',false);
- p.querySelector('[data-save-module]').onclick=()=>{const obj={id:id()};def.fields.forEach(([name])=>{obj[name]=p.querySelector('[name="'+name+'"]').value.trim()});if(!obj.title&&!obj.code&&!obj.position&&!obj.date&&!obj.voltage){alert('Renseigne au moins une information.');return}items.unshift(obj);save();drawModule(key)};
+ p.querySelector('[data-save-module]').onclick=()=>{const obj={id:id()};def.fields.forEach(([name])=>{obj[name]=p.querySelector('[name="'+name+'"]').value.trim()});if(!obj.title&&!obj.code&&!obj.position&&!obj.date&&!obj.voltage){alert('Renseigne au moins une information.');return}items.unshift(obj);save();if(key==='technical')requestCTNotification(obj);drawModule(key)};
  const list=p.querySelector('#moduleEntries');items.forEach(item=>{const e=document.createElement('div');e.className='module-entry';const title=item.title||item.position||item.code||def.title;const detail=def.fields.filter(f=>f[0]!=='title'&&item[f[0]]).map(f=>f[1]+': '+item[f[0]]).join(' · ');e.innerHTML='<strong>'+esc(title)+'</strong><small>'+esc(detail||item.date||'')+'</small><button class="danger" data-remove>Supprimer</button>';e.querySelector('[data-remove]').onclick=()=>{if(confirm('Supprimer cette entrée ?')){v[key]=items.filter(x=>x.id!==item.id);save();drawModule(key)}};list.append(e)});
+}
+
+
+async function requestCTNotification(item){
+ if(!item.nextDate)return;
+ if(!('Notification' in window)){alert('Notifications non prises en charge. La date reste enregistrée.');return}
+ if(Notification.permission==='default'){try{await Notification.requestPermission()}catch{}}
+ if(Notification.permission==='granted')checkCTNotifications();
+ else alert('Autorise les notifications dans les réglages du navigateur. La date est enregistrée.');
+}
+function checkCTNotifications(){
+ if(!('Notification' in window)||Notification.permission!=='granted')return;
+ const today=new Date();today.setHours(0,0,0,0);
+ data.vehicles.forEach(v=>(v.technical||[]).forEach(item=>{
+  if(!item.nextDate)return;
+  const due=new Date(item.nextDate+'T00:00:00');if(Number.isNaN(due.getTime()))return;
+  const days=Math.ceil((due-today)/86400000);if(days>30)return;
+  const marker='ct-notice-'+v.id+'-'+item.nextDate;if(localStorage.getItem(marker))return;
+  const when=days<0?'est dépassé':days===0?'arrive à échéance aujourd’hui':'arrive à échéance dans '+days+' jour(s)';
+  try{new Notification('Contrôle technique · '+vname(v),{body:'Le contrôle technique '+when+'. Pense à prendre rendez-vous.'});localStorage.setItem(marker,'1')}catch{}
+ }));
 }
 
 
@@ -186,5 +209,6 @@ function removeVehicle(idv){if(!confirm('Supprimer ce véhicule et son historiqu
 function removeRecord(rid){if(!confirm('Supprimer cette intervention ?'))return;const v=data.vehicles.find(x=>x.id===currentId);v.records=v.records.filter(r=>r.id!==rid);save();render();renderDetail()}
 $('backBtn').onclick=()=>{show('detailView',false);show('homeView',true);show('recordForm',false);show('vehicleForm',false);render();window.scrollTo({top:0,behavior:'smooth'})};$('homeBtn').onclick=()=>location.href='/mes-applications/mes-applications/';
 render();
+checkCTNotifications();
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script></body></html>
