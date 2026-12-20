@@ -1041,18 +1041,40 @@ function localDay(value){if(!value)return null;const d=new Date(value+'T12:00:00
 function shortDate(value){const d=localDay(value);return d?d.toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'}):'Date non définie'}
 function addNotice(items,source,title,detail,date,tag,route){items.push({source,title,detail,date:date||'',tag,route})}
 function isNoticeCompleted(item){return item.done===true||item.done==='true'||item.completed===true||item.status==='completed'||item.status==='done'}
+let cloudNoticeData=null,cloudNoticeSyncPromise=null;
+async function syncNotificationsFromCloud(){
+ if(cloudNoticeSyncPromise)return cloudNoticeSyncPromise;
+ cloudNoticeSyncPromise=(async()=>{
+  try{
+   const [{data:main},{data:secondary}]=await Promise.all([vaultClient.auth.getSession(),autoAuthClient.auth.getSession()]);
+   const mainUser=main?.session?.user,autoUser=secondary?.session?.user;
+   if(!mainUser||!autoUser)return false;
+   const results=await Promise.all([
+    vaultClient.from('quotidien_backups').select('backup_data').eq('user_id',mainUser.id).maybeSingle(),
+    vaultClient.from('budget_backups').select('backup_data').eq('user_id',mainUser.id).maybeSingle(),
+    autoAuthClient.from('user_backups').select('payload').eq('user_id',autoUser.id).maybeSingle()
+   ]);
+   const [daily,budget,auto]=results;
+   if(daily.error||budget.error||auto.error)throw new Error([daily.error,budget.error,auto.error].filter(Boolean).map(x=>x.message).join(' · '));
+   cloudNoticeData={daily:daily.data?.backup_data?.data||null,budget:budget.data?.backup_data?.data||null,auto:auto.data?.payload||null,checkedAt:Date.now()};
+   return true;
+  }catch(error){console.warn('Synchronisation des alertes depuis Supabase impossible :',error);return false}
+  finally{cloudNoticeSyncPromise=null}
+ })();
+ return cloudNoticeSyncPromise;
+}
 function collectNotifications(){
  const items=[],today=new Date();today.setHours(0,0,0,0);const todayStr=[today.getFullYear(),String(today.getMonth()+1).padStart(2,'0'),String(today.getDate()).padStart(2,'0')].join('-');const noticeLimit=new Date(today);noticeLimit.setDate(noticeLimit.getDate()+30);const noticeLimitStr=[noticeLimit.getFullYear(),String(noticeLimit.getMonth()+1).padStart(2,'0'),String(noticeLimit.getDate()).padStart(2,'0')].join('-');
- const daily=readLocalJson('monQuotidien_v1',{});
+ const daily=cloudNoticeData?.daily||readLocalJson('monQuotidien_v1',{});
  (Array.isArray(daily.tasks)?daily.tasks:[]).filter(x=>!(x.done===true||x.done==='true'||x.completed===true||x.status==='completed'||x.status==='done')).forEach(x=>{if(x.date)addNotice(items,'📅 Mon Quotidien',x.title||'Tâche à faire','Tâche prévue'+(x.time?' à '+x.time:''),x.date,x.date<todayStr?'En retard':'À venir','daily')});
  (Array.isArray(daily.reminders)?daily.reminders:[]).filter(x=>!x.done).forEach(x=>{if(x.date)addNotice(items,'📅 Mon Quotidien',x.title||'Rappel','Rappel personnel'+(x.time?' à '+x.time:''),x.date,x.date<todayStr?'En retard':'Rappel','daily')});
  (Array.isArray(daily.events)?daily.events:[]).filter(x=>!(x.done===true||x.done==='true'||x.completed===true||x.status==='completed'||x.status==='done')&&x.date&&x.date>=todayStr&&x.date<=noticeLimitStr).forEach(x=>addNotice(items,'📅 Mon Quotidien',x.title||x.name||'Rendez-vous','Événement dans ton agenda'+(x.time?' à '+x.time:''),x.date,'Agenda','daily'));
  const nextReadingSunday=()=>{const d=new Date(today);d.setDate(1);d.setDate(1+(7-d.getDay())%7);if(d<=today){d.setMonth(d.getMonth()+1);d.setDate(1);d.setDate(1+(7-d.getDay())%7)}return d};
  const readingDue=nextReadingSunday();const readingDate=[readingDue.getFullYear(),String(readingDue.getMonth()+1).padStart(2,'0'),String(readingDue.getDate()).padStart(2,'0')].join('-');
  addNotice(items,'🏡 Ma Maison','Relevé mensuel des compteurs','Eau, gaz et électricité · notification automatique prévue le premier dimanche du mois à 9 h.',readingDate,'Récurrent','maison');
- const budget=readLocalJson('monBudgetClean_v1',{});
+ const budget=cloudNoticeData?.budget||readLocalJson('monBudgetClean_v1',{});
  (Array.isArray(budget.payments)?budget.payments:[]).filter(x=>!x.paid).forEach(x=>addNotice(items,'💶 Mon Budget',x.name||'Prélèvement à suivre',(Number(x.amount)||0).toLocaleString('fr-FR',{style:'currency',currency:'EUR'})+' · à cocher une fois payé',todayStr,'À suivre','budget'));
- const auto=readLocalJson('monEntretienAuto_v1',{});
+ const auto=cloudNoticeData?.auto||readLocalJson('monEntretienAuto_v1',{});
  (Array.isArray(auto.vehicles)?auto.vehicles:[]).forEach(v=>{
   const currentKm=(Array.isArray(v.records)?v.records:[]).map(r=>Number(r.km)).filter(n=>Number.isFinite(n)&&n>0).sort((a,b)=>b-a)[0]||0;
   (Array.isArray(v.reminders)?v.reminders:[]).forEach(r=>{
@@ -1156,12 +1178,12 @@ function openNotifications(){
  setSubview(true);
  if(moduleView.style.display==='flex'){moduleView.style.display='none';moduleView.classList.remove('loading')}
  home.style.display='none';vaultView.style.display='none';calendarView.style.display='none';dailySummaryView.style.display='none';notificationView.style.display='block';homeButton.hidden=false;barTitle.textContent='Notifications';
- history.pushState({notifications:true},'','#notifications');renderNotifications();
+ history.pushState({notifications:true},'','#notifications');renderNotifications();syncNotificationsFromCloud().then(ok=>{if(ok)renderNotifications()});
 }
 function notificationSignature(item){return [item.source,item.title,item.detail,item.date,item.tag].join('|')}
 function renderNotifications(){
  const list=document.getElementById('noticeList'),summary=document.getElementById('noticeSummary');list.replaceChildren();
- const dismissed=new Set(readLocalJson('mesApplications_dismissedNotifications_v1',[]));
+ const dismissed=new Set(readLocalJson('mesApplications_dismissedNotifications_v2',[]));
  const items=collectNotifications().filter(item=>!dismissed.has(notificationSignature(item)));
  const payments=items.filter(x=>x.route==='budget');
  const otherItems=items.filter(x=>x.route!=='budget');
@@ -1402,6 +1424,7 @@ async function refreshDailySummaryFromGoogle(){
 document.getElementById('dailySummaryRefresh').addEventListener('click',refreshDailySummaryFromGoogle);
 window.addEventListener('storage',event=>{if(event.key==='monQuotidien_v1'){renderDailySummary();renderDailyHomeTeaser();renderNotifications()}});
 renderDailySummary();renderDailyHomeTeaser();renderNotifications();
+syncNotificationsFromCloud().then(ok=>{if(ok)renderNotifications()});
 // La synchronisation de démarrage est déclenchée une seule fois lorsque l’iframe Mon Quotidien a fini de charger.
 
 
