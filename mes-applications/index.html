@@ -198,7 +198,7 @@ h1{font-size:clamp(26px,6vw,34px);letter-spacing:-.7px;margin:0}
 /* Accueil personnalisable : photo ou dégradé choisi par l'utilisateur. */
 .home-modern .welcome-hero{position:relative;isolation:isolate;overflow:hidden;min-height:290px;padding:22px 19px 19px;margin:0 0 17px;border:1px solid #65e9e299;border-radius:26px;background-image:linear-gradient(105deg,rgba(3,20,42,.88) 0%,rgba(4,40,65,.66) 58%,rgba(4,40,65,.28) 100%),var(--welcome-photo,linear-gradient(135deg,#07516a,#087f83 48%,#142e67));background-size:cover;background-position:center;box-shadow:inset 0 1px #ffffff35,0 13px 32px #00131e88}
 .home-modern .welcome-hero:after{content:"";position:absolute;z-index:-1;inset:0;background:radial-gradient(ellipse at 82% 18%,#62f4e733,transparent 42%),linear-gradient(0deg,#031a2b88,transparent 62%);pointer-events:none}
-.home-modern .welcome-hero .intro-top{position:relative;z-index:1}.welcome-settings{position:relative;margin-left:auto;flex:none}.welcome-settings-toggle{width:35px;height:35px;display:grid;place-items:center;border:1px solid #b5fff477;border-radius:12px;background:#062d48bb;color:#dffffb;font-size:19px;line-height:1;box-shadow:0 3px 12px #00131e55;cursor:pointer}.welcome-settings-toggle:active{transform:scale(.94)}.welcome-settings-menu{position:absolute;z-index:30;top:43px;right:0;width:190px;padding:7px;border:1px solid #62e5d4aa;border-radius:14px;background:linear-gradient(145deg,#123d4c,#071e30);box-shadow:0 12px 30px #0009;backdrop-filter:blur(18px)}.welcome-settings-menu[hidden]{display:none!important}.welcome-settings-menu button{display:flex;align-items:center;gap:10px;width:100%;padding:11px 10px;border:0;border-radius:9px;background:transparent;color:#efffff;text-align:left;font:700 12px system-ui;cursor:pointer}.welcome-settings-menu button:active{background:#1b5960}.welcome-settings-menu .welcome-logout{color:#ffd9df}.welcome-settings-menu button:disabled{opacity:.6;cursor:wait}
+.home-modern .welcome-hero .intro-top{position:relative;z-index:1}.welcome-settings{position:relative;margin-left:auto;flex:none}.welcome-settings-toggle{width:35px;height:35px;display:grid;place-items:center;border:1px solid #b5fff477;border-radius:12px;background:#062d48bb;color:#dffffb;font-size:19px;line-height:1;box-shadow:0 3px 12px #00131e55;cursor:pointer}.welcome-settings-toggle:active{transform:scale(.94)}.welcome-settings-menu{position:fixed;z-index:99999;top:0;right:0;width:220px;padding:9px;border:1px solid #69e9d8;border-radius:16px;background:#082536;box-shadow:0 16px 42px #000e;opacity:1;backdrop-filter:none}.welcome-settings-menu button{min-height:48px;padding:13px 12px;font-size:14px;color:#f4fffe;background:#103e4d}.welcome-settings-menu button+button{margin-top:5px}.welcome-settings-menu .welcome-logout{color:#ffe5e8;background:#482b38;border:1px solid #a65c6b}.welcome-settings-menu[hidden]{display:none!important}.welcome-settings-menu button{display:flex;align-items:center;gap:10px;width:100%;padding:11px 10px;border:0;border-radius:9px;background:transparent;color:#efffff;text-align:left;font:700 12px system-ui;cursor:pointer}.welcome-settings-menu button:active{background:#1b5960}.welcome-settings-menu .welcome-logout{color:#ffd9df}.welcome-settings-menu button:disabled{opacity:.6;cursor:wait}
 .home-modern .welcome-hero h1,.home-modern .welcome-hero>p,.home-modern .welcome-hero .welcome-line{position:relative;z-index:1}
 .home-modern .welcome-hero h1{margin-top:24px;text-shadow:0 2px 18px #00101e}.home-modern .welcome-hero>p{max-width:290px;color:#e0ffff;text-shadow:0 1px 9px #00101e}
 .home-modern .welcome-hero .welcome-line{margin-top:25px;background:#06283c99;border-color:#a1fff077}
@@ -1783,11 +1783,25 @@ if('serviceWorker' in navigator){
 (()=>{
  const toggle=document.getElementById('welcomeSettingsToggle'),menu=document.getElementById('welcomeSettingsMenu');
  if(!toggle||!menu)return;
+ // Sortir le menu de la bannière qui le coupait sur mobile.
+ document.body.appendChild(menu);
  const close=()=>{menu.hidden=true;toggle.setAttribute('aria-expanded','false')};
- toggle.addEventListener('click',event=>{event.stopPropagation();const open=menu.hidden;menu.hidden=!open;toggle.setAttribute('aria-expanded',String(open))});
+ const position=()=>{
+  const rect=toggle.getBoundingClientRect();
+  menu.style.top=Math.min(window.innerHeight-120,rect.bottom+8)+'px';
+  menu.style.right=Math.max(8,window.innerWidth-rect.right)+'px';
+ };
+ toggle.addEventListener('click',event=>{
+  event.stopPropagation();
+  const open=menu.hidden;
+  if(open){position();menu.hidden=false;toggle.setAttribute('aria-expanded','true')}
+  else close();
+ });
  menu.addEventListener('click',event=>event.stopPropagation());
  document.addEventListener('click',close);
  document.addEventListener('keydown',event=>{if(event.key==='Escape')close()});
+ window.addEventListener('resize',close);
+ window.addEventListener('scroll',close,true);
  document.getElementById('welcomeCustomize')?.addEventListener('click',close);
  document.getElementById('centralLogoutButton')?.addEventListener('click',close);
 })();
