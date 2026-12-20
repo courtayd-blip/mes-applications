@@ -1752,8 +1752,6 @@ if('serviceWorker' in navigator){
  });
  shutdownButton?.addEventListener('click',async()=>{
   if(!vaultClient){if(shutdownStatus)shutdownStatus.textContent='Service Supabase indisponible.';return;}
-  const confirmed=window.confirm('Confirmer l’arrêt complet du NAS ? Les sauvegardes ne seront plus synchronisées tant qu’il sera éteint.');
-  if(!confirmed){optimisticNasPower=null;check();return;}
   shutdownButton.disabled=true;
   shutdownButton.textContent='⏳ Envoi de la demande…';
   if(shutdownStatus)shutdownStatus.textContent='Envoi sécurisé de la demande à Supabase…';
