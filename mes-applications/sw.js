@@ -1,4 +1,4 @@
-const CACHE='mes-applications-hub-v79-nas-power-tiles-nas-controls-nas-scroll-fix';
+const CACHE='mes-applications-hub-v80-premium-nas-toggle';
 const CORE=['./','./index.html','./manifest.webmanifest','./icon-v2.svg'];
 self.addEventListener('install',event=>{
  event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(CORE)).then(()=>self.skipWaiting()));
