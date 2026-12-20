@@ -199,6 +199,21 @@ h1{font-size:clamp(26px,6vw,34px);letter-spacing:-.7px;margin:0}
 .welcome-reset{width:100%;font-size:12px}.welcome-editor-note{margin:10px 0 0;color:#9bbdc5;font-size:10px;text-align:center}
 @media(max-width:390px){.home-modern .welcome-hero{min-height:270px;padding:17px 14px}.home-modern .welcome-hero h1{margin-top:20px}.welcome-customize{padding:7px 8px;font-size:10px}}
 </style>
+<style id="home-nas-control-style">
+.home-nas-panel{margin:12px 0 19px;padding:15px;border:1px solid #35cdbb99;border-radius:19px;background:linear-gradient(125deg,#0c4c56ee,#102f48f5);box-shadow:inset 0 1px #ffffff18,0 8px 24px #00131e55}
+.home-nas-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.home-nas-kicker{font-size:9px;letter-spacing:1.6px;font-weight:850;color:#8ef3e6}
+.home-nas-top h3{margin:4px 0;font-size:19px}
+.home-nas-top p{margin:0;color:#b8dce0;font-size:11px;line-height:1.4}
+.home-nas-status{display:flex;align-items:center;gap:6px;padding:7px 9px;border:1px solid #69d7c766;border-radius:20px;background:#062c3a99;font-size:10px;white-space:nowrap}
+.home-nas-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:13px}
+.home-nas-actions button{min-height:42px;border:1px solid #51cbbb88;border-radius:11px;background:#0d6260;color:#effffc;font-size:12px;font-weight:750;padding:8px}
+.home-nas-actions button:nth-child(2){border-color:#b86c7888;background:#59323d}
+.home-nas-actions button:nth-child(3){grid-column:1/-1;background:#123d53;border-color:#427f94}
+.home-nas-actions button:active{transform:scale(.98)}
+.home-nas-foot{margin:10px 1px 0;color:#b8dce0;font-size:10px;line-height:1.5}
+@media(max-width:390px){.home-nas-panel{padding:12px}.home-nas-actions button{font-size:11px;padding:7px 5px}}
+</style>
 <style id="infrastructure-status-style">
 .infra-panel{border:1px solid #318c80;border-radius:17px;padding:14px;margin:12px 0 18px;background:linear-gradient(145deg,#123b48,#0b2635)}
 .infra-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
@@ -364,6 +379,11 @@ h1{font-size:clamp(26px,6vw,34px);letter-spacing:-.7px;margin:0}
 </section>
 <section class="central-auth-card" aria-label="Connexion commune"><h3>👋 Bienvenue !</h3><p>Connecte-toi pour accéder à tes applications.</p><div class="central-auth-fields"><input id="centralAuthEmail" type="email" autocomplete="username" placeholder="Adresse e-mail"><input id="centralAuthPassword" type="password" autocomplete="current-password" placeholder="Mot de passe"></div><div class="central-auth-actions"><button id="centralAuthButton" type="button">Connecter les 4 applications</button></div><span id="centralAuthStatus" class="central-auth-status" role="status">Vérification des connexions…</span></section>
  <div class="home-service-status" aria-label="État des services"><div class="home-service-item"><div class="home-service-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg></div><span class="home-service-name">Supabase</span><span class="home-service-state"><i id="homeSupabaseDot" class="home-service-dot waiting"></i><span id="homeSupabaseLabel">Vérification…</span></span></div><div class="home-service-item"><div class="home-service-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01M11 7.5h6M11 16.5h6"/></svg></div><span class="home-service-name">NAS</span><span class="home-service-state"><i id="homeNasDot" class="home-service-dot waiting"></i><span id="homeNasLabel">Vérification…</span></span></div><div class="home-service-item"><div class="home-service-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></div><span class="home-service-name">Notifications</span><span class="home-service-state"><i id="homePushDot" class="home-service-dot waiting"></i><span id="homePushLabel">Vérification…</span></span></div></div>
+ <section class="home-nas-panel" aria-label="Centre de contrôle du NAS">
+  <div class="home-nas-top"><div><span class="home-nas-kicker">CENTRE DE CONTRÔLE</span><h3>🖥️ Mon NAS</h3><p id="homeNasDetail">Surveillance et commandes à distance</p></div><span class="home-nas-status"><i id="homeNasPanelDot" class="home-service-dot waiting"></i><strong id="homeNasPanelLabel">Vérification…</strong></span></div>
+  <div class="home-nas-actions"><button type="button" id="homeNasWake">⏻ Allumer</button><button type="button" id="homeNasShutdown">⏻ Éteindre</button><button type="button" id="homeNasDashboard">Détails et sauvegardes ↗</button></div>
+  <p class="home-nas-foot" id="homeNasBackup">Dernière sauvegarde : vérification…</p>
+ </section>
  <button class="daily-home-card" type="button" onclick="openDailySummary()"><span class="daily-home-icon">☀</span><span class="daily-home-copy"><strong>Mon résumé du jour</strong><small id="dailyHomeText">Préparation de ta journée…</small></span><span class="daily-home-arrow">›</span></button>
 <div class="home-section-title"><span>✧</span><div><h2>Tes applications</h2><p>Choisis celle que tu veux ouvrir</p></div></div>
 <section class="grid" aria-label="Modules">
@@ -380,7 +400,7 @@ h1{font-size:clamp(26px,6vw,34px);letter-spacing:-.7px;margin:0}
 <button class="home-backup" type="button" onclick="document.getElementById('vaultButton').click()"><span class="backup-symbol">☁</span><span class="backup-copy"><strong>Sauvegardes</strong><small>Retrouve l’état de tes applications</small></span><span class="backup-arrow">›</span></button>
 <p class="hint">Tes outils restent indépendants et conservent leurs données.</p></main>
 <section id="vault" aria-label="Coffre-fort de sauvegardes">
-  <div class="vault-head"><h2>☁ Tableau de bord</h2><p>L’état de tes quatre sauvegardes, en un seul coup d’œil.<br>Les anciennes versions restent disponibles plus bas.</p>
+  <div class="vault-head"><h2>✧ Centre de contrôle</h2><p>Vue d’ensemble des quatre applications, des sauvegardes et du NAS.<br>Tout ton environnement au même endroit.</p>
     <div class="vault-actions"><button id="vaultRefresh" type="button">↻ Actualiser</button></div>
   </div>
   <div id="vaultStatus" class="vault-status">Vérification de ta connexion…</div>
@@ -1130,6 +1150,14 @@ if('serviceWorker' in navigator){
    const homeSupabaseLabel=document.getElementById("homeSupabaseLabel"),homeNasLabel=document.getElementById("homeNasLabel");
    if(homeSupabaseLabel)homeSupabaseLabel.textContent=supabase.label;
    if(homeNasLabel)homeNasLabel.textContent=nas.label;
+  const nasPanelDot=document.getElementById('homeNasPanelDot'),nasPanelLabel=document.getElementById('homeNasPanelLabel'),nasDetail=document.getElementById('homeNasDetail'),nasBackup=document.getElementById('homeNasBackup');
+  if(nasPanelDot)nasPanelDot.className='home-service-dot '+nas.state;
+  if(nasPanelLabel)nasPanelLabel.textContent=nas.label==='connecté'?'En ligne':nas.label==='déconnecté'?'Hors ligne':nas.label;
+  if(nasDetail)nasDetail.textContent=nas.state==='good'?'Le NAS répond et peut recevoir les sauvegardes.':nas.state==='bad'?'Le NAS ne répond pas actuellement.':'Vérification de la connexion au NAS…';
+  if(nasBackup){
+   if(nas.last_backup_at){const d=new Date(nas.last_backup_at);nasBackup.textContent='Dernière sauvegarde reçue : '+(Number.isNaN(d.getTime())?'date inconnue':d.toLocaleString('fr-FR'));}
+   else nasBackup.textContent='Aucune sauvegarde récente confirmée pour le moment.';
+  }
   const allGood=supabase.state==='good'&&nas.state==='good';
   const anyBad=supabase.state==='bad'||nas.state==='bad';
   const overall=allGood?'good':anyBad?'bad':'waiting';
@@ -1303,6 +1331,9 @@ if('serviceWorker' in navigator){
   }
  });
  document.getElementById('infraRefresh')?.addEventListener('click',check);
+ document.getElementById('homeNasWake')?.addEventListener('click',()=>document.getElementById('nasWakeButton')?.click());
+ document.getElementById('homeNasShutdown')?.addEventListener('click',()=>document.getElementById('nasShutdownButton')?.click());
+ document.getElementById('homeNasDashboard')?.addEventListener('click',()=>{if(typeof showVault==='function')showVault();else document.getElementById('vault')?.scrollIntoView({behavior:'smooth'});});
  check();setInterval(check,10000);
 })();
 
