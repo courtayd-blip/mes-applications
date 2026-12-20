@@ -11,6 +11,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 ENDPOINT = os.environ.get("SUPABASE_FUNCTION_URL", "").strip()
+STATUS_ENDPOINT = os.environ.get("NAS_STATUS_URL", "").strip()
 TOKEN = os.environ.get("NAS_BACKUP_TOKEN", "").strip()
 INTERVAL = max(60, int(os.environ.get("BACKUP_INTERVAL_SECONDS", "300")))
 RETENTION_DAYS = max(7, int(os.environ.get("BACKUP_RETENTION_DAYS", "90")))
@@ -74,6 +75,34 @@ def save_snapshot(content: bytes):
     if removed:
         log(f"Anciennes archives supprimées : {removed}")
 
+def report_backup_success(content: bytes):
+    if not STATUS_ENDPOINT:
+        log("AVERTISSEMENT : NAS_STATUS_URL absent, transfert non signalé au tableau de bord.")
+        return
+    payload = json.dumps({
+        "action": "backup_success",
+        "file": "latest.json",
+        "sha256": hashlib.sha256(content).hexdigest(),
+    }).encode("utf-8")
+    request = urllib.request.Request(
+        STATUS_ENDPOINT,
+        data=payload,
+        headers={
+            "x-nas-backup-token": TOKEN,
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+        },
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=30) as response:
+            result = json.loads(response.read().decode("utf-8"))
+            if response.status != 200 or result.get("backup_recorded") is not True:
+                raise RuntimeError("Confirmation de transfert non reçue")
+        log("Transfert NAS confirmé dans le tableau de bord.")
+    except Exception as error:
+        log(f"AVERTISSEMENT : fichier enregistré sur le NAS, mais confirmation Supabase impossible : {error}")
+
 def main():
     if not ENDPOINT or not TOKEN:
         log("ERREUR : SUPABASE_FUNCTION_URL ou NAS_BACKUP_TOKEN absent.")
@@ -85,6 +114,7 @@ def main():
         try:
             content = fetch_backup()
             save_snapshot(content)
+            report_backup_success(content)
         except urllib.error.HTTPError as error:
             log(f"ERREUR HTTP {error.code} pendant la sauvegarde.")
         except Exception as error:
