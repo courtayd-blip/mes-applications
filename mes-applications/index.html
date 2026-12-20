@@ -495,7 +495,6 @@ h1{font-size:clamp(26px,6vw,34px);letter-spacing:-.7px;margin:0}
     <p class="infra-note">Mon Budget, Ma Maison et Mon Quotidien partagent le même projet Supabase. Mon Entretien Auto conserve son projet séparé ; la connexion commune ci-dessus ouvre les deux sessions sans déplacer les sauvegardes.</p>
   </section>
 
- <div class="nas-back-to-vault"><button type="button" onclick="openVault()">☁ Voir les sauvegardes des applications</button></div>
 </section>
 <section id="vault" aria-label="Coffre-fort de sauvegardes">
   <div class="vault-head"><h2>✧ Mon NAS &amp; sauvegardes</h2><p>Surveillance de ton serveur, commandes à distance et historique des sauvegardes de tes applications.</p>
@@ -1228,7 +1227,7 @@ if('serviceWorker' in navigator){
  });
  window.addEventListener('load',async()=>{
   try{
-   const registration=await navigator.serviceWorker.register('./sw.js?v=80',{updateViaCache:'none'});
+   const registration=await navigator.serviceWorker.register('./sw.js?v=81',{updateViaCache:'none'});
    await registration.update();
    document.addEventListener('visibilitychange',()=>{
     if(document.visibilityState==='visible')registration.update().catch(()=>{});
