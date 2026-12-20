@@ -17,6 +17,7 @@ STATUS_ENDPOINT = os.environ.get("NAS_STATUS_URL", "").strip()
 TOKEN = os.environ.get("NAS_BACKUP_TOKEN", "").strip()
 INTERVAL = max(60, int(os.environ.get("BACKUP_INTERVAL_SECONDS", "300")))
 RETENTION_DAYS = max(7, int(os.environ.get("BACKUP_RETENTION_DAYS", "90")))
+METRICS_INTERVAL = max(3, int(os.environ.get("METRICS_INTERVAL_SECONDS", "5")))
 BACKUP_DIR = Path("/backups")
 EXPECTED_TABLES = {"budget_backups", "maison_backups", "quotidien_backups", "auto_backups"}
 
@@ -229,40 +230,42 @@ def report_backup_success(content: bytes):
     except Exception as error:
         log(f"AVERTISSEMENT : fichier enregistré sur le NAS, mais confirmation Supabase impossible : {error}")
 
-def send_heartbeat():
-    """Refresh NAS presence independently from the slower backup cycle."""
+def send_live_metrics():
+    """Publish fresh host and storage measurements without recording a backup."""
     if not STATUS_ENDPOINT:
         return
-    request = urllib.request.Request(
-        STATUS_ENDPOINT,
-        data=json.dumps({"action": "heartbeat"}).encode("utf-8"),
-        headers={
-            "x-nas-backup-token": TOKEN,
-            "Content-Type": "application/json",
-            "Accept": "application/json",
-        },
-        method="POST",
-    )
     try:
-        with urllib.request.urlopen(request, timeout=10) as response:
+        metrics = collect_backup_metrics()
+        payload = json.dumps({"action": "telemetry", "metrics": metrics}).encode("utf-8")
+        request = urllib.request.Request(
+            STATUS_ENDPOINT,
+            data=payload,
+            headers={
+                "x-nas-backup-token": TOKEN,
+                "Content-Type": "application/json",
+                "Accept": "application/json",
+            },
+            method="POST",
+        )
+        with urllib.request.urlopen(request, timeout=15) as response:
             if response.status != 200:
                 raise RuntimeError(f"HTTP {response.status}")
     except Exception as error:
-        log(f"Heartbeat NAS indisponible : {error}")
+        log(f"Envoi des mesures en direct impossible : {error}")
 
-def heartbeat_loop():
+def telemetry_loop():
     while True:
-        send_heartbeat()
-        time.sleep(20)
+        send_live_metrics()
+        time.sleep(METRICS_INTERVAL)
 
 def main():
     if not ENDPOINT or not TOKEN:
         log("ERREUR : SUPABASE_FUNCTION_URL ou NAS_BACKUP_TOKEN absent.")
         sys.exit(1)
     BACKUP_DIR.mkdir(parents=True, exist_ok=True)
-    log("Service de sauvegarde NAS démarré. Vérification toutes les "
-        f"{INTERVAL} secondes ; présence signalée toutes les 20 secondes.")
-    threading.Thread(target=heartbeat_loop, daemon=True).start()
+    log("Service NAS démarré. Sauvegardes toutes les "
+        f"{INTERVAL} secondes ; mesures CPU/RAM/stockage toutes les {METRICS_INTERVAL} secondes.")
+    threading.Thread(target=telemetry_loop, daemon=True).start()
     while True:
         try:
             content = fetch_backup()
