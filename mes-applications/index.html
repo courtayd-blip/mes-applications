@@ -551,11 +551,17 @@ async function verifyCentralBackupOnReturn(closedModule){
    const {data:sessionData}=await vaultClient.auth.getSession();
    const user=sessionData?.session?.user;
    if(user){
-    const {data,error}=await vaultClient.from(module.table).select('updated_at').eq('user_id',user.id).maybeSingle();
-    if(!error&&data?.updated_at){
-     const updatedAt=new Date(data.updated_at).getTime();
+    let backupTimestamp=null,error=null;
+    if(module.key==='auto'&&typeof frame.contentWindow?.getCentralBackupTimestamp==='function'){
+     try{backupTimestamp=await frame.contentWindow.getCentralBackupTimestamp()}catch(e){error=e}
+    }else{
+     const result=await vaultClient.from(module.table).select('updated_at').eq('user_id',user.id).maybeSingle();
+     backupTimestamp=result.data?.updated_at||null;error=result.error;
+    }
+    if(!error&&backupTimestamp){
+     const updatedAt=new Date(backupTimestamp).getTime();
      if(Number.isFinite(updatedAt)&&updatedAt>=closedModule.openedAt-1500){
-      showCentralBackupNotice(module.name,true,data.updated_at);
+      showCentralBackupNotice(module.name,true,backupTimestamp);
       return;
      }
     }
