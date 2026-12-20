@@ -529,31 +529,36 @@ h1{font-size:clamp(26px,6vw,34px);letter-spacing:-.7px;margin:0}
 </style>
 
 <style id="vault-protection-panel">
-/* Panneau de synthèse — état global de la protection */
+/* Carte visuelle de synthèse — état global de la protection */
 #vault.vault-redesign .vault-section-label:first-of-type{margin-top:8px}
 #vault.vault-redesign .vault-status{
- position:relative;display:grid;grid-template-columns:54px minmax(0,1fr);align-items:center;
- gap:13px;min-height:88px;padding:17px 18px 17px 16px;margin:0 0 22px;
- border:1px solid #398b83;border-radius:19px;
- background:radial-gradient(circle at 8% 50%,#26d7bd24,transparent 30%),linear-gradient(115deg,#103d4a 0%,#0b303d 58%,#102b3c 100%);
- color:#e7fffa;font-size:13px;font-weight:650;line-height:1.55;
- box-shadow:0 10px 24px #00131d45,inset 0 1px #ffffff0d;overflow:hidden;
+ position:relative;display:grid;grid-template-columns:64px minmax(0,1fr);align-items:center;
+ gap:16px;min-height:112px;padding:27px 20px 19px 18px;margin:0 0 24px;
+ border:1px solid #35cdbb80;border-radius:22px;
+ background:
+  radial-gradient(ellipse at 9% 50%,#20d9c52b,transparent 36%),
+  radial-gradient(ellipse at 100% 0%,#1d91aa26,transparent 45%),
+  linear-gradient(125deg,#102f42 0%,#103d4a 52%,#102b40 100%);
+ color:#edfffc;font-size:14px;font-weight:650;line-height:1.6;
+ box-shadow:0 14px 30px #00131d55,inset 0 1px #ffffff18;
+ overflow:hidden;
 }
 #vault.vault-redesign .vault-status:before{
- content:"🛡️";display:grid;place-items:center;width:52px;height:52px;
- border:1px solid #70e8d477;border-radius:16px;
- background:linear-gradient(145deg,#0d756d88,#073b4b);
- font-size:25px;box-shadow:inset 0 1px #ffffff20;
+ content:"🛡️";display:grid;place-items:center;width:62px;height:62px;
+ border:1px solid #7af3dc88;border-radius:19px;
+ background:linear-gradient(145deg,#168f8188,#073c50);
+ font-size:29px;box-shadow:0 0 24px #21d8bd25,inset 0 1px #ffffff2b;
 }
 #vault.vault-redesign .vault-status:after{
- content:"SYNTHÈSE DE SÉCURITÉ";position:absolute;top:10px;right:13px;
- color:#82d8cc;font-size:8px;font-weight:900;letter-spacing:1.25px;
+ content:"PROTECTION ACTIVE";position:absolute;top:11px;right:14px;
+ padding:4px 9px;border:1px solid #55d9bd55;border-radius:30px;
+ background:#0b8d7530;color:#9af5dc;font-size:8px;font-weight:900;letter-spacing:1.1px;
 }
 #vault.vault-redesign .vault-section-label:first-of-type span{color:#b4fff0}
 @media(max-width:520px){
- #vault.vault-redesign .vault-status{grid-template-columns:43px minmax(0,1fr);gap:10px;min-height:78px;padding:25px 12px 13px;font-size:12px}
- #vault.vault-redesign .vault-status:before{width:42px;height:42px;border-radius:13px;font-size:21px}
- #vault.vault-redesign .vault-status:after{top:8px;right:11px;font-size:7px}
+ #vault.vault-redesign .vault-status{grid-template-columns:48px minmax(0,1fr);gap:12px;min-height:96px;padding:31px 13px 14px;font-size:12px}
+ #vault.vault-redesign .vault-status:before{width:46px;height:46px;border-radius:14px;font-size:22px}
+ #vault.vault-redesign .vault-status:after{top:8px;right:10px;font-size:7px;padding:3px 7px}
 }
 </style>
 
