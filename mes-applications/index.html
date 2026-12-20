@@ -199,7 +199,7 @@ h1{font-size:clamp(26px,6vw,34px);letter-spacing:-.7px;margin:0}
 .welcome-presets{margin:14px 0 12px}.welcome-presets>span{display:block;color:#a9c7cd;font-size:11px;margin-bottom:8px}.welcome-preset-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.welcome-preset-row button{display:grid;gap:6px;justify-items:center;border:1px solid #315d6c;border-radius:12px;background:#0b2939;color:#eaffff;padding:8px 4px;font-size:10px}.welcome-preset-row button:focus,.welcome-preset-row button:active{border-color:#7af4e5;box-shadow:0 0 0 2px #37d6d744}.welcome-preset-row i{display:block;width:100%;height:34px;border-radius:8px}.preset-lagoon{background:linear-gradient(130deg,#052e50,#08a99e,#75e2c4)}.preset-sunset{background:linear-gradient(130deg,#182b63,#b45b83,#ffb36b)}.preset-ocean{background:linear-gradient(130deg,#031c43,#086c9a,#52c5e8)}
 .welcome-reset{width:100%;font-size:12px}.welcome-editor-note{margin:10px 0 0;color:#9bbdc5;font-size:10px;text-align:center}
 @media(max-width:390px){.home-modern .welcome-hero{min-height:270px;padding:17px 14px}.home-modern .welcome-hero h1{margin-top:20px}.welcome-customize{padding:7px 8px;font-size:10px}}
-</style>
+ .nas-power-control{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:18px;min-height:112px;padding:20px 22px;border:1px solid #5bd8c477;border-radius:24px;background:linear-gradient(145deg,#173e4cdd,#0a2232f5);box-shadow:inset 0 1px 0 #ffffff18,0 14px 32px #0005,0 0 30px #20c9b51a;backdrop-filter:blur(16px)}.nas-power-copy{display:grid;gap:6px;min-width:0}.nas-power-copy strong{font-size:18px;letter-spacing:-.3px;color:#effffd}.nas-power-copy span{font-size:12px;color:#9ebfc7;line-height:1.4}.nas-power-toggle{position:relative;flex:none;width:116px;height:58px;padding:5px;border:1px solid #66818d88;border-radius:40px;background:linear-gradient(145deg,#182c3a,#091722);box-shadow:inset 0 4px 10px #0009,0 5px 15px #0005;cursor:pointer;transition:background .35s,border-color .35s,box-shadow .35s}.nas-power-track{position:absolute;inset:5px;border-radius:30px;background:linear-gradient(90deg,#1c2a35,#263b49);transition:background .35s}.nas-power-knob{position:absolute;left:5px;top:5px;width:46px;height:46px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(145deg,#f7ffff,#a8bdc6);box-shadow:0 3px 8px #0008,inset 0 1px 2px #fff;transition:transform .38s cubic-bezier(.2,.8,.2,1),background .35s}.nas-power-symbol{font-size:23px;font-weight:800;color:#49616d;line-height:1}.nas-power-state{position:absolute;right:13px;top:50%;transform:translateY(-50%);font-size:10px;font-weight:900;letter-spacing:1px;color:#8da2ad;transition:all .3s}.nas-power-toggle[aria-checked=true]{border-color:#5ce8c5;background:linear-gradient(145deg,#0b8d7b,#07564f);box-shadow:inset 0 2px 7px #003d3788,0 0 22px #35dfbd44}.nas-power-toggle[aria-checked=true] .nas-power-track{background:linear-gradient(90deg,#087d70,#20b99a)}.nas-power-toggle[aria-checked=true] .nas-power-knob{transform:translateX(56px);background:linear-gradient(145deg,#ffffff,#c8fff0)}.nas-power-toggle[aria-checked=true] .nas-power-symbol{color:#087b69}.nas-power-toggle[aria-checked=true] .nas-power-state{right:auto;left:13px;color:#d9fff6}.nas-power-toggle:disabled{opacity:.62;cursor:wait}.nas-power-toggle:focus-visible{outline:2px solid #a8fff0;outline-offset:4px}.legacy-nas-action{display:none!important}@media(max-width:430px){.nas-power-control{min-height:100px;padding:15px 13px;gap:10px}.nas-power-copy strong{font-size:15px}.nas-power-copy span{font-size:10px}.nas-power-toggle{width:104px;height:54px}.nas-power-knob{width:42px;height:42px}.nas-power-toggle[aria-checked=true] .nas-power-knob{transform:translateX(48px)}.nas-power-state{right:11px;font-size:9px}.nas-power-toggle[aria-checked=true] .nas-power-state{left:10px}}</style>
 <style id="home-nas-control-style">
 .home-nas-panel{margin:12px 0 19px;padding:15px;border:1px solid #35cdbb99;border-radius:19px;background:linear-gradient(125deg,#0c4c56ee,#102f48f5);box-shadow:inset 0 1px #ffffff18,0 8px 24px #00131e55}
 .home-nas-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
@@ -439,7 +439,7 @@ h1{font-size:clamp(26px,6vw,34px);letter-spacing:-.7px;margin:0}
  <div class="nas-overview-intro"><span class="nas-overview-icon">⌁</span><div><strong>Centre de contrôle</strong><p>Vue en direct des ressources et de l’état du serveur.</p></div></div>
  <section id="nasHardwareDashboard" class="nas-hardware" aria-label="Ressources matérielles du NAS"><article class="nas-stat-card wide"><div class="nas-stat-head"><span class="nas-stat-title">STOCKAGE DU NAS</span><span class="nas-stat-icon">▤</span></div><div class="nas-stat-main"><div class="nas-gauge"><strong>—</strong></div><div class="nas-stat-detail"><strong>Mesure en attente</strong>Volume de sauvegarde</div></div><div class="nas-progress"><span></span></div><div class="nas-stat-foot">Les mesures seront affichées après réception du prochain rapport du NAS.</div></article><article class="nas-stat-card"><div class="nas-stat-head"><span class="nas-stat-title">PROCESSEUR</span><span class="nas-stat-icon">⌁</span></div><div class="nas-stat-main"><div class="nas-gauge"><strong>—</strong></div><div class="nas-stat-detail"><strong>En attente</strong>Utilisation CPU</div></div></article><article class="nas-stat-card"><div class="nas-stat-head"><span class="nas-stat-title">MÉMOIRE RAM</span><span class="nas-stat-icon">▦</span></div><div class="nas-stat-main"><div class="nas-gauge"><strong>—</strong></div><div class="nas-stat-detail"><strong>En attente</strong>Utilisation mémoire</div></div></article><article class="nas-stat-card wide"><div class="nas-stat-head"><span class="nas-stat-title">DISQUES &amp; TEMPÉRATURES</span><span class="nas-stat-icon">◉</span></div><div class="nas-disk-row"><span class="nas-disk-symbol">▤</span><div class="nas-disk-info"><strong>Volume des sauvegardes</strong><small>Capacité du volume monté dans le conteneur</small></div><span class="nas-disk-status">En attente</span></div><p class="nas-hardware-note">Les températures et l’état SMART de chaque disque physique seront affichés lorsque la lecture des capteurs et des disques sera configurée.</p></article></section>
   <section class="infra-panel" aria-label="État des connexions">
-    <div class="infra-heading"><div><h3>État des connexions</h3><p>Surveillance commune de tes quatre applications.</p></div><div class="infra-heading-actions"><button id="infraRefresh" type="button">↻ Actualiser</button></div></div><div class="nas-controls" aria-label="Commandes du NAS"><p class="nas-controls-title">COMMANDES DU NAS</p><div class="nas-control-buttons"><button id="nasWakeButton" type="button" class="nas-wake-button">⏻ Allumer le NAS</button><button id="nasShutdownButton" type="button" class="nas-shutdown-button">⏻ Éteindre le NAS</button></div><p id="nasShutdownStatus" class="nas-control-hint" role="status">Allumage à distance et arrêt sécurisé du NAS.</p></div>
+    <div class="infra-heading"><div><h3>État des connexions</h3><p>Surveillance commune de tes quatre applications.</p></div><div class="infra-heading-actions"><button id="infraRefresh" type="button">↻ Actualiser</button></div></div><div class="nas-controls" aria-label="Commandes du NAS"><p class="nas-controls-title">COMMANDES DU NAS</p><div class="nas-control-buttons"><div class="nas-power-control"><div class="nas-power-copy"><strong id="nasPowerLabel">NAS hors ligne</strong><span id="nasPowerCaption">Appuie pour allumer le serveur</span></div><button id="nasPowerToggle" class="nas-power-toggle" type="button" role="switch" aria-checked="false" aria-label="Allumer le NAS"><span class="nas-power-track"><span class="nas-power-knob"><span class="nas-power-symbol">⏻</span></span></span><span class="nas-power-state" id="nasPowerState">OFF</span></button></div><button id="nasWakeButton" type="button" class="nas-wake-button legacy-nas-action">⏻ Allumer le NAS</button><button id="nasShutdownButton" type="button" class="nas-shutdown-button legacy-nas-action">⏻ Éteindre le NAS</button></div><p id="nasShutdownStatus" class="nas-control-hint" role="status">Allumage à distance et arrêt sécurisé du NAS.</p></div>
     <div id="infraStatus" class="infra-summary"><span class="infra-dot waiting"></span> Vérification des connexions…</div>
     <div id="infraSupabaseBackupStatus" class="infra-backup-status cloud-backup-status">☁️ Supabase — Vérification de la dernière sauvegarde…</div>
     <div id="infraBackupStatus" class="infra-backup-status nas-backup-status">🖥️ NAS — Vérification du dernier transfert…</div>
@@ -1181,7 +1181,7 @@ if('serviceWorker' in navigator){
  });
  window.addEventListener('load',async()=>{
   try{
-   const registration=await navigator.serviceWorker.register('./sw.js?v=72',{updateViaCache:'none'});
+   const registration=await navigator.serviceWorker.register('./sw.js?v=73',{updateViaCache:'none'});
    await registration.update();
    document.addEventListener('visibilitychange',()=>{
     if(document.visibilityState==='visible')registration.update().catch(()=>{});
@@ -1199,6 +1199,12 @@ if('serviceWorker' in navigator){
  const dot=(state)=>'<i class="infra-dot '+state+'"></i>';
  const stateChip=(name,state,label)=>'<span class="infra-chip">'+dot(state)+name+' : '+label+'</span>';
  function render(supabase,nas,supabaseLastBackupAt){
+  const powerToggle=document.getElementById('nasPowerToggle'),powerLabel=document.getElementById('nasPowerLabel'),powerCaption=document.getElementById('nasPowerCaption'),powerState=document.getElementById('nasPowerState');
+  const isNasOnline=nas.state==='good';
+  if(powerToggle){powerToggle.setAttribute('aria-checked',String(isNasOnline));powerToggle.setAttribute('aria-label',isNasOnline?'Éteindre le NAS':'Allumer le NAS');}
+  if(powerLabel)powerLabel.textContent=isNasOnline?'NAS allumé':'NAS hors ligne';
+  if(powerCaption)powerCaption.textContent=isNasOnline?'Appuie pour arrêter le serveur en sécurité':'Appuie pour allumer le serveur à distance';
+  if(powerState)powerState.textContent=isNasOnline?'ON':'OFF';
   const homeSupabaseDot=document.getElementById("homeSupabaseDot"),homeNasDot=document.getElementById("homeNasDot");
   if(homeSupabaseDot)homeSupabaseDot.className="home-service-dot "+supabase.state;
   if(homeNasDot)homeNasDot.className="home-service-dot "+nas.state;
@@ -1367,6 +1373,16 @@ if('serviceWorker' in navigator){
  const shutdownButton=document.getElementById('nasShutdownButton');
  const wakeButton=document.getElementById('nasWakeButton');
  const shutdownStatus=document.getElementById('nasShutdownStatus');
+ const powerToggle=document.getElementById('nasPowerToggle');
+ powerToggle?.addEventListener('click',()=>{
+  if(powerToggle.disabled)return;
+  const isOn=powerToggle.getAttribute('aria-checked')==='true';
+  const actionButton=isOn?shutdownButton:wakeButton;
+  if(!actionButton)return;
+  powerToggle.disabled=true;
+  actionButton.click();
+  window.setTimeout(()=>{powerToggle.disabled=false;check();},6000);
+ });
  wakeButton?.addEventListener('click',async()=>{
   if(!vaultClient){if(shutdownStatus)shutdownStatus.textContent='Service Supabase indisponible.';return;}
   if(!window.confirm('Envoyer le signal pour allumer le NAS à distance ?'))return;
