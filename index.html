@@ -388,6 +388,13 @@ button:active,.btn:active{transform:scale(.975)!important;filter:brightness(1.12
 }
 </style>
 <style id="home-upcoming-tasks-style">#home .home-upcoming-tasks{padding:17px;border-radius:22px;background:linear-gradient(145deg,#123b50,#0c263d);border:1px solid #347787;box-shadow:0 10px 24px #00172955}#home .home-upcoming-tasks .home-card-heading{margin-bottom:12px}#home .home-task-count{margin-left:auto;display:grid;place-items:center;min-width:28px;height:28px;padding:0 8px;border-radius:99px;background:#1a6267;color:#bffff2;font-size:12px;font-weight:900}#home .home-upcoming-list{display:flex;flex-direction:column;gap:8px}#home .home-task-row{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:14px;background:#071e32a8;border:1px solid #2a596b;min-width:0}#home .home-task-check{display:grid;place-items:center;flex:0 0 25px;height:25px;border-radius:9px;background:#15545c;color:#8ce5dc;font-size:17px;font-weight:900}#home .home-task-copy{display:flex;flex-direction:column;gap:4px;min-width:0}#home .home-task-copy strong{font-size:13px;color:#effffc;overflow-wrap:anywhere}#home .home-task-copy small{font-size:10px;color:#a8c9d5;text-transform:capitalize}#home .home-task-link{display:flex;justify-content:space-between;align-items:center;margin-top:11px;padding:10px 12px;border-radius:12px;background:#12384b;color:#cffff5;text-decoration:none;font-size:12px;font-weight:750;border:1px solid #32677b}#home .home-task-link span{color:#91eee0;font-size:17px}</style>
+<style id="global-app-polish-v1">
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-top:14px}
+body,button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}
+:where(button,a,input,select,textarea,[tabindex]):focus-visible{outline:2px solid #78eee2!important;outline-offset:3px}
+@media(max-width:560px){input:not([type=checkbox]):not([type=radio]),select,textarea{font-size:16px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
 </head>
 <body>
 <header><div class="topline"><div><h1>Mon Quotidien</h1><div class="sub">Ton espace personnel, simplement.</div></div><div class="home-head-actions"><div class="date" id="today"></div><div id="backup-indicator" class="backup-indicator local" role="status" aria-live="polite" title="Sauvegarde locale"><i></i><span id="backup-indicator-text">Local</span></div></div></div></header>
@@ -1073,7 +1080,7 @@ function quotidienUrlBase64ToUint8Array(base64String){const padding='='.repeat((
  monQuotidienSupabase.auth.onAuthStateChange((_event,session)=>setTimeout(()=>setQuotidienSession(session),0));
 })();
 
-if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{});
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js?v=46',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{});
 render();
 </script><script>
 (()=>{const el=document.getElementById('nas-status-indicator');if(!el)return;
