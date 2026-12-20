@@ -7,6 +7,7 @@ services:
     command: ["python", "-u", "backup.py"]
     environment:
       SUPABASE_FUNCTION_URL: "https://wimxwebgokzqmnsdukkm.supabase.co/functions/v1/nas-backup-export"
+      NAS_STATUS_URL: "https://wimxwebgokzqmnsdukkm.supabase.co/functions/v1/nas-status"
       NAS_BACKUP_TOKEN: "${NAS_BACKUP_TOKEN}"
       BACKUP_INTERVAL_SECONDS: "300"
       BACKUP_RETENTION_DAYS: "90"
