@@ -1,4 +1,4 @@
-const CACHE='mes-applications-hub-v69-nas-backup-confirmation';
+const CACHE='mes-applications-hub-v70-nas-host-metrics';
 const CORE=['./','./index.html','./manifest.webmanifest','./icon-v2.svg'];
 self.addEventListener('install',event=>{
  event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(CORE)).then(()=>self.skipWaiting()));
