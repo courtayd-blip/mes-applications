@@ -222,6 +222,33 @@ h1{font-size:clamp(26px,6vw,34px);letter-spacing:-.7px;margin:0}
 .nas-overview-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:#145e5c;color:#a8ffdf;font-size:28px}
 .nas-overview-intro strong{font-size:14px}.nas-overview-intro p{margin:3px 0 0;color:#a9c8ce;font-size:11px}
 #nasView .infra-panel{margin-top:0}.nas-back-to-vault{margin:16px 0;text-align:center}.nas-back-to-vault button{border:1px solid #4d9d9a;border-radius:12px;padding:12px 17px;background:#103e4a;color:#d9fffa;font-weight:750}
+
+/* Tableau de bord matériel NAS */
+.nas-hardware{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0 18px}
+.nas-stat-card{min-width:0;padding:16px;border:1px solid #285b69;border-radius:18px;background:linear-gradient(145deg,#102f40,#0b2433);box-shadow:0 8px 24px #00131d44}
+.nas-stat-card.wide{grid-column:1/-1}
+.nas-stat-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.nas-stat-title{font-size:12px;font-weight:800;letter-spacing:.04em;color:#b9d8dc}
+.nas-stat-icon{display:grid;place-items:center;width:32px;height:32px;border-radius:10px;background:#164c56;color:#8ff4dc;font-size:17px}
+.nas-stat-main{display:flex;align-items:center;gap:14px}
+.nas-gauge{--gauge:0%;width:82px;height:82px;flex:0 0 82px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#4ce0c1 var(--gauge),#214453 0);position:relative}
+.nas-gauge:before{content:"";position:absolute;inset:7px;border-radius:50%;background:#102b3a}
+.nas-gauge strong{position:relative;font-size:18px;color:#edfffc}
+.nas-stat-detail{min-width:0;font-size:12px;line-height:1.55;color:#b1cbd0}
+.nas-stat-detail strong{display:block;color:#f0fffc;font-size:15px;margin-bottom:2px}
+.nas-progress{height:8px;overflow:hidden;border-radius:99px;background:#244653;margin:11px 0 7px}
+.nas-progress span{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,#35cdb9,#8af2d8)}
+.nas-stat-foot{font-size:10px;color:#89adb7;line-height:1.5}
+.nas-disk-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #28505d}
+.nas-disk-row:first-of-type{border-top:0}
+.nas-disk-symbol{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:#173f4c;color:#8debd9}
+.nas-disk-info{flex:1;min-width:0}
+.nas-disk-info strong{display:block;font-size:12px;color:#e8fffb}
+.nas-disk-info small{display:block;color:#9abac1;font-size:10px;margin-top:3px}
+.nas-disk-status{font-size:10px;color:#a6e9d8;white-space:nowrap}
+.nas-hardware-note{margin-top:10px;color:#88aeb8;font-size:10px;line-height:1.5}
+@media(max-width:390px){.nas-hardware{gap:8px}.nas-stat-card{padding:12px}.nas-gauge{width:68px;height:68px;flex-basis:68px}.nas-gauge strong{font-size:15px}.nas-stat-main{gap:9px}}
+
 </style>
 <style id="infrastructure-status-style">
 .infra-panel{border:1px solid #318c80;border-radius:17px;padding:14px;margin:12px 0 18px;background:linear-gradient(145deg,#123b48,#0b2635)}
@@ -408,7 +435,8 @@ h1{font-size:clamp(26px,6vw,34px);letter-spacing:-.7px;margin:0}
 <p class="hint">Tes outils restent indépendants et conservent leurs données.</p></main>
 <section id="nasView" aria-label="Centre de contrôle du NAS" style="display:none">
  <div class="vault-head"><h2>🖥️ Mon NAS</h2><p>État du serveur, commandes à distance et surveillance du matériel.</p></div>
- <div class="nas-overview-intro"><span class="nas-overview-icon">⌁</span><div><strong>Centre de contrôle</strong><p>Les informations se mettent à jour automatiquement.</p></div></div>
+ <div class="nas-overview-intro"><span class="nas-overview-icon">⌁</span><div><strong>Centre de contrôle</strong><p>Vue en direct des ressources et de l’état du serveur.</p></div></div>
+ <section id="nasHardwareDashboard" class="nas-hardware" aria-label="Ressources matérielles du NAS"><article class="nas-stat-card wide"><div class="nas-stat-head"><span class="nas-stat-title">STOCKAGE DU NAS</span><span class="nas-stat-icon">▤</span></div><div class="nas-stat-main"><div class="nas-gauge"><strong>—</strong></div><div class="nas-stat-detail"><strong>Mesure en attente</strong>Volume de sauvegarde</div></div><div class="nas-progress"><span></span></div><div class="nas-stat-foot">Les mesures seront affichées après réception du prochain rapport du NAS.</div></article><article class="nas-stat-card"><div class="nas-stat-head"><span class="nas-stat-title">PROCESSEUR</span><span class="nas-stat-icon">⌁</span></div><div class="nas-stat-main"><div class="nas-gauge"><strong>—</strong></div><div class="nas-stat-detail"><strong>En attente</strong>Utilisation CPU</div></div></article><article class="nas-stat-card"><div class="nas-stat-head"><span class="nas-stat-title">MÉMOIRE RAM</span><span class="nas-stat-icon">▦</span></div><div class="nas-stat-main"><div class="nas-gauge"><strong>—</strong></div><div class="nas-stat-detail"><strong>En attente</strong>Utilisation mémoire</div></div></article><article class="nas-stat-card wide"><div class="nas-stat-head"><span class="nas-stat-title">DISQUES &amp; TEMPÉRATURES</span><span class="nas-stat-icon">◉</span></div><div class="nas-disk-row"><span class="nas-disk-symbol">▤</span><div class="nas-disk-info"><strong>Volume des sauvegardes</strong><small>Capacité du volume monté dans le conteneur</small></div><span class="nas-disk-status">En attente</span></div><p class="nas-hardware-note">Les températures et l’état SMART de chaque disque physique seront affichés lorsque la lecture des capteurs et des disques sera configurée.</p></article></section>
   <section class="infra-panel" aria-label="État des connexions">
     <div class="infra-heading"><div><h3>État des connexions</h3><p>Surveillance commune de tes quatre applications.</p></div><div class="infra-heading-actions"><button id="infraRefresh" type="button">↻ Actualiser</button></div></div><div class="nas-controls" aria-label="Commandes du NAS"><p class="nas-controls-title">COMMANDES DU NAS</p><div class="nas-control-buttons"><button id="nasWakeButton" type="button" class="nas-wake-button">⏻ Allumer le NAS</button><button id="nasShutdownButton" type="button" class="nas-shutdown-button">⏻ Éteindre le NAS</button></div><p id="nasShutdownStatus" class="nas-control-hint" role="status">Allumage à distance et arrêt sécurisé du NAS.</p></div>
     <div id="infraStatus" class="infra-summary"><span class="infra-dot waiting"></span> Vérification des connexions…</div>
