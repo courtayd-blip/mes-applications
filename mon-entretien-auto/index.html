@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#071d2b"><meta name="description" content="Suivi de l'entretien de tes véhicules">
+<link rel="manifest" href="manifest.webmanifest"><title>Mon Entretien Auto</title>
+<style>
+:root{color-scheme:dark;--bg:#071d2b;--panel:#102d3b;--panel2:#15394a;--line:#285466;--text:#effcfb;--muted:#a9c7cd;--aqua:#63e2d2;--aqua2:#a0f4e7;--red:#ff9b9b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -18%,#17606a 0,transparent 46%),var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+header{padding:18px 16px;border-bottom:1px solid var(--line);background:#081f2dcc;display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:0;z-index:2;backdrop-filter:blur(14px)}header strong{font-size:18px}header small{display:block;color:var(--muted);font-size:12px;margin-top:3px}
+main{width:min(760px,100%);margin:auto;padding:16px 14px 50px}
+button,.btn{font:inherit;border:1px solid var(--line);border-radius:11px;padding:10px 13px;background:#164354;color:var(--text);font-weight:700;cursor:pointer}button.primary{background:linear-gradient(135deg,#63e2d2,#169e9c);color:#06252b;border:0}button.danger{background:#452a34;color:#ffdce1;border-color:#76515a}button:active{transform:scale(.98)}
+.tabs{display:flex;gap:8px;overflow:auto;padding:12px 0}.tabs button.active{background:#17665f;border-color:var(--aqua)}
+.panel,.vehicle,.record{background:linear-gradient(145deg,#153b4a,#0d2937);border:1px solid var(--line);border-radius:17px;padding:15px;margin:10px 0}
+h1{font-size:24px;margin:12px 0 5px}h2{font-size:17px;margin:0 0 12px}h3{font-size:15px;margin:0 0 5px}.muted,small{color:var(--muted)}.muted{line-height:1.5}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.stat{padding:13px;border:1px solid var(--line);border-radius:14px;background:#102f3c}.stat b{display:block;font-size:21px;color:var(--aqua2);margin-top:5px}
+.vehicle-head{display:flex;align-items:center;gap:12px}.photo{width:76px;height:65px;object-fit:cover;border-radius:12px;background:#071d2b;border:1px solid var(--line)}.vehicle-head>div{min-width:0;flex:1}.vehicle-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+label{display:block;color:var(--muted);font-size:12px;margin:11px 0 5px}input,textarea,select{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:#071d2b;color:var(--text);font:inherit}input[type=file]{padding:8px}textarea{min-height:70px;resize:vertical}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.full{grid-column:1/-1}
+.record-top{display:flex;justify-content:space-between;gap:10px}.price{color:var(--aqua2);font-weight:800;white-space:nowrap}.record p{margin:7px 0;color:var(--muted);font-size:13px;line-height:1.45}
+.empty{text-align:center;padding:25px 12px;color:var(--muted);border:1px dashed var(--line);border-radius:14px;line-height:1.5}.hidden{display:none!important}.back{background:transparent;border:0;color:var(--aqua2);padding:5px 0}.section-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:16px 0 8px}
+@media(max-width:420px){.grid{gap:7px}.stat{padding:10px}.formgrid{grid-template-columns:1fr}.full{grid-column:auto}.vehicle-head{align-items:flex-start}}
+</style></head>
+<body>
+<header><div><strong>🚗 Mon Entretien Auto</strong><small>Le suivi de tes véhicules</small></div><button id="homeBtn">⌂ Accueil</button></header>
+<main>
+<div id="homeView">
+<h1>Mes véhicules</h1><p class="muted">Retrouve l'historique, les dépenses et les prochains entretiens.</p>
+<div class="grid"><div class="stat">Véhicules<b id="vehicleCount">0</b></div><div class="stat">Dépenses totales<b id="totalAll">0 €</b></div></div>
+<div class="section-title"><h2>Mon garage</h2><button class="primary" id="addVehicleBtn">＋ Ajouter</button></div>
+<div id="vehicles"></div>
+</div>
+<div id="detailView" class="hidden">
+<button class="back" id="backBtn">← Retour au garage</button>
+<div id="vehicleDetail"></div>
+<div class="section-title"><h2>Carnet d'entretien</h2><button class="primary" id="addRecordBtn">＋ Intervention</button></div>
+<div id="records"></div>
+</div>
+<div id="vehicleForm" class="panel hidden"><h2 id="vehicleFormTitle">Ajouter un véhicule</h2><div class="formgrid">
+<div><label>Marque</label><input id="make" placeholder="Citroën"></div><div><label>Modèle</label><input id="model" placeholder="DS4"></div>
+<div><label>Année</label><input id="year" type="number" placeholder="2012"></div><div><label>Immatriculation (facultatif)</label><input id="plate" placeholder="AA-123-AA"></div>
+<div class="full"><label>Photo du véhicule</label><input id="photo" type="file" accept="image/*"></div>
+</div><div class="vehicle-actions"><button class="primary" id="saveVehicle">Enregistrer</button><button id="cancelVehicle">Annuler</button></div></div>
+<div id="recordForm" class="panel hidden"><h2>Ajouter une intervention</h2><div class="formgrid">
+<div class="full"><label>Intervention / pièce</label><input id="rTitle" placeholder="Ex. Pneus, vidange, freins…"></div>
+<div><label>Date</label><input id="rDate" type="date"></div><div><label>Kilométrage (km)</label><input id="rKm" type="number" min="0" placeholder="125000"></div>
+<div><label>Prix (€)</label><input id="rPrice" type="number" min="0" step="0.01" placeholder="0"></div><div><label>Garage / fournisseur</label><input id="rProvider" placeholder="Facultatif"></div>
+<div class="full"><label>Notes (facultatif)</label><textarea id="rNotes" placeholder="Détails, référence de pièce…"></textarea></div>
+</div><div class="vehicle-actions"><button class="primary" id="saveRecord">Enregistrer</button><button id="cancelRecord">Annuler</button></div></div>
+</main>
+<script>
+const KEY='monEntretienAuto_v1';let data=load(),currentId=null,editId=null,pendingPhoto=null;
+function load(){try{const x=JSON.parse(localStorage.getItem(KEY)||'{"vehicles":[]}');return {vehicles:Array.isArray(x.vehicles)?x.vehicles:[]}}catch{return {vehicles:[]}}}
+function save(){localStorage.setItem(KEY,JSON.stringify(data))}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function euro(n){return Number(n||0).toLocaleString('fr-FR',{style:'currency',currency:'EUR'})}
+function total(v){return (v.records||[]).reduce((s,r)=>s+Number(r.price||r.amount||0),0)}
+function vehicleName(v){return [v.make,v.model].filter(Boolean).join(' ')||'Véhicule'}
+function render(){document.getElementById('vehicleCount').textContent=data.vehicles.length;document.getElementById('totalAll').textContent=euro(data.vehicles.reduce((s,v)=>s+total(v),0));const el=document.getElementById('vehicles');el.innerHTML=data.vehicles.length?data.vehicles.map(v=>'<article class="vehicle"><div class="vehicle-head"><img class="photo" src="'+(v.photo||'')+'" onerror="this.style.display=\'none\'" alt=""><div><h3>'+esc(vehicleName(v))+'</h3><small>'+esc(v.year||'')+(v.plate?' · '+esc(v.plate):'')+'</small><p class="muted">'+(v.records||[]).length+' intervention(s) · '+euro(total(v))+'</p></div></div><div class="vehicle-actions"><button class="primary" onclick="openVehicle(\''+v.id+'\')">Ouvrir</button><button onclick="editVehicle(\''+v.id+'\')">Modifier</button></div></article>').join(''):'<div class="empty">Ton garage est vide.<br>Ajoute ton premier véhicule pour commencer.</div>'}
+function openVehicle(id){currentId=id;document.getElementById('homeView').classList.add('hidden');document.getElementById('detailView').classList.remove('hidden');document.getElementById('vehicleForm').classList.add('hidden');document.getElementById('recordForm').classList.add('hidden');renderDetail()}
+function renderDetail(){const v=data.vehicles.find(x=>x.id===currentId);if(!v)return;document.getElementById('vehicleDetail').innerHTML='<article class="vehicle"><div class="vehicle-head"><img class="photo" src="'+(v.photo||'')+'" onerror="this.style.display=\'none\'" alt=""><div><h2>'+esc(vehicleName(v))+'</h2><small>'+esc(v.year||'')+(v.plate?' · '+esc(v.plate):'')+'</small></div></div><div class="grid" style="margin-top:13px"><div class="stat">Interventions<b>'+(v.records||[]).length+'</b></div><div class="stat">Total dépensé<b>'+euro(total(v))+'</b></div></div><div class="vehicle-actions"><button onclick="editVehicle(\''+v.id+'\')">Modifier le véhicule</button><button class="danger" onclick="removeVehicle(\''+v.id+'\')">Supprimer</button></div></article>';const rs=[...(v.records||[])].sort((a,b)=>(b.date||'').localeCompare(a.date||''));document.getElementById('records').innerHTML=rs.length?rs.map(r=>'<article class="record"><div class="record-top"><div><h3>'+esc(r.title||'Intervention')+'</h3><small>'+esc(r.date||'Date non renseignée')+(r.km?' · '+Number(r.km).toLocaleString('fr-FR')+' km':'')+'</small></div><span class="price">'+euro(r.price??r.amount)+'</span></div>'+(r.provider?'<p>'+esc(r.provider)+'</p>':'')+(r.notes?'<p>'+esc(r.notes)+'</p>':'')+'<div class="vehicle-actions"><button onclick="editRecord(\''+r.id+'\')">Modifier</button><button class="danger" onclick="removeRecord(\''+r.id+'\')">Supprimer</button></div></article>').join(''):'<div class="empty">Aucune intervention enregistrée.<br>Ajoute par exemple tes pneus, vidanges ou freins.</div>'}
+function showForm(id,on){document.getElementById(id).classList.toggle('hidden',!on)}
+function resetVehicle(){['make','model','year','plate','photo'].forEach(id=>document.getElementById(id).value='');pendingPhoto=null;editId=null;document.getElementById('vehicleFormTitle').textContent='Ajouter un véhicule'}
+function editVehicle(id){const v=id?data.vehicles.find(x=>x.id===id):null;editId=id||null;document.getElementById('vehicleFormTitle').textContent=v?'Modifier le véhicule':'Ajouter un véhicule';['make','model','year','plate'].forEach(k=>document.getElementById(k).value=v?.[k]||'');pendingPhoto=v?.photo||null;showForm('vehicleForm',true);showForm('recordForm',false);document.getElementById('vehicleForm').scrollIntoView({behavior:'smooth'})}
+document.getElementById('addVehicleBtn').onclick=()=>editVehicle(null);
+document.getElementById('cancelVehicle').onclick=()=>{showForm('vehicleForm',false);resetVehicle()};
+document.getElementById('photo').onchange=async e=>{const f=e.target.files[0];if(!f)return;if(f.size>1500000){alert('Choisis une photo de moins de 1,5 Mo.');e.target.value='';return}pendingPhoto=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(f)})};
+document.getElementById('saveVehicle').onclick=()=>{const v={make:make.value.trim(),model:model.value.trim(),year:year.value,plate:plate.value.trim(),photo:pendingPhoto,records:[],reminders:[]};if(!v.make&&!v.model){alert('Indique au moins la marque ou le modèle.');return}if(editId){const old=data.vehicles.find(x=>x.id===editId);Object.assign(old,v,{records:old.records||[],reminders:old.reminders||[]})}else{v.id=crypto.randomUUID();data.vehicles.push(v)}save();resetVehicle();showForm('vehicleForm',false);render();if(currentId)renderDetail()};
+function resetRecord(){['rTitle','rDate','rKm','rPrice','rProvider','rNotes'].forEach(id=>document.getElementById(id).value='');document.getElementById('rDate').value=new Date().toISOString().slice(0,10);editId=null}
+function editRecord(id){const v=data.vehicles.find(x=>x.id===currentId),r=id?(v.records||[]).find(x=>x.id===id):null;editId=id||null;document.getElementById('rTitle').value=r?.title||'';document.getElementById('rDate').value=r?.date||new Date().toISOString().slice(0,10);document.getElementById('rKm').value=r?.km||'';document.getElementById('rPrice').value=r?.price??r?.amount??'';document.getElementById('rProvider').value=r?.provider||'';document.getElementById('rNotes').value=r?.notes||'';showForm('recordForm',true);showForm('vehicleForm',false);document.getElementById('recordForm').scrollIntoView({behavior:'smooth'})}
+document.getElementById('addRecordBtn').onclick=()=>editRecord(null);document.getElementById('cancelRecord').onclick=()=>{showForm('recordForm',false);resetRecord()};
+document.getElementById('saveRecord').onclick=()=>{const v=data.vehicles.find(x=>x.id===currentId),r={title:rTitle.value.trim(),date:rDate.value,km:rKm.value,price:Number(rPrice.value||0),provider:rProvider.value.trim(),notes:rNotes.value.trim()};if(!r.title){alert('Indique le nom de l’intervention ou de la pièce.');return}if(!Array.isArray(v.records))v.records=[];if(editId){Object.assign(v.records.find(x=>x.id===editId),r)}else{r.id=crypto.randomUUID();v.records.push(r)}save();resetRecord();showForm('recordForm',false);renderDetail();render()};
+function removeVehicle(id){if(!confirm('Supprimer ce véhicule et son historique ?'))return;data.vehicles=data.vehicles.filter(v=>v.id!==id);save();currentId=null;document.getElementById('detailView').classList.add('hidden');document.getElementById('homeView').classList.remove('hidden');render()}
+function removeRecord(id){if(!confirm('Supprimer cette intervention ?'))return;const v=data.vehicles.find(x=>x.id===currentId);v.records=v.records.filter(r=>r.id!==id);save();renderDetail();render()}
+document.getElementById('backBtn').onclick=()=>{document.getElementById('detailView').classList.add('hidden');document.getElementById('homeView').classList.remove('hidden');showForm('recordForm',false);render()};
+document.getElementById('homeBtn').onclick=()=>{location.href='/mes-applications/mes-applications/'};
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
+render();
+</script></body></html>
