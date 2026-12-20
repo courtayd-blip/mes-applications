@@ -1,4 +1,4 @@
-const CACHE='entretien-auto-v39-clean-home';
+const CACHE='entretien-auto-v40-minimal-garage';
 const PREFIX='entretien-auto-';
 const FILES=['./','./index.html','./manifest.webmanifest'];
 self.addEventListener('install',event=>event.waitUntil(
