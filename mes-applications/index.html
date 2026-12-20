@@ -216,7 +216,7 @@ h1{font-size:clamp(26px,6vw,34px);letter-spacing:-.7px;margin:0}
 .home-nas-foot{margin:10px 1px 0;color:#b8dce0;font-size:10px;line-height:1.5}
 @media(max-width:390px){.home-nas-panel{padding:12px}.home-nas-actions button{font-size:11px;padding:7px 5px}}
 .backup-destinations{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}.backup-destination{min-width:0;padding:15px;border:1px solid #315c70;border-radius:16px;background:linear-gradient(145deg,#102d40,#0b2231);color:#d8edf0}.backup-destination.backup-cloud{border-color:#397e9a}.backup-destination.backup-nas{border-color:#328579}.backup-destination-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;font-weight:800}.backup-destination-head strong{font-size:9px;letter-spacing:1px;color:#8ee9dc}.backup-destination p{margin:8px 0;color:#9ebfc7;font-size:11px;line-height:1.45}.backup-destination>div:last-child{font-size:11px;line-height:1.5;color:#d9f7f0}@media(max-width:560px){.backup-destinations{grid-template-columns:1fr}}
-#nasView{max-width:980px;margin:0 auto;padding:18px 16px 36px;color:#e8f7f6}
+#nasView{display:flex;flex-direction:column;flex:1;min-height:0;max-width:980px;width:100%;margin:0 auto;padding:18px 16px 36px;color:#e8f7f6;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;touch-action:pan-y}
 #nasView .vault-head{padding:20px;border:1px solid #347f82;border-radius:20px;background:linear-gradient(135deg,#103c50,#075c59 70%,#123c53);box-shadow:0 12px 30px #00131e55}
 #nasView .vault-head h2{margin:0 0 7px;font-size:24px}#nasView .vault-head p{margin:0;color:#c0e1df;font-size:13px}
 .nas-overview-intro{display:flex;align-items:center;gap:13px;margin:15px 0;padding:14px 16px;border:1px solid #2b6c71;border-radius:16px;background:#102e3c}
@@ -768,7 +768,7 @@ function openNasControl(){
  setSubview(true);
  if(moduleView.style.display==='flex'){moduleView.style.display='none';moduleView.classList.remove('loading')}
  home.style.display='none';vaultView.style.display='none';notificationView.style.display='none';calendarView.style.display='none';dailySummaryView.style.display='none';
- nasView.style.display='block';homeButton.hidden=false;barTitle.textContent='Mon NAS';
+ nasView.style.display='flex';homeButton.hidden=false;barTitle.textContent='Mon NAS';
  history.pushState({nas:true},'','#mon-nas');
  document.getElementById('infraRefresh')?.click();
 }
@@ -1181,7 +1181,7 @@ if('serviceWorker' in navigator){
  });
  window.addEventListener('load',async()=>{
   try{
-   const registration=await navigator.serviceWorker.register('./sw.js?v=69',{updateViaCache:'none'});
+   const registration=await navigator.serviceWorker.register('./sw.js?v=70',{updateViaCache:'none'});
    await registration.update();
    document.addEventListener('visibilitychange',()=>{
     if(document.visibilityState==='visible')registration.update().catch(()=>{});
