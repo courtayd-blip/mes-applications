@@ -86,6 +86,15 @@ h1{font-size:clamp(26px,6vw,34px);letter-spacing:-.7px;margin:0}
 .home-modern .arrow{position:absolute;right:12px;bottom:12px;width:27px;height:27px;border-radius:50%;display:grid;place-items:center;border:1px solid #58e8e888;background:#06334b;color:#aafff4;font-size:16px}
 .home-backup{width:100%;display:flex;align-items:center;gap:12px;text-align:left;margin:18px 0 0;padding:14px 15px;border:1px solid #42d7d988;border-radius:19px;background:linear-gradient(105deg,#087e83aa,#0b3349ee);color:var(--text);box-shadow:inset 0 1px #ffffff1c,0 8px 24px #00131e66;cursor:pointer}
 .backup-symbol{width:43px;height:43px;flex:none;border-radius:14px;background:#05b9b755;color:#9efff2;display:grid;place-items:center;font-size:25px}.backup-copy{display:grid;gap:3px;flex:1}.backup-copy strong{font-size:15px}.backup-copy small{font-size:11px;color:#b9dfe2}.backup-arrow{font-size:27px;color:#8efff0}
+.home-backup.backup-overview{display:block;padding:14px 15px 13px}
+.backup-overview-head{display:flex;align-items:center;gap:12px}
+.backup-overview-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:13px}
+.backup-overview-item{display:grid;gap:5px;min-width:0;padding:10px;border:1px solid #ffffff20;border-radius:12px;background:#061f2d88}
+.backup-overview-label{display:flex;align-items:center;gap:6px;font-size:10px;font-weight:850;letter-spacing:.06em;color:#a8e8e2}
+.backup-overview-label .infra-dot{width:7px;height:7px}
+.backup-overview-item strong{font-size:11px;color:#effffc;line-height:1.35;overflow-wrap:anywhere}
+.backup-overview-item small{font-size:10px;color:#a9d2d3;line-height:1.35}
+@media(max-width:390px){.backup-overview-grid{gap:7px}.backup-overview-item{padding:8px}.backup-overview-item strong{font-size:10px}}
 .home-modern .hint{font-size:11px;margin:14px 8px 0;color:#91b8c0}
 .home-modern .tile-nas{border-color:#5ce5c5aa;background:linear-gradient(145deg,#126b63ee,#0a3444 72%)}.home-modern .tile-nas:before{background:radial-gradient(circle,#63f5c955,transparent 68%)}.visual-nas{color:#a7ffe4}.tile-nas .tile-echo{position:absolute;right:13px;top:8px;font-size:64px;line-height:1;color:#9bffe322;font-weight:300}.tile-nas .arrow{border-color:#75f5c9aa;color:#b8ffe6}
 @media(max-width:390px){#home.home-modern{padding:18px 13px 30px}.home-modern .tile{min-height:143px;padding:12px}.tile-visual{height:57px;font-size:38px}.home-modern .name{font-size:15px}.welcome-line{padding:13px}.welcome-line strong{font-size:15px}}
@@ -504,7 +513,13 @@ h1{font-size:clamp(26px,6vw,34px);letter-spacing:-.7px;margin:0}
 </section>
 
 <p class="hint">Tes outils restent indépendants et conservent leurs données.</p>
-<button class="home-backup" type="button" onclick="openVault()"><span class="backup-symbol">☁</span><span class="backup-copy"><strong>Sauvegardes des applications</strong><small>Historique et restauration de tes données</small></span><span class="backup-arrow">›</span></button></main>
+<button class="home-backup backup-overview" type="button" onclick="openVault()" aria-label="Ouvrir l'historique et la restauration des sauvegardes">
+ <span class="backup-overview-head"><span class="backup-symbol">☁</span><span class="backup-copy"><strong>Sauvegardes des applications</strong><small>Suivi de tes deux copies de sécurité</small></span><span class="backup-arrow">›</span></span>
+ <span class="backup-overview-grid">
+  <span class="backup-overview-item"><span class="backup-overview-label"><i id="homeCloudBackupDot" class="infra-dot waiting"></i> SUPABASE</span><strong id="homeCloudBackupDate">Vérification…</strong><small id="homeCloudBackupSize">Sauvegarde cloud</small></span>
+  <span class="backup-overview-item"><span class="backup-overview-label"><i id="homeNasBackupDot" class="infra-dot waiting"></i> MON NAS</span><strong id="homeNasBackupDate">Vérification…</strong><small id="homeNasBackupSize">Copie sur le serveur</small></span>
+ </span>
+</button></main>
 <section id="nasView" aria-label="Centre de contrôle du NAS" style="display:none">
  <div class="vault-head"><h2>🖥️ Mon NAS</h2><p>État du serveur, commandes à distance et surveillance du matériel.</p></div>
  <section id="nasHardwareDashboard" class="nas-hardware" aria-label="Ressources matérielles du NAS"><article class="nas-stat-card wide"><div class="nas-stat-head"><span class="nas-stat-title">STOCKAGE DU NAS</span><span class="nas-stat-icon">▤</span></div><div class="nas-stat-main"><div class="nas-gauge"><strong>—</strong></div><div class="nas-stat-detail"><strong>Mesure en attente</strong>Volume de sauvegarde</div></div><div class="nas-progress"><span></span></div><div class="nas-stat-foot">Les mesures seront affichées après réception du prochain rapport du NAS.</div></article><article class="nas-stat-card"><div class="nas-stat-head"><span class="nas-stat-title">PROCESSEUR</span><span class="nas-stat-icon">⌁</span></div><div class="nas-stat-main"><div class="nas-gauge"><strong>—</strong></div><div class="nas-stat-detail"><strong>En attente</strong>Utilisation CPU</div></div></article><article class="nas-stat-card"><div class="nas-stat-head"><span class="nas-stat-title">MÉMOIRE RAM</span><span class="nas-stat-icon">▦</span></div><div class="nas-stat-main"><div class="nas-gauge"><strong>—</strong></div><div class="nas-stat-detail"><strong>En attente</strong>Utilisation mémoire</div></div></article><article class="nas-stat-card wide"><div class="nas-stat-head"><span class="nas-stat-title">DISQUES &amp; TEMPÉRATURES</span><span class="nas-stat-icon">◉</span></div><div class="nas-disk-row"><span class="nas-disk-symbol">▤</span><div class="nas-disk-info"><strong>Volume des sauvegardes</strong><small>Capacité du volume monté dans le conteneur</small></div><span class="nas-disk-status">En attente</span></div><p class="nas-hardware-note">Les températures et l’état SMART de chaque disque physique seront affichés lorsque la lecture des capteurs et des disques sera configurée.</p></article></section>
@@ -1333,6 +1348,16 @@ if('serviceWorker' in navigator){
   const t=document.createElement('span');t.textContent=allGood?'Toutes les connexions sont opérationnelles.':anyBad?'Au moins une connexion nécessite une vérification.':'Vérification en cours.';
   summary.append(d,t);
   updated.textContent='Dernière vérification : '+new Date().toLocaleTimeString('fr-FR')+' · Mesures NAS actualisées toutes les 5 secondes.';
+  const homeCloudDot=document.getElementById('homeCloudBackupDot'),homeNasBackupDot=document.getElementById('homeNasBackupDot');
+  const homeCloudDate=document.getElementById('homeCloudBackupDate'),homeNasDate=document.getElementById('homeNasBackupDate');
+  const homeCloudSize=document.getElementById('homeCloudBackupSize'),homeNasSize=document.getElementById('homeNasBackupSize');
+  const dateLabel=value=>{if(!value)return 'Aucune sauvegarde confirmée';const d=new Date(value);return Number.isNaN(d.getTime())?'Date indisponible':d.toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});};
+  if(homeCloudDot)homeCloudDot.className='infra-dot '+(supabaseLastBackupAt?'good':'waiting');
+  if(homeNasBackupDot)homeNasBackupDot.className='infra-dot '+(nas.last_backup_at?'good':'waiting');
+  if(homeCloudDate)homeCloudDate.textContent=dateLabel(supabaseLastBackupAt);
+  if(homeNasDate)homeNasDate.textContent=dateLabel(nas.last_backup_at);
+  if(homeCloudSize)homeCloudSize.textContent='Sauvegarde en ligne · 4 applications';
+  if(homeNasSize){const bytes=Number(nas.backup_metrics?.backup_bytes)||0;const units=['o','Ko','Mo','Go','To'];let n=bytes,u=0;while(n>=1024&&u<units.length-1){n/=1024;u++}homeNasSize.textContent=bytes?'Archives : '+(u===0?Math.round(n):n.toFixed(1))+' '+units[u]:'Copie sur le serveur';}
   const vaultCloudStatus=document.getElementById('vaultSupabaseBackupStatus'),vaultNasStatus=document.getElementById('vaultNasBackupStatus');
   if(vaultCloudStatus)vaultCloudStatus.textContent=supabaseLastBackupAt?'Dernière sauvegarde : '+new Date(supabaseLastBackupAt).toLocaleString('fr-FR'):'Aucune date de sauvegarde disponible.';
   if(vaultNasStatus)vaultNasStatus.textContent=nas.last_backup_at?'Dernier transfert : '+new Date(nas.last_backup_at).toLocaleString('fr-FR')+' · '+(nas.last_backup_file||'latest.json'):'Aucun transfert confirmé. Le NAS '+(nas.state==='good'?'est joignable.':'est actuellement indisponible.');
