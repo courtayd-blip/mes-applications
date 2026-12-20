@@ -48,14 +48,18 @@ label{display:block;color:#b8c7ce;font-size:12px;font-weight:750;margin:13px 0 6
 .swipe-hint{margin:5px 0 12px;text-align:center;color:#8fa5af;font-size:11px;letter-spacing:.2px}
 @media(max-width:540px){.car-card{flex-basis:88vw;width:88vw;min-height:0}.car-cover{flex-basis:180px;height:180px}.car-info{min-height:125px}.vehicle-grid{margin:0;padding:4px 3px 16px}}
 @media(min-width:650px){.car-cover{flex-basis:195px;height:195px}} 
+
+/* Accueil compact : montants visibles sans faire défiler */
+.home-sectionhead{margin:8px 0 10px}.home-stats{margin:7px 0 13px;gap:8px}.home-stats .stat{padding:10px 11px;border-radius:14px}.home-stats .stat span{font-size:10px;white-space:nowrap}.home-stats .stat b{font-size:clamp(16px,4vw,21px);margin-top:4px;white-space:nowrap}.home-add{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid #3c5965;border-radius:16px;background:linear-gradient(110deg,#1d303b,#111b23);box-shadow:0 6px 16px #0004}.home-add strong{display:block;font-size:13px;color:#e8f7f8}.home-add small{display:block;margin-top:3px;color:#9eafb9;font-size:10px}.home-add button{flex:0 0 auto;padding:9px 12px;font-size:12px}@media(max-width:540px){main{padding-top:12px;padding-bottom:35px}.home-sectionhead{margin-top:4px}.home-stats{margin:6px 0 10px;gap:6px}.home-stats .stat{padding:9px 7px}.home-stats .stat span{font-size:9px}.home-stats .stat b{font-size:clamp(15px,4.2vw,19px)}.home-add{padding:10px 11px}}
 </style></head>
 <body>
 <header><div class="brand"><div class="brandmark">⌁</div><div><strong>MON ENTRETIEN AUTO</strong><small>MON GARAGE · MON HISTORIQUE</small></div></div><button class="ghost" id="homeBtn">⌂ Accueil</button></header>
 <main>
 <section id="homeView">
-<div class="sectionhead"><div><div class="eyebrow">Ton véhicule</div><h2>Mon garage</h2></div><span class="pill" id="garagePill">0 véhicule</span></div><div id="vehicles" class="vehicle-grid"></div>
-<div class="hero"><div class="eyebrow">Carnet de garage personnel</div><div class="hero-row"><div><h1>Tous tes véhicules.<br>Un seul garage.</h1><p>Photos, entretiens, pièces et dépenses réunis au même endroit.</p><button class="primary" id="addVehicleBtn">＋ Ajouter un véhicule</button></div><div style="font-size:54px;opacity:.85" aria-hidden="true">🚘</div></div></div>
-<div class="stats"><div class="stat"><span>Véhicules</span><b id="vehicleCount">0</b></div><div class="stat"><span>Interventions</span><b id="recordCount">0</b></div><div class="stat"><span>Total garage</span><b id="totalAll">0 €</b></div></div>
+<div class="sectionhead home-sectionhead"><div><div class="eyebrow">Ton véhicule</div><h2>Mon garage</h2></div><span class="pill" id="garagePill">0 véhicule</span></div>
+<div id="vehicles" class="vehicle-grid"></div>
+<div class="stats home-stats"><div class="stat"><span>Véhicules</span><b id="vehicleCount">0</b></div><div class="stat"><span>Interventions</span><b id="recordCount">0</b></div><div class="stat"><span>Total garage</span><b id="totalAll">0 €</b></div></div>
+<div class="home-add"><div><strong>Ton carnet de garage</strong><small>Entretiens, pièces et dépenses au même endroit.</small></div><button class="primary" id="addVehicleBtn">＋ Ajouter</button></div>
 </section>
 <section id="detailView" class="hidden"><button class="back" id="backBtn">← Retour à mon garage</button><div id="vehicleDetail"></div>
 <div class="sectionhead"><div><div class="eyebrow">Suivi mécanique</div><h2>Carnet d'entretien</h2></div><button class="primary" id="addRecordBtn">＋ Ajouter</button></div><div id="records"></div>
