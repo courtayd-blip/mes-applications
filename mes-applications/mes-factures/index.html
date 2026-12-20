@@ -81,7 +81,7 @@ body,button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}
 const SUPABASE_URL='https://aacrwltzzibdastszjex.supabase.co';
 const SUPABASE_KEY='sb_publishable_sA2sX9j8QKAlnciRMekoug_JNkuR3Ib';
 const CATEGORIES=['Téléphonie & informatique','TV & audio','Électroménager','Mobilier & maison','Bricolage & jardin','Auto & moto','Vêtements & accessoires','Loisirs & sport','Autres achats'];
-const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'mon-entretien-auto-auth'}});
 let session=null, invoices=[], currentFolder=null;
 const $=id=>document.getElementById(id);
 function showStatus(message,error=false){$('status').textContent=message;$('status').classList.remove('hidden','error');if(error)$('status').classList.add('error')}
