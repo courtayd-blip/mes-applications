@@ -336,6 +336,7 @@ h1{font-size:clamp(26px,6vw,34px);letter-spacing:-.7px;margin:0}
 #home.home-modern .tile .arrow{width:34px!important;height:34px!important;border-radius:12px!important}
 #home.home-modern .welcome-hero{border-radius:31px!important;border:1px solid rgba(175,255,244,.68)!important;box-shadow:inset 0 2px 0 rgba(255,255,255,.48),inset 0 -24px 38px rgba(0,12,30,.3),0 20px 42px rgba(0,0,0,.48),0 0 34px rgba(0,231,211,.28)!important}
 @media(max-width:520px){#home.home-modern .grid>.tile,#home.home-modern .grid>.budget-tile-wrap>.tile{min-height:170px!important}#home.home-modern .tile-visual{width:64px!important;height:64px!important}}
+.infra-heading-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.nas-shutdown-button{background:linear-gradient(135deg,#9b3d4b,#6f2636)!important;color:#fff!important;border:1px solid rgba(255,255,255,.25)!important;border-radius:12px;padding:10px 14px;font-weight:700}.nas-shutdown-button:disabled{opacity:.6;cursor:wait}@media(max-width:520px){.infra-heading-actions{width:100%}.infra-heading-actions button{flex:1}}
 </style>
 </head>
 <body>
@@ -384,7 +385,7 @@ h1{font-size:clamp(26px,6vw,34px);letter-spacing:-.7px;margin:0}
   <div id="vaultStatus" class="vault-status">Vérification de ta connexion…</div>
   <div id="vaultCheckedAt" class="dashboard-check"></div>
   <section class="infra-panel" aria-label="État des connexions">
-    <div class="infra-heading"><div><h3>État des connexions</h3><p>Surveillance commune de tes quatre applications.</p></div><button id="infraRefresh" type="button">↻ Actualiser</button></div>
+    <div class="infra-heading"><div><h3>État des connexions</h3><p>Surveillance commune de tes quatre applications.</p></div><div class="infra-heading-actions"><button id="infraRefresh" type="button">↻ Actualiser</button><button id="nasShutdownButton" type="button" class="nas-shutdown-button">⏻ Éteindre le NAS</button></div></div><p id="nasShutdownStatus" class="infra-note" role="status">Arrêt à distance sécurisé : le NAS doit être allumé et connecté pour recevoir la demande.</p>
     <div id="infraStatus" class="infra-summary"><span class="infra-dot waiting"></span> Vérification des connexions…</div>
     <div id="infraSupabaseBackupStatus" class="infra-backup-status cloud-backup-status">☁️ Supabase — Vérification de la dernière sauvegarde…</div>
     <div id="infraBackupStatus" class="infra-backup-status nas-backup-status">🖥️ NAS — Vérification du dernier transfert…</div>
@@ -1203,6 +1204,30 @@ if('serviceWorker' in navigator){
  if('Notification'in window&&Notification.permission==='granted'&&'serviceWorker'in navigator){
   navigator.serviceWorker.ready.then(()=>enableInfrastructurePush(true)).catch(error=>console.warn('Restauration automatique des notifications impossible',error));
  }
+ const shutdownButton=document.getElementById('nasShutdownButton');
+ const shutdownStatus=document.getElementById('nasShutdownStatus');
+ shutdownButton?.addEventListener('click',async()=>{
+  if(!vaultClient){if(shutdownStatus)shutdownStatus.textContent='Service Supabase indisponible.';return;}
+  const confirmed=window.confirm('Confirmer l’arrêt complet du NAS ? Les sauvegardes ne seront plus synchronisées tant qu’il sera éteint.');
+  if(!confirmed)return;
+  shutdownButton.disabled=true;
+  shutdownButton.textContent='⏳ Envoi de la demande…';
+  if(shutdownStatus)shutdownStatus.textContent='Envoi sécurisé de la demande à Supabase…';
+  try{
+   const {data:sessionData,error:sessionError}=await vaultClient.auth.getSession();
+   if(sessionError)throw sessionError;
+   if(!sessionData?.session?.access_token)throw new Error('Connecte-toi d’abord dans ton compte.');
+   const {data,error}=await vaultClient.functions.invoke('nas-shutdown',{body:{action:'request_shutdown'}});
+   if(error)throw error;
+   if(!data?.success)throw new Error(data?.error||'Demande non confirmée.');
+   if(shutdownStatus)shutdownStatus.textContent='✅ Demande enregistrée. Le NAS s’éteindra dès que son service local sera installé et qu’il aura récupéré la demande.';
+   shutdownButton.textContent='⏻ Demande envoyée';
+  }catch(error){
+   if(shutdownStatus)shutdownStatus.textContent='❌ '+(error.message||'Impossible d’envoyer la demande.');
+   shutdownButton.disabled=false;
+   shutdownButton.textContent='⏻ Éteindre le NAS';
+  }
+ });
  document.getElementById('infraRefresh')?.addEventListener('click',check);
  check();setInterval(check,10000);
 })();
