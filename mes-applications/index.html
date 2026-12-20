@@ -576,6 +576,16 @@ body,button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}
 @media(max-width:420px){#nasTrendHistory{gap:6px}.nas-trend-card{padding:9px 7px;border-radius:13px}.nas-trend-top{display:block}.nas-trend-top strong{font-size:9px}.nas-trend-value{font-size:15px}.nas-trend-bars{height:40px;gap:2px}.nas-trend-foot{font-size:8px}}
 </style>
 
+<style id="nas-hardware-telemetry-style">
+.nas-hardware-lists{display:grid;gap:14px;margin-top:12px}
+.nas-hardware-lists h4{margin:0 0 7px;color:#8cefe0;font-size:10px;letter-spacing:1px}
+.nas-hardware-list{display:grid;gap:7px}
+.nas-hardware-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 11px;border:1px solid #315968;border-radius:12px;background:#071e2b99;min-width:0}
+.nas-hardware-item strong{display:block;color:#e8fffb;font-size:12px;overflow-wrap:anywhere}
+.nas-hardware-item small{display:block;margin-top:3px;color:#9bbdc5;font-size:10px;line-height:1.4}
+.nas-hardware-item em{font-style:normal;color:#a6ffe5;font-size:12px;font-weight:800;white-space:nowrap}
+.nas-hardware-item em.warn{color:#ffcf83}.nas-hardware-item em.off{color:#9bbdc5}
+</style>
 </head>
 <body class="auth-locked">
 <div id="app">
@@ -630,7 +640,7 @@ body,button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}
 </button></main>
 <section id="nasView" aria-label="Centre de contrôle du NAS" style="display:none">
  <div class="vault-head"><h2>🖥️ Mon NAS</h2><p>État du serveur, commandes à distance et surveillance du matériel.</p></div>
- <section id="nasHardwareDashboard" class="nas-hardware" aria-label="Ressources matérielles du NAS"><article class="nas-stat-card wide"><div class="nas-stat-head"><span class="nas-stat-title">STOCKAGE DU NAS</span><span class="nas-stat-icon">▤</span></div><div class="nas-stat-main"><div class="nas-gauge"><strong>—</strong></div><div class="nas-stat-detail"><strong>Mesure en attente</strong>Volume de sauvegarde</div></div><div class="nas-progress"><span></span></div><div class="nas-stat-foot">Les mesures seront affichées après réception du prochain rapport du NAS.</div></article><article class="nas-stat-card"><div class="nas-stat-head"><span class="nas-stat-title">PROCESSEUR</span><span class="nas-stat-icon">⌁</span></div><div class="nas-stat-main"><div class="nas-gauge"><strong>—</strong></div><div class="nas-stat-detail"><strong>En attente</strong>Utilisation CPU</div></div></article><article class="nas-stat-card"><div class="nas-stat-head"><span class="nas-stat-title">MÉMOIRE RAM</span><span class="nas-stat-icon">▦</span></div><div class="nas-stat-main"><div class="nas-gauge"><strong>—</strong></div><div class="nas-stat-detail"><strong>En attente</strong>Utilisation mémoire</div></div></article><article class="nas-stat-card wide"><div class="nas-stat-head"><span class="nas-stat-title">DISQUES &amp; TEMPÉRATURES</span><span class="nas-stat-icon">◉</span></div><div class="nas-disk-row"><span class="nas-disk-symbol">▤</span><div class="nas-disk-info"><strong>Volume des sauvegardes</strong><small>Capacité du volume monté dans le conteneur</small></div><span class="nas-disk-status">En attente</span></div><p class="nas-hardware-note">Les températures et l’état SMART de chaque disque physique seront affichés lorsque la lecture des capteurs et des disques sera configurée.</p></article></section>
+ <section id="nasHardwareDashboard" class="nas-hardware" aria-label="Ressources matérielles du NAS"><article class="nas-stat-card wide"><div class="nas-stat-head"><span class="nas-stat-title">STOCKAGE DU NAS</span><span class="nas-stat-icon">▤</span></div><div class="nas-stat-main"><div class="nas-gauge"><strong>—</strong></div><div class="nas-stat-detail"><strong>Mesure en attente</strong>Volume de sauvegarde</div></div><div class="nas-progress"><span></span></div><div class="nas-stat-foot">Les mesures seront affichées après réception du prochain rapport du NAS.</div></article><article class="nas-stat-card"><div class="nas-stat-head"><span class="nas-stat-title">PROCESSEUR</span><span class="nas-stat-icon">⌁</span></div><div class="nas-stat-main"><div class="nas-gauge"><strong>—</strong></div><div class="nas-stat-detail"><strong>En attente</strong>Utilisation CPU</div></div></article><article class="nas-stat-card"><div class="nas-stat-head"><span class="nas-stat-title">MÉMOIRE RAM</span><span class="nas-stat-icon">▦</span></div><div class="nas-stat-main"><div class="nas-gauge"><strong>—</strong></div><div class="nas-stat-detail"><strong>En attente</strong>Utilisation mémoire</div></div></article><article class="nas-stat-card wide"><div class="nas-stat-head"><span class="nas-stat-title">DISQUES &amp; TEMPÉRATURES</span><span class="nas-stat-icon">◉</span></div><div class="nas-disk-row"><span class="nas-disk-symbol">▤</span><div class="nas-disk-info"><strong>Volume des sauvegardes</strong><small>Capacité réellement disponible pour les sauvegardes</small></div><span class="nas-disk-status">En attente</span></div><div class="nas-hardware-lists"><div><h4>DISQUES PHYSIQUES</h4><div id="nasPhysicalDiskList" class="nas-hardware-list"><p class="nas-hardware-note">En attente des relevés SMART.</p></div></div><div><h4>TEMPÉRATURES DES CAPTEURS</h4><div id="nasThermalMetricsList" class="nas-hardware-list"><p class="nas-hardware-note">En attente des capteurs système.</p></div></div></div></article></section>
 <section id="nasTrendHistory" aria-label="Historique des ressources du NAS">
  <article class="nas-trend-card"><div class="nas-trend-top"><strong>CPU</strong><span class="nas-trend-value" id="nasTrendCpuValue">—</span></div><div class="nas-trend-bars" id="nasTrendCpuBars"></div><div class="nas-trend-foot" id="nasTrendCpuFoot">Historique de la session</div></article>
  <article class="nas-trend-card"><div class="nas-trend-top"><strong>RAM</strong><span class="nas-trend-value" id="nasTrendRamValue">—</span></div><div class="nas-trend-bars" id="nasTrendRamBars"></div><div class="nas-trend-foot" id="nasTrendRamFoot">Historique de la session</div></article>
@@ -1412,7 +1422,7 @@ if('serviceWorker' in navigator){
  });
  window.addEventListener('load',async()=>{
   try{
-   const registration=await navigator.serviceWorker.register('./sw.js?v=92',{updateViaCache:'none'});
+   const registration=await navigator.serviceWorker.register('./sw.js?v=93',{updateViaCache:'none'});
    await registration.update();
    document.addEventListener('visibilitychange',()=>{
     if(document.visibilityState==='visible')registration.update().catch(()=>{});
@@ -1508,6 +1518,31 @@ if('serviceWorker' in navigator){
      if(cards[1]){const d=cards[1].querySelector('.nas-stat-detail');if(d)d.innerHTML='<strong>En attente</strong>Mesure CPU indisponible'}
      if(cards[2]){const d=cards[2].querySelector('.nas-stat-detail');if(d)d.innerHTML='<strong>En attente</strong>Mesure RAM indisponible'}
      const disk=cards[3]&&cards[3].querySelector('.nas-disk-status');if(disk)disk.textContent='En attente';
+    }
+    const diskList=document.getElementById('nasPhysicalDiskList'),thermalList=document.getElementById('nasThermalMetricsList');
+    const diskMetrics=m&&m.disk_metrics,disks=diskMetrics&&Array.isArray(diskMetrics.items)?diskMetrics.items:[];
+    const makeTelemetryRow=(title,subtitle,status,statusClass='')=>{
+     const row=document.createElement('div');row.className='nas-hardware-item';
+     const info=document.createElement('div'),strong=document.createElement('strong'),small=document.createElement('small'),value=document.createElement('em');
+     strong.textContent=title;small.textContent=subtitle;value.textContent=status;if(statusClass)value.className=statusClass;
+     info.append(strong,small);row.append(info,value);return row;
+    };
+    if(diskList){
+     diskList.replaceChildren();
+     if(disks.length){
+      disks.forEach(d=>{
+       const capacity=Number(d.capacity_bytes)>0?fmtBytes(d.capacity_bytes):'Capacité inconnue';
+       const health=d.health==='good'?'SMART OK':d.health==='warning'?'ALERTE SMART':d.smart_available?'SMART disponible':'SMART non pris en charge';
+       const temp=Number.isFinite(Number(d.temperature_celsius))&&d.temperature_celsius!==null?Number(d.temperature_celsius).toFixed(1)+' °C':'Temp. —';
+       diskList.append(makeTelemetryRow(d.name||'Disque',((d.model&&d.model!==(d.name||''))?d.model+' · ':'')+capacity+' · '+temp,health,d.health==='warning'?'warn':d.smart_available?'':'off'));
+      });
+     }else diskList.append(makeTelemetryRow('Aucun disque détecté',diskMetrics&&diskMetrics.available?'Aucun disque physique reconnu':'Accès aux disques hôte non configuré','—','off'));
+    }
+    if(thermalList){
+     thermalList.replaceChildren();
+     const sensors=h&&Array.isArray(h.temperatures)?h.temperatures:[];
+     if(sensors.length)sensors.forEach(t=>thermalList.append(makeTelemetryRow(t.label||'Capteur système','Température relevée',''+Number(t.celsius).toFixed(1)+' °C')));
+     else thermalList.append(makeTelemetryRow('Aucun capteur remonté','Capteurs thermiques non exposés par le système','—','off'));
     }
    }
   }
