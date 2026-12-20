@@ -557,6 +557,8 @@ async function removeMedia(key){try{const d=await db();d.transaction(STORE,'read
 async function previewFiles(files,target){const el=$(target);el.innerHTML='';for(const f of files){if(f.type.startsWith('image/')){const u=URL.createObjectURL(f),im=document.createElement('img');im.src=u;el.append(im)}}}
 
 function show(id,on){$(id).classList.toggle('hidden',!on)}
+// Garantit une entrée d'historique propre à l'application pour le geste Retour Android.
+if(!history.state||!history.state.entretienAuto)history.replaceState({entretienAuto:'home'},'');
 let settingsReturn='homeView';
 function openSettings(){history.pushState({entretienAuto:'settings'},'');settingsReturn=$('detailView').classList.contains('hidden')?'homeView':'detailView';show('homeView',false);show('detailView',false);show('settingsView',true);show('vehicleForm',false);show('recordForm',false);show('modulePanel',false);refreshSettings();window.scrollTo({top:0,behavior:'smooth'})}
 function closeSettings(){show('settingsView',false);show(settingsReturn,true);history.replaceState({entretienAuto:settingsReturn==='detailView'?'detail':'home'},'');window.scrollTo({top:0,behavior:'smooth'})}
