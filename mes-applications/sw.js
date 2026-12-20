@@ -1,4 +1,4 @@
-const CACHE='mes-applications-hub-v81-premium-hardware-dashboard';
+const CACHE='mes-applications-hub-v82-nas-power-toggle-fix';
 const CORE=['./','./index.html','./manifest.webmanifest','./icon-v2.svg'];
 self.addEventListener('install',event=>{
  event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(CORE)).then(()=>self.skipWaiting()));
