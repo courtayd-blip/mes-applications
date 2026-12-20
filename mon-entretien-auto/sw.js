@@ -1,4 +1,4 @@
-const CACHE='entretien-auto-v29-dashboard-layout';
+const CACHE='entretien-auto-v30-no-home-button';
 const PREFIX='entretien-auto-';
 const FILES=['./','./index.html','./manifest.webmanifest'];
 self.addEventListener('install',event=>event.waitUntil(
