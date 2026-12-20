@@ -11,6 +11,8 @@ services:
       NAS_BACKUP_TOKEN: "${NAS_BACKUP_TOKEN}"
       BACKUP_INTERVAL_SECONDS: "300"
       BACKUP_RETENTION_DAYS: "90"
+      UPDATE_CHECK_INTERVAL_SECONDS: "21600"
+      UPDATE_SOURCE_URL: "https://raw.githubusercontent.com/courtayd-blip/mes-applications/main/nas-backup/backup.py"
       TZ: "Europe/Paris"
     cap_add:
       - SYS_RAWIO
