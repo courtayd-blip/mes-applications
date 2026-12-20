@@ -4,21 +4,39 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#071d2b"><meta name="description" content="Suivi de l'entretien de tes véhicules">
 <link rel="manifest" href="manifest.webmanifest"><title>Mon Entretien Auto</title>
-<style>
-:root{color-scheme:dark;--bg:#071d2b;--panel:#102d3b;--panel2:#15394a;--line:#285466;--text:#effcfb;--muted:#a9c7cd;--aqua:#63e2d2;--aqua2:#a0f4e7;--red:#ff9b9b}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -18%,#17606a 0,transparent 46%),var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
-header{padding:18px 16px;border-bottom:1px solid var(--line);background:#081f2dcc;display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:0;z-index:2;backdrop-filter:blur(14px)}header strong{font-size:18px}header small{display:block;color:var(--muted);font-size:12px;margin-top:3px}
-main{width:min(760px,100%);margin:auto;padding:16px 14px 50px}
-button,.btn{font:inherit;border:1px solid var(--line);border-radius:11px;padding:10px 13px;background:#164354;color:var(--text);font-weight:700;cursor:pointer}button.primary{background:linear-gradient(135deg,#63e2d2,#169e9c);color:#06252b;border:0}button.danger{background:#452a34;color:#ffdce1;border-color:#76515a}button:active{transform:scale(.98)}
+<style>:root{color-scheme:dark;--bg:#061923;--panel:#0d2937;--panel2:#123746;--line:#245464;--text:#f2fbfc;--muted:#9bbbc4;--aqua:#63e2d2;--aqua2:#a5fff0;--red:#ff9b9b;--shadow:0 16px 38px #0005}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% -12%,#17636b 0,transparent 42%),linear-gradient(180deg,#071d29 0%,#061721 100%);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+header{padding:15px max(16px,calc((100vw - 760px)/2));border-bottom:1px solid #28546699;background:#071e2be8;display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:0;z-index:2;backdrop-filter:blur(18px);box-shadow:0 8px 24px #0002}
+header strong{font-size:17px;letter-spacing:.2px}header small{display:block;color:var(--muted);font-size:12px;margin-top:3px}
+main{width:min(760px,100%);margin:auto;padding:20px 15px 55px}
+button,.btn{font:inherit;border:1px solid #2c6170;border-radius:13px;padding:10px 14px;background:#153b4a;color:var(--text);font-weight:700;cursor:pointer;transition:transform .16s,background .16s,border-color .16s;box-shadow:0 5px 14px #0002}
+button:active{transform:scale(.97)}button.primary{background:linear-gradient(135deg,#83f4df,#27b7ad);color:#06242a;border:0;box-shadow:0 7px 20px #2ac7b544}button.danger{background:#402b35;color:#ffdce1;border-color:#76515a}
+#homeView>h1{font-size:clamp(27px,6vw,34px);letter-spacing:-.8px;margin:12px 0 5px}
+h1{font-size:25px;margin:12px 0 5px}h2{font-size:17px;margin:0 0 12px;letter-spacing:.1px}h3{font-size:16px;margin:0 0 5px}
+.muted,small{color:var(--muted)}.muted{line-height:1.55}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.stat{padding:16px;border:1px solid #2a5b69;border-radius:18px;background:linear-gradient(145deg,#153b49,#0b2633);box-shadow:var(--shadow);color:#b7d1d6;font-size:13px}
+.stat b{display:block;font-size:clamp(21px,5vw,25px);letter-spacing:-.5px;color:var(--aqua2);margin-top:7px}
+.section-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:23px 0 10px}
+.panel,.vehicle,.record{background:linear-gradient(145deg,#123442,#0b2532);border:1px solid #285666;border-radius:20px;padding:16px;margin:11px 0;box-shadow:var(--shadow)}
+.vehicle{padding:15px}
+.vehicle-head{display:flex;align-items:center;gap:13px}.photo{width:88px;height:76px;object-fit:cover;border-radius:15px;background:#071d2b;border:1px solid #376474;flex-shrink:0}.vehicle-head>div{min-width:0;flex:1}
+.vehicle-head h3{font-size:17px}.vehicle-head .muted{font-size:13px;margin:6px 0 0}
+.vehicle-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.vehicle-actions button{flex:0 0 auto}
 .tabs{display:flex;gap:8px;overflow:auto;padding:12px 0}.tabs button.active{background:#17665f;border-color:var(--aqua)}
-.panel,.vehicle,.record{background:linear-gradient(145deg,#153b4a,#0d2937);border:1px solid var(--line);border-radius:17px;padding:15px;margin:10px 0}
-h1{font-size:24px;margin:12px 0 5px}h2{font-size:17px;margin:0 0 12px}h3{font-size:15px;margin:0 0 5px}.muted,small{color:var(--muted)}.muted{line-height:1.5}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.stat{padding:13px;border:1px solid var(--line);border-radius:14px;background:#102f3c}.stat b{display:block;font-size:21px;color:var(--aqua2);margin-top:5px}
-.vehicle-head{display:flex;align-items:center;gap:12px}.photo{width:76px;height:65px;object-fit:cover;border-radius:12px;background:#071d2b;border:1px solid var(--line)}.vehicle-head>div{min-width:0;flex:1}.vehicle-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
-label{display:block;color:var(--muted);font-size:12px;margin:11px 0 5px}input,textarea,select{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:#071d2b;color:var(--text);font:inherit}input[type=file]{padding:8px}textarea{min-height:70px;resize:vertical}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.full{grid-column:1/-1}
-.record-top{display:flex;justify-content:space-between;gap:10px}.price{color:var(--aqua2);font-weight:800;white-space:nowrap}.record p{margin:7px 0;color:var(--muted);font-size:13px;line-height:1.45}
-.empty{text-align:center;padding:25px 12px;color:var(--muted);border:1px dashed var(--line);border-radius:14px;line-height:1.5}.hidden{display:none!important}.back{background:transparent;border:0;color:var(--aqua2);padding:5px 0}.section-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:16px 0 8px}
-@media(max-width:420px){.grid{gap:7px}.stat{padding:10px}.formgrid{grid-template-columns:1fr}.full{grid-column:auto}.vehicle-head{align-items:flex-start}}
+label{display:block;color:#b1cbd0;font-size:12px;font-weight:650;margin:13px 0 6px}
+input,textarea,select{width:100%;padding:12px 13px;border:1px solid #2c5867;border-radius:12px;background:#071e2a;color:var(--text);font:inherit;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--aqua);box-shadow:0 0 0 3px #63e2d222}
+input[type=file]{padding:9px}textarea{min-height:82px;resize:vertical}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.full{grid-column:1/-1}
+.record{padding:15px;margin:10px 0;background:linear-gradient(145deg,#112f3c,#0b2330)}
+.record-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.record-top h3{font-size:15px}.price{color:var(--aqua2);font-weight:800;white-space:nowrap;font-size:15px}
+.record p{margin:8px 0;color:var(--muted);font-size:13px;line-height:1.5}
+.empty{text-align:center;padding:30px 16px;color:var(--muted);border:1px dashed #386675;border-radius:18px;line-height:1.6;background:#0b263344}
+.hidden{display:none!important}.back{background:transparent;border:0;color:var(--aqua2);padding:7px 0;box-shadow:none}
+#vehicleDetail .vehicle{margin-top:8px}
+#vehicleDetail .grid{margin-top:14px!important}
+@media(max-width:420px){main{padding:17px 13px 45px}.grid{gap:8px}.stat{padding:12px;border-radius:15px}.formgrid{grid-template-columns:1fr}.full{grid-column:auto}.vehicle-head{align-items:flex-start}.photo{width:78px;height:70px}.section-title{margin-top:20px}.vehicle-actions button{padding:9px 11px;font-size:13px}}
 </style></head>
 <body>
 <header><div><strong>🚗 Mon Entretien Auto</strong><small>Le suivi de tes véhicules</small></div><button id="homeBtn">⌂ Accueil</button></header>
