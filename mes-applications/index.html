@@ -335,15 +335,8 @@ h1{font-size:clamp(26px,6vw,34px);letter-spacing:-.7px;margin:0}
 #home.home-modern .welcome-hero{border-radius:31px!important;border:1px solid rgba(175,255,244,.68)!important;box-shadow:inset 0 2px 0 rgba(255,255,255,.48),inset 0 -24px 38px rgba(0,12,30,.3),0 20px 42px rgba(0,0,0,.48),0 0 34px rgba(0,231,211,.28)!important}
 @media(max-width:520px){#home.home-modern .grid>.tile,#home.home-modern .grid>.budget-tile-wrap>.tile{min-height:170px!important}#home.home-modern .tile-visual{width:64px!important;height:64px!important}}
 </style>
-<style id="central-backup-notice-style">
-#centralBackupToast{position:fixed;z-index:10000;left:50%;bottom:22px;transform:translate(-50%,18px);width:min(92vw,480px);padding:14px 17px;border:1px solid #78e7d8;border-radius:17px;background:linear-gradient(135deg,#0d665f,#123b53);color:#effffc;box-shadow:0 16px 38px #0009;opacity:0;pointer-events:none;transition:opacity .22s,transform .22s;font-size:13px;line-height:1.45}
-#centralBackupToast.visible{opacity:1;transform:translate(-50%,0)}
-#centralBackupToast strong{display:block;font-size:14px;margin-bottom:3px;color:#a8fff0}
-#centralBackupToast.warning{border-color:#e3b65b;background:linear-gradient(135deg,#6a4b18,#3c3040)}
-#centralBackupToast.warning strong{color:#ffe2a0}
-</style></head>
+</head>
 <body>
-<div id="centralBackupToast" role="status" aria-live="polite"></div>
 <div id="app">
 <header class="top">
   <div class="brand"><div class="logo">✦</div><strong id="barTitle">Mes applications</strong></div>
@@ -481,9 +474,7 @@ if(!window.__dailyModulePreloaded){
  window.__dailyModulePreloaded=true;
  frame.src=new URL('../?apprefresh=20261218-google-delete-check',location.href).href;
 }
-let openedModuleBackup=null;
 function openModule(name,url){
-  openedModuleBackup={name,openedAt:Date.now()};
   setSubview(true);
   home.style.display='none';vaultView.style.display='none';notificationView.style.display='none';calendarView.style.display='none';dailySummaryView.style.display='none';
   barTitle.textContent=name;
@@ -503,8 +494,6 @@ function goHome(){
   home.style.display='block';vaultView.style.display='none';notificationView.style.display='none';calendarView.style.display='none';dailySummaryView.style.display='none';
   homeButton.hidden=true;barTitle.textContent='Mes applications';
   renderDailyHomeTeaser();
-  const closedModule=openedModuleBackup;openedModuleBackup=null;
-  if(closedModule)verifyCentralBackupOnReturn(closedModule);
   if(location.hash)history.replaceState({},'',location.pathname+location.search);
 }
 
@@ -529,49 +518,6 @@ const vaultModules=[
  {key:'quotidien',name:'Mon Quotidien',table:'quotidien_backups'},
  {key:'auto',name:'Mon Entretien Auto',table:'auto_backups'}
 ];
-const centralBackupToast=document.getElementById('centralBackupToast');
-let centralBackupToastTimer=null;
-function showCentralBackupNotice(moduleName,success,when){
- centralBackupToast.classList.toggle('warning',!success);
- centralBackupToast.innerHTML='';
- const title=document.createElement('strong');
- title.textContent=success?'☁ Sauvegarde confirmée':'⚠ Sauvegarde non confirmée';
- const detail=document.createElement('span');
- detail.textContent=success?moduleName+' a bien été sauvegardée sur Supabase · '+vaultDate(when):'La sauvegarde de '+moduleName+' n’a pas pu être confirmée. Vérifie le tableau de bord.';
- centralBackupToast.append(title,detail);
- centralBackupToast.classList.add('visible');
- clearTimeout(centralBackupToastTimer);
- centralBackupToastTimer=setTimeout(()=>centralBackupToast.classList.remove('visible'),6500);
-}
-async function verifyCentralBackupOnReturn(closedModule){
- const module=vaultModules.find(item=>item.name===closedModule.name);
- if(!module||!vaultClient)return;
- for(let attempt=0;attempt<10;attempt++){
-  try{
-   const {data:sessionData}=await vaultClient.auth.getSession();
-   const user=sessionData?.session?.user;
-   if(user){
-    let backupTimestamp=null,error=null;
-    if(module.key==='auto'&&typeof frame.contentWindow?.getCentralBackupTimestamp==='function'){
-     try{backupTimestamp=await frame.contentWindow.getCentralBackupTimestamp()}catch(e){error=e}
-    }else{
-     const result=await vaultClient.from(module.table).select('updated_at').eq('user_id',user.id).maybeSingle();
-     backupTimestamp=result.data?.updated_at||null;error=result.error;
-    }
-    if(!error&&backupTimestamp){
-     const updatedAt=new Date(backupTimestamp).getTime();
-     if(Number.isFinite(updatedAt)&&updatedAt>=closedModule.openedAt-1500){
-      showCentralBackupNotice(module.name,true,backupTimestamp);
-      return;
-     }
-    }
-   }
-  }catch(error){console.warn('Vérification de la sauvegarde centralisée impossible',error)}
-  await new Promise(resolve=>setTimeout(resolve,1200));
- }
- showCentralBackupNotice(module.name,false,null);
-}
-
 const vaultStatus=document.getElementById('vaultStatus');
 const vaultCards=document.getElementById('vaultCards');
 const vaultOverview=document.getElementById('vaultOverview');
@@ -1104,7 +1050,7 @@ if('serviceWorker' in navigator){
  });
  window.addEventListener('load',async()=>{
   try{
-   const registration=await navigator.serviceWorker.register('./sw.js?v=61',{updateViaCache:'none'});
+   const registration=await navigator.serviceWorker.register('./sw.js?v=62',{updateViaCache:'none'});
    await registration.update();
    document.addEventListener('visibilitychange',()=>{
     if(document.visibilityState==='visible')registration.update().catch(()=>{});
