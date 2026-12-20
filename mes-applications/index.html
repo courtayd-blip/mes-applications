@@ -548,6 +548,8 @@ document.getElementById('centralAuthButton')?.addEventListener('click',async()=>
  finally{button.disabled=false;button.textContent='Connecter les 4 applications';}
 });
 refreshCentralAuthStatus();
+vaultClient.auth.onAuthStateChange(()=>{refreshCentralAuthStatus();});
+autoAuthClient.auth.onAuthStateChange(()=>{refreshCentralAuthStatus();});
 const vaultModules=[
  {key:'budget',name:'Mon Budget',table:'budget_backups'},
  {key:'maison',name:'Ma Maison',table:'maison_backups'},
