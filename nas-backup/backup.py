@@ -17,6 +17,7 @@ STATUS_ENDPOINT = os.environ.get("NAS_STATUS_URL", "").strip()
 TOKEN = os.environ.get("NAS_BACKUP_TOKEN", "").strip()
 INTERVAL = max(60, int(os.environ.get("BACKUP_INTERVAL_SECONDS", "300")))
 RETENTION_DAYS = max(7, int(os.environ.get("BACKUP_RETENTION_DAYS", "90")))
+UPDATE_STATUS = {"state": "waiting", "last_check_at": None, "message": "Contrôle en attente"}
 METRICS_INTERVAL = max(3, int(os.environ.get("METRICS_INTERVAL_SECONDS", "5")))
 BACKUP_DIR = Path("/backups")
 EXPECTED_TABLES = {"budget_backups", "maison_backups", "quotidien_backups", "auto_backups"}
@@ -250,6 +251,7 @@ def collect_backup_metrics():
         "archive_count": sum(1 for path in BACKUP_DIR.glob("applications_*.json") if path.is_file()),
         "host_metrics": safe_collect_host_metrics(),
         "disk_metrics": safe_collect_disk_metrics(),
+        "update_status": dict(UPDATE_STATUS),
     }
 
 def safe_collect_host_metrics():
@@ -336,7 +338,10 @@ UPDATE_CHECK_INTERVAL = max(300, int(os.environ.get("UPDATE_CHECK_INTERVAL_SECON
 
 def check_for_updates():
     """Fetch the trusted GitHub collector source and safely restart on a valid change."""
+    global UPDATE_STATUS
+    checked_at = datetime.now(timezone.utc).isoformat()
     if not UPDATE_SOURCE_URL:
+        UPDATE_STATUS = {"state": "error", "last_check_at": checked_at, "message": "Adresse de mise à jour absente"}
         return
     try:
         request = urllib.request.Request(
@@ -352,15 +357,18 @@ def check_for_updates():
         current_path = Path(__file__)
         current = current_path.read_bytes()
         if hashlib.sha256(source).digest() == hashlib.sha256(current).digest():
+            UPDATE_STATUS = {"state": "current", "last_check_at": checked_at, "message": "Version actuelle confirmée"}
             log("Mise à jour : application déjà à jour.")
             return
         compiled = compile(source.decode("utf-8"), str(current_path), "exec")
         del compiled
         update_path = Path("/tmp/backup.py.updated")
         atomic_write(update_path, source)
+        UPDATE_STATUS = {"state": "updated", "last_check_at": checked_at, "message": "Mise à jour téléchargée et vérifiée"}
         log("Nouvelle version du collecteur téléchargée et vérifiée ; redémarrage du service.")
         os.execv(sys.executable, [sys.executable, str(update_path)])
     except Exception as error:
+        UPDATE_STATUS = {"state": "error", "last_check_at": checked_at, "message": ("Contrôle impossible : " + str(error))[:220]}
         log(f"Vérification des mises à jour impossible ; fonctionnement actuel conservé : {error}")
 
 def main():
