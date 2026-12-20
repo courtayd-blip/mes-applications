@@ -369,7 +369,7 @@ h1{font-size:clamp(26px,6vw,34px);letter-spacing:-.7px;margin:0}
 <button class="tile tile-budget" onclick="openModule('Mon Budget','/Mon-budget/')" data-name="Mon Budget" data-url="/Mon-budget/" type="button"><span class="tile-visual visual-budget" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="7" y="12" width="34" height="27" rx="6"/><path d="M7 19h34m-34-7 5-5h25l4 5"/><path d="M29 27h12v7H29a3.5 3.5 0 0 1 0-7Z"/><circle cx="32" cy="30.5" r=".8" fill="currentColor" stroke="none"/></svg></span><span class="tile-copy"><span class="name">Mon Budget</span><span class="desc">Dépenses et budget</span></span><span class="tile-echo echo-budget" aria-hidden="true"><svg viewBox="0 0 64 64"><rect x="12" y="17" width="40" height="34" rx="7"/><path d="M12 27h40M19 17l5-7h25l3 7"/><path d="M36 34h16v10H36a5 5 0 0 1 0-10Z"/><circle cx="40" cy="39" r="1" fill="currentColor" stroke="none"/></svg></span><span class="arrow">↗</span></button>
 <button class="budget-add-btn" type="button" aria-label="Ajouter une dépense" title="Ajouter une dépense" onclick="event.stopPropagation();openModule('Ajouter une dépense','/Mon-budget/#quickExpensePanel')">+</button>
 </div>
-<button class="tile tile-auto" onclick="openModule('Mon Entretien Auto','/mes-applications/mon-entretien-auto/')" data-name="Mon Entretien Auto" data-url="/mes-applications/mon-entretien-auto/" type="button"><span class="tile-visual visual-auto" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="m9 27 3-9a5 5 0 0 1 4.7-3.3h14.6A5 5 0 0 1 36 18l3 9"/><path d="M6 27h36v9a3 3 0 0 1-3 3h-3v-4H12v4H9a3 3 0 0 1-3-3v-9Z"/><path d="M12 27h24M14 21h20"/><circle cx="13" cy="31" r="2"/><circle cx="35" cy="31" r="2"/></svg></span><span class="tile-copy"><span class="name">Mon Entretien Auto</span><span class="desc">Suivi de ta voiture</span></span><span class="tile-echo echo-wrench" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M39 10a17 17 0 0 0-19 22L9 43a7 7 0 0 0 10 10l11-11a17 17 0 0 0 22-19l-11 11-10-10Z"/><path d="m36 17 11 11"/></svg></span><span class="arrow">↗</span></button>
+<button class="tile tile-auto" onclick="openModule('Mon Entretien Auto','../mon-entretien-auto/')" data-name="Mon Entretien Auto" data-url="../mon-entretien-auto/" type="button"><span class="tile-visual visual-auto" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="m9 27 3-9a5 5 0 0 1 4.7-3.3h14.6A5 5 0 0 1 36 18l3 9"/><path d="M6 27h36v9a3 3 0 0 1-3 3h-3v-4H12v4H9a3 3 0 0 1-3-3v-9Z"/><path d="M12 27h24M14 21h20"/><circle cx="13" cy="31" r="2"/><circle cx="35" cy="31" r="2"/></svg></span><span class="tile-copy"><span class="name">Mon Entretien Auto</span><span class="desc">Suivi de ta voiture</span></span><span class="tile-echo echo-wrench" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M39 10a17 17 0 0 0-19 22L9 43a7 7 0 0 0 10 10l11-11a17 17 0 0 0 22-19l-11 11-10-10Z"/><path d="m36 17 11 11"/></svg></span><span class="arrow">↗</span></button>
 <button class="tile tile-auto" onclick="openModule('Mes Factures','./mes-factures/')" data-name="Mes Factures" data-url="./mes-factures/" type="button"><span class="tile-visual visual-auto" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M13 6h16l8 8v28H13z"/><path d="M29 6v9h8M19 23h12M19 29h12M19 35h8"/></svg></span><span class="tile-copy"><span class="name">Mes Factures</span><span class="desc">Factures et garanties de tes achats</span></span><span class="tile-echo echo-wrench" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M15 8h23l12 12v36H15zM38 8v13h12M23 31h19M23 39h19M23 47h13"/></svg></span><span class="arrow">↗</span></button>
 </section>
 
@@ -568,7 +568,7 @@ function renderLifeOverview(){
  const todayKey=new Date().toISOString().slice(0,10);
  const dueAuto=vehicles.reduce((s,v)=>{const kmNow=(Array.isArray(v.records)?v.records:[]).map(r=>Number(r.km)).filter(n=>Number.isFinite(n)&&n>0).sort((a,b)=>b-a)[0]||0;return s+(Array.isArray(v.reminders)?v.reminders.filter(r=>(r.date&&r.date<=todayKey)||(Number(r.km)>0&&kmNow>=Number(r.km))).length:0)},0);
  const autoIndicator=dueAuto?dueAuto+' entretien(s) à vérifier':autoReminders?autoReminders+' rappel(s) enregistré(s)':'Aucun rappel programmé';
- addCard('🚗 Mon Entretien Auto',String(vehicles.length)+' véhicule(s)',[records+' intervention(s) dans le carnet',autoReminders+' rappel(s) d’entretien',vehicles.map(v=>[v.make,v.model].filter(Boolean).join(' ')).filter(Boolean).join(' · ')||'Aucun véhicule renseigné'],'/mes-applications/mon-entretien-auto/',autoIndicator,dueAuto?'alert':autoReminders?'muted':'ok');
+ addCard('🚗 Mon Entretien Auto',String(vehicles.length)+' véhicule(s)',[records+' intervention(s) dans le carnet',autoReminders+' rappel(s) d’entretien',vehicles.map(v=>[v.make,v.model].filter(Boolean).join(' ')).filter(Boolean).join(' · ')||'Aucun véhicule renseigné'],'../mon-entretien-auto/',autoIndicator,dueAuto?'alert':autoReminders?'muted':'ok');
  root.append(grid);
 }
 function vaultMessage(message){vaultStatus.textContent=message}
@@ -679,7 +679,7 @@ function collectNotifications(){
  return items.sort((a,b)=>Number(isUrgent(b))-Number(isUrgent(a))||(a.date||'9999').localeCompare(b.date||'9999'));
 }
 function dailyOpenRoute(route){
- const routes={budget:'/Mon-budget/',maison:'/Ma-maison/',daily:'../',auto:'/mes-applications/mon-entretien-auto/'};
+ const routes={budget:'/Mon-budget/',maison:'/Ma-maison/',daily:'../',auto:'../mon-entretien-auto/'};
  const names={budget:'Mon Budget',maison:'Ma Maison',daily:'Mon Quotidien',auto:'Mon Entretien Auto'};
  if(routes[route])openModule(names[route],routes[route]);
 }
@@ -798,7 +798,7 @@ function renderNotifications(){
    top.append(source,tag);
    const title=document.createElement('h3');title.textContent=item.title;
    const detail=document.createElement('p');detail.textContent=(item.date?shortDate(item.date)+' · ':'')+item.detail;
-   const actions=document.createElement('div');actions.className='notice-item-actions';const button=document.createElement('button');button.type='button';button.textContent=item.route==='budget'?'Ouvrir Mon Budget':'Ouvrir le module';button.addEventListener('click',()=>{const routes={budget:'/Mon-budget/',maison:'/Ma-maison/',daily:'../',auto:'/mes-applications/mon-entretien-auto/'};const names={budget:'Mon Budget',maison:'Ma Maison',daily:'Mon Quotidien',auto:'Mon Entretien Auto'};openModule(names[item.route],routes[item.route])});const dismiss=document.createElement('button');dismiss.type='button';dismiss.className='notice-dismiss';dismiss.textContent='Supprimer cette alerte';dismiss.setAttribute('aria-label','Supprimer cette alerte : '+item.title);dismiss.addEventListener('click',()=>{const saved=new Set(readLocalJson('mesApplications_dismissedNotifications_v1',[]));saved.add(notificationSignature(item));localStorage.setItem('mesApplications_dismissedNotifications_v1',JSON.stringify([...saved]));renderNotifications()});actions.append(button,dismiss);
+   const actions=document.createElement('div');actions.className='notice-item-actions';const button=document.createElement('button');button.type='button';button.textContent=item.route==='budget'?'Ouvrir Mon Budget':'Ouvrir le module';button.addEventListener('click',()=>{const routes={budget:'/Mon-budget/',maison:'/Ma-maison/',daily:'../',auto:'../mon-entretien-auto/'};const names={budget:'Mon Budget',maison:'Ma Maison',daily:'Mon Quotidien',auto:'Mon Entretien Auto'};openModule(names[item.route],routes[item.route])});const dismiss=document.createElement('button');dismiss.type='button';dismiss.className='notice-dismiss';dismiss.textContent='Supprimer cette alerte';dismiss.setAttribute('aria-label','Supprimer cette alerte : '+item.title);dismiss.addEventListener('click',()=>{const saved=new Set(readLocalJson('mesApplications_dismissedNotifications_v1',[]));saved.add(notificationSignature(item));localStorage.setItem('mesApplications_dismissedNotifications_v1',JSON.stringify([...saved]));renderNotifications()});actions.append(button,dismiss);
    card.append(top,title,detail,actions);list.append(card);
   });
  };
@@ -977,7 +977,7 @@ function renderCalendar(){
    card.append(top,title,detail);
   }else{
    const btn=document.createElement('button');btn.type='button';btn.textContent='Ouvrir '+(item.route==='daily'?'Mon Quotidien':item.route==='maison'?'Ma Maison':'Mon Entretien Auto');
-   btn.addEventListener('click',()=>{const routes={daily:'../',maison:'/Ma-maison/',auto:'/mes-applications/mon-entretien-auto/'},names={daily:'Mon Quotidien',maison:'Ma Maison',auto:'Mon Entretien Auto'};openModule(names[item.route],routes[item.route])});
+   btn.addEventListener('click',()=>{const routes={daily:'../',maison:'/Ma-maison/',auto:'../mon-entretien-auto/'},names={daily:'Mon Quotidien',maison:'Ma Maison',auto:'Mon Entretien Auto'};openModule(names[item.route],routes[item.route])});
    card.append(top,title,detail,btn);
   }
   list.append(card);
