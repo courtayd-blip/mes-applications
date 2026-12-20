@@ -1,4 +1,4 @@
-const CACHE='mes-applications-hub-v83-nas-toggle-layout';
+const CACHE='mes-applications-hub-v84-nas-toggle-layout';
 const CORE=['./','./index.html','./manifest.webmanifest','./icon-v2.svg'];
 self.addEventListener('install',event=>{
  event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(CORE)).then(()=>self.skipWaiting()));
