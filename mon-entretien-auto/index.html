@@ -258,6 +258,13 @@ const SUPABASE_KEY='sb_publishable_sA2sX9j8QKAlnciRMekoug_JNkuR3Ib';
 const CLOUD_READY_KEY='monEntretienAuto_cloudReadyUser';
 let sbClient=null,cloudUser=null,cloudSyncEnabled=false,cloudTimer=null,cloudBusy=false,cloudNeedsAnotherPass=false;
 async function getSb(){if(!sbClient){const mod=await import('https://esm.sh/@supabase/supabase-js@2');sbClient=mod.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'mon-entretien-auto-auth'}})}return sbClient}
+window.getCentralBackupTimestamp=async function(){
+ if(!cloudUser)return null;
+ const client=await getSb();
+ const {data,error}=await client.from('user_backups').select('updated_at').eq('user_id',cloudUser.id).maybeSingle();
+ if(error)throw error;
+ return data?.updated_at||null;
+};
 function cloudMessage(message,error=false){function entretienBackupToast(message){let el=document.getElementById('entretienBackupToast');if(!el){el=document.createElement('div');el.id='entretienBackupToast';Object.assign(el.style,{position:'fixed',left:'50%',bottom:'92px',transform:'translateX(-50%)',zIndex:'99999',maxWidth:'calc(100% - 32px)',padding:'13px 18px',borderRadius:'16px',background:'#123c42',color:'#eaffff',boxShadow:'0 10px 32px #0006',fontSize:'14px',fontWeight:'700',textAlign:'center',border:'1px solid #35d4c2'});document.body.appendChild(el)}el.textContent='☁️ '+message;el.style.display='block';clearTimeout(window.__entretienBackupToastTimer);window.__entretienBackupToastTimer=setTimeout(()=>{el.style.display='none'},4800)}function showEntretienPendingBackupNotice(){}$('cloudStatus').textContent=message;$('cloudError').textContent=error?message:'';$('cloudError').style.color=error?'#ffb4a8':'#a8fbff'}
 function showCloudLogin(){show('cloudLogin',true);show('cloudDecision',false);show('cloudConnected',false)}
 function queueCloudBackup(){if(!cloudSyncEnabled||!cloudUser)return;clearTimeout(cloudTimer);cloudTimer=setTimeout(()=>pushCloudBackup(),2200)}
