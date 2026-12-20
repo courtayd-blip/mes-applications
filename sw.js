@@ -1,4 +1,4 @@
-const CACHE="mon-quotidien-v44-verified-close-backup";
+const CACHE="mon-quotidien-v45-central-backup-only";
 const FILES=["./","./index.html","./manifest.webmanifest","./icon.svg"];
 self.addEventListener("install",event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)).then(()=>self.skipWaiting())));
 self.addEventListener("activate",event=>event.waitUntil(Promise.all([
