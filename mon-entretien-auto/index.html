@@ -31,15 +31,18 @@ label{display:block;color:#b8c7ce;font-size:12px;font-weight:750;margin:13px 0 6
 .module-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0 18px}.module-card{position:relative;text-align:left;min-height:112px;padding:15px;border-radius:17px;border:1px solid #3b505b;background:linear-gradient(145deg,#20313b,#121d25);overflow:hidden}.module-card:after{content:"";position:absolute;width:80px;height:80px;border:1px solid #52dce522;border-radius:50%;right:-25px;bottom:-35px;box-shadow:0 0 0 12px #52dce20a}.module-icon{font-size:25px;display:block;margin-bottom:8px}.module-card b{display:block;font-size:14px}.module-card small{display:block;color:#9eb0ba;font-size:11px;margin-top:4px;line-height:1.35}.module-panel{border:1px solid #40545f;border-radius:20px;background:linear-gradient(145deg,#1b2933,#111a22);padding:16px;margin:14px 0 22px}.module-panel h3{margin:0 0 5px;font-size:19px}.module-panel .module-entry{padding:12px 0;border-top:1px solid #344650;margin-top:10px}.module-entry strong{display:block}.module-entry small{color:#9eafb9;display:block;margin-top:4px;line-height:1.45}.module-entry button{margin-top:8px;font-size:11px;padding:6px 9px}.module-form{margin-top:14px;padding-top:12px;border-top:1px solid #40515c}.module-form .form-actions{margin-top:12px}.budget-bars{display:flex;align-items:end;gap:8px;height:125px;padding:12px 4px 0;border-bottom:1px solid #53636b}.budget-bar{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:end;align-items:center;height:100%;gap:5px}.budget-bar i{display:block;width:100%;max-width:38px;min-height:3px;border-radius:7px 7px 2px 2px;background:linear-gradient(#8af4f5,#1aa8ba)}.budget-bar small{font-size:10px;color:#a8b8c0}.module-summary{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.module-summary .stat{padding:12px}.module-summary .stat b{font-size:17px}
 @media(max-width:540px){.module-grid{gap:8px}.module-card{min-height:104px;padding:13px}.module-panel{padding:13px}}
 
-/* Cartes véhicules : relief 3D et dimensions harmonisées */
-.car-card{position:relative;isolation:isolate;display:flex;flex-direction:column;min-height:340px;border:1px solid #52717d;background:linear-gradient(145deg,#263b47 0%,#15232d 48%,#101820 100%);box-shadow:0 5px 0 #071016,0 9px 0 #111e27,0 18px 34px #0009,inset 0 1px 0 #ffffff24;transform:perspective(900px) rotateX(1deg);transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
-.car-card:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit;background:radial-gradient(ellipse at 18% 0%,#65e8f52b,transparent 48%),linear-gradient(135deg,#ffffff0b,transparent 42%);box-shadow:inset 0 0 24px #48d9e50b}
-.car-card:active{transform:perspective(900px) translateY(3px) scale(.985);box-shadow:0 2px 0 #071016,0 5px 0 #111e27,0 10px 20px #0009,inset 0 2px 8px #0006}
-.car-cover{flex:0 0 190px}
-.car-info{display:flex;flex:1;flex-direction:column;min-height:145px;background:linear-gradient(180deg,#1b2b35,#14212a)}
-.car-foot{margin-top:auto}
-@media(min-width:650px){.car-cover{flex-basis:205px}}
-@media(max-width:540px){.car-card{min-height:335px}.car-cover{flex-basis:190px}}
+/* Cartes véhicules : rendu 3D renforcé */
+.car-card{position:relative;isolation:isolate;display:flex;flex-direction:column;min-height:365px;border:1px solid #70dce7;border-radius:24px;background:linear-gradient(145deg,#304b59 0%,#1a303d 42%,#0d1821 100%);box-shadow:0 3px 0 #071018,0 7px 0 #10232d,0 13px 0 #0b151d,0 24px 38px #000b,inset 0 2px 0 #ffffff35,inset 0 -3px 12px #0007;transform:perspective(1000px) rotateX(2deg);transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
+.car-card:before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;border-radius:inherit;background:linear-gradient(125deg,#ffffff22 0%,transparent 22%,transparent 70%,#45d9e51b 100%),radial-gradient(ellipse at 50% 0%,#70eff52b,transparent 58%);box-shadow:inset 0 0 0 1px #ffffff12,inset 0 0 28px #42dce51c}
+.car-card:after{content:"";position:absolute;left:14%;right:14%;bottom:-15px;height:18px;z-index:-1;border-radius:50%;background:#32cbd65c;filter:blur(15px);pointer-events:none}
+.car-card:active{transform:perspective(1000px) translateY(5px) scale(.98);box-shadow:0 1px 0 #071018,0 3px 0 #10232d,0 8px 18px #000b,inset 0 3px 12px #0008}
+.car-cover{flex:0 0 205px;border-bottom:1px solid #75e6ed66}
+.car-cover img{filter:saturate(1.12) contrast(1.04)}
+.car-info{display:flex;flex:1;flex-direction:column;min-height:150px;padding:17px;background:linear-gradient(155deg,#263e4b,#14232d 75%)}
+.car-info h3{text-shadow:0 2px 10px #0009}
+.car-foot{margin-top:auto;border-top:1px solid #68dce533}
+@media(min-width:650px){.car-cover{flex-basis:220px}}
+@media(max-width:540px){.car-card{min-height:365px}.car-cover{flex-basis:205px}}
 /* Navigation tactile précise */
 .vehicle-grid{display:flex;gap:14px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;padding:2px 2px 12px;scrollbar-width:thin;touch-action:pan-y}
 .car-card{flex:0 0 min(82vw,390px);scroll-snap-align:start}
