@@ -1,4 +1,4 @@
-const CACHE='entretien-auto-v42-back-button-scroll';
+const CACHE='entretien-auto-v44-android-url-navigation';
 const PREFIX='entretien-auto-';
 const FILES=['./','./index.html','./manifest.webmanifest'];
 self.addEventListener('install',event=>event.waitUntil(
