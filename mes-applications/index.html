@@ -529,26 +529,31 @@ h1{font-size:clamp(26px,6vw,34px);letter-spacing:-.7px;margin:0}
 </style>
 
 <style id="vault-protection-panel">
-/* Carte graphique de l'état de protection */
+/* Centre de sécurité : trois indicateurs visuels */
 #vault .protection-card{position:relative;overflow:hidden;margin:10px 0 25px;padding:18px;border:1px solid #287d7d;border-radius:22px;background:radial-gradient(circle at 90% 0%,#16c7b52b,transparent 38%),linear-gradient(135deg,#103e50 0%,#092b3c 58%,#082333 100%);box-shadow:0 14px 34px #00131d70,inset 0 1px #ffffff18}
 #vault .protection-card:after{content:"";position:absolute;width:190px;height:190px;right:-90px;top:80px;border:1px solid #5de5cf20;border-radius:50%;box-shadow:0 0 0 18px #5de5cf09,0 0 0 38px #5de5cf06;pointer-events:none}
-#vault .protection-card-top{position:relative;display:flex;align-items:center;gap:14px;min-height:66px}
+#vault .protection-card-top{position:relative;display:flex;align-items:center;gap:14px;min-height:66px;margin-bottom:16px}
 #vault .protection-icon{display:grid;place-items:center;flex:0 0 58px;height:58px;border:1px solid #75f2dc88;border-radius:18px;background:linear-gradient(145deg,#19a994,#07516a);font-size:29px;box-shadow:0 0 24px #35e9ce38,inset 0 1px #ffffff55}
 #vault .protection-heading{display:flex;flex-direction:column;gap:5px}
-#vault .protection-heading span,.protection-message-label{color:#7fe8d5;font-size:9px;font-weight:900;letter-spacing:1.5px}
+#vault .protection-heading span{color:#7fe8d5;font-size:9px;font-weight:900;letter-spacing:1.5px}
 #vault .protection-heading strong{color:#f0fffc;font-size:19px;letter-spacing:-.3px}
 #vault .protection-orbit{margin-left:auto;width:42px;height:42px;border:1px solid #5fe4cf55;border-radius:50%;display:grid;place-items:center}
 #vault .protection-orbit i{width:13px;height:13px;border-radius:50%;background:#53e6c6;box-shadow:0 0 0 7px #53e6c622,0 0 18px #53e6c6}
-#vault .protection-message{position:relative;z-index:1;margin:17px 0 14px;padding:13px 15px;border:1px solid #ffffff17;border-radius:14px;background:#041e2c70}
-#vault .protection-message-label{display:block;margin-bottom:6px;color:#8ab9c1;font-size:8px}
-#vault #vaultStatusMessage{color:#f0fffc;font-size:13px;font-weight:650;line-height:1.55;overflow-wrap:anywhere}
-#vault .protection-paths{position:relative;z-index:1;display:grid;grid-template-columns:1fr 1fr;gap:10px}
-#vault .protection-path{display:flex;align-items:center;gap:10px;padding:11px 12px;border:1px solid #63d9c533;border-radius:13px;background:#0a3444cc}
-#vault .protection-path-icon{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:#1a7d7a55;color:#9affeb;font-size:20px}
-#vault .protection-path span:last-child{display:flex;flex-direction:column;gap:3px}
-#vault .protection-path b{color:#e8fffb;font-size:11px}
-#vault .protection-path small{color:#8fbfc3;font-size:9px}
-@media(max-width:520px){#vault .protection-card{padding:14px;border-radius:18px}#vault .protection-heading strong{font-size:16px}#vault .protection-icon{flex-basis:50px;height:50px;font-size:25px}#vault .protection-path{padding:9px 8px;gap:7px}#vault .protection-path b{font-size:10px}#vault .protection-path-icon{width:29px;height:29px;font-size:17px}}
+#vault .protection-indicators{position:relative;z-index:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#vault .protection-indicator{display:flex;align-items:center;gap:10px;min-width:0;padding:13px 11px;border:1px solid #63d9c533;border-radius:15px;background:linear-gradient(145deg,#0c3546ed,#082839ed)}
+#vault .protection-indicator-icon{display:grid;place-items:center;flex:0 0 38px;height:38px;border:1px solid #57cdbb44;border-radius:12px;background:#1a7d7a55;color:#a1ffed;font-size:21px}
+#vault .protection-indicator-info{display:flex;flex:1;flex-direction:column;gap:4px;min-width:0}
+#vault .protection-indicator-info b{color:#e8fffb;font-size:11px}
+#vault .protection-indicator-state{color:#63e6c7;font-size:10px;font-style:normal;font-weight:850}
+#vault .protection-indicator-detail{color:#8fbfc3;font-size:9px;font-style:normal;line-height:1.35;overflow-wrap:anywhere}
+#vault .protection-light{flex:0 0 9px;width:9px;height:9px;border-radius:50%;background:#e5b75b;box-shadow:0 0 0 4px #e5b75b20,0 0 12px #e5b75b77}
+#vault .protection-light.good{background:#45e0b5;box-shadow:0 0 0 4px #45e0b520,0 0 12px #45e0b577}
+#vault .protection-light.bad{background:#ff6578;box-shadow:0 0 0 4px #ff657820,0 0 12px #ff657877}
+#vault .protection-indicator-state.good{color:#63e6c7}
+#vault .protection-indicator-state.bad{color:#ff8794}
+#vault .protection-indicator-state.waiting{color:#f2c56f}
+#vault .protection-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:620px){#vault .protection-indicators{grid-template-columns:1fr;gap:8px}#vault .protection-indicator{padding:10px 12px}#vault .protection-card{padding:14px;border-radius:18px}#vault .protection-heading strong{font-size:16px}#vault .protection-icon{flex-basis:50px;height:50px;font-size:25px}}
 </style>
 
 </head>
@@ -626,8 +631,11 @@ h1{font-size:clamp(26px,6vw,34px);letter-spacing:-.7px;margin:0}
   <div class="vault-section-label"><span>ÉTAT DE LA PROTECTION</span><small>Cloud + serveur personnel</small></div>
   <article class="protection-card" aria-live="polite">
     <div class="protection-card-top"><div class="protection-icon" aria-hidden="true">🛡️</div><div class="protection-heading"><span>PROTECTION DES DONNÉES</span><strong>Centre de sécurité</strong></div><div class="protection-orbit" aria-hidden="true"><i></i></div></div>
-    <div class="protection-message"><span class="protection-message-label">SITUATION ACTUELLE</span><div id="vaultStatusMessage">Vérification de ta connexion…</div></div>
-    <div class="protection-paths"><div class="protection-path"><span class="protection-path-icon">☁</span><span><b>Cloud</b><small>Supabase</small></span></div><div class="protection-path"><span class="protection-path-icon">▣</span><span><b>Serveur personnel</b><small>Mon NAS</small></span></div></div>
+    <div class="protection-indicators" aria-live="polite">
+      <div class="protection-indicator" id="protectionOverall"><span class="protection-indicator-icon">◈</span><span class="protection-indicator-info"><b>Protection globale</b><small class="protection-indicator-state">Vérification…</small><em class="protection-indicator-detail">État des deux sauvegardes</em></span><i class="protection-light waiting"></i></div>
+      <div class="protection-indicator" id="protectionCloud"><span class="protection-indicator-icon">☁</span><span class="protection-indicator-info"><b>Supabase</b><small class="protection-indicator-state">Vérification…</small><em class="protection-indicator-detail">Sauvegarde cloud</em></span><i class="protection-light waiting"></i></div>
+      <div class="protection-indicator" id="protectionNas"><span class="protection-indicator-icon">▣</span><span class="protection-indicator-info"><b>Mon NAS</b><small class="protection-indicator-state">Vérification…</small><em class="protection-indicator-detail">Serveur personnel</em></span><i class="protection-light waiting"></i></div>
+    </div><span id="vaultStatusMessage" class="protection-sr-only" aria-live="polite">Vérification de ta connexion…</span>
   </article>
   <div class="vault-section-label"><span>TES DEUX SAUVEGARDES</span><small>Deux emplacements indépendants</small></div>
    <div class="backup-destinations" aria-label="Comparaison des sauvegardes">
@@ -870,6 +878,27 @@ function renderLifeOverview(){
  root.append(grid);
 }
 function vaultMessage(message){vaultStatusMessage.textContent=message}
+function setProtectionIndicator(id,state,label,detail){
+ const card=document.getElementById(id);if(!card)return;
+ const stateEl=card.querySelector('.protection-indicator-state'),detailEl=card.querySelector('.protection-indicator-detail'),light=card.querySelector('.protection-light');
+ if(stateEl){stateEl.textContent=label;stateEl.className='protection-indicator-state '+state}
+ if(detailEl)detailEl.textContent=detail;
+ if(light)light.className='protection-light '+state;
+}
+function renderProtectionIndicators(supabase,nas,supabaseLastBackupAt){
+ const cloudState=supabaseLastBackupAt?'good':supabase.state==='bad'?'bad':'waiting';
+ const cloudLabel=supabaseLastBackupAt?'Sauvegarde disponible':supabase.state==='bad'?'Service indisponible':'Aucune sauvegarde confirmée';
+ const cloudDetail=supabaseLastBackupAt?'Dernière copie : '+vaultDate(supabaseLastBackupAt):'Cloud : '+(supabase.label||'vérification');
+ const nasState=nas.state==='good'?(nas.last_backup_at?'good':'waiting'):'bad';
+ const nasLabel=nas.state==='good'?(nas.last_backup_at?'Connecté · copie reçue':'Connecté · copie absente'):'Hors ligne';
+ const nasDetail=nas.last_backup_at?'Dernier transfert : '+vaultDate(nas.last_backup_at):nas.state==='good'?'En attente du premier transfert':'Serveur non joignable';
+ const overallState=cloudState==='good'&&nasState==='good'?'good':cloudState==='bad'&&nasState==='bad'?'bad':'waiting';
+ const overallLabel=overallState==='good'?'Double protection active':overallState==='bad'?'Protection indisponible':'Protection à vérifier';
+ const overallDetail=overallState==='good'?'Cloud et NAS ont une sauvegarde confirmée': 'Vérifie les deux emplacements ci-dessous';
+ setProtectionIndicator('protectionOverall',overallState,overallLabel,overallDetail);
+ setProtectionIndicator('protectionCloud',cloudState,cloudLabel,cloudDetail);
+ setProtectionIndicator('protectionNas',nasState,nasLabel,nasDetail);
+}
 function vaultDate(value){if(!value)return 'Date inconnue';const d=new Date(value);return Number.isNaN(d.getTime())?'Date inconnue':d.toLocaleString('fr-FR')}
 function vaultDownload(moduleName,backup,when){const blob=new Blob([JSON.stringify({application:moduleName,exportedAt:when,backup},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='sauvegarde-'+moduleName.toLowerCase().replaceAll(' ','-')+'-'+(when||new Date().toISOString()).slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function vaultRow(label,date,buttons){const row=document.createElement('div');row.className='vault-row';const info=document.createElement('div');const strong=document.createElement('strong');strong.textContent=label;const small=document.createElement('small');small.textContent=vaultDate(date);info.append(strong,small);row.append(info,...buttons);return row}
@@ -1357,7 +1386,7 @@ if('serviceWorker' in navigator){
  });
  window.addEventListener('load',async()=>{
   try{
-   const registration=await navigator.serviceWorker.register('./sw.js?v=88',{updateViaCache:'none'});
+   const registration=await navigator.serviceWorker.register('./sw.js?v=89',{updateViaCache:'none'});
    await registration.update();
    document.addEventListener('visibilitychange',()=>{
     if(document.visibilityState==='visible')registration.update().catch(()=>{});
@@ -1376,6 +1405,7 @@ if('serviceWorker' in navigator){
  const dot=(state)=>'<i class="infra-dot '+state+'"></i>';
  const stateChip=(name,state,label)=>'<span class="infra-chip">'+dot(state)+name+' : '+label+'</span>';
  function render(supabase,nas,supabaseLastBackupAt){
+  renderProtectionIndicators(supabase,nas,supabaseLastBackupAt);
   const powerToggle=document.getElementById('nasPowerToggle'),powerLabel=document.getElementById('nasPowerLabel'),powerCaption=document.getElementById('nasPowerCaption'),powerState=document.getElementById('nasPowerState');
   const isNasOnline=nas.state==='good';
   if(optimisticNasPower!==null&&optimisticNasPower===isNasOnline)optimisticNasPower=null;
