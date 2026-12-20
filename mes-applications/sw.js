@@ -1,4 +1,4 @@
-const CACHE='mes-applications-hub-v98-protection-card';
+const CACHE='mes-applications-hub-v99-security-indicators';
 const CORE=['./','./index.html','./manifest.webmanifest','./icon-v2.svg'];
 self.addEventListener('install',event=>{
  event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(CORE)).then(()=>self.skipWaiting()));
