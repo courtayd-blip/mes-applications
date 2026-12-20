@@ -1000,6 +1000,9 @@ function updateHomeCloudIndicator(connected){const el=$('home-cloud-indicator');
 function quotidienHasLocalData(){return data.tasks.length||data.events.length||data.lists.length||data.leaves.length||data.hours.length||data.balance!==null}
 function quotidienPayload(){return {app:'Mon Quotidien',version:1,data,updatedAt:new Date().toISOString()}}
 function scheduleQuotidienBackup(){if(!quotidienCloudReady||!monQuotidienUser||quotidienCloudBusy){if(!monQuotidienUser)setBackupIndicator('local','Local');return}setBackupIndicator('syncing','À jour…');clearTimeout(quotidienBackupTimer);quotidienBackupTimer=setTimeout(uploadQuotidienBackup,1200)}
+function flushQuotidienBackup(){clearTimeout(quotidienBackupTimer);if(quotidienCloudReady&&monQuotidienUser&&!quotidienCloudBusy)uploadQuotidienBackup()}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushQuotidienBackup()});
+window.addEventListener('pagehide',flushQuotidienBackup);
 async function uploadQuotidienBackup(){
  if(!quotidienCloudReady||!monQuotidienUser||quotidienCloudBusy)return;
  setBackupIndicator('syncing','Synchronisation…');const payload=quotidienPayload();
