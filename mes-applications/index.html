@@ -215,6 +215,7 @@ h1{font-size:clamp(26px,6vw,34px);letter-spacing:-.7px;margin:0}
 .home-nas-metrics{margin-top:9px;padding:10px 12px;border:1px solid #285466;border-radius:12px;background:#071d2b88;color:#c5e1e4;font-size:11px;line-height:1.65}.home-nas-metrics strong{color:#a0f4e7}.home-nas-metrics .nas-metric-muted{color:#8eafb8}
 .home-nas-foot{margin:10px 1px 0;color:#b8dce0;font-size:10px;line-height:1.5}
 @media(max-width:390px){.home-nas-panel{padding:12px}.home-nas-actions button{font-size:11px;padding:7px 5px}}
+.backup-destinations{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}.backup-destination{min-width:0;padding:15px;border:1px solid #315c70;border-radius:16px;background:linear-gradient(145deg,#102d40,#0b2231);color:#d8edf0}.backup-destination.backup-cloud{border-color:#397e9a}.backup-destination.backup-nas{border-color:#328579}.backup-destination-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;font-weight:800}.backup-destination-head strong{font-size:9px;letter-spacing:1px;color:#8ee9dc}.backup-destination p{margin:8px 0;color:#9ebfc7;font-size:11px;line-height:1.45}.backup-destination>div:last-child{font-size:11px;line-height:1.5;color:#d9f7f0}@media(max-width:560px){.backup-destinations{grid-template-columns:1fr}}
 #nasView{max-width:980px;margin:0 auto;padding:18px 16px 36px;color:#e8f7f6}
 #nasView .vault-head{padding:20px;border:1px solid #347f82;border-radius:20px;background:linear-gradient(135deg,#103c50,#075c59 70%,#123c53);box-shadow:0 12px 30px #00131e55}
 #nasView .vault-head h2{margin:0 0 7px;font-size:24px}#nasView .vault-head p{margin:0;color:#c0e1df;font-size:13px}
@@ -454,6 +455,10 @@ h1{font-size:clamp(26px,6vw,34px);letter-spacing:-.7px;margin:0}
     <div class="vault-actions"><button id="vaultRefresh" type="button">↻ Actualiser</button></div>
   </div>
   <div id="vaultStatus" class="vault-status">Vérification de ta connexion…</div>
+   <div class="backup-destinations" aria-label="Comparaison des sauvegardes">
+    <article class="backup-destination backup-cloud"><div class="backup-destination-head"><span>☁️ Sauvegarde cloud</span><strong>SUPABASE</strong></div><p>Copie en ligne des données des quatre applications.</p><div id="vaultSupabaseBackupStatus">Vérification de la dernière sauvegarde Supabase…</div></article>
+    <article class="backup-destination backup-nas"><div class="backup-destination-head"><span>🖥️ Copie de sécurité</span><strong>MON NAS</strong></div><p>Copie supplémentaire transférée sur ton serveur à la maison.</p><div id="vaultNasBackupStatus">Vérification du dernier transfert NAS…</div></article>
+   </div>
   <div id="vaultCheckedAt" class="dashboard-check"></div>
   <div id="lifeOverview"></div>
   <div id="vaultOverview"></div>
@@ -1149,16 +1154,18 @@ document.getElementById('vaultRefresh').addEventListener('click',loadVault);
 /* Météo sur l'écran principal « Bienvenue David ». */
 const DASHBOARD_WEATHER_LABELS={0:['☀️','Ensoleillé'],1:['🌤️','Peu nuageux'],2:['⛅','Partiellement nuageux'],3:['☁️','Couvert'],45:['🌫️','Brouillard'],48:['🌫️','Brouillard givrant'],51:['🌦️','Bruine'],53:['🌦️','Bruine'],55:['🌧️','Bruine forte'],61:['🌦️','Pluie faible'],63:['🌧️','Pluie'],65:['🌧️','Forte pluie'],71:['🌨️','Neige'],73:['❄️','Neige'],75:['❄️','Forte neige'],80:['🌦️','Averses'],81:['🌧️','Averses'],82:['⛈️','Fortes averses'],95:['⛈️','Orage'],96:['⛈️','Orage et grêle'],99:['⛈️','Orage et grêle']};
 window.refreshDashboardWeather=function(){
- const icon=document.getElementById('dashboardWeatherIcon'),temp=document.getElementById('dashboardWeatherTemp'),button=document.getElementById('dashboardWeather');if(!icon||!temp||!button)return;
- button.title='Recherche de la météo…';
- if(!navigator.geolocation){icon.textContent='🌤️';temp.textContent='--°';button.title='Géolocalisation indisponible';return}
- navigator.geolocation.getCurrentPosition(async pos=>{try{
-  const url='https://api.open-meteo.com/v1/forecast?latitude='+encodeURIComponent(pos.coords.latitude)+'&longitude='+encodeURIComponent(pos.coords.longitude)+'&current=temperature_2m,weather_code&timezone=auto';
-  const response=await fetch(url,{cache:'no-store'});if(!response.ok)throw new Error('Météo indisponible');
-  const result=await response.json(),current=result.current,condition=DASHBOARD_WEATHER_LABELS[current.weather_code]||['🌡️','Conditions météo'];
-  icon.textContent=condition[0];temp.textContent=Math.round(current.temperature_2m)+'°';button.title=condition[1]+' · '+Math.round(current.temperature_2m)+' °C · Appuyer pour actualiser';button.setAttribute('aria-label',button.title);
- }catch(error){icon.textContent='🌤️';temp.textContent='--°';button.title='Météo indisponible. Appuyer pour réessayer'}
- },()=>{icon.textContent='📍';temp.textContent='--°';button.title='Autorise la localisation pour afficher la météo. Appuyer pour réessayer'},{enableHighAccuracy:false,timeout:12000,maximumAge:1800000});
+  const icon=document.getElementById('dashboardWeatherIcon'),temp=document.getElementById('dashboardWeatherTemp'),button=document.getElementById('dashboardWeather');if(!icon||!temp||!button)return;
+  button.title='Recherche de la météo…';
+  const showWeather=async(lat,lon,approximate=false)=>{
+   const url='https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&current=temperature_2m,weather_code&timezone=auto';
+   const response=await fetch(url,{cache:'no-store'});if(!response.ok)throw new Error('Météo indisponible');
+   const result=await response.json(),current=result.current,condition=DASHBOARD_WEATHER_LABELS[current.weather_code]||['🌡️','Conditions météo'];
+   icon.textContent=condition[0];temp.textContent=Math.round(current.temperature_2m)+'°';button.title=condition[1]+' · '+Math.round(current.temperature_2m)+' °C'+(approximate?' · météo locale approximative':'')+' · Appuyer pour actualiser';button.setAttribute('aria-label',button.title);
+  };
+  const fallback=()=>showWeather(48.60,-3.72,true).catch(()=>{icon.textContent='🌤️';temp.textContent='--°';button.title='Météo indisponible. Appuyer pour réessayer'});
+  if(!navigator.geolocation){fallback();return}
+  navigator.geolocation.getCurrentPosition(pos=>showWeather(pos.coords.latitude,pos.coords.longitude).catch(fallback),fallback,{enableHighAccuracy:false,timeout:7000,maximumAge:1800000});
+
 };
 setTimeout(()=>window.refreshDashboardWeather(),900);
 setInterval(()=>{if(!document.hidden)window.refreshDashboardWeather()},1800000);
@@ -1237,6 +1244,9 @@ if('serviceWorker' in navigator){
   const t=document.createElement('span');t.textContent=allGood?'Toutes les connexions sont opérationnelles.':anyBad?'Au moins une connexion nécessite une vérification.':'Vérification en cours.';
   summary.append(d,t);
   updated.textContent='Dernière vérification : '+new Date().toLocaleTimeString('fr-FR')+' · Actualisation toutes les 10 secondes.';
+  const vaultCloudStatus=document.getElementById('vaultSupabaseBackupStatus'),vaultNasStatus=document.getElementById('vaultNasBackupStatus');
+  if(vaultCloudStatus)vaultCloudStatus.textContent=supabaseLastBackupAt?'Dernière sauvegarde : '+new Date(supabaseLastBackupAt).toLocaleString('fr-FR'):'Aucune date de sauvegarde disponible.';
+  if(vaultNasStatus)vaultNasStatus.textContent=nas.last_backup_at?'Dernier transfert : '+new Date(nas.last_backup_at).toLocaleString('fr-FR')+' · '+(nas.last_backup_file||'latest.json'):'Aucun transfert confirmé. Le NAS '+(nas.state==='good'?'est joignable.':'est actuellement indisponible.');
   if(cloudBackupStatus){
    if(supabaseLastBackupAt){
     const cloudDate=new Date(supabaseLastBackupAt);
