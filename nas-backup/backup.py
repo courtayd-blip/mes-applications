@@ -233,6 +233,55 @@ def collect_disk_metrics():
         disks.append(item)
     return {"available": True, "items": disks}
 
+def collect_rtc_metrics():
+    """Inspect host RTC/wakealarm capabilities without changing any power setting."""
+    sysfs = Path("/host/sys")
+    proc = Path("/host/proc")
+    rtc_root = sysfs / "class" / "rtc"
+    items = []
+    if rtc_root.is_dir():
+        for rtc in sorted(rtc_root.glob("rtc*")):
+            def read_text(path):
+                try:
+                    return path.read_text().strip()
+                except (OSError, UnicodeError):
+                    return None
+            name = read_text(rtc / "name") or rtc.name
+            wakealarm = read_text(rtc / "wakealarm")
+            wakeup = read_text(rtc / "device" / "power" / "wakeup")
+            items.append({
+                "device": rtc.name,
+                "name": name,
+                "wakealarm_available": (rtc / "wakealarm").exists(),
+                "wakealarm_value": wakealarm,
+                "device_wakeup": wakeup,
+                "date": read_text(rtc / "date"),
+                "time": read_text(rtc / "time"),
+            })
+    driver_rtc = proc / "driver" / "rtc"
+    driver_info = None
+    try:
+        driver_info = driver_rtc.read_text()[:4000]
+    except OSError:
+        pass
+    return {
+        "available": bool(items),
+        "rtc_count": len(items),
+        "devices": items,
+        "driver_info": driver_info,
+        "power_state_options": (sysfs / "power" / "state").read_text().strip()
+            if (sysfs / "power" / "state").is_file() else None,
+        "power_disk_options": (sysfs / "power" / "disk").read_text().strip()
+            if (sysfs / "power" / "disk").is_file() else None,
+        "checked_at": datetime.now(timezone.utc).isoformat(),
+    }
+
+def safe_collect_rtc_metrics():
+    try:
+        return collect_rtc_metrics()
+    except Exception as error:
+        return {"available": False, "reason": "rtc_metrics_error", "detail": str(error)[:200], "devices": []}
+
 def collect_backup_metrics():
     """Measure the backup filesystem and optional read-only host telemetry."""
     usage = shutil.disk_usage(BACKUP_DIR)
@@ -256,6 +305,7 @@ def collect_backup_metrics():
         "archive_count": sum(1 for path in BACKUP_DIR.glob("applications_*.json") if path.is_file()),
         "host_metrics": safe_collect_host_metrics(),
         "disk_metrics": safe_collect_disk_metrics(),
+        "rtc_metrics": safe_collect_rtc_metrics(),
         "update_status": dict(UPDATE_STATUS),
     }
 
