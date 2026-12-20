@@ -495,6 +495,11 @@ body,button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}
 </div>
 <p id="cloud-status" class="note" role="status" aria-live="polite">Connexion à la sauvegarde automatique…</p>
 </div>
+<div class="panel" style="margin-top:14px"><h3>📅 Synchronisation Google Agenda</h3>
+<p class="note">Les rendez-vous ajoutés dans Google Agenda sont importés automatiquement dans Mon Quotidien à l’ouverture. Les tâches sont également synchronisées avec Google Tasks.</p>
+<p id="google-sync-status" class="note" role="status" aria-live="polite">Vérification de la connexion Google…</p>
+<button class="secondary" id="google-sync-all" type="button" onclick="requestGoogleFullSync()">Synchroniser maintenant</button>
+</div>
 <div class="panel" style="margin-top:14px"><h3>🔔 Notifications même application fermée</h3>
 <p class="note">Les notifications des rendez-vous peuvent être reçues même lorsque l’application est fermée.</p>
 <label class="checkline"><input id="notify-events" type="checkbox" checked onchange="changeNotificationPreference('events',this.checked)"> Notifications des rendez-vous (10 minutes avant)</label>
@@ -538,9 +543,11 @@ async function refreshGoogleConnectionStatus(){
  const status=$('google-sync-status');
  try{
   const result=await googleOAuthCall('status');
-  if(status){status.textContent=result.connected?'Compte Google connecté. Prêt à synchroniser.':'Google non connecté. Appuie sur « Synchroniser avec Google » pour connecter ton compte.';status.classList.toggle('connected',!!result.connected)}
+  if(status){status.textContent=result.connected?'Compte Google connecté. Synchronisation automatique activée.':'Google non connecté. Appuie sur « Synchroniser maintenant » pour connecter ton compte.';status.classList.toggle('connected',!!result.connected)}
+  return !!result.connected;
  }catch(e){
-  if(status){status.textContent='État de la connexion Google indisponible. Tu peux réessayer avec le bouton de synchronisation.';status.classList.remove('connected')}
+  if(status){status.textContent='État de la connexion Google indisponible. Tu peux réessayer.';status.classList.remove('connected')}
+  return false;
  }
 }
 function handleGoogleOAuthReturn(){
@@ -606,7 +613,8 @@ async function syncAllGoogleData(){
    if(item.status==='cancelled'||!item.id||!item.summary)continue;
    const parts=googleDateParts(item);if(!parts.date)continue;
    let local=data.events.find(x=>x.googleEventId===item.id);
-   if(local){local.title=item.summary;local.date=parts.date;local.time=parts.time;updatedEvents++}
+   if(!local)local=data.events.find(x=>!x.googleEventId&&(x.title||'').trim().toLowerCase()===item.summary.trim().toLowerCase()&&(x.date||'')===parts.date&&(x.time||'')===parts.time);
+   if(local){local.title=item.summary;local.date=parts.date;local.time=parts.time;local.googleEventId=item.id;updatedEvents++}
    else{data.events.push({id:crypto.randomUUID(),title:item.summary,date:parts.date,time:parts.time,googleEventId:item.id});importedEvents++}
   }
   show('Lecture des listes de tâches Google…');
@@ -1055,7 +1063,11 @@ async function setQuotidienSession(session){
  await loadQuotidienCloud();
  await restoreQuotidienPushSubscription();
  try{await dailySummaryPushRequest('unsubscribe')}catch(e){console.warn('Désactivation du résumé quotidien :',e)}
- await refreshGoogleConnectionStatus();
+ const googleConnected=await refreshGoogleConnectionStatus();
+ if(googleConnected){
+  try{if(await ensureGoogleAccessToken())await syncAllGoogleData()}
+  catch(e){const googleStatus=$('google-sync-status');if(googleStatus)googleStatus.textContent='Google est connecté, mais la synchronisation a échoué : '+e.message}
+ }
  
 }
 function getQuotidienBackupSummary(payload){const d=payload?.data||payload||{};return [Array.isArray(d.tasks)?d.tasks.length+' tâche(s)':null,Array.isArray(d.events)?d.events.length+' rendez-vous':null,Array.isArray(d.lists)?d.lists.length+' élément(s) de liste':null].filter(Boolean).join(', ')||'données de l’application'}
