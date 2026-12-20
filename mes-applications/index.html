@@ -1243,15 +1243,18 @@ if('serviceWorker' in navigator){
  const summary=document.getElementById('infraStatus'),updated=document.getElementById('infraCheckedAt'),backupStatus=document.getElementById('infraBackupStatus'),cloudBackupStatus=document.getElementById('infraSupabaseBackupStatus');
  const nasUrl='https://wimxwebgokzqmnsdukkm.supabase.co/functions/v1/nas-status';
  if(!summary||!updated)return;
+ let optimisticNasPower=null;
  const dot=(state)=>'<i class="infra-dot '+state+'"></i>';
  const stateChip=(name,state,label)=>'<span class="infra-chip">'+dot(state)+name+' : '+label+'</span>';
  function render(supabase,nas,supabaseLastBackupAt){
   const powerToggle=document.getElementById('nasPowerToggle'),powerLabel=document.getElementById('nasPowerLabel'),powerCaption=document.getElementById('nasPowerCaption'),powerState=document.getElementById('nasPowerState');
   const isNasOnline=nas.state==='good';
-  if(powerToggle){powerToggle.setAttribute('aria-checked',String(isNasOnline));powerToggle.setAttribute('aria-label',isNasOnline?'Éteindre le NAS':'Allumer le NAS');}
-  if(powerLabel)powerLabel.textContent=isNasOnline?'NAS allumé':'NAS hors ligne';
-  if(powerCaption)powerCaption.textContent=isNasOnline?'Appuie pour arrêter le serveur en sécurité':'Appuie pour allumer le serveur à distance';
-  if(powerState)powerState.textContent=isNasOnline?'ON':'OFF';
+  if(optimisticNasPower!==null&&optimisticNasPower===isNasOnline)optimisticNasPower=null;
+  const displayedOnline=optimisticNasPower===null?isNasOnline:optimisticNasPower;
+  if(powerToggle){powerToggle.setAttribute('aria-checked',String(displayedOnline));powerToggle.setAttribute('aria-label',displayedOnline?'Éteindre le NAS':'Allumer le NAS');}
+  if(powerLabel)powerLabel.textContent=displayedOnline?'NAS allumé':'NAS hors ligne';
+  if(powerCaption)powerCaption.textContent=optimisticNasPower===false?'Arrêt demandé…':optimisticNasPower===true?'Allumage demandé…':displayedOnline?'Appuie pour arrêter le serveur en sécurité':'Appuie pour allumer le serveur à distance';
+  if(powerState)powerState.textContent=displayedOnline?'ON':'OFF';
   const homeSupabaseDot=document.getElementById("homeSupabaseDot"),homeNasDot=document.getElementById("homeNasDot");
   if(homeSupabaseDot)homeSupabaseDot.className="home-service-dot "+supabase.state;
   if(homeNasDot)homeNasDot.className="home-service-dot "+nas.state;
@@ -1426,6 +1429,12 @@ if('serviceWorker' in navigator){
   const isOn=powerToggle.getAttribute('aria-checked')==='true';
   const actionButton=isOn?shutdownButton:wakeButton;
   if(!actionButton)return;
+  optimisticNasPower=!isOn;
+  powerToggle.setAttribute('aria-checked',String(!isOn));
+  const label=document.getElementById('nasPowerLabel'),caption=document.getElementById('nasPowerCaption'),state=document.getElementById('nasPowerState');
+  if(label)label.textContent=isOn?'NAS hors ligne':'NAS allumé';
+  if(caption)caption.textContent=isOn?'Arrêt demandé…':'Allumage demandé…';
+  if(state)state.textContent=isOn?'OFF':'ON';
   // Les boutons historiques portent les confirmations et appels Supabase.
   // Les réarmer avant chaque clic évite qu'un arrêt précédent les laisse bloqués.
   actionButton.disabled=false;
@@ -1451,6 +1460,7 @@ if('serviceWorker' in navigator){
    wakeButton.textContent='✓ Signal envoyé';
    setTimeout(()=>{wakeButton.disabled=false;wakeButton.textContent='⏻ Allumer le NAS'},5000);
   }catch(error){
+   optimisticNasPower=null;check();
    if(shutdownStatus)shutdownStatus.textContent='❌ '+(error.message||'Impossible d’envoyer le signal Wake-on-LAN.');
    wakeButton.disabled=false;
    wakeButton.textContent='⏻ Allumer le NAS';
@@ -1459,7 +1469,7 @@ if('serviceWorker' in navigator){
  shutdownButton?.addEventListener('click',async()=>{
   if(!vaultClient){if(shutdownStatus)shutdownStatus.textContent='Service Supabase indisponible.';return;}
   const confirmed=window.confirm('Confirmer l’arrêt complet du NAS ? Les sauvegardes ne seront plus synchronisées tant qu’il sera éteint.');
-  if(!confirmed)return;
+  if(!confirmed){optimisticNasPower=null;check();return;}
   shutdownButton.disabled=true;
   shutdownButton.textContent='⏳ Envoi de la demande…';
   if(shutdownStatus)shutdownStatus.textContent='Envoi sécurisé de la demande à Supabase…';
@@ -1474,6 +1484,7 @@ if('serviceWorker' in navigator){
    shutdownButton.textContent='⏻ Demande envoyée';
    setTimeout(()=>{shutdownButton.disabled=false;shutdownButton.textContent='⏻ Éteindre le NAS'},8000);
   }catch(error){
+   optimisticNasPower=null;check();
    if(shutdownStatus)shutdownStatus.textContent='❌ '+(error.message||'Impossible d’envoyer la demande.');
    shutdownButton.disabled=false;
    shutdownButton.textContent='⏻ Éteindre le NAS';
