@@ -3,6 +3,7 @@
 import hashlib
 import json
 import os
+import shutil
 import sys
 import time
 import urllib.error
@@ -75,6 +76,29 @@ def save_snapshot(content: bytes):
     if removed:
         log(f"Anciennes archives supprimées : {removed}")
 
+def collect_backup_metrics():
+    """Measure only the filesystem mounted at /backups and its backup files."""
+    usage = shutil.disk_usage(BACKUP_DIR)
+    files = list(BACKUP_DIR.glob("*.json"))
+    backup_bytes = 0
+    for path in files:
+        try:
+            if path.is_file():
+                backup_bytes += path.stat().st_size
+        except FileNotFoundError:
+            pass
+    latest = BACKUP_DIR / "latest.json"
+    latest_at = datetime.fromtimestamp(latest.stat().st_mtime, timezone.utc).isoformat() if latest.exists() else datetime.now(timezone.utc).isoformat()
+    return {
+        "measured_at": datetime.now(timezone.utc).isoformat(),
+        "latest_backup_at": latest_at,
+        "filesystem_total_bytes": usage.total,
+        "filesystem_used_bytes": usage.used,
+        "filesystem_free_bytes": usage.free,
+        "backup_bytes": backup_bytes,
+        "archive_count": sum(1 for path in BACKUP_DIR.glob("applications_*.json") if path.is_file()),
+    }
+
 def report_backup_success(content: bytes):
     if not STATUS_ENDPOINT:
         log("AVERTISSEMENT : NAS_STATUS_URL absent, transfert non signalé au tableau de bord.")
@@ -83,6 +107,7 @@ def report_backup_success(content: bytes):
         "action": "backup_success",
         "file": "latest.json",
         "sha256": hashlib.sha256(content).hexdigest(),
+        "metrics": collect_backup_metrics(),
     }).encode("utf-8")
     request = urllib.request.Request(
         STATUS_ENDPOINT,
