@@ -1397,7 +1397,24 @@ document.getElementById('calendarToday').addEventListener('click',()=>{calendarC
 document.getElementById('calendarRefresh').addEventListener('click',()=>{renderCalendar();if(googleCalendarAccessToken)loadGoogleCalendarEvents()});
 
 notifButton.addEventListener('click',openNotifications);
-document.getElementById('noticeRefresh').addEventListener('click',renderNotifications);
+async function refreshNotificationCenter(){
+ const button=document.getElementById('noticeRefresh');
+ if(!button||button.disabled)return;
+ const original=button.textContent;
+ button.disabled=true;button.textContent='↻ Actualisation…';
+ try{
+  const synced=await syncNotificationsFromCloud();
+  renderNotifications();
+  button.textContent=synced?'✓ Notifications actualisées':'⚠ Actualisation locale';
+ }catch(error){
+  console.warn('Actualisation du centre de notifications impossible :',error);
+  renderNotifications();
+  button.textContent='⚠ Échec de l’actualisation';
+ }finally{
+  setTimeout(()=>{button.disabled=false;button.textContent=original},2200);
+ }
+}
+document.getElementById('noticeRefresh').addEventListener('click',refreshNotificationCenter);
 document.getElementById('noticeClear').addEventListener('click',()=>{const dismissed=new Set(readLocalJson('mesApplications_dismissedNotifications_v2',[]));collectNotifications().forEach(item=>dismissed.add(notificationSignature(item)));localStorage.setItem('mesApplications_dismissedNotifications_v2',JSON.stringify([...dismissed]));renderNotifications()});
 async function refreshDailySummaryFromGoogle(){
  const button=document.getElementById('dailySummaryRefresh');
