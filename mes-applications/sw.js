@@ -1,4 +1,4 @@
-const CACHE='mes-applications-hub-v85-optimistic-power-switch';
+const CACHE='mes-applications-hub-v86-no-wake-confirm';
 const CORE=['./','./index.html','./manifest.webmanifest','./icon-v2.svg'];
 self.addEventListener('install',event=>{
  event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(CORE)).then(()=>self.skipWaiting()));
