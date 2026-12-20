@@ -20,7 +20,14 @@ footer{text-align:center;color:#71909b;font-size:12px;padding:30px}
 @media(max-width:520px){header{padding:16px}.formrow{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.folder{min-height:120px;padding:14px 8px;align-items:center;text-align:center;justify-content:center;gap:8px}.folder .symbol{font-size:30px}.folder strong{font-size:14px}.folder small{font-size:12px}.invoice{align-items:flex-start}.invactions{flex-direction:column}.invactions button{padding:9px}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<link rel="manifest" href="./manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"></head>
+<link rel="manifest" href="./manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><style id="global-app-polish-v1">
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-top:14px}
+body,button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}
+:where(button,a,input,select,textarea,[tabindex]):focus-visible{outline:2px solid #78eee2!important;outline-offset:3px}
+@media(max-width:560px){input:not([type=checkbox]):not([type=radio]),select,textarea{font-size:16px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+</head>
 <body>
 <header><div class="brand"><div class="logo">€</div><div><h1>Mes Factures</h1><small>Mes documents, bien rangés</small></div></div><button id="logout" class="secondary hidden">Déconnexion</button></header>
 <main>
@@ -154,7 +161,7 @@ $('save').onclick=async()=>{
  }catch(e){$('uploadMsg').textContent='Erreur : '+e.message}
  finally{$('save').disabled=false}
 };
-if('serviceWorker' in navigator){window.addEventListener('load',async()=>{try{const reg=await navigator.serviceWorker.register('./sw.js?v=9',{updateViaCache:'none'});await reg.update()}catch(e){}});}
+if('serviceWorker' in navigator){window.addEventListener('load',async()=>{try{const reg=await navigator.serviceWorker.register('./sw.js?v=10',{updateViaCache:'none'});await reg.update()}catch(e){}});}
 start();
 </script>
 </body></html>
