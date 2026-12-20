@@ -76,8 +76,87 @@ def save_snapshot(content: bytes):
     if removed:
         log(f"Anciennes archives supprimées : {removed}")
 
+def collect_host_metrics():
+    """Read host CPU, memory, uptime and thermal sensors when /proc and /sys are mounted read-only."""
+    proc = Path("/host/proc")
+    sysfs = Path("/host/sys")
+    stat_file = proc / "stat"
+    if not stat_file.exists():
+        return {"available": False, "reason": "host_proc_not_mounted"}
+
+    def cpu_snapshot():
+        for line in stat_file.read_text().splitlines():
+            if line.startswith("cpu "):
+                values = [int(value) for value in line.split()[1:]]
+                idle = values[3] + (values[4] if len(values) > 4 else 0)
+                return sum(values), idle
+        raise RuntimeError("Compteur CPU hôte indisponible")
+
+    first_total, first_idle = cpu_snapshot()
+    time.sleep(0.25)
+    second_total, second_idle = cpu_snapshot()
+    delta_total = max(0, second_total - first_total)
+    delta_idle = max(0, second_idle - first_idle)
+    cpu_percent = round(max(0, min(100, (delta_total - delta_idle) / delta_total * 100)), 1) if delta_total else None
+
+    memory = {}
+    meminfo = proc / "meminfo"
+    if meminfo.exists():
+        for line in meminfo.read_text().splitlines():
+            parts = line.split()
+            if len(parts) >= 2 and parts[0].rstrip(":") in {"MemTotal", "MemAvailable"}:
+                memory[parts[0].rstrip(":")] = int(parts[1]) * 1024
+    mem_total = memory.get("MemTotal")
+    mem_available = memory.get("MemAvailable")
+    uptime = None
+    uptime_file = proc / "uptime"
+    if uptime_file.exists():
+        uptime = int(float(uptime_file.read_text().split()[0]))
+    load = None
+    load_file = proc / "loadavg"
+    if load_file.exists():
+        load = round(float(load_file.read_text().split()[0]), 2)
+
+    temperatures = []
+    def add_temperature(label, raw):
+        try:
+            value = float(raw.strip())
+            if value > 1000:
+                value /= 1000
+            if -10 <= value <= 150:
+                item = {"label": str(label)[:48], "celsius": round(value, 1)}
+                if item not in temperatures:
+                    temperatures.append(item)
+        except (ValueError, TypeError):
+            pass
+
+    thermal = sysfs / "class" / "thermal"
+    for temp_file in sorted(thermal.glob("thermal_zone*/temp")):
+        zone = temp_file.parent
+        label_file = zone / "type"
+        label = label_file.read_text().strip() if label_file.exists() else zone.name
+        add_temperature(label, temp_file.read_text())
+
+    hwmon = sysfs / "class" / "hwmon"
+    for temp_file in sorted(hwmon.glob("hwmon*/temp*_input")):
+        label_file = temp_file.with_name(temp_file.name.replace("_input", "_label"))
+        label = label_file.read_text().strip() if label_file.exists() else temp_file.parent.name
+        add_temperature(label, temp_file.read_text())
+
+    return {
+        "available": True,
+        "measured_at": datetime.now(timezone.utc).isoformat(),
+        "cpu_percent": cpu_percent,
+        "memory_total_bytes": mem_total,
+        "memory_available_bytes": mem_available,
+        "memory_used_bytes": max(0, mem_total - mem_available) if mem_total is not None and mem_available is not None else None,
+        "load_1m": load,
+        "uptime_seconds": uptime,
+        "temperatures": temperatures,
+    }
+
 def collect_backup_metrics():
-    """Measure only the filesystem mounted at /backups and its backup files."""
+    """Measure the backup filesystem and optional read-only host telemetry."""
     usage = shutil.disk_usage(BACKUP_DIR)
     files = list(BACKUP_DIR.glob("*.json"))
     backup_bytes = 0
@@ -97,6 +176,7 @@ def collect_backup_metrics():
         "filesystem_free_bytes": usage.free,
         "backup_bytes": backup_bytes,
         "archive_count": sum(1 for path in BACKUP_DIR.glob("applications_*.json") if path.is_file()),
+        "host_metrics": collect_host_metrics(),
     }
 
 def report_backup_success(content: bytes):
