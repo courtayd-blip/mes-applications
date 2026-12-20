@@ -529,35 +529,26 @@ h1{font-size:clamp(26px,6vw,34px);letter-spacing:-.7px;margin:0}
 </style>
 
 <style id="vault-protection-panel">
-/* Refonte très visible du bloc État de la protection */
-#vault #vaultStatus.vault-status{
- position:relative!important;display:grid!important;grid-template-columns:66px minmax(0,1fr)!important;
- align-items:center!important;gap:16px!important;min-height:116px!important;
- padding:30px 20px 18px 18px!important;margin:10px 0 25px!important;
- border:1px solid #42e2ca!important;border-radius:22px!important;
- background:radial-gradient(circle at 8% 50%,#26e4c54a,transparent 38%),linear-gradient(120deg,#075b61 0%,#103d50 52%,#102b46 100%)!important;
- color:#f0fffc!important;font-size:14px!important;font-weight:700!important;line-height:1.6!important;
- box-shadow:0 0 0 3px #27cbb51c,0 15px 34px #00131d80,inset 0 1px #ffffff35!important;
- overflow:hidden!important;
-}
-#vault #vaultStatus.vault-status:before{
- content:"🛡️"!important;display:grid!important;place-items:center!important;
- width:64px!important;height:64px!important;border:1px solid #9affea!important;
- border-radius:20px!important;background:linear-gradient(145deg,#16a995,#07516a)!important;
- font-size:30px!important;box-shadow:0 0 25px #3fffe04d,inset 0 1px #ffffff55!important;
-}
-#vault #vaultStatus.vault-status:after{
- content:"ÉTAT DE SÉCURITÉ"!important;position:absolute!important;top:10px!important;right:13px!important;
- padding:4px 10px!important;border:1px solid #83f5df!important;border-radius:30px!important;
- background:#063d42!important;color:#b5ffed!important;font-size:8px!important;
- font-weight:900!important;letter-spacing:1.2px!important;
-}
-#vault .vault-section-label:first-of-type span{color:#b4fff0!important}
-@media(max-width:520px){
- #vault #vaultStatus.vault-status{grid-template-columns:48px minmax(0,1fr)!important;gap:12px!important;min-height:100px!important;padding:31px 13px 14px!important;font-size:12px!important}
- #vault #vaultStatus.vault-status:before{width:46px!important;height:46px!important;border-radius:14px!important;font-size:22px!important}
- #vault #vaultStatus.vault-status:after{top:8px!important;right:10px!important;font-size:7px!important;padding:3px 7px!important}
-}
+/* Carte graphique de l'état de protection */
+#vault .protection-card{position:relative;overflow:hidden;margin:10px 0 25px;padding:18px;border:1px solid #287d7d;border-radius:22px;background:radial-gradient(circle at 90% 0%,#16c7b52b,transparent 38%),linear-gradient(135deg,#103e50 0%,#092b3c 58%,#082333 100%);box-shadow:0 14px 34px #00131d70,inset 0 1px #ffffff18}
+#vault .protection-card:after{content:"";position:absolute;width:190px;height:190px;right:-90px;top:80px;border:1px solid #5de5cf20;border-radius:50%;box-shadow:0 0 0 18px #5de5cf09,0 0 0 38px #5de5cf06;pointer-events:none}
+#vault .protection-card-top{position:relative;display:flex;align-items:center;gap:14px;min-height:66px}
+#vault .protection-icon{display:grid;place-items:center;flex:0 0 58px;height:58px;border:1px solid #75f2dc88;border-radius:18px;background:linear-gradient(145deg,#19a994,#07516a);font-size:29px;box-shadow:0 0 24px #35e9ce38,inset 0 1px #ffffff55}
+#vault .protection-heading{display:flex;flex-direction:column;gap:5px}
+#vault .protection-heading span,.protection-message-label{color:#7fe8d5;font-size:9px;font-weight:900;letter-spacing:1.5px}
+#vault .protection-heading strong{color:#f0fffc;font-size:19px;letter-spacing:-.3px}
+#vault .protection-orbit{margin-left:auto;width:42px;height:42px;border:1px solid #5fe4cf55;border-radius:50%;display:grid;place-items:center}
+#vault .protection-orbit i{width:13px;height:13px;border-radius:50%;background:#53e6c6;box-shadow:0 0 0 7px #53e6c622,0 0 18px #53e6c6}
+#vault .protection-message{position:relative;z-index:1;margin:17px 0 14px;padding:13px 15px;border:1px solid #ffffff17;border-radius:14px;background:#041e2c70}
+#vault .protection-message-label{display:block;margin-bottom:6px;color:#8ab9c1;font-size:8px}
+#vault #vaultStatusMessage{color:#f0fffc;font-size:13px;font-weight:650;line-height:1.55;overflow-wrap:anywhere}
+#vault .protection-paths{position:relative;z-index:1;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#vault .protection-path{display:flex;align-items:center;gap:10px;padding:11px 12px;border:1px solid #63d9c533;border-radius:13px;background:#0a3444cc}
+#vault .protection-path-icon{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:#1a7d7a55;color:#9affeb;font-size:20px}
+#vault .protection-path span:last-child{display:flex;flex-direction:column;gap:3px}
+#vault .protection-path b{color:#e8fffb;font-size:11px}
+#vault .protection-path small{color:#8fbfc3;font-size:9px}
+@media(max-width:520px){#vault .protection-card{padding:14px;border-radius:18px}#vault .protection-heading strong{font-size:16px}#vault .protection-icon{flex-basis:50px;height:50px;font-size:25px}#vault .protection-path{padding:9px 8px;gap:7px}#vault .protection-path b{font-size:10px}#vault .protection-path-icon{width:29px;height:29px;font-size:17px}}
 </style>
 
 </head>
@@ -633,7 +624,11 @@ h1{font-size:clamp(26px,6vw,34px);letter-spacing:-.7px;margin:0}
     <div class="vault-actions"><button id="vaultRefresh" type="button">↻ Actualiser</button></div>
   </div>
   <div class="vault-section-label"><span>ÉTAT DE LA PROTECTION</span><small>Cloud + serveur personnel</small></div>
-  <div id="vaultStatus" class="vault-status">Vérification de ta connexion…</div>
+  <article class="protection-card" aria-live="polite">
+    <div class="protection-card-top"><div class="protection-icon" aria-hidden="true">🛡️</div><div class="protection-heading"><span>PROTECTION DES DONNÉES</span><strong>Centre de sécurité</strong></div><div class="protection-orbit" aria-hidden="true"><i></i></div></div>
+    <div class="protection-message"><span class="protection-message-label">SITUATION ACTUELLE</span><div id="vaultStatusMessage">Vérification de ta connexion…</div></div>
+    <div class="protection-paths"><div class="protection-path"><span class="protection-path-icon">☁</span><span><b>Cloud</b><small>Supabase</small></span></div><div class="protection-path"><span class="protection-path-icon">▣</span><span><b>Serveur personnel</b><small>Mon NAS</small></span></div></div>
+  </article>
   <div class="vault-section-label"><span>TES DEUX SAUVEGARDES</span><small>Deux emplacements indépendants</small></div>
    <div class="backup-destinations" aria-label="Comparaison des sauvegardes">
     <article class="backup-destination backup-cloud"><div class="backup-destination-head"><span>☁️ Sauvegarde cloud</span><strong>SUPABASE</strong></div><p>Copie en ligne des données des quatre applications.</p><div id="vaultSupabaseBackupStatus">Vérification de la dernière sauvegarde Supabase…</div></article>
@@ -821,7 +816,7 @@ const vaultModules=[
  {key:'quotidien',name:'Mon Quotidien',table:'quotidien_backups'},
  {key:'auto',name:'Mon Entretien Auto',table:'auto_backups'}
 ];
-const vaultStatus=document.getElementById('vaultStatus');
+const vaultStatusMessage=document.getElementById('vaultStatusMessage');
 const vaultCards=document.getElementById('vaultCards');
 const vaultOverview=document.getElementById('vaultOverview');
 const vaultCheckedAt=document.getElementById('vaultCheckedAt');
@@ -874,7 +869,7 @@ function renderLifeOverview(){
  addCard('🚗 Mon Entretien Auto',String(vehicles.length)+' véhicule(s)',[records+' intervention(s) dans le carnet',autoReminders+' rappel(s) d’entretien',vehicles.map(v=>[v.make,v.model].filter(Boolean).join(' ')).filter(Boolean).join(' · ')||'Aucun véhicule renseigné'],'../mon-entretien-auto/',autoIndicator,dueAuto?'alert':autoReminders?'muted':'ok');
  root.append(grid);
 }
-function vaultMessage(message){vaultStatus.textContent=message}
+function vaultMessage(message){vaultStatusMessage.textContent=message}
 function vaultDate(value){if(!value)return 'Date inconnue';const d=new Date(value);return Number.isNaN(d.getTime())?'Date inconnue':d.toLocaleString('fr-FR')}
 function vaultDownload(moduleName,backup,when){const blob=new Blob([JSON.stringify({application:moduleName,exportedAt:when,backup},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='sauvegarde-'+moduleName.toLowerCase().replaceAll(' ','-')+'-'+(when||new Date().toISOString()).slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function vaultRow(label,date,buttons){const row=document.createElement('div');row.className='vault-row';const info=document.createElement('div');const strong=document.createElement('strong');strong.textContent=label;const small=document.createElement('small');small.textContent=vaultDate(date);info.append(strong,small);row.append(info,...buttons);return row}
@@ -1362,7 +1357,7 @@ if('serviceWorker' in navigator){
  });
  window.addEventListener('load',async()=>{
   try{
-   const registration=await navigator.serviceWorker.register('./sw.js?v=87',{updateViaCache:'none'});
+   const registration=await navigator.serviceWorker.register('./sw.js?v=88',{updateViaCache:'none'});
    await registration.update();
    document.addEventListener('visibilitychange',()=>{
     if(document.visibilityState==='visible')registration.update().catch(()=>{});
