@@ -1816,8 +1816,27 @@ if('serviceWorker' in navigator){
  function setPhoto(data){hero.style.setProperty('--welcome-photo','url("'+data+'")');hero.style.backgroundImage='linear-gradient(105deg,rgba(3,20,42,.78) 0%,rgba(4,40,65,.48) 58%,rgba(4,40,65,.18) 100%),var(--welcome-photo)'}
  const savedPhoto=localStorage.getItem(PHOTO_KEY),savedBg=localStorage.getItem(BG_KEY);
  if(savedPhoto){setPhoto(savedPhoto)}else{setBackground(savedBg||'lagoon')}
- toggle.addEventListener('click',()=>{const open=editor.hidden;editor.hidden=!open;toggle.setAttribute('aria-expanded',String(open));if(open)editor.scrollIntoView({behavior:'smooth',block:'nearest'})});
- document.getElementById('welcomeClose')?.addEventListener('click',()=>{editor.hidden=true;toggle.setAttribute('aria-expanded','false')});
+ let editorHistoryState=false;
+ function closeWelcomeEditor(fromPopState=false){
+  if(editor.hidden)return;
+  editor.hidden=true;toggle.setAttribute('aria-expanded','false');
+  if(editorHistoryState&&!fromPopState){
+   editorHistoryState=false;
+   if(history.state?.welcomeEditor)history.back();
+  }else editorHistoryState=false;
+ }
+ toggle.addEventListener('click',()=>{
+  if(editor.hidden){
+   editor.hidden=false;toggle.setAttribute('aria-expanded','true');
+   history.pushState({...(history.state||{}),welcomeEditor:true},'','#personnaliser');
+   editorHistoryState=true;
+   editor.scrollIntoView({behavior:'smooth',block:'nearest'});
+  }else closeWelcomeEditor();
+ });
+ window.addEventListener('popstate',()=>{
+  if(!editor.hidden)closeWelcomeEditor(true);
+ });
+ document.getElementById('welcomeClose')?.addEventListener('click',()=>closeWelcomeEditor());
  document.querySelectorAll('[data-welcome-bg]').forEach(button=>button.addEventListener('click',()=>{localStorage.removeItem(PHOTO_KEY);setBackground(button.dataset.welcomeBg);photoInput.value=''}));
  document.getElementById('welcomeReset')?.addEventListener('click',()=>{localStorage.removeItem(PHOTO_KEY);localStorage.removeItem(BG_KEY);photoInput.value='';setBackground('lagoon')});
  photoInput.addEventListener('change',()=>{
