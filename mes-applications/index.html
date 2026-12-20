@@ -743,7 +743,7 @@ function openNasControl(){
 function openVault(){
  setSubview(true);
  if(moduleView.style.display==='flex'){moduleView.style.display='none';moduleView.classList.remove('loading')}
- home.style.display='none';notificationView.style.display='none';calendarView.style.display='none';dailySummaryView.style.display='none';vaultView.style.display='block';homeButton.hidden=false;barTitle.textContent='Tableau de bord';
+ home.style.display='none';nasView.style.display='none';notificationView.style.display='none';calendarView.style.display='none';dailySummaryView.style.display='none';vaultView.style.display='block';homeButton.hidden=false;barTitle.textContent='Tableau de bord';
  history.pushState({vault:true},'','#coffre-fort');loadVault();
 }
 
