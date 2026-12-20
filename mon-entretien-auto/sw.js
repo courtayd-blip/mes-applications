@@ -1,4 +1,4 @@
-const CACHE='entretien-auto-v31-command-center';
+const CACHE='entretien-auto-v32-vehicle-overview';
 const PREFIX='entretien-auto-';
 const FILES=['./','./index.html','./manifest.webmanifest'];
 self.addEventListener('install',event=>event.waitUntil(
