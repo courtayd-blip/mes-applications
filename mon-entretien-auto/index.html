@@ -290,16 +290,90 @@ input,textarea,select{border:1px solid #397787!important;background:#081e29!impo
 }
 </style>
 
+<style id="garage-command-center-v31">
+/* Nouvelle composition du tableau de bord : structure dédiée, pas une simple recoloration. */
+#homeView.garage-dashboard{display:flex!important;flex-direction:column!important;gap:17px!important;padding:8px 0 34px!important;max-width:760px!important;margin:0 auto!important}
+#homeView .dash-topline{display:flex;align-items:center;justify-content:space-between;padding:0 3px}
+#homeView .dash-kicker{font-size:9px;letter-spacing:2px;font-weight:900;color:#6edfd8}
+#homeView .dash-live{display:flex;align-items:center;gap:7px;color:#8aaeb9;font-size:9px;letter-spacing:1px;font-weight:800}
+#homeView .dash-live i{width:7px;height:7px;border-radius:50%;background:#57e6b1;box-shadow:0 0 12px #57e6b1;display:inline-block}
+#homeView .dash-heading{position:relative;display:flex;align-items:center;justify-content:space-between;overflow:hidden;padding:24px 22px;border:1px solid #286979;border-radius:25px;background:linear-gradient(120deg,#123b4c 0%,#0d2938 58%,#102f3c 100%);box-shadow:0 18px 38px #0005}
+#homeView .dash-heading:after{content:"";position:absolute;width:190px;height:190px;right:-60px;top:-85px;border:1px solid #53ded344;border-radius:50%;box-shadow:0 0 0 18px #53ded310,0 0 0 38px #53ded308}
+#homeView .dash-heading .eyebrow{font-size:10px;letter-spacing:2px;color:#9bbdc5;text-transform:uppercase}
+#homeView .dash-heading h2{margin:7px 0 5px;font-size:clamp(30px,8vw,42px);line-height:1;font-weight:900;letter-spacing:-1.8px;color:#f1ffff}
+#homeView .dash-heading h2 span{color:#52e0d4}
+#homeView .dash-heading p{margin:0;color:#a8c6ce;font-size:11px}
+#homeView .dash-emblem{z-index:1;display:grid;place-items:center;width:58px;height:58px;border:1px solid #6be6dc66;border-radius:19px;background:linear-gradient(145deg,#2c7880,#12404d);color:#bafff4;font-size:40px;box-shadow:0 8px 24px #0005}
+#homeView .dash-metrics{padding:0 1px}
+#homeView .home-stats{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:9px!important;margin:0!important}
+#homeView .home-stats .stat{min-width:0;padding:14px 11px!important;border:1px solid #244e5d!important;border-radius:17px!important;background:linear-gradient(155deg,#123342,#0b202c)!important;box-shadow:inset 0 1px #ffffff12!important}
+#homeView .home-stats .stat span{font-size:8px!important;letter-spacing:1px;color:#86aeb8!important;white-space:normal!important}
+#homeView .home-stats .stat b{display:block;margin-top:8px!important;font-size:clamp(19px,5vw,25px)!important;line-height:1;color:#83f0df!important;white-space:nowrap}
+#homeView .dash-section-title{display:flex;align-items:end;justify-content:space-between;gap:10px;padding:2px 3px 0}
+#homeView .dash-section-title h3{margin:5px 0 0;font-size:20px;letter-spacing:-.5px;color:#efffff}
+#homeView .dash-section-title .pill{border:1px solid #326c79;background:#102e3a;color:#a9f8ed;border-radius:11px;padding:7px 10px;font-size:10px}
+#homeView .vehicle-grid{display:grid!important;grid-template-columns:1fr!important;gap:13px!important;overflow:visible!important;padding:0!important;margin:0!important}
+#homeView .car-card{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;width:100%!important;max-width:none!important;height:220px!important;min-height:0!important;flex:none!important;border:1px solid #367e88!important;border-radius:22px!important;background:#102c39!important;box-shadow:0 14px 30px #0006!important}
+#homeView .car-cover{height:auto!important;min-height:0!important;border:0!important;border-right:1px solid #ffffff16!important}
+#homeView .car-cover img{width:100%!important;height:100%!important;object-fit:cover!important}
+#homeView .car-info{display:flex!important;flex-direction:column!important;justify-content:center!important;min-width:0!important;padding:15px!important;background:linear-gradient(150deg,#153b49,#0b202b)!important}
+#homeView .car-info h3{font-size:clamp(18px,4.5vw,25px)!important;line-height:1.12;color:#f4ffff!important}
+#homeView .car-info .sub{font-size:11px!important;color:#9ebbc4!important}
+#homeView .car-foot{margin-top:13px!important;padding-top:10px!important;border-top:1px solid #ffffff19!important}
+#homeView .car-foot b{color:#8df2df!important}
+#homeView .no-photo{height:100%!important;min-height:0!important;background:radial-gradient(circle at 50% 40%,#286b79,#0b202b 72%)!important}
+#homeView .dash-status-title{margin-top:1px}
+#homeView .dash-status-mark{font-size:8px;letter-spacing:1px;color:#77dfb5;font-weight:900}
+#homeView .garage-pulse{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;margin:0!important}
+#homeView .garage-pulse article{min-width:0;padding:13px 9px!important;border:1px solid #234b59!important;border-radius:16px!important;background:linear-gradient(155deg,#123443,#0b202b)!important;box-shadow:inset 0 1px #ffffff10!important}
+#homeView .garage-pulse article span{font-size:19px!important}
+#homeView .garage-pulse article strong{display:block;margin:7px 0 3px;font-size:13px!important;color:#8cebdc!important;overflow-wrap:anywhere}
+#homeView .garage-pulse article small{font-size:8px!important;line-height:1.3;color:#91aeb8!important}
+#homeView .home-add{display:flex!important;align-items:center;justify-content:space-between;gap:10px;padding:14px 15px!important;border:1px solid #286978!important;border-radius:18px!important;background:linear-gradient(110deg,#123b49,#0c2935)!important}
+#homeView .home-add strong{font-size:13px!important;color:#edffff!important}
+#homeView .home-add small{display:block;margin-top:4px;font-size:10px!important;color:#9bbbc4!important}
+#homeView .home-add button{flex:0 0 auto}
+@media(max-width:560px){
+ #homeView.garage-dashboard{gap:13px!important;padding:5px 0 30px!important}
+ #homeView .dash-heading{padding:20px 17px;border-radius:21px}
+ #homeView .dash-emblem{width:49px;height:49px;font-size:33px;border-radius:16px}
+ #homeView .dash-heading p{max-width:220px;line-height:1.4}
+ #homeView .home-stats{gap:6px!important}
+ #homeView .home-stats .stat{padding:12px 8px!important;border-radius:14px!important}
+ #homeView .home-stats .stat span{font-size:7px!important;letter-spacing:.6px}
+ #homeView .home-stats .stat b{font-size:clamp(17px,5vw,21px)!important}
+ #homeView .dash-section-title h3{font-size:18px}
+ #homeView .car-card{grid-template-columns:1fr!important;grid-template-rows:175px auto!important;height:auto!important;min-height:0!important}
+ #homeView .car-cover{height:175px!important;min-height:175px!important;border-right:0!important;border-bottom:1px solid #ffffff16!important}
+ #homeView .car-info{min-height:115px!important;padding:13px 15px!important}
+ #homeView .car-foot{display:flex!important;justify-content:space-between;align-items:center;margin-top:10px!important}
+ #homeView .car-foot span,#homeView .car-foot b{display:inline!important}
+ #homeView .car-foot b{font-size:17px!important;margin:0!important}
+ #homeView .garage-pulse{gap:6px!important}
+ #homeView .garage-pulse article{padding:11px 7px!important}
+ #homeView .garage-pulse article strong{font-size:12px!important}
+ #homeView .garage-pulse article small{font-size:8px!important}
+ #homeView .home-add{padding:12px!important}
+}
+</style>
 </head>
 <body>
 <header><div class="brand"><div class="brandmark">⌁</div><div><strong>MON ENTRETIEN AUTO</strong><small>MON GARAGE · MON HISTORIQUE</small></div></div><div style="display:flex;gap:7px;align-items:center"><button class="ghost" id="settingsBtn" aria-label="Paramètres">⚙️</button></div></header>
 <main>
-<section id="homeView">
-<div class="sectionhead home-sectionhead"><div><div class="eyebrow">Ton véhicule</div><h2>Mon garage</h2></div><span class="pill" id="garagePill">0 véhicule</span></div>
-<div id="vehicles" class="vehicle-grid"></div>
-<div class="stats home-stats"><div class="stat"><span>Véhicules</span><b id="vehicleCount">0</b></div><div class="stat"><span>Interventions</span><b id="recordCount">0</b></div><div class="stat"><span>Total garage</span><b id="totalAll">0 €</b></div></div>
-<div id="garagePulse" class="garage-pulse" aria-label="État du garage"><article><span>🛠️</span><strong id="garageLastDate">—</strong><small>Dernière intervention</small></article><article><span>🛣️</span><strong id="garageLastKm">—</strong><small>Dernier kilométrage</small></article><article><span>📈</span><strong id="garageAverage">—</strong><small>Dépense moyenne / intervention</small></article></div>
-<div class="home-add"><div><strong>Ton carnet de garage</strong><small>Entretiens, pièces et dépenses au même endroit.</small></div><button class="primary" id="addVehicleBtn">＋ Ajouter</button></div>
+<section id="homeView" class="garage-dashboard">
+  <div class="dash-topline"><span class="dash-kicker">CENTRE DE CONTRÔLE</span><span class="dash-live"><i></i> GARAGE ACTIF</span></div>
+  <div class="dash-heading">
+    <div><div class="eyebrow">Bienvenue dans</div><h2>Mon garage<span>.</span></h2><p>Tout le suivi de tes véhicules, au même endroit.</p></div>
+    <div class="dash-emblem" aria-hidden="true">⌁</div>
+  </div>
+  <div class="dash-metrics">
+    <div class="stats home-stats"><div class="stat"><span>VÉHICULES</span><b id="vehicleCount">0</b></div><div class="stat"><span>INTERVENTIONS</span><b id="recordCount">0</b></div><div class="stat"><span>DÉPENSES</span><b id="totalAll">0 €</b></div></div>
+  </div>
+  <div class="dash-section-title"><div><span class="dash-kicker">TA FLOTTE</span><h3>Mes véhicules</h3></div><span class="pill" id="garagePill">0 véhicule</span></div>
+  <div id="vehicles" class="vehicle-grid"></div>
+  <div class="dash-section-title dash-status-title"><div><span class="dash-kicker">EN UN COUP D’ŒIL</span><h3>Activité du garage</h3></div><span class="dash-status-mark">● SYNCHRO</span></div>
+  <div id="garagePulse" class="garage-pulse" aria-label="État du garage"><article><span>🛠️</span><strong id="garageLastDate">—</strong><small>Dernière intervention</small></article><article><span>🛣️</span><strong id="garageLastKm">—</strong><small>Dernier kilométrage</small></article><article><span>📈</span><strong id="garageAverage">—</strong><small>Dépense moyenne / intervention</small></article></div>
+  <div class="home-add"><div><strong>Un nouveau véhicule ?</strong><small>Ajoute-le à ton espace de suivi.</small></div><button class="primary" id="addVehicleBtn">＋ Ajouter</button></div>
 </section>
 <section id="detailView" class="hidden"><button class="back" id="backBtn">← Retour à mon garage</button><div id="vehicleDetail"></div>
 <div class="sectionhead"><div><div class="eyebrow">Suivi mécanique</div><h2>Carnet d'entretien</h2></div><button class="primary" id="addRecordBtn">＋ Ajouter</button></div><div id="records"></div>
@@ -547,5 +621,5 @@ $('backBtn').onclick=returnToGarage;
 render();
 initCloudSession();
 checkCTNotifications();
-if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=30').catch(()=>{}));
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=31').catch(()=>{}));
 </script></body></html>
