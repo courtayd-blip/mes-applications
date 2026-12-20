@@ -292,7 +292,7 @@ input,textarea,select{border:1px solid #397787!important;background:#081e29!impo
 
 </head>
 <body>
-<header><div class="brand"><div class="brandmark">⌁</div><div><strong>MON ENTRETIEN AUTO</strong><small>MON GARAGE · MON HISTORIQUE</small></div></div><div style="display:flex;gap:7px;align-items:center"><button class="ghost" id="settingsBtn" aria-label="Paramètres">⚙️</button><button class="ghost" id="homeBtn">⌂ Accueil</button></div></header>
+<header><div class="brand"><div class="brandmark">⌁</div><div><strong>MON ENTRETIEN AUTO</strong><small>MON GARAGE · MON HISTORIQUE</small></div></div><div style="display:flex;gap:7px;align-items:center"><button class="ghost" id="settingsBtn" aria-label="Paramètres">⚙️</button></div></header>
 <main>
 <section id="homeView">
 <div class="sectionhead home-sectionhead"><div><div class="eyebrow">Ton véhicule</div><h2>Mon garage</h2></div><span class="pill" id="garagePill">0 véhicule</span></div>
@@ -368,8 +368,8 @@ async function previewFiles(files,target){const el=$(target);el.innerHTML='';for
 
 function show(id,on){$(id).classList.toggle('hidden',!on)}
 let settingsReturn='homeView';
-function openSettings(){history.pushState({entretienAuto:'settings'},'');settingsReturn=$('detailView').classList.contains('hidden')?'homeView':'detailView';show('homeView',false);show('detailView',false);show('settingsView',true);show('vehicleForm',false);show('recordForm',false);show('modulePanel',false);$('homeBtn').classList.add('hidden');refreshSettings();window.scrollTo({top:0,behavior:'smooth'})}
-function closeSettings(){show('settingsView',false);show(settingsReturn,true);$('homeBtn').classList.remove('hidden');history.replaceState({entretienAuto:settingsReturn==='detailView'?'detail':'home'},'');window.scrollTo({top:0,behavior:'smooth'})}
+function openSettings(){history.pushState({entretienAuto:'settings'},'');settingsReturn=$('detailView').classList.contains('hidden')?'homeView':'detailView';show('homeView',false);show('detailView',false);show('settingsView',true);show('vehicleForm',false);show('recordForm',false);show('modulePanel',false);refreshSettings();window.scrollTo({top:0,behavior:'smooth'})}
+function closeSettings(){show('settingsView',false);show(settingsReturn,true);history.replaceState({entretienAuto:settingsReturn==='detailView'?'detail':'home'},'');window.scrollTo({top:0,behavior:'smooth'})}
 function returnToGarage(){show('detailView',false);show('homeView',true);show('vehicleForm',false);show('recordForm',false);show('modulePanel',false);$('homeBtn').classList.remove('hidden');history.replaceState({entretienAuto:'home'},'');render();window.scrollTo({top:0,behavior:'smooth'})}
 window.addEventListener('popstate',()=>{if(!$('settingsView').classList.contains('hidden')){closeSettings();return}if(!$('detailView').classList.contains('hidden')){returnToGarage();return}});
 function niceDate(value){if(!value)return 'Date non renseignée';const d=new Date(value+'T00:00:00');return Number.isNaN(d.getTime())?value:d.toLocaleDateString('fr-FR')}
@@ -543,9 +543,9 @@ $('rPhotos').onchange=e=>{pendingRecordFiles=[...e.target.files];previewFiles(pe
 $('saveRecord').onclick=async()=>{const v=data.vehicles.find(x=>x.id===currentId),r={title:$('rTitle').value.trim(),date:$('rDate').value,km:$('rKm').value,price:Number($('rPrice').value||0),provider:$('rProvider').value.trim(),notes:$('rNotes').value.trim()};if(!r.title){alert('Indique le nom de l’intervention ou de la pièce.');return}if(!Array.isArray(v.records))v.records=[];if(editingRecord){Object.assign(editingRecord,r);if(!Array.isArray(editingRecord.photos))editingRecord.photos=[];for(const f of pendingRecordFiles)editingRecord.photos.push(await putMedia(f));if(pendingInvoice)editingRecord.invoiceKey=await putMedia(pendingInvoice)}else{r.id=id();r.photos=[];for(const f of pendingRecordFiles)r.photos.push(await putMedia(f));if(pendingInvoice)r.invoiceKey=await putMedia(pendingInvoice);v.records.push(r)}save();resetRecord();show('recordForm',false);render();await renderDetail()};
 function removeVehicle(idv){if(!confirm('Supprimer ce véhicule et son historique ?'))return;data.vehicles=data.vehicles.filter(v=>v.id!==idv);save();currentId=null;show('detailView',false);show('homeView',true);render()}
 function removeRecord(rid){if(!confirm('Supprimer cette intervention ?'))return;const v=data.vehicles.find(x=>x.id===currentId);v.records=v.records.filter(r=>r.id!==rid);save();render();renderDetail()}
-$('backBtn').onclick=returnToGarage;$('homeBtn').onclick=()=>location.href='/mes-applications/mes-applications/';
+$('backBtn').onclick=returnToGarage;
 render();
 initCloudSession();
 checkCTNotifications();
-if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=29').catch(()=>{}));
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=30').catch(()=>{}));
 </script></body></html>
