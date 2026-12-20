@@ -100,6 +100,57 @@ main{padding-top:8px;padding-bottom:12px}
  .car-card{height:clamp(330px,48svh,420px)}
 }
 
+/* Finition premium du tableau de bord d'accueil */
+body:has(#homeView:not(.hidden)){background:
+ radial-gradient(ellipse at 50% 20%,#174b58 0%,transparent 42%),
+ radial-gradient(ellipse at 100% 85%,#12313c 0%,transparent 38%),
+ linear-gradient(155deg,#080e15 0%,#101d27 48%,#080d13 100%);background-attachment:fixed}
+header{background:linear-gradient(180deg,#0b141deF,#101b25e8);border-bottom:1px solid #67dce52b;box-shadow:0 8px 24px #0004}
+.brandmark{border-radius:13px;box-shadow:0 0 0 4px #35d4e511,0 7px 22px #23c6d54d,inset 0 1px 0 #ffffffaa}
+#homeView{position:relative;isolation:isolate}
+#homeView:before{content:"";position:absolute;z-index:-1;left:8%;right:8%;top:12%;height:44%;border-radius:50%;background:#21c9d51b;filter:blur(55px);pointer-events:none}
+#homeView .home-sectionhead{align-items:center;padding:0 4px}
+#homeView .home-sectionhead .eyebrow{font-size:10px;letter-spacing:2.6px;text-shadow:0 0 14px #39d9e877}
+#homeView .home-sectionhead h2{font-size:clamp(23px,6vw,29px);font-weight:850;letter-spacing:-1px;text-shadow:0 3px 15px #0008}
+#garagePill{border-color:#5bd9e477;background:linear-gradient(135deg,#1d4652,#132a35);color:#c8fbff;box-shadow:0 4px 14px #0005,inset 0 1px 0 #ffffff24}
+#homeView .vehicle-grid{perspective:1200px;overflow-y:visible}
+#homeView .car-card{position:relative;transform:perspective(1100px) rotateX(2deg) rotateY(-.5deg);border:1px solid #7be8ef99;border-radius:28px;background:linear-gradient(145deg,#355766 0%,#1d3947 38%,#0d1b27 100%);box-shadow:
+ 0 2px 0 #071018,0 5px 0 #10232d,0 9px 0 #0b1821,
+ 0 22px 38px #000b,0 0 0 1px #b4fbff18,0 0 34px #2bcbd533,
+ inset 0 2px 1px #ffffff55,inset 0 -18px 30px #02080d66}
+#homeView .car-card:before{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;border-radius:inherit;background:linear-gradient(122deg,#ffffff35 0%,transparent 19%,transparent 67%,#52e5ee20 100%),linear-gradient(180deg,#ffffff12,transparent 28%);box-shadow:inset 0 0 0 1px #ffffff16}
+#homeView .car-card:after{left:12%;right:12%;bottom:-17px;height:20px;background:#25d5e9a1;filter:blur(19px)}
+#homeView .car-cover{position:relative;flex:1 1 auto;min-height:0;border-bottom:1px solid #a1f5f455;background:linear-gradient(145deg,#284956,#0e1b25)}
+#homeView .car-cover:before{content:"";position:absolute;z-index:1;inset:0;background:linear-gradient(180deg,#06131a30 0%,transparent 42%,#07131bd9 100%);pointer-events:none}
+#homeView .car-cover img{filter:saturate(1.17) contrast(1.08);transform:scale(1.015)}
+#homeView .car-cover .tag{top:15px;left:15px;padding:7px 11px;letter-spacing:1.5px;background:#07141dcc;border:1px solid #9af4f277;box-shadow:0 5px 15px #0008, inset 0 1px 0 #ffffff33;backdrop-filter:blur(12px)}
+#homeView .car-info{position:relative;min-height:112px;padding:16px 19px 15px;background:linear-gradient(145deg,#2c4b59 0%,#1a3441 52%,#10232e 100%);box-shadow:inset 0 1px 0 #ffffff26}
+#homeView .car-info h3{font-size:clamp(22px,5.6vw,27px);letter-spacing:-.8px;text-shadow:0 2px 12px #0009}
+#homeView .car-info .sub{color:#c0d5dc;font-size:12px;letter-spacing:.25px}
+#homeView .car-foot{border-top:1px solid #83e9ef40;color:#c0d5dc}
+#homeView .car-foot b{font-size:18px;color:#a8fbff;text-shadow:0 0 16px #36dce9a6}
+#homeView .home-stats{gap:9px}
+#homeView .home-stats .stat{position:relative;overflow:hidden;padding:13px 10px 12px;border:1px solid #5b879477;border-radius:17px;background:linear-gradient(145deg,#263f4c 0%,#172b37 58%,#101d27 100%);box-shadow:0 3px 0 #07131b,0 9px 18px #0007,inset 0 1px 0 #ffffff25,inset 0 -8px 15px #06121a55}
+#homeView .home-stats .stat:after{content:"";position:absolute;width:55px;height:55px;right:-24px;top:-28px;border-radius:50%;border:1px solid #72e8ef44;box-shadow:0 0 0 8px #65e8f00b}
+#homeView .home-stats .stat span{font-size:10px;letter-spacing:.35px;color:#b5cbd2}
+#homeView .home-stats .stat b{font-size:clamp(17px,4.5vw,22px);color:#b4fbff;text-shadow:0 0 14px #37d9e866}
+#homeView .home-add{position:relative;overflow:hidden;min-height:62px;padding:11px 13px 11px 16px;border:1px solid #67cbd477;border-radius:18px;background:linear-gradient(115deg,#244653 0%,#18313e 58%,#10212c 100%);box-shadow:0 4px 0 #07131b,0 12px 23px #0007,inset 0 1px 0 #ffffff2b}
+#homeView .home-add:before{content:"";position:absolute;inset:0;background:linear-gradient(105deg,#ffffff0d,transparent 45%,#4fe4ed0b);pointer-events:none}
+#homeView .home-add strong{font-size:13px;letter-spacing:.2px}
+#homeView .home-add small{font-size:10px;color:#b1c8d0}
+#homeView .home-add button{position:relative;border-radius:13px;padding:10px 14px;background:linear-gradient(145deg,#a4fbff,#32c5d5 58%,#1593a8);box-shadow:0 4px 0 #087184,0 8px 15px #20c9d54d,inset 0 1px 0 #ffffffb3;color:#06232b;text-shadow:0 1px 0 #ffffff66}
+#homeView .home-add button:active{transform:translateY(2px);box-shadow:0 2px 0 #087184,0 4px 9px #20c9d533}
+@media(max-width:540px){
+ #homeView .home-stats{gap:7px}
+ #homeView .home-stats .stat{padding:11px 7px;border-radius:15px}
+ #homeView .home-stats .stat span{font-size:9px;letter-spacing:0}
+ #homeView .home-add{min-height:58px}
+}
+@media(prefers-reduced-motion:no-preference){
+ #homeView .car-card{animation:garageFloat 6s ease-in-out infinite}
+ @keyframes garageFloat{0%,100%{transform:perspective(1100px) rotateX(2deg) rotateY(-.5deg) translateY(0)}50%{transform:perspective(1100px) rotateX(1deg) rotateY(.4deg) translateY(-3px)}}
+}
+
 </style></head>
 <body>
 <header><div class="brand"><div class="brandmark">⌁</div><div><strong>MON ENTRETIEN AUTO</strong><small>MON GARAGE · MON HISTORIQUE</small></div></div><button class="ghost" id="homeBtn">⌂ Accueil</button></header>
