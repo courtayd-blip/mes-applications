@@ -275,8 +275,9 @@ async function previewFiles(files,target){const el=$(target);el.innerHTML='';for
 function show(id,on){$(id).classList.toggle('hidden',!on)}
 let settingsReturn='homeView';
 function openSettings(){history.pushState({entretienAuto:'settings'},'');settingsReturn=$('detailView').classList.contains('hidden')?'homeView':'detailView';show('homeView',false);show('detailView',false);show('settingsView',true);show('vehicleForm',false);show('recordForm',false);show('modulePanel',false);$('homeBtn').classList.add('hidden');refreshSettings();window.scrollTo({top:0,behavior:'smooth'})}
-function closeSettings(){show('settingsView',false);show(settingsReturn,true);$('homeBtn').classList.remove('hidden');window.scrollTo({top:0,behavior:'smooth'})}
-window.addEventListener('popstate',()=>{if(!$('settingsView').classList.contains('hidden')){closeSettings();return}if(!$('detailView').classList.contains('hidden')){show('detailView',false);show('homeView',true);show('vehicleForm',false);show('recordForm',false);show('modulePanel',false);$('homeBtn').classList.remove('hidden');render();window.scrollTo({top:0,behavior:'smooth'})}});
+function closeSettings(){show('settingsView',false);show(settingsReturn,true);$('homeBtn').classList.remove('hidden');history.replaceState({entretienAuto:settingsReturn==='detailView'?'detail':'home'},'');window.scrollTo({top:0,behavior:'smooth'})}
+function returnToGarage(){show('detailView',false);show('homeView',true);show('vehicleForm',false);show('recordForm',false);show('modulePanel',false);$('homeBtn').classList.remove('hidden');history.replaceState({entretienAuto:'home'},'');render();window.scrollTo({top:0,behavior:'smooth'})}
+window.addEventListener('popstate',()=>{if(!$('settingsView').classList.contains('hidden')){closeSettings();return}if(!$('detailView').classList.contains('hidden')){returnToGarage();return}});
 function niceDate(value){if(!value)return 'Date non renseignée';const d=new Date(value+'T00:00:00');return Number.isNaN(d.getTime())?value:d.toLocaleDateString('fr-FR')}
 function reminderRows(){const rows=[];data.vehicles.forEach(v=>{(v.technical||[]).forEach(x=>{if(x.nextDate)rows.push({name:'Contrôle technique',vehicle:vname(v),date:x.nextDate,detail:'Échéance du contrôle technique'})});(v.reminders||[]).forEach(x=>{if(x.date)rows.push({name:x.title||'Entretien à prévoir',vehicle:vname(v),date:x.date,detail:x.km?'Kilométrage prévu : '+x.km+' km':'Rappel d’entretien'})})});return rows.sort((a,b)=>a.date.localeCompare(b.date))}
 function refreshSettings(){
@@ -287,7 +288,7 @@ function refreshSettings(){
  const last=localStorage.getItem('monEntretienAuto_lastBackup');$('lastBackup').textContent=last?new Date(last).toLocaleString('fr-FR'):'Aucune sauvegarde créée ici';
  $('storageStatus').textContent=data.vehicles.length+' véhicule(s) enregistré(s) sur cet appareil.';
 }
-$('settingsBtn').onclick=openSettings;$('settingsBack').onclick=()=>history.back();
+$('settingsBtn').onclick=openSettings;$('settingsBack').onclick=closeSettings;
 $('enableNotifications').onclick=async()=>{if(!('Notification'in window)){alert('Ce navigateur ne prend pas en charge les notifications.');return}try{const p=await Notification.requestPermission();refreshSettings();if(p==='granted')checkCTNotifications();else alert('Autorisation non accordée. Vérifie les réglages de notifications de ton navigateur.')}catch{alert('Impossible de demander l’autorisation ici. Vérifie les réglages du navigateur.')}};
 $('testNotification').onclick=()=>{if(!('Notification'in window)||Notification.permission!=='granted'){alert('Autorise d’abord les notifications.');return}try{new Notification('Mon Entretien Auto',{body:'Les notifications sont autorisées sur cet appareil.'})}catch{alert('Le test de notification n’a pas pu être envoyé.')}};
 
@@ -448,9 +449,9 @@ $('rPhotos').onchange=e=>{pendingRecordFiles=[...e.target.files];previewFiles(pe
 $('saveRecord').onclick=async()=>{const v=data.vehicles.find(x=>x.id===currentId),r={title:$('rTitle').value.trim(),date:$('rDate').value,km:$('rKm').value,price:Number($('rPrice').value||0),provider:$('rProvider').value.trim(),notes:$('rNotes').value.trim()};if(!r.title){alert('Indique le nom de l’intervention ou de la pièce.');return}if(!Array.isArray(v.records))v.records=[];if(editingRecord){Object.assign(editingRecord,r);if(!Array.isArray(editingRecord.photos))editingRecord.photos=[];for(const f of pendingRecordFiles)editingRecord.photos.push(await putMedia(f));if(pendingInvoice)editingRecord.invoiceKey=await putMedia(pendingInvoice)}else{r.id=id();r.photos=[];for(const f of pendingRecordFiles)r.photos.push(await putMedia(f));if(pendingInvoice)r.invoiceKey=await putMedia(pendingInvoice);v.records.push(r)}save();resetRecord();show('recordForm',false);render();await renderDetail()};
 function removeVehicle(idv){if(!confirm('Supprimer ce véhicule et son historique ?'))return;data.vehicles=data.vehicles.filter(v=>v.id!==idv);save();currentId=null;show('detailView',false);show('homeView',true);render()}
 function removeRecord(rid){if(!confirm('Supprimer cette intervention ?'))return;const v=data.vehicles.find(x=>x.id===currentId);v.records=v.records.filter(r=>r.id!==rid);save();render();renderDetail()}
-$('backBtn').onclick=()=>history.back();$('homeBtn').onclick=()=>location.href='/mes-applications/mes-applications/';
+$('backBtn').onclick=returnToGarage;$('homeBtn').onclick=()=>location.href='/mes-applications/mes-applications/';
 render();
 initCloudSession();
 checkCTNotifications();
-if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=26').catch(()=>{}));
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=27').catch(()=>{}));
 </script></body></html>
