@@ -556,6 +556,13 @@ h1{font-size:clamp(26px,6vw,34px);letter-spacing:-.7px;margin:0}
 @media(max-width:620px){#vault .protection-indicators{grid-template-columns:1fr;gap:8px}#vault .protection-indicator{padding:10px 12px}#vault .protection-card{padding:14px;border-radius:18px}#vault .protection-heading strong{font-size:16px}#vault .protection-icon{flex-basis:50px;height:50px;font-size:25px}}
 </style>
 
+<style id="global-app-polish-v1">
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-top:14px}
+body,button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}
+:where(button,a,input,select,textarea,[tabindex]):focus-visible{outline:2px solid #78eee2!important;outline-offset:3px}
+@media(max-width:560px){input:not([type=checkbox]):not([type=radio]),select,textarea{font-size:16px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
 </head>
 <body class="auth-locked">
 <div id="app">
@@ -1386,7 +1393,7 @@ if('serviceWorker' in navigator){
  });
  window.addEventListener('load',async()=>{
   try{
-   const registration=await navigator.serviceWorker.register('./sw.js?v=89',{updateViaCache:'none'});
+   const registration=await navigator.serviceWorker.register('./sw.js?v=90',{updateViaCache:'none'});
    await registration.update();
    document.addEventListener('visibilitychange',()=>{
     if(document.visibilityState==='visible')registration.update().catch(()=>{});
