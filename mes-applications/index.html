@@ -1228,7 +1228,7 @@ if('serviceWorker' in navigator){
  });
  window.addEventListener('load',async()=>{
   try{
-   const registration=await navigator.serviceWorker.register('./sw.js?v=79',{updateViaCache:'none'});
+   const registration=await navigator.serviceWorker.register('./sw.js?v=80',{updateViaCache:'none'});
    await registration.update();
    document.addEventListener('visibilitychange',()=>{
     if(document.visibilityState==='visible')registration.update().catch(()=>{});
@@ -1310,7 +1310,7 @@ if('serviceWorker' in navigator){
   const d=document.createElement('i');d.className='infra-dot '+overall;
   const t=document.createElement('span');t.textContent=allGood?'Toutes les connexions sont opérationnelles.':anyBad?'Au moins une connexion nécessite une vérification.':'Vérification en cours.';
   summary.append(d,t);
-  updated.textContent='Dernière vérification : '+new Date().toLocaleTimeString('fr-FR')+' · Actualisation toutes les 10 secondes.';
+  updated.textContent='Dernière vérification : '+new Date().toLocaleTimeString('fr-FR')+' · Mesures NAS actualisées toutes les 5 secondes.';
   const vaultCloudStatus=document.getElementById('vaultSupabaseBackupStatus'),vaultNasStatus=document.getElementById('vaultNasBackupStatus');
   if(vaultCloudStatus)vaultCloudStatus.textContent=supabaseLastBackupAt?'Dernière sauvegarde : '+new Date(supabaseLastBackupAt).toLocaleString('fr-FR'):'Aucune date de sauvegarde disponible.';
   if(vaultNasStatus)vaultNasStatus.textContent=nas.last_backup_at?'Dernier transfert : '+new Date(nas.last_backup_at).toLocaleString('fr-FR')+' · '+(nas.last_backup_file||'latest.json'):'Aucun transfert confirmé. Le NAS '+(nas.state==='good'?'est joignable.':'est actuellement indisponible.');
@@ -1331,6 +1331,10 @@ if('serviceWorker' in navigator){
    }
   }
  }
+ let cachedSup={state:'waiting',label:'Vérification…'};
+ let cachedNas={state:'waiting',label:'Vérification…'};
+ let cachedSupabaseLastBackupAt=null;
+ let nasPollBusy=false;
  async function check(){
   let sup={state:'waiting',label:'Vérification…'};
   let nas={state:'waiting',label:'Vérification…'};
@@ -1352,13 +1356,28 @@ if('serviceWorker' in navigator){
     }
    }
   }catch(e){sup={state:'bad',label:'indisponible'};}
+  cachedSup=sup;
+  cachedSupabaseLastBackupAt=supabaseLastBackupAt;
   try{
    const response=await fetch(nasUrl,{cache:'no-store'});
    if(!response.ok)throw new Error('NAS status');
    const result=await response.json();
    nas={state:result.online===true?'good':'bad',label:result.online===true?'connecté':'déconnecté',last_backup_at:result.last_backup_at||null,last_backup_file:result.last_backup_file||null,backup_metrics:result.backup_metrics||null};
   }catch(e){nas={state:'bad',label:'indisponible'};}
+  cachedNas=nas;
   render(sup,nas,supabaseLastBackupAt);
+ }
+ async function checkNasOnly(){
+  if(nasPollBusy)return;
+  nasPollBusy=true;
+  try{
+   const response=await fetch(nasUrl,{cache:'no-store'});
+   if(!response.ok)throw new Error('NAS status');
+   const result=await response.json();
+   cachedNas={state:result.online===true?'good':'bad',label:result.online===true?'connecté':'déconnecté',last_backup_at:result.last_backup_at||null,last_backup_file:result.last_backup_file||null,backup_metrics:result.backup_metrics||null};
+  }catch(e){cachedNas={state:'bad',label:'indisponible'};}
+  finally{nasPollBusy=false;}
+  render(cachedSup,cachedNas,cachedSupabaseLastBackupAt);
  }
  const pushButton=document.getElementById('infraEnablePush');
  const pushStatus=document.getElementById('infraPushStatus');
@@ -1504,7 +1523,7 @@ if('serviceWorker' in navigator){
  document.getElementById('homeNasWake')?.addEventListener('click',()=>document.getElementById('nasWakeButton')?.click());
  document.getElementById('homeNasShutdown')?.addEventListener('click',()=>document.getElementById('nasShutdownButton')?.click());
  document.getElementById('homeNasDashboard')?.addEventListener('click',openVault);
- check();setInterval(check,10000);
+ check();setInterval(check,30000);setInterval(checkNasOnly,5000);
 })();
 
 /* Personnalisation du visuel de bienvenue : photo compressée et conservée localement. */
