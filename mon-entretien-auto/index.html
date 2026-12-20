@@ -356,6 +356,31 @@ input,textarea,select{border:1px solid #397787!important;background:#081e29!impo
  #homeView .home-add{padding:12px!important}
 }
 </style>
+<style id="vehicle-overview-v32">
+/* Fiche véhicule : une seule grande photo, les actions et contrôles visibles juste dessous. */
+#detailView .detail-hero{margin:0 0 10px!important;min-height:0!important;border-radius:20px!important}
+#detailView .detail-photo{height:clamp(145px,27vh,205px)!important;object-fit:cover!important}
+#detailView .detail-placeholder{height:165px!important}
+#detailView .detail-tools{margin:9px 0!important;gap:7px!important}
+#detailView .detail-tools button{padding:9px 10px!important;font-size:11px!important}
+#detailView .detail-stats{margin:9px 0 15px!important;gap:7px!important}
+#detailView .detail-stats .stat{padding:10px!important}
+#detailView .detail-stats .stat span{font-size:9px!important}
+#detailView .detail-stats .stat b{font-size:16px!important}
+#detailView>.sectionhead{margin:17px 0 9px!important}
+#detailView .module-grid{margin:9px 0 16px!important;gap:8px!important}
+#detailView .module-card{min-height:100px!important;padding:12px!important;border-radius:16px!important}
+#detailView .module-card b{font-size:13px!important}
+#detailView .module-card small{font-size:10px!important}
+#detailView .module-icon{font-size:25px!important;margin-bottom:6px!important}
+#detailView .module-panel{margin:10px 0 16px!important}
+@media(max-width:540px){
+ #detailView{padding-top:0!important}
+ #detailView .detail-photo{height:155px!important}
+ #detailView .detail-tools button{flex:1 1 auto}
+ #detailView .module-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+</style>
 </head>
 <body>
 <header><div class="brand"><div class="brandmark">⌁</div><div><strong>MON ENTRETIEN AUTO</strong><small>MON GARAGE · MON HISTORIQUE</small></div></div><div style="display:flex;gap:7px;align-items:center"><button class="ghost" id="settingsBtn" aria-label="Paramètres">⚙️</button></div></header>
@@ -375,22 +400,24 @@ input,textarea,select{border:1px solid #397787!important;background:#081e29!impo
   <div id="garagePulse" class="garage-pulse" aria-label="État du garage"><article><span>🛠️</span><strong id="garageLastDate">—</strong><small>Dernière intervention</small></article><article><span>🛣️</span><strong id="garageLastKm">—</strong><small>Dernier kilométrage</small></article><article><span>📈</span><strong id="garageAverage">—</strong><small>Dépense moyenne / intervention</small></article></div>
   <div class="home-add"><div><strong>Un nouveau véhicule ?</strong><small>Ajoute-le à ton espace de suivi.</small></div><button class="primary" id="addVehicleBtn">＋ Ajouter</button></div>
 </section>
-<section id="detailView" class="hidden"><button class="back" id="backBtn">← Retour à mon garage</button><div id="vehicleDetail"></div>
-<div class="sectionhead"><div><div class="eyebrow">Suivi mécanique</div><h2>Carnet d'entretien</h2></div><button class="primary" id="addRecordBtn">＋ Ajouter</button></div><div id="records"></div>
-<div class="sectionhead"><div><div class="eyebrow">Documents associés</div><h2>Factures et pièces jointes</h2></div></div><div id="documents"></div>
-
-<div class="sectionhead"><div><div class="eyebrow">Tout ton automobile</div><h2>Mon espace auto</h2></div><span class="pill">6 modules</span></div>
+<section id="detailView" class="hidden">
+<button class="back" id="backBtn">← Retour à mon garage</button>
+<div id="vehicleDetail"></div>
+<div class="sectionhead"><div><div class="eyebrow">À vérifier et à suivre</div><h2>Mon suivi véhicule</h2></div><span class="pill">8 rubriques</span></div>
 <div class="module-grid" id="moduleGrid">
-<button class="module-card" data-module="diagnostics"><span class="module-icon">🛠️</span><b>Diagnostic</b><small>Symptômes, voyants et codes défauts</small></button>
-<button class="module-card" data-module="tires"><span class="module-icon">🛞</span><b>Pneus</b><small>Dimensions, pression et usure</small></button>
-<button class="module-card" data-module="parts"><span class="module-icon">⚙️</span><b>Pièces auto</b><small>Références, fournisseurs et prix</small></button>
-<button class="module-card" data-module="revision"><span class="module-icon">☑️</span><b>Révisions</b><small>Contrôles et checklist du véhicule</small></button>
-<button class="module-card" data-module="battery"><span class="module-icon">🔋</span><b>Batterie</b><small>Tests de tension et remplacement</small></button>
+<button class="module-card" data-module="revision"><span class="module-icon">☑️</span><b>Travaux & révisions</b><small>Entretiens à faire et checklist</small></button>
+<button class="module-card" data-module="technical"><span class="module-icon">📋</span><b>Contrôle technique</b><small>Dernier contrôle et prochaine échéance</small></button>
 <button class="module-card" data-module="reminders"><span class="module-icon">⏰</span><b>Rappels</b><small>Dates et kilométrages à surveiller</small></button>
-<button class="module-card" data-module="technical"><span class="module-icon">📋</span><b>Contrôle technique</b><small>Dernier contrôle, échéance et notification</small></button>
-<button class="module-card" data-module="budget" style="grid-column:1/-1"><span class="module-icon">📊</span><b>Budget automobile</b><small>Vue d'ensemble et dépenses enregistrées</small></button>
+<button class="module-card" data-module="tires"><span class="module-icon">🛞</span><b>Pneus</b><small>Dimensions, pression et usure</small></button>
+<button class="module-card" data-module="diagnostics"><span class="module-icon">🛠️</span><b>Diagnostic</b><small>Symptômes, voyants et codes défauts</small></button>
+<button class="module-card" data-module="battery"><span class="module-icon">🔋</span><b>Batterie</b><small>Tests de tension et remplacement</small></button>
+<button class="module-card" data-module="parts"><span class="module-icon">⚙️</span><b>Pièces auto</b><small>Références, fournisseurs et prix</small></button>
+<button class="module-card" data-module="budget"><span class="module-icon">📊</span><b>Budget automobile</b><small>Vue d'ensemble et dépenses enregistrées</small></button>
 </div>
 <div id="modulePanel" class="module-panel hidden"></div>
+<div class="sectionhead"><div><div class="eyebrow">Historique complet</div><h2>Carnet d'entretien</h2></div><button class="primary" id="addRecordBtn">＋ Ajouter</button></div>
+<div id="records"></div>
+<div class="sectionhead"><div><div class="eyebrow">Documents associés</div><h2>Factures et pièces jointes</h2></div></div><div id="documents"></div>
 </section>
 <section id="settingsView" class="hidden">
 <button class="back" id="settingsBack">← Retour</button>
@@ -510,11 +537,27 @@ $('restoreFile').onchange=async e=>{const file=e.target.files[0];if(!file)return
 
 function render(){const all=data.vehicles.reduce((s,v)=>s+(v.records||[]).length,0),records=data.vehicles.flatMap(v=>(v.records||[]).map(r=>({...r,vehicleName:vname(v)}))),dated=records.filter(r=>r.date).sort((a,b)=>b.date.localeCompare(a.date)),last=dated[0],kmRecords=records.filter(r=>Number(r.km)>0).sort((a,b)=>Number(b.km)-Number(a.km)),sum=records.reduce((n,r)=>n+Number(r.price??r.amount??0),0);$('vehicleCount').textContent=data.vehicles.length;$('recordCount').textContent=all;$('totalAll').textContent=euro(data.vehicles.reduce((s,v)=>s+total(v),0));$('garagePill').textContent=data.vehicles.length+' véhicule'+(data.vehicles.length>1?'s':'');$('garageLastDate').textContent=last?new Date(last.date+'T12:00:00').toLocaleDateString('fr-FR'):'—';$('garageLastKm').textContent=kmRecords.length?Number(kmRecords[0].km).toLocaleString('fr-FR')+' km':'—';$('garageAverage').textContent=all?euro(sum/all):'—';const el=$('vehicles');el.innerHTML=data.vehicles.length?'':'<div class="empty" style="grid-column:1/-1"><div class="big">🚘</div><b>Ton garage attend son premier véhicule</b><br>Ajoute une voiture et commence son carnet d’entretien.</div>';data.vehicles.forEach(v=>{const card=document.createElement('article');card.className='car-card';const cover=document.createElement('div');cover.className='car-cover';if(v.photo){const im=document.createElement('img');im.src=v.photo;im.alt=vname(v);cover.append(im)}else cover.innerHTML='<div class="no-photo">🚘</div>';cover.insertAdjacentHTML('beforeend','<span class="tag">Mon véhicule</span>');const info=document.createElement('div');info.className='car-info';info.innerHTML='<h3>'+esc(vname(v))+'</h3><div class="sub">'+esc(v.year||'Année non précisée')+(v.plate?' · '+esc(v.plate):'')+'</div><div class="car-foot"><span>'+(v.records||[]).length+' intervention(s)</span><b>'+euro(total(v))+'</b></div>';card.append(cover,info);card.onclick=()=>openVehicle(v.id);el.append(card)})}
 async function openVehicle(idv){history.pushState({entretienAuto:'detail'},'');currentId=idv;show('homeView',false);show('detailView',true);show('vehicleForm',false);show('recordForm',false);await renderDetail();window.scrollTo({top:0,behavior:'smooth'})}
-async function renderDetail(){const v=data.vehicles.find(x=>x.id===currentId);if(!v)return;detailSectionIndex=0;const d=$('vehicleDetail'),hero=document.createElement('div');hero.className='detail-hero';if(v.photo){const im=document.createElement('img');im.className='detail-photo';im.src=v.photo;im.alt=vname(v);hero.append(im)}else{const ph=document.createElement('div');ph.className='detail-placeholder';ph.textContent='🚘';hero.append(ph)}hero.insertAdjacentHTML('beforeend','<div class="detail-shade"></div><div class="detail-title"><div class="eyebrow">Fiche véhicule</div><h1>'+esc(vname(v))+'</h1><p>'+esc(v.year||'')+(v.plate?' · '+esc(v.plate):'')+'</p></div>');d.innerHTML='';d.append(hero);const tools=document.createElement('div');tools.className='detail-tools';tools.innerHTML='<button id="editCar">✎ Modifier la fiche</button><button id="addCarPhoto">＋ Ajouter des photos</button><button class="danger" id="deleteCar">Supprimer</button>';d.append(tools);const st=document.createElement('div');st.className='detail-stats';st.innerHTML='<div class="stat"><span>Interventions</span><b>'+(v.records||[]).length+'</b></div><div class="stat"><span>Total dépensé</span><b>'+euro(total(v))+'</b></div><div class="stat"><span>Photos</span><b>'+((v.photos||[]).length+(v.photo?1:0))+'</b></div>';d.append(st);const gh=document.createElement('div');gh.className='sectionhead';gh.innerHTML='<div><div class="eyebrow">Souvenirs & suivi</div><h2>Galerie du véhicule</h2></div>';d.append(gh);const gallery=document.createElement('div');gallery.className='gallery';const photos=[...(v.photo?[{legacy:v.photo}]:[]),...(v.photos||[]).map(key=>({key}))];if(!photos.length)gallery.innerHTML='<div class="empty" style="grid-column:1/-1;padding:16px">Ajoute des photos de ta voiture pour compléter sa fiche.</div>';for(const p of photos){let src=p.legacy||await mediaUrl(p.key);if(src){const im=document.createElement('img');im.src=src;im.onclick=()=>light(src,'Photo du véhicule');gallery.append(im)}}d.append(gallery);$('editCar').onclick=()=>editVehicle(v.id);$('addCarPhoto').onclick=()=>{editVehicle(v.id);$('vehiclePhotos').click()};$('deleteCar').onclick=()=>removeVehicle(v.id);
-const rs=[...(v.records||[])].sort((a,b)=>(b.date||'').localeCompare(a.date||''));const re=$('records');re.innerHTML=rs.length?'':'<div class="empty">Aucune intervention pour le moment.<br>Ajoute par exemple tes pneus, vidanges ou freins.</div>';for(const r of rs){const el=document.createElement('article');el.className='record';el.innerHTML='<div class="record-head"><div><h3>'+esc(r.title||'Intervention')+'</h3><div class="meta">'+esc(r.date||'Date non renseignée')+(r.km?' · '+Number(r.km).toLocaleString('fr-FR')+' km':'')+'</div></div><span class="price">'+euro(r.price??r.amount)+'</span></div>'+(r.provider?'<p>'+esc(r.provider)+'</p>':'')+(r.notes?'<p>'+esc(r.notes)+'</p>':'');const pics=document.createElement('div');pics.className='mini-gallery';for(const key of r.photos||[]){const src=await mediaUrl(key);if(src){const im=document.createElement('img');im.src=src;im.onclick=()=>light(src,'Photo de l’intervention');pics.append(im)}}if(pics.children.length)el.append(pics);const acts=document.createElement('div');acts.className='record-actions';acts.innerHTML='<button data-edit>Modifier</button><button data-doc>Voir la facture</button><button class="danger" data-del>Supprimer</button>';acts.querySelector('[data-edit]').onclick=()=>editRecord(r.id);acts.querySelector('[data-del]').onclick=()=>removeRecord(r.id);acts.querySelector('[data-doc]').onclick=()=>openInvoice(r);el.append(acts);re.append(el)}
-const docs=$('documents');const withDocs=rs.filter(r=>r.invoiceKey||r.invoiceData);docs.innerHTML=withDocs.length?'':'<div class="empty">Les factures ajoutées aux interventions apparaîtront ici.</div>';for(const r of withDocs){const row=document.createElement('article');row.className='record';row.innerHTML='<div class="record-head"><div><h3>📎 '+esc(r.title||'Facture')+'</h3><div class="meta">'+esc(r.date||'')+'</div></div><span class="pill">Facture</span></div><div class="record-actions"><button>Ouvrir le document</button></div>';row.querySelector('button').onclick=()=>openInvoice(r);docs.append(row)}
+async function renderDetail(){
+ const v=data.vehicles.find(x=>x.id===currentId);if(!v)return;detailSectionIndex=0;
+ const d=$('vehicleDetail'),hero=document.createElement('div');hero.className='detail-hero';
+ if(v.photo){const im=document.createElement('img');im.className='detail-photo';im.src=v.photo;im.alt=vname(v);hero.append(im)}
+ else{const ph=document.createElement('div');ph.className='detail-placeholder';ph.textContent='🚘';hero.append(ph)}
+ hero.insertAdjacentHTML('beforeend','<div class="detail-shade"></div><div class="detail-title"><div class="eyebrow">Fiche véhicule</div><h1>'+esc(vname(v))+'</h1><p>'+esc(v.year||'')+(v.plate?' · '+esc(v.plate):'')+'</p></div>');
+ d.innerHTML='';d.append(hero);
+ const tools=document.createElement('div');tools.className='detail-tools';
+ tools.innerHTML='<button id="editCar">✎ Modifier la fiche</button><button id="addCarPhoto">＋ Gérer les photos</button><button class="danger" id="deleteCar">Supprimer</button>';d.append(tools);
+ const st=document.createElement('div');st.className='detail-stats';
+ st.innerHTML='<div class="stat"><span>Interventions</span><b>'+(v.records||[]).length+'</b></div><div class="stat"><span>Total dépensé</span><b>'+euro(total(v))+'</b></div><div class="stat"><span>Photos</span><b>'+((v.photos||[]).length+(v.photo?1:0))+'</b></div>';d.append(st);
+ $('editCar').onclick=()=>editVehicle(v.id);$('addCarPhoto').onclick=()=>{editVehicle(v.id);$('vehiclePhotos').click()};$('deleteCar').onclick=()=>removeVehicle(v.id);
+ const rs=[...(v.records||[])].sort((a,b)=>(b.date||'').localeCompare(a.date||''));const re=$('records');
+ re.innerHTML=rs.length?'':'<div class="empty">Aucune intervention pour le moment.<br>Ajoute par exemple tes pneus, vidanges ou freins.</div>';
+ for(const r of rs){const el=document.createElement('article');el.className='record';el.innerHTML='<div class="record-head"><div><h3>'+esc(r.title||'Intervention')+'</h3><div class="meta">'+esc(r.date||'Date non renseignée')+(r.km?' · '+Number(r.km).toLocaleString('fr-FR')+' km':'')+'</div></div><span class="price">'+euro(r.price??r.amount)+'</span></div>'+(r.provider?'<p>'+esc(r.provider)+'</p>':'')+(r.notes?'<p>'+esc(r.notes)+'</p>':'');
+ const pics=document.createElement('div');pics.className='mini-gallery';for(const key of r.photos||[]){const src=await mediaUrl(key);if(src){const im=document.createElement('img');im.src=src;im.onclick=()=>light(src,'Photo de l’intervention');pics.append(im)}}
+ if(pics.children.length)el.append(pics);const acts=document.createElement('div');acts.className='record-actions';acts.innerHTML='<button data-edit>Modifier</button><button data-doc>Voir la facture</button><button class="danger" data-del>Supprimer</button>';
+ acts.querySelector('[data-edit]').onclick=()=>editRecord(r.id);acts.querySelector('[data-del]').onclick=()=>removeRecord(r.id);acts.querySelector('[data-doc]').onclick=()=>openInvoice(r);el.append(acts);re.append(el)}
+ const docs=$('documents'),withDocs=rs.filter(r=>r.invoiceKey||r.invoiceData);docs.innerHTML=withDocs.length?'':'<div class="empty">Les factures ajoutées aux interventions apparaîtront ici.</div>';
+ for(const r of withDocs){const row=document.createElement('article');row.className='record';row.innerHTML='<div class="record-head"><div><h3>📎 '+esc(r.title||'Facture')+'</h3><div class="meta">'+esc(r.date||'')+'</div></div><span class="pill">Facture</span></div><div class="record-actions"><button>Ouvrir le document</button></div>';row.querySelector('button').onclick=()=>openInvoice(r);docs.append(row)}
  renderModules();
- const hint=document.createElement('div');hint.className='swipe-hint';hint.textContent='← Balaye la fiche pour changer de rubrique · Balaye la photo pour changer de véhicule →';$('vehicleDetail').append(hint);
 }
 
 async function renderModules(){
@@ -621,5 +664,5 @@ $('backBtn').onclick=returnToGarage;
 render();
 initCloudSession();
 checkCTNotifications();
-if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=31').catch(()=>{}));
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=32').catch(()=>{}));
 </script></body></html>
