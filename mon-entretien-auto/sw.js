@@ -1,4 +1,4 @@
-const CACHE='entretien-auto-v27-navigation-fix';
+const CACHE='entretien-auto-v28-premium-redesign';
 const PREFIX='entretien-auto-';
 const FILES=['./','./index.html','./manifest.webmanifest'];
 self.addEventListener('install',event=>event.waitUntil(
