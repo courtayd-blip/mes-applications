@@ -1089,7 +1089,7 @@ function quotidienUrlBase64ToUint8Array(base64String){const padding='='.repeat((
  monQuotidienSupabase.auth.onAuthStateChange((_event,session)=>setTimeout(()=>setQuotidienSession(session),0));
 })();
 
-if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js?v=46',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{});
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js?v=47',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{});
 render();
 </script><script>
 (()=>{const el=document.getElementById('nas-status-indicator');if(!el)return;
