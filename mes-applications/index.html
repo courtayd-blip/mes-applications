@@ -1333,7 +1333,7 @@ if('serviceWorker' in navigator){
  document.getElementById('infraRefresh')?.addEventListener('click',check);
  document.getElementById('homeNasWake')?.addEventListener('click',()=>document.getElementById('nasWakeButton')?.click());
  document.getElementById('homeNasShutdown')?.addEventListener('click',()=>document.getElementById('nasShutdownButton')?.click());
- document.getElementById('homeNasDashboard')?.addEventListener('click',()=>{if(typeof showVault==='function')showVault();else document.getElementById('vault')?.scrollIntoView({behavior:'smooth'});});
+ document.getElementById('homeNasDashboard')?.addEventListener('click',()=>document.getElementById('vaultButton')?.click());
  check();setInterval(check,10000);
 })();
 
