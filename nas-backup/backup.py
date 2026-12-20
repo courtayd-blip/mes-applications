@@ -81,8 +81,13 @@ def collect_host_metrics():
     proc = Path("/host/proc")
     sysfs = Path("/host/sys")
     stat_file = proc / "stat"
-    if not stat_file.exists():
-        return {"available": False, "reason": "host_proc_not_mounted"}
+    if not stat_file.is_file():
+        return {
+            "available": False,
+            "reason": "host_proc_not_mounted",
+            "checked_proc_path": str(stat_file),
+            "sysfs_available": (sysfs / "class").is_dir(),
+        }
 
     def cpu_snapshot():
         for line in stat_file.read_text().splitlines():
@@ -146,6 +151,8 @@ def collect_host_metrics():
     return {
         "available": True,
         "measured_at": datetime.now(timezone.utc).isoformat(),
+        "proc_source": str(proc),
+        "sysfs_available": (sysfs / "class").is_dir(),
         "cpu_percent": cpu_percent,
         "memory_total_bytes": mem_total,
         "memory_available_bytes": mem_available,
@@ -176,18 +183,31 @@ def collect_backup_metrics():
         "filesystem_free_bytes": usage.free,
         "backup_bytes": backup_bytes,
         "archive_count": sum(1 for path in BACKUP_DIR.glob("applications_*.json") if path.is_file()),
-        "host_metrics": collect_host_metrics(),
+        "host_metrics": safe_collect_host_metrics(),
     }
+
+def safe_collect_host_metrics():
+    """Never let an unavailable host sensor interrupt a successful backup."""
+    try:
+        return collect_host_metrics()
+    except Exception as error:
+        return {"available": False, "reason": "host_metrics_error", "detail": str(error)[:240]}
 
 def report_backup_success(content: bytes):
     if not STATUS_ENDPOINT:
         log("AVERTISSEMENT : NAS_STATUS_URL absent, transfert non signalé au tableau de bord.")
         return
+    metrics = collect_backup_metrics()
+    host = metrics.get("host_metrics", {})
+    if host.get("available"):
+        log("Mesures hôte collectées : CPU/RAM/charge/uptime ; capteurs température : " + ("accessibles." if host.get("sysfs_available") else "non accessibles."))
+    else:
+        log("Mesures hôte indisponibles : " + str(host.get("reason", "cause inconnue")))
     payload = json.dumps({
         "action": "backup_success",
         "file": "latest.json",
         "sha256": hashlib.sha256(content).hexdigest(),
-        "metrics": collect_backup_metrics(),
+        "metrics": metrics,
     }).encode("utf-8")
     request = urllib.request.Request(
         STATUS_ENDPOINT,
