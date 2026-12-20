@@ -164,6 +164,69 @@ def collect_host_metrics():
         "temperatures": temperatures,
     }
 
+def collect_disk_metrics():
+    """Read physical block devices and SMART health/temperature without modifying them."""
+    import subprocess
+    root = Path("/host/sys/block")
+    devices = Path("/host/dev")
+    disks = []
+    if not root.is_dir():
+        return {"available": False, "reason": "host_sys_block_not_mounted", "items": []}
+    for entry in sorted(root.iterdir()):
+        name = entry.name
+        if name.startswith(("loop", "ram", "dm-", "md")):
+            continue
+        # Ignore virtual devices; physical SATA/SAS/NVMe/MMC expose a device link.
+        if not (entry / "device").exists() and not name.startswith(("nvme", "mmcblk")):
+            continue
+        try:
+            sectors = int((entry / "size").read_text().strip())
+        except (OSError, ValueError):
+            sectors = 0
+        model = ""
+        for candidate in (entry / "device" / "model", entry / "device" / "name"):
+            try:
+                model = candidate.read_text().strip()
+                if model:
+                    break
+            except OSError:
+                pass
+        item = {
+            "name": name,
+            "model": model or name,
+            "capacity_bytes": sectors * 512,
+            "smart_available": False,
+            "health": "unknown",
+            "temperature_celsius": None,
+        }
+        device = devices / name
+        try:
+            result = subprocess.run(
+                ["smartctl", "--json", "--all", str(device)],
+                capture_output=True, text=True, timeout=10, check=False
+            )
+            data = json.loads(result.stdout) if result.stdout.strip().startswith("{") else {}
+            smart = data.get("smart_status", {})
+            if "passed" in smart:
+                item["smart_available"] = True
+                item["health"] = "good" if smart.get("passed") else "warning"
+            temp = data.get("temperature", {}).get("current")
+            if temp is None:
+                temp = data.get("nvme_smart_health_information_log", {}).get("temperature")
+            if temp is None:
+                for attr in data.get("ata_smart_attributes", {}).get("table", []):
+                    if str(attr.get("name", "")).lower() in ("temperature_celsius", "temperature"):
+                        raw = attr.get("raw", {}).get("value")
+                        if isinstance(raw, (int, float)):
+                            temp = raw
+                            break
+            if isinstance(temp, (int, float)) and -10 <= temp <= 150:
+                item["temperature_celsius"] = round(float(temp), 1)
+        except (OSError, subprocess.TimeoutExpired, ValueError):
+            pass
+        disks.append(item)
+    return {"available": True, "items": disks}
+
 def collect_backup_metrics():
     """Measure the backup filesystem and optional read-only host telemetry."""
     usage = shutil.disk_usage(BACKUP_DIR)
@@ -186,6 +249,7 @@ def collect_backup_metrics():
         "backup_bytes": backup_bytes,
         "archive_count": sum(1 for path in BACKUP_DIR.glob("applications_*.json") if path.is_file()),
         "host_metrics": safe_collect_host_metrics(),
+        "disk_metrics": safe_collect_disk_metrics(),
     }
 
 def safe_collect_host_metrics():
@@ -194,6 +258,12 @@ def safe_collect_host_metrics():
         return collect_host_metrics()
     except Exception as error:
         return {"available": False, "reason": "host_metrics_error", "detail": str(error)[:240]}
+
+def safe_collect_disk_metrics():
+    try:
+        return collect_disk_metrics()
+    except Exception as error:
+        return {"available": False, "reason": "disk_metrics_error", "detail": str(error)[:200], "items": []}
 
 def report_backup_success(content: bytes):
     if not STATUS_ENDPOINT:
