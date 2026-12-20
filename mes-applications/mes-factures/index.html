@@ -27,6 +27,16 @@ body,button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}
 @media(max-width:560px){input:not([type=checkbox]):not([type=radio]),select,textarea{font-size:16px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
+
+<style id="invoice-dashboard-v2">
+.insight-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 22px}
+.insight-card{min-width:0;padding:15px;border:1px solid #286276;border-radius:17px;background:linear-gradient(145deg,#153d4e,#102b3b);box-shadow:inset 0 1px #ffffff12}
+.insight-icon{font-size:20px}.insight-card strong{display:block;font-size:23px;line-height:1.2;margin:7px 0 3px;color:#a0f4e7}.insight-card small{font-size:11px;color:var(--muted)}
+.invoice-tools{display:flex;gap:10px;align-items:center;margin:0 0 18px}.invoice-tools input{min-width:0}
+.recent-panel{margin:0 0 22px;padding:17px;border:1px solid var(--line);border-radius:18px;background:#0d2938}
+.recent-panel h3{margin:0 0 12px;font-size:16px}.recent-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #ffffff12}.recent-row:first-of-type{border-top:0}.recent-row .recent-info{min-width:0;flex:1}.recent-row strong{display:block;overflow-wrap:anywhere;font-size:13px}.recent-row small{color:var(--muted);font-size:11px}
+@media(max-width:520px){.insight-grid{gap:7px}.insight-card{padding:11px 8px;border-radius:14px}.insight-icon{font-size:17px}.insight-card strong{font-size:19px}.insight-card small{font-size:9px}.invoice-tools{display:block}.invoice-tools input{margin-bottom:8px}.recent-panel{padding:13px}}
+</style>
 </head>
 <body>
 <header><div class="brand"><div class="logo">€</div><div><h1>Mes Factures</h1><small>Mes documents, bien rangés</small></div></div><button id="logout" class="secondary hidden">Déconnexion</button></header>
@@ -40,6 +50,15 @@ body,button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}
 <section id="app" class="hidden">
 <div class="welcome"><h2>Bonjour 👋</h2><p class="muted" style="margin-bottom:0">Tes factures sont classées par dossier. Appuie sur un dossier pour l'ouvrir et retrouver ses PDF.</p></div>
 <div id="home">
+
+<div id="invoiceInsights" class="insight-grid" aria-label="Résumé des factures">
+ <article class="insight-card"><span class="insight-icon">📁</span><strong id="invoiceTotal">0</strong><small>Factures classées</small></article>
+ <article class="insight-card"><span class="insight-icon">🗓️</span><strong id="invoiceMonth">0</strong><small>Ajoutées ce mois</small></article>
+ <article class="insight-card"><span class="insight-icon">📂</span><strong id="invoiceCategories">0/9</strong><small>Dossiers utilisés</small></article>
+</div>
+<div class="invoice-tools"><input id="invoiceSearch" type="search" placeholder="🔎 Rechercher une facture ou un dossier" aria-label="Rechercher une facture ou un dossier"></div>
+<div id="recentInvoices" class="recent-panel"><h3>🕘 Dernières factures</h3><div id="recentInvoiceList" class="muted">Aucune facture pour le moment.</div></div>
+
 <div class="toolbar"><h2>Mes dossiers</h2><button id="addBtn">＋ Ajouter une facture</button></div>
 <div id="folders" class="grid"></div>
 </div>
@@ -70,7 +89,17 @@ function driveLink(row){return row.drive_web_view_link||('https://drive.google.c
 function renderFolders(){
  const counts=Object.fromEntries(CATEGORIES.map(c=>[c,invoices.filter(i=>i.category===c).length]));
  const icons={'Téléphonie & informatique':'📱','TV & audio':'📺','Électroménager':'🧺','Mobilier & maison':'🛋️','Bricolage & jardin':'🔧','Auto & moto':'🚗','Vêtements & accessoires':'👕','Loisirs & sport':'🎮','Autres achats':'📦'};
- $('folders').innerHTML=CATEGORIES.map(c=>'<button class="folder" data-folder="'+c.replaceAll('"','&quot;')+'"><span class="symbol">'+icons[c]+'</span><strong>'+c+'</strong><small>'+counts[c]+' facture(s)</small></button>').join('');
+ const now=new Date(),month=now.getMonth(),year=now.getFullYear();
+ const monthCount=invoices.filter(i=>{const d=new Date((i.invoice_date||i.created_at||'')+'T12:00:00');return !Number.isNaN(d.getTime())&&d.getMonth()===month&&d.getFullYear()===year}).length;
+ $('invoiceTotal').textContent=invoices.length;
+ $('invoiceMonth').textContent=monthCount;
+ $('invoiceCategories').textContent=CATEGORIES.filter(c=>counts[c]>0).length+'/'+CATEGORIES.length;
+ const recent=[...invoices].sort((a,b)=>(b.invoice_date||b.created_at||'').localeCompare(a.invoice_date||a.created_at||'')).slice(0,5);
+ $('recentInvoiceList').innerHTML=recent.length?recent.map(r=>'<div class="recent-row"><div class="pdf">PDF</div><div class="recent-info"><strong>'+escapeHtml(r.title||r.file_name||'Facture')+'</strong><small>'+escapeHtml(r.category||'Autres achats')+' · '+(r.invoice_date?new Date(r.invoice_date+'T12:00:00').toLocaleDateString('fr-FR'):'Date inconnue')+'</small></div><button class="secondary" data-recent-open="'+escapeHtml(r.id)+'">Ouvrir</button></div>').join(''):'Aucune facture enregistrée pour le moment.';
+ $('recentInvoiceList').querySelectorAll('[data-recent-open]').forEach(b=>b.addEventListener('click',()=>{const r=invoices.find(x=>String(x.id)===b.dataset.recentOpen);if(r)window.open(driveLink(r),'_blank','noopener')}));
+ const query=($('invoiceSearch')?.value||'').trim().toLocaleLowerCase('fr');
+ const visible=CATEGORIES.filter(c=>!query||c.toLocaleLowerCase('fr').includes(query)||invoices.some(i=>i.category===c&&[i.title,i.provider,i.file_name].some(v=>String(v||'').toLocaleLowerCase('fr').includes(query))));
+ $('folders').innerHTML=visible.map(c=>'<button class="folder" data-folder="'+c.replaceAll('"','&quot;')+'"><span class="symbol">'+icons[c]+'</span><strong>'+c+'</strong><small>'+counts[c]+' facture(s)</small></button>').join('')||(query?'<div class="notice">Aucun dossier ou document ne correspond à cette recherche.</div>':'');
  $('folders').querySelectorAll('[data-folder]').forEach(b=>b.addEventListener('click',()=>openFolder(b.dataset.folder)));
 }
 function openFolder(cat){currentFolder=cat;$('home').classList.add('hidden');$('folderPage').classList.remove('hidden');$('folderTitle').textContent=cat;
@@ -138,6 +167,7 @@ $('loginBtn').onclick=async()=>{ $('loginMsg').textContent='Ouverture de la conn
 $('logout').onclick=async()=>{await sb.auth.signOut();location.reload()};
 sb.auth.onAuthStateChange((_event,s)=>{if(s&&!session)showApp(s)});
 $('backBtn').onclick=()=>{$('folderPage').classList.add('hidden');$('home').classList.remove('hidden');currentFolder=null};
+$('invoiceSearch').addEventListener('input',renderFolders);
 function openModal(){ $('modal').classList.remove('hidden');$('uploadMsg').textContent='';$('pdfFile').value='';$('title').value=''}
 function closeModal(){$('modal').classList.add('hidden')}
 $('addBtn').onclick=openModal;$('addInFolder').onclick=openModal;$('cancel').onclick=closeModal;
