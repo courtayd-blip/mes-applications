@@ -1228,7 +1228,7 @@ if('serviceWorker' in navigator){
  });
  window.addEventListener('load',async()=>{
   try{
-   const registration=await navigator.serviceWorker.register('./sw.js?v=78',{updateViaCache:'none'});
+   const registration=await navigator.serviceWorker.register('./sw.js?v=79',{updateViaCache:'none'});
    await registration.update();
    document.addEventListener('visibilitychange',()=>{
     if(document.visibilityState==='visible')registration.update().catch(()=>{});
@@ -1274,22 +1274,33 @@ if('serviceWorker' in navigator){
    const cards=dashboard.querySelectorAll('.nas-stat-card'),m=nas.backup_metrics;
    const fmtBytes=value=>{const units=['o','Ko','Mo','Go','To'];let n=Math.max(0,Number(value)||0),i=0;while(n>=1024&&i<units.length-1){n/=1024;i++}return (i===0?Math.round(n):n.toFixed(1))+' '+units[i]};
    const setGauge=(card,pct)=>{const gauge=card?.querySelector('.nas-gauge');if(!gauge)return;const value=Math.max(0,Math.min(100,Number(pct)||0));gauge.style.setProperty('--gauge',value+'%');const label=gauge.querySelector('strong');if(label)label.textContent=Math.round(value)+'%'};
-   if(m&&Number(m.filesystem_total_bytes)>0){
-    const used=Number(m.filesystem_used_bytes)||0,total=Number(m.filesystem_total_bytes)||0,free=Number(m.filesystem_free_bytes)||Math.max(0,total-used),pct=used/total*100,storage=cards[0];
-    setGauge(storage,pct);
-    if(storage){const detail=storage.querySelector('.nas-stat-detail');if(detail)detail.innerHTML='<strong>'+fmtBytes(used)+' utilisés</strong>'+fmtBytes(free)+' libres / '+fmtBytes(total);const foot=storage.querySelector('.nas-stat-foot');if(foot)foot.textContent=(Number(m.archive_count)||0)+' archives · '+fmtBytes(m.backup_bytes)+' de sauvegardes · Mesure : '+(m.measured_at?new Date(m.measured_at).toLocaleString('fr-FR'):'date inconnue');const bar=storage.querySelector('.nas-progress span');if(bar)bar.style.width=Math.max(0,Math.min(100,pct))+'%'}
-   }
-   const h=m&&m.host_metrics;
-   if(h&&h.available){
-    const cpu=Number(h.cpu_percent);setGauge(cards[1],Number.isFinite(cpu)?cpu:0);
-    if(cards[1]){const d=cards[1].querySelector('.nas-stat-detail');if(d)d.innerHTML='<strong>'+(Number.isFinite(cpu)?cpu.toFixed(1)+' %':'—')+'</strong>Utilisation du processeur'}
-    const totalRam=Number(h.memory_total_bytes)||0,usedRam=Number(h.memory_used_bytes)||0;setGauge(cards[2],totalRam?usedRam/totalRam*100:0);
-    if(cards[2]){const d=cards[2].querySelector('.nas-stat-detail');if(d)d.innerHTML='<strong>'+fmtBytes(usedRam)+' utilisés</strong>'+(totalRam?fmtBytes(Math.max(0,totalRam-usedRam))+' libres / '+fmtBytes(totalRam):'Mémoire non disponible')}
-    const disk=cards[3]&&cards[3].querySelector('.nas-disk-status');if(disk)disk.textContent='Mesure disponible';
+   if(nas.state!=='good'){
+    cards.forEach((card,index)=>{
+     setGauge(card,0);
+     const detail=card.querySelector('.nas-stat-detail');
+     if(detail)detail.innerHTML='<strong>NAS hors ligne</strong>Informations indisponibles tant que le serveur est éteint';
+     const foot=card.querySelector('.nas-stat-foot');if(foot)foot.textContent='En attente du redémarrage du NAS';
+     const bar=card.querySelector('.nas-progress span');if(bar)bar.style.width='0%';
+     const disk=card.querySelector('.nas-disk-status');if(disk)disk.textContent='NAS hors ligne';
+    });
    }else{
-    if(cards[1]){const d=cards[1].querySelector('.nas-stat-detail');if(d)d.innerHTML='<strong>En attente</strong>Mesure CPU indisponible'}
-    if(cards[2]){const d=cards[2].querySelector('.nas-stat-detail');if(d)d.innerHTML='<strong>En attente</strong>Mesure RAM indisponible'}
-    const disk=cards[3]&&cards[3].querySelector('.nas-disk-status');if(disk)disk.textContent='En attente';
+    if(m&&Number(m.filesystem_total_bytes)>0){
+     const used=Number(m.filesystem_used_bytes)||0,total=Number(m.filesystem_total_bytes)||0,free=Number(m.filesystem_free_bytes)||Math.max(0,total-used),pct=used/total*100,storage=cards[0];
+     setGauge(storage,pct);
+     if(storage){const detail=storage.querySelector('.nas-stat-detail');if(detail)detail.innerHTML='<strong>'+fmtBytes(used)+' utilisés</strong>'+fmtBytes(free)+' libres / '+fmtBytes(total);const foot=storage.querySelector('.nas-stat-foot');if(foot)foot.textContent=(Number(m.archive_count)||0)+' archives · '+fmtBytes(m.backup_bytes)+' de sauvegardes · Mesure : '+(m.measured_at?new Date(m.measured_at).toLocaleString('fr-FR'):'date inconnue');const bar=storage.querySelector('.nas-progress span');if(bar)bar.style.width=Math.max(0,Math.min(100,pct))+'%'}
+    }
+    const h=m&&m.host_metrics;
+    if(h&&h.available){
+     const cpu=Number(h.cpu_percent);setGauge(cards[1],Number.isFinite(cpu)?cpu:0);
+     if(cards[1]){const d=cards[1].querySelector('.nas-stat-detail');if(d)d.innerHTML='<strong>'+(Number.isFinite(cpu)?cpu.toFixed(1)+' %':'—')+'</strong>Utilisation du processeur'}
+     const totalRam=Number(h.memory_total_bytes)||0,usedRam=Number(h.memory_used_bytes)||0;setGauge(cards[2],totalRam?usedRam/totalRam*100:0);
+     if(cards[2]){const d=cards[2].querySelector('.nas-stat-detail');if(d)d.innerHTML='<strong>'+fmtBytes(usedRam)+' utilisés</strong>'+(totalRam?fmtBytes(Math.max(0,totalRam-usedRam))+' libres / '+fmtBytes(totalRam):'Mémoire non disponible')}
+     const disk=cards[3]&&cards[3].querySelector('.nas-disk-status');if(disk)disk.textContent='Mesure disponible';
+    }else{
+     if(cards[1]){const d=cards[1].querySelector('.nas-stat-detail');if(d)d.innerHTML='<strong>En attente</strong>Mesure CPU indisponible'}
+     if(cards[2]){const d=cards[2].querySelector('.nas-stat-detail');if(d)d.innerHTML='<strong>En attente</strong>Mesure RAM indisponible'}
+     const disk=cards[3]&&cards[3].querySelector('.nas-disk-status');if(disk)disk.textContent='En attente';
+    }
    }
   }
   const allGood=supabase.state==='good'&&nas.state==='good';
