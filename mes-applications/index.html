@@ -188,7 +188,7 @@ h1{font-size:clamp(26px,6vw,34px);letter-spacing:-.7px;margin:0}
 /* Accueil personnalisable : photo ou dégradé choisi par l'utilisateur. */
 .home-modern .welcome-hero{position:relative;isolation:isolate;overflow:hidden;min-height:290px;padding:22px 19px 19px;margin:0 0 17px;border:1px solid #65e9e299;border-radius:26px;background-image:linear-gradient(105deg,rgba(3,20,42,.88) 0%,rgba(4,40,65,.66) 58%,rgba(4,40,65,.28) 100%),var(--welcome-photo,linear-gradient(135deg,#07516a,#087f83 48%,#142e67));background-size:cover;background-position:center;box-shadow:inset 0 1px #ffffff35,0 13px 32px #00131e88}
 .home-modern .welcome-hero:after{content:"";position:absolute;z-index:-1;inset:0;background:radial-gradient(ellipse at 82% 18%,#62f4e733,transparent 42%),linear-gradient(0deg,#031a2b88,transparent 62%);pointer-events:none}
-.home-modern .welcome-hero .intro-top{position:relative;z-index:1}.welcome-customize{margin-left:auto;border:1px solid #b5fff477;border-radius:12px;padding:8px 10px;background:#062d48aa;color:#efffff;font-size:11px;font-weight:750;backdrop-filter:blur(10px)}
+.home-modern .welcome-hero .intro-top{position:relative;z-index:1}.welcome-customize{margin-left:auto;border:1px solid #b5fff477;border-radius:12px;padding:8px 10px;background:#062d48aa;color:#efffff;font-size:11px;font-weight:750;backdrop-filter:blur(10px)}.welcome-logout{margin-left:0;border-color:#ff9b9b88;background:#572b38bb;color:#fff0f0}.welcome-logout:disabled{opacity:.6;cursor:wait}
 .home-modern .welcome-hero h1,.home-modern .welcome-hero>p,.home-modern .welcome-hero .welcome-line{position:relative;z-index:1}
 .home-modern .welcome-hero h1{margin-top:24px;text-shadow:0 2px 18px #00101e}.home-modern .welcome-hero>p{max-width:290px;color:#e0ffff;text-shadow:0 1px 9px #00101e}
 .home-modern .welcome-hero .welcome-line{margin-top:25px;background:#06283c99;border-color:#a1fff077}
@@ -347,7 +347,7 @@ h1{font-size:clamp(26px,6vw,34px);letter-spacing:-.7px;margin:0}
 </header>
 <main id="home" class="home-modern">
 <section class="intro welcome-hero" id="welcomeHero">
-<div class="intro-top"><span class="intro-mark">✦</span><span class="intro-kicker">TON ESPACE PERSONNEL</span><button class="welcome-customize" id="welcomeCustomize" type="button" aria-expanded="false">⚙ Personnaliser</button></div>
+<div class="intro-top"><span class="intro-mark">✦</span><span class="intro-kicker">TON ESPACE PERSONNEL</span><button class="welcome-customize" id="welcomeCustomize" type="button" aria-expanded="false">⚙ Personnaliser</button><button class="welcome-customize welcome-logout" id="centralLogoutButton" type="button" title="Se déconnecter">↪ Déconnexion</button></div>
 <h1>Bienvenue David</h1><p>Ravi de te retrouver dans ton espace personnel.</p>
 <div class="welcome-line"><div><span class="welcome-small">Voici ton espace du jour</span><strong id="homeDate">Ton espace est prêt</strong></div><button type="button" class="dashboard-weather" id="dashboardWeather" onclick="window.refreshDashboardWeather()" title="Actualiser la météo" aria-label="Météo : toucher pour actualiser"><span id="dashboardWeatherIcon">🌤️</span><strong id="dashboardWeatherTemp">--°</strong></button></div>
 </section>
@@ -550,6 +550,24 @@ document.getElementById('centralAuthButton')?.addEventListener('click',async()=>
 refreshCentralAuthStatus();
 vaultClient.auth.onAuthStateChange(()=>{refreshCentralAuthStatus();});
 autoAuthClient.auth.onAuthStateChange(()=>{refreshCentralAuthStatus();});
+document.getElementById('centralLogoutButton')?.addEventListener('click',async()=>{
+ const button=document.getElementById('centralLogoutButton');
+ button.disabled=true;button.textContent='Déconnexion…';
+ try{
+  const results=await Promise.all([
+   vaultClient.auth.signOut({scope:'local'}),
+   autoAuthClient.auth.signOut({scope:'local'})
+  ]);
+  const error=results.find(result=>result.error)?.error;
+  if(error)throw error;
+  await refreshCentralAuthStatus();
+ }catch(e){
+  centralAuthStatus.textContent='Déconnexion incomplète : '+(e.message||e);
+  centralAuthStatus.className='central-auth-status bad';
+ }finally{
+  button.disabled=false;button.textContent='↪ Déconnexion';
+ }
+});
 const vaultModules=[
  {key:'budget',name:'Mon Budget',table:'budget_backups'},
  {key:'maison',name:'Ma Maison',table:'maison_backups'},
