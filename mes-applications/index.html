@@ -527,6 +527,36 @@ h1{font-size:clamp(26px,6vw,34px);letter-spacing:-.7px;margin:0}
  #vault.vault-redesign .vault-section-label small{text-align:left}
 }
 </style>
+
+<style id="vault-protection-panel">
+/* Panneau de synthèse — état global de la protection */
+#vault.vault-redesign .vault-section-label:first-of-type{margin-top:8px}
+#vault.vault-redesign .vault-status{
+ position:relative;display:grid;grid-template-columns:54px minmax(0,1fr);align-items:center;
+ gap:13px;min-height:88px;padding:17px 18px 17px 16px;margin:0 0 22px;
+ border:1px solid #398b83;border-radius:19px;
+ background:radial-gradient(circle at 8% 50%,#26d7bd24,transparent 30%),linear-gradient(115deg,#103d4a 0%,#0b303d 58%,#102b3c 100%);
+ color:#e7fffa;font-size:13px;font-weight:650;line-height:1.55;
+ box-shadow:0 10px 24px #00131d45,inset 0 1px #ffffff0d;overflow:hidden;
+}
+#vault.vault-redesign .vault-status:before{
+ content:"🛡️";display:grid;place-items:center;width:52px;height:52px;
+ border:1px solid #70e8d477;border-radius:16px;
+ background:linear-gradient(145deg,#0d756d88,#073b4b);
+ font-size:25px;box-shadow:inset 0 1px #ffffff20;
+}
+#vault.vault-redesign .vault-status:after{
+ content:"SYNTHÈSE DE SÉCURITÉ";position:absolute;top:10px;right:13px;
+ color:#82d8cc;font-size:8px;font-weight:900;letter-spacing:1.25px;
+}
+#vault.vault-redesign .vault-section-label:first-of-type span{color:#b4fff0}
+@media(max-width:520px){
+ #vault.vault-redesign .vault-status{grid-template-columns:43px minmax(0,1fr);gap:10px;min-height:78px;padding:25px 12px 13px;font-size:12px}
+ #vault.vault-redesign .vault-status:before{width:42px;height:42px;border-radius:13px;font-size:21px}
+ #vault.vault-redesign .vault-status:after{top:8px;right:11px;font-size:7px}
+}
+</style>
+
 </head>
 <body class="auth-locked">
 <div id="app">
@@ -1329,7 +1359,7 @@ if('serviceWorker' in navigator){
  });
  window.addEventListener('load',async()=>{
   try{
-   const registration=await navigator.serviceWorker.register('./sw.js?v=85',{updateViaCache:'none'});
+   const registration=await navigator.serviceWorker.register('./sw.js?v=86',{updateViaCache:'none'});
    await registration.update();
    document.addEventListener('visibilitychange',()=>{
     if(document.visibilityState==='visible')registration.update().catch(()=>{});
