@@ -215,6 +215,13 @@ h1{font-size:clamp(26px,6vw,34px);letter-spacing:-.7px;margin:0}
 .home-nas-metrics{margin-top:9px;padding:10px 12px;border:1px solid #285466;border-radius:12px;background:#071d2b88;color:#c5e1e4;font-size:11px;line-height:1.65}.home-nas-metrics strong{color:#a0f4e7}.home-nas-metrics .nas-metric-muted{color:#8eafb8}
 .home-nas-foot{margin:10px 1px 0;color:#b8dce0;font-size:10px;line-height:1.5}
 @media(max-width:390px){.home-nas-panel{padding:12px}.home-nas-actions button{font-size:11px;padding:7px 5px}}
+#nasView{max-width:980px;margin:0 auto;padding:18px 16px 36px;color:#e8f7f6}
+#nasView .vault-head{padding:20px;border:1px solid #347f82;border-radius:20px;background:linear-gradient(135deg,#103c50,#075c59 70%,#123c53);box-shadow:0 12px 30px #00131e55}
+#nasView .vault-head h2{margin:0 0 7px;font-size:24px}#nasView .vault-head p{margin:0;color:#c0e1df;font-size:13px}
+.nas-overview-intro{display:flex;align-items:center;gap:13px;margin:15px 0;padding:14px 16px;border:1px solid #2b6c71;border-radius:16px;background:#102e3c}
+.nas-overview-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:#145e5c;color:#a8ffdf;font-size:28px}
+.nas-overview-intro strong{font-size:14px}.nas-overview-intro p{margin:3px 0 0;color:#a9c8ce;font-size:11px}
+#nasView .infra-panel{margin-top:0}.nas-back-to-vault{margin:16px 0;text-align:center}.nas-back-to-vault button{border:1px solid #4d9d9a;border-radius:12px;padding:12px 17px;background:#103e4a;color:#d9fffa;font-weight:750}
 </style>
 <style id="infrastructure-status-style">
 .infra-panel{border:1px solid #318c80;border-radius:17px;padding:14px;margin:12px 0 18px;background:linear-gradient(145deg,#123b48,#0b2635)}
@@ -399,12 +406,9 @@ h1{font-size:clamp(26px,6vw,34px);letter-spacing:-.7px;margin:0}
 
 <button class="home-backup" type="button" onclick="document.getElementById('vaultButton').click()"><span class="backup-symbol">☁</span><span class="backup-copy"><strong>Sauvegardes des applications</strong><small>Historique et restauration de tes données</small></span><span class="backup-arrow">›</span></button>
 <p class="hint">Tes outils restent indépendants et conservent leurs données.</p></main>
-<section id="vault" aria-label="Coffre-fort de sauvegardes">
-  <div class="vault-head"><h2>✧ Mon NAS &amp; sauvegardes</h2><p>Surveillance de ton serveur, commandes à distance et historique des sauvegardes de tes applications.</p>
-    <div class="vault-actions"><button id="vaultRefresh" type="button">↻ Actualiser</button></div>
-  </div>
-  <div id="vaultStatus" class="vault-status">Vérification de ta connexion…</div>
-  <div id="vaultCheckedAt" class="dashboard-check"></div>
+<section id="nasView" aria-label="Centre de contrôle du NAS" style="display:none">
+ <div class="vault-head"><h2>🖥️ Mon NAS</h2><p>État du serveur, commandes à distance et surveillance du matériel.</p></div>
+ <div class="nas-overview-intro"><span class="nas-overview-icon">⌁</span><div><strong>Centre de contrôle</strong><p>Les informations se mettent à jour automatiquement.</p></div></div>
   <section class="infra-panel" aria-label="État des connexions">
     <div class="infra-heading"><div><h3>État des connexions</h3><p>Surveillance commune de tes quatre applications.</p></div><div class="infra-heading-actions"><button id="infraRefresh" type="button">↻ Actualiser</button></div></div><div class="nas-controls" aria-label="Commandes du NAS"><p class="nas-controls-title">COMMANDES DU NAS</p><div class="nas-control-buttons"><button id="nasWakeButton" type="button" class="nas-wake-button">⏻ Allumer le NAS</button><button id="nasShutdownButton" type="button" class="nas-shutdown-button">⏻ Éteindre le NAS</button></div><p id="nasShutdownStatus" class="nas-control-hint" role="status">Allumage à distance et arrêt sécurisé du NAS.</p></div>
     <div id="infraStatus" class="infra-summary"><span class="infra-dot waiting"></span> Vérification des connexions…</div>
@@ -414,6 +418,15 @@ h1{font-size:clamp(26px,6vw,34px);letter-spacing:-.7px;margin:0}
     <p id="infraCheckedAt" class="infra-updated">Actualisation automatique toutes les 10 secondes.</p>
     <p class="infra-note">Mon Budget, Ma Maison et Mon Quotidien partagent le même projet Supabase. Mon Entretien Auto conserve son projet séparé ; la connexion commune ci-dessus ouvre les deux sessions sans déplacer les sauvegardes.</p>
   </section>
+
+ <div class="nas-back-to-vault"><button type="button" onclick="document.getElementById('vaultButton').click()">☁ Voir les sauvegardes des applications</button></div>
+</section>
+<section id="vault" aria-label="Coffre-fort de sauvegardes">
+  <div class="vault-head"><h2>✧ Mon NAS &amp; sauvegardes</h2><p>Surveillance de ton serveur, commandes à distance et historique des sauvegardes de tes applications.</p>
+    <div class="vault-actions"><button id="vaultRefresh" type="button">↻ Actualiser</button></div>
+  </div>
+  <div id="vaultStatus" class="vault-status">Vérification de ta connexion…</div>
+  <div id="vaultCheckedAt" class="dashboard-check"></div>
   <div id="lifeOverview"></div>
   <div id="vaultOverview"></div>
   <div id="vaultCards"></div>
@@ -431,6 +444,7 @@ h1{font-size:clamp(26px,6vw,34px);letter-spacing:-.7px;margin:0}
 const home=document.getElementById('home');
 const moduleView=document.getElementById('module');
 const vaultView=document.getElementById('vault');
+const nasView=document.getElementById('nasView');
 const notificationView=document.getElementById('notifications');
 const calendarView=document.getElementById('calendar');
 const dailySummaryView=document.getElementById('dailySummary');
@@ -502,7 +516,7 @@ if(!window.__dailyModulePreloaded){
 }
 function openModule(name,url){
   setSubview(true);
-  home.style.display='none';vaultView.style.display='none';notificationView.style.display='none';calendarView.style.display='none';dailySummaryView.style.display='none';
+  home.style.display='none';vaultView.style.display='none';nasView.style.display='none';notificationView.style.display='none';calendarView.style.display='none';dailySummaryView.style.display='none';
   barTitle.textContent=name;
   moduleView.style.display='flex';moduleView.classList.add('loading');
   homeButton.hidden=false;
@@ -514,10 +528,10 @@ function openModule(name,url){
 }
 function goHome(){
   setSubview(false);
-  if(moduleView.style.display!=='flex'&&vaultView.style.display!=='block'&&notificationView.style.display!=='block'&&calendarView.style.display!=='block'&&dailySummaryView.style.display!=='block')return;
+  if(moduleView.style.display!=='flex'&&vaultView.style.display!=='block'&&nasView.style.display!=='block'&&notificationView.style.display!=='block'&&calendarView.style.display!=='block'&&dailySummaryView.style.display!=='block')return;
   returningHome=true;
   moduleView.style.display='none';moduleView.classList.remove('loading');
-  home.style.display='block';vaultView.style.display='none';notificationView.style.display='none';calendarView.style.display='none';dailySummaryView.style.display='none';
+  home.style.display='block';vaultView.style.display='none';nasView.style.display='none';notificationView.style.display='none';calendarView.style.display='none';dailySummaryView.style.display='none';
   homeButton.hidden=true;barTitle.textContent='Mes applications';
   renderDailyHomeTeaser();
   if(location.hash)history.replaceState({},'',location.pathname+location.search);
@@ -528,7 +542,7 @@ homeButton.addEventListener('click',goHome);
 // le geste Retour depuis le bord de l'écran. Un second détecteur provoquait
 // des retours intempestifs et pouvait vider l'historique du WebView.
 window.addEventListener('popstate',event=>{
- const isSubview=moduleView.style.display==='flex'||vaultView.style.display==='block'||
+ const isSubview=moduleView.style.display==='flex'||vaultView.style.display==='block'||nasView.style.display==='block'||
   notificationView.style.display==='block'||calendarView.style.display==='block'||
   dailySummaryView.style.display==='block';
  if(isSubview)goHome();
@@ -719,10 +733,12 @@ async function loadVault(){
  vaultMessage(recent+' sauvegarde(s) récente(s) sur 4 · '+available+' sauvegarde(s) actuelle(s) disponible(s). '+history.length+' ancienne(s) version(s) conservée(s). Compte : '+(user.email||'connecté')+'.');
 }
 function openNasControl(){
- openVault();
- barTitle.textContent='Mon NAS';
- const heading=document.querySelector('#vault .vault-head h2');
- if(heading)heading.textContent='🖥️ Mon NAS';
+ setSubview(true);
+ if(moduleView.style.display==='flex'){moduleView.style.display='none';moduleView.classList.remove('loading')}
+ home.style.display='none';vaultView.style.display='none';notificationView.style.display='none';calendarView.style.display='none';dailySummaryView.style.display='none';
+ nasView.style.display='block';homeButton.hidden=false;barTitle.textContent='Mon NAS';
+ history.pushState({nas:true},'','#mon-nas');
+ document.getElementById('infraRefresh')?.click();
 }
 function openVault(){
  setSubview(true);
@@ -1132,7 +1148,7 @@ if('serviceWorker' in navigator){
  });
  window.addEventListener('load',async()=>{
   try{
-   const registration=await navigator.serviceWorker.register('./sw.js?v=64',{updateViaCache:'none'});
+   const registration=await navigator.serviceWorker.register('./sw.js?v=65',{updateViaCache:'none'});
    await registration.update();
    document.addEventListener('visibilitychange',()=>{
     if(document.visibilityState==='visible')registration.update().catch(()=>{});
