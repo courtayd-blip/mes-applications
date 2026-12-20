@@ -392,6 +392,7 @@ function removeVehicle(idv){if(!confirm('Supprimer ce véhicule et son historiqu
 function removeRecord(rid){if(!confirm('Supprimer cette intervention ?'))return;const v=data.vehicles.find(x=>x.id===currentId);v.records=v.records.filter(r=>r.id!==rid);save();render();renderDetail()}
 $('backBtn').onclick=()=>{show('detailView',false);show('homeView',true);show('recordForm',false);show('vehicleForm',false);render();window.scrollTo({top:0,behavior:'smooth'})};$('homeBtn').onclick=()=>location.href='/mes-applications/mes-applications/';
 render();
+initCloudSession();
 checkCTNotifications();
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script></body></html>
