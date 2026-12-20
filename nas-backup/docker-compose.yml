@@ -4,7 +4,7 @@ services:
     container_name: nas-app-backups
     restart: unless-stopped
     working_dir: /app
-    command: ["python", "-u", "backup.py"]
+    command: ["sh", "-c", "apk add --no-cache smartmontools >/dev/null 2>&1 || echo SMARTTOOLS_UNAVAILABLE; exec python -u backup.py"]
     environment:
       SUPABASE_FUNCTION_URL: "https://wimxwebgokzqmnsdukkm.supabase.co/functions/v1/nas-backup-export"
       NAS_STATUS_URL: "https://wimxwebgokzqmnsdukkm.supabase.co/functions/v1/nas-status"
@@ -12,6 +12,11 @@ services:
       BACKUP_INTERVAL_SECONDS: "300"
       BACKUP_RETENTION_DAYS: "90"
       TZ: "Europe/Paris"
+    cap_add:
+      - SYS_RAWIO
     volumes:
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /dev:/host/dev:ro
       - ./backup.py:/app/backup.py:ro
       - /srv/dev-disk-by-uuid-badccaec-663d-4d5f-b7fc-75dc831d3953/Sauvegardes-Applications:/backups
