@@ -1,0 +1,16 @@
+services:
+  nas-app-backups:
+    image: python:3.12-alpine
+    container_name: nas-app-backups
+    restart: unless-stopped
+    working_dir: /app
+    command: ["python", "-u", "backup.py"]
+    environment:
+      SUPABASE_FUNCTION_URL: "https://wimxwebgokzqmnsdukkm.supabase.co/functions/v1/nas-backup-export"
+      NAS_BACKUP_TOKEN: "${NAS_BACKUP_TOKEN}"
+      BACKUP_INTERVAL_SECONDS: "300"
+      BACKUP_RETENTION_DAYS: "90"
+      TZ: "Europe/Paris"
+    volumes:
+      - ./backup.py:/app/backup.py:ro
+      - /srv/dev-disk-by-uuid-badccaec-663d-4d5f-b7fc-75dc831d3953/Sauvegardes-Applications:/backups
