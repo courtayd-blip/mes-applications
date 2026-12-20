@@ -328,15 +328,56 @@ def telemetry_loop():
         send_live_metrics()
         time.sleep(METRICS_INTERVAL)
 
+UPDATE_SOURCE_URL = os.environ.get(
+    "UPDATE_SOURCE_URL",
+    "https://raw.githubusercontent.com/courtayd-blip/mes-applications/main/nas-backup/backup.py",
+).strip()
+UPDATE_CHECK_INTERVAL = max(300, int(os.environ.get("UPDATE_CHECK_INTERVAL_SECONDS", "21600")))
+
+def check_for_updates():
+    """Fetch the trusted GitHub collector source and safely restart on a valid change."""
+    if not UPDATE_SOURCE_URL:
+        return
+    try:
+        request = urllib.request.Request(
+            UPDATE_SOURCE_URL,
+            headers={"User-Agent": "NAS-App-Backup-Updater", "Cache-Control": "no-cache"},
+        )
+        with urllib.request.urlopen(request, timeout=20) as response:
+            if response.status != 200:
+                raise RuntimeError(f"HTTP {response.status}")
+            source = response.read()
+        if len(source) < 1000 or len(source) > 2_000_000:
+            raise RuntimeError("Taille du fichier distant inattendue")
+        current_path = Path(__file__)
+        current = current_path.read_bytes()
+        if hashlib.sha256(source).digest() == hashlib.sha256(current).digest():
+            log("Mise à jour : application déjà à jour.")
+            return
+        compiled = compile(source.decode("utf-8"), str(current_path), "exec")
+        del compiled
+        update_path = Path("/tmp/backup.py.updated")
+        atomic_write(update_path, source)
+        log("Nouvelle version du collecteur téléchargée et vérifiée ; redémarrage du service.")
+        os.execv(sys.executable, [sys.executable, str(update_path)])
+    except Exception as error:
+        log(f"Vérification des mises à jour impossible ; fonctionnement actuel conservé : {error}")
+
 def main():
     if not ENDPOINT or not TOKEN:
         log("ERREUR : SUPABASE_FUNCTION_URL ou NAS_BACKUP_TOKEN absent.")
         sys.exit(1)
     BACKUP_DIR.mkdir(parents=True, exist_ok=True)
-    log("Service NAS démarré. Sauvegardes toutes les "
+    log("Service NAS démarré. Vérification des mises à jour au démarrage puis toutes les "
+        f"{UPDATE_CHECK_INTERVAL // 3600} heures ; sauvegardes toutes les "
         f"{INTERVAL} secondes ; mesures CPU/RAM/stockage toutes les {METRICS_INTERVAL} secondes.")
     threading.Thread(target=telemetry_loop, daemon=True).start()
+    last_update_check = 0.0
     while True:
+        now = time.monotonic()
+        if now - last_update_check >= UPDATE_CHECK_INTERVAL:
+            check_for_updates()
+            last_update_check = time.monotonic()
         try:
             content = fetch_backup()
             save_snapshot(content)
