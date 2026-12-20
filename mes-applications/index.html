@@ -246,6 +246,22 @@ h1{font-size:clamp(26px,6vw,34px);letter-spacing:-.7px;margin:0}
  .nas-power-copy strong{font-size:14px!important}
  .nas-power-copy span{font-size:10px!important}
 }
+
+/* Accueil : hiérarchie plus claire et services compacts */
+.home-modern .welcome-hero{min-height:258px;margin-bottom:15px}
+.home-modern .welcome-hero h1{font-size:clamp(34px,7vw,42px)}
+.home-modern .daily-home-card{margin:0 0 22px;padding:13px 15px;border-radius:17px}
+.home-modern .home-section-title{margin-top:19px}
+.home-modern .home-section-title:first-of-type{margin-top:4px}
+.home-services-heading{margin-top:24px!important;margin-bottom:9px!important}
+.home-modern .home-service-status{gap:8px;margin:0 0 14px}
+.home-modern .home-service-item{min-height:82px;padding:9px 5px;gap:5px;border-radius:14px}
+.home-modern .home-service-icon{width:30px;height:30px;border-radius:10px}
+.home-modern .home-service-icon svg{width:17px;height:17px}
+.home-modern .home-service-name{font-size:10px}
+.home-modern .home-service-state{font-size:9px}
+.home-modern .home-backup{margin-top:18px}
+@media(max-width:390px){.home-modern .welcome-hero{min-height:245px}.home-modern .home-service-item{min-height:76px}.home-modern .home-service-status{gap:6px}}
 </style>
 <style id="home-nas-control-style">
 .home-nas-panel{margin:12px 0 19px;padding:15px;border:1px solid #35cdbb99;border-radius:19px;background:linear-gradient(125deg,#0c4c56ee,#102f48f5);box-shadow:inset 0 1px #ffffff18,0 8px 24px #00131e55}
@@ -462,7 +478,6 @@ h1{font-size:clamp(26px,6vw,34px);letter-spacing:-.7px;margin:0}
 <p class="welcome-editor-note">Ton choix reste enregistré sur ce téléphone.</p>
 </section>
 <section class="central-auth-card" aria-label="Connexion commune"><h3>👋 Bienvenue !</h3><p>Connecte-toi pour accéder à tes applications.</p><div class="central-auth-fields"><input id="centralAuthEmail" type="email" autocomplete="username" placeholder="Adresse e-mail"><input id="centralAuthPassword" type="password" autocomplete="current-password" placeholder="Mot de passe"></div><div class="central-auth-actions"><button id="centralAuthButton" type="button">Connecter les 4 applications</button></div><span id="centralAuthStatus" class="central-auth-status" role="status">Vérification des connexions…</span></section>
- <div class="home-service-status" aria-label="État des services"><div class="home-service-item"><div class="home-service-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg></div><span class="home-service-name">Supabase</span><span class="home-service-state"><i id="homeSupabaseDot" class="home-service-dot waiting"></i><span id="homeSupabaseLabel">Vérification…</span></span></div><div class="home-service-item"><div class="home-service-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01M11 7.5h6M11 16.5h6"/></svg></div><span class="home-service-name">NAS</span><span class="home-service-state"><i id="homeNasDot" class="home-service-dot waiting"></i><span id="homeNasLabel">Vérification…</span></span></div><div class="home-service-item"><div class="home-service-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></div><span class="home-service-name">Notifications</span><span class="home-service-state"><i id="homePushDot" class="home-service-dot waiting"></i><span id="homePushLabel">Vérification…</span></span></div></div>
  <button class="daily-home-card" type="button" onclick="openDailySummary()"><span class="daily-home-icon">☀</span><span class="daily-home-copy"><strong>Mon résumé du jour</strong><small id="dailyHomeText">Préparation de ta journée…</small></span><span class="daily-home-arrow">›</span></button>
 <div class="home-section-title"><span>✧</span><div><h2>Tes applications</h2><p>Choisis celle que tu veux ouvrir</p></div></div>
 <section class="grid" aria-label="Modules">
@@ -480,6 +495,8 @@ h1{font-size:clamp(26px,6vw,34px);letter-spacing:-.7px;margin:0}
 </section>
 
 <button class="home-backup" type="button" onclick="openVault()"><span class="backup-symbol">☁</span><span class="backup-copy"><strong>Sauvegardes des applications</strong><small>Historique et restauration de tes données</small></span><span class="backup-arrow">›</span></button>
+<div class="home-section-title home-services-heading"><span>⌁</span><div><h2>État des services</h2><p>Connexions et notifications</p></div></div>
+ <div class="home-service-status" aria-label="État des services"><div class="home-service-item"><div class="home-service-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg></div><span class="home-service-name">Supabase</span><span class="home-service-state"><i id="homeSupabaseDot" class="home-service-dot waiting"></i><span id="homeSupabaseLabel">Vérification…</span></span></div><div class="home-service-item"><div class="home-service-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01M11 7.5h6M11 16.5h6"/></svg></div><span class="home-service-name">NAS</span><span class="home-service-state"><i id="homeNasDot" class="home-service-dot waiting"></i><span id="homeNasLabel">Vérification…</span></span></div><div class="home-service-item"><div class="home-service-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></div><span class="home-service-name">Notifications</span><span class="home-service-state"><i id="homePushDot" class="home-service-dot waiting"></i><span id="homePushLabel">Vérification…</span></span></div></div>
 <p class="hint">Tes outils restent indépendants et conservent leurs données.</p></main>
 <section id="nasView" aria-label="Centre de contrôle du NAS" style="display:none">
  <div class="vault-head"><h2>🖥️ Mon NAS</h2><p>État du serveur, commandes à distance et surveillance du matériel.</p></div>
