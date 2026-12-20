@@ -565,6 +565,17 @@ body,button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}
 </style>
 
 <style id="nas-trends-style">
+.nas-update-card{display:flex;align-items:center;gap:12px;margin:12px 0;padding:14px 15px;border:1px solid #35cdbb88;border-radius:16px;background:linear-gradient(110deg,#0d4654,#102d43);box-shadow:inset 0 1px #ffffff12}
+.nas-update-light{width:12px;height:12px;flex:none;border-radius:50%;background:#78909a;box-shadow:0 0 0 4px #78909a22}
+.nas-update-light.good{background:#45d49b;box-shadow:0 0 0 4px #45d49b22}
+.nas-update-light.waiting{background:#e5b85c;box-shadow:0 0 0 4px #e5b85c22}
+.nas-update-light.bad{background:#e06b76;box-shadow:0 0 0 4px #e06b7622}
+.nas-update-copy{display:grid;gap:3px;min-width:0;flex:1}
+.nas-update-copy strong{font-size:13px;color:#effffc}
+.nas-update-copy small{font-size:11px;color:#a9cbd1;line-height:1.45;overflow-wrap:anywhere}
+.nas-update-tag{flex:none;padding:5px 8px;border:1px solid #3d9b8b88;border-radius:20px;background:#0b514d;color:#a0f4e7;font-size:10px;font-weight:850}
+.nas-update-tag.bad{border-color:#a45a66;background:#512c36;color:#ffd2d7}
+.nas-update-tag.waiting{border-color:#8b713d;background:#4b3b20;color:#ffe4a8}
 #nasTrendHistory{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 18px}
 .nas-trend-card{min-width:0;padding:13px;border:1px solid #34717b;border-radius:17px;background:linear-gradient(145deg,#103849,#092536);box-shadow:inset 0 1px #ffffff12}
 .nas-trend-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
@@ -641,6 +652,11 @@ body,button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}
 <section id="nasView" aria-label="Centre de contrôle du NAS" style="display:none">
  <div class="vault-head"><h2>🖥️ Mon NAS</h2><p>État du serveur, commandes à distance et surveillance du matériel.</p></div>
  <section id="nasHardwareDashboard" class="nas-hardware" aria-label="Ressources matérielles du NAS"><article class="nas-stat-card wide"><div class="nas-stat-head"><span class="nas-stat-title">STOCKAGE DU NAS</span><span class="nas-stat-icon">▤</span></div><div class="nas-stat-main"><div class="nas-gauge"><strong>—</strong></div><div class="nas-stat-detail"><strong>Mesure en attente</strong>Volume de sauvegarde</div></div><div class="nas-progress"><span></span></div><div class="nas-stat-foot">Les mesures seront affichées après réception du prochain rapport du NAS.</div></article><article class="nas-stat-card"><div class="nas-stat-head"><span class="nas-stat-title">PROCESSEUR</span><span class="nas-stat-icon">⌁</span></div><div class="nas-stat-main"><div class="nas-gauge"><strong>—</strong></div><div class="nas-stat-detail"><strong>En attente</strong>Utilisation CPU</div></div></article><article class="nas-stat-card"><div class="nas-stat-head"><span class="nas-stat-title">MÉMOIRE RAM</span><span class="nas-stat-icon">▦</span></div><div class="nas-stat-main"><div class="nas-gauge"><strong>—</strong></div><div class="nas-stat-detail"><strong>En attente</strong>Utilisation mémoire</div></div></article><article class="nas-stat-card wide"><div class="nas-stat-head"><span class="nas-stat-title">DISQUES &amp; TEMPÉRATURES</span><span class="nas-stat-icon">◉</span></div><div class="nas-disk-row"><span class="nas-disk-symbol">▤</span><div class="nas-disk-info"><strong>Volume des sauvegardes</strong><small>Capacité réellement disponible pour les sauvegardes</small></div><span class="nas-disk-status">En attente</span></div><div class="nas-hardware-lists"><div><h4>DISQUES PHYSIQUES</h4><div id="nasPhysicalDiskList" class="nas-hardware-list"><p class="nas-hardware-note">En attente des relevés SMART.</p></div></div><div><h4>TEMPÉRATURES DES CAPTEURS</h4><div id="nasThermalMetricsList" class="nas-hardware-list"><p class="nas-hardware-note">En attente des capteurs système.</p></div></div></div></article></section>
+<section id="nasUpdateStatus" class="nas-update-card" aria-live="polite">
+ <span id="nasUpdateLight" class="nas-update-light waiting"></span>
+ <span class="nas-update-copy"><strong id="nasUpdateTitle">Contrôle des mises à jour</strong><small id="nasUpdateDetail">En attente du prochain relevé du NAS.</small></span>
+ <span id="nasUpdateTag" class="nas-update-tag waiting">EN ATTENTE</span>
+</section>
 <section id="nasTrendHistory" aria-label="Historique des ressources du NAS">
  <article class="nas-trend-card"><div class="nas-trend-top"><strong>CPU</strong><span class="nas-trend-value" id="nasTrendCpuValue">—</span></div><div class="nas-trend-bars" id="nasTrendCpuBars"></div><div class="nas-trend-foot" id="nasTrendCpuFoot">Historique de la session</div></article>
  <article class="nas-trend-card"><div class="nas-trend-top"><strong>RAM</strong><span class="nas-trend-value" id="nasTrendRamValue">—</span></div><div class="nas-trend-bars" id="nasTrendRamBars"></div><div class="nas-trend-foot" id="nasTrendRamFoot">Historique de la session</div></article>
@@ -1422,7 +1438,7 @@ if('serviceWorker' in navigator){
  });
  window.addEventListener('load',async()=>{
   try{
-   const registration=await navigator.serviceWorker.register('./sw.js?v=94',{updateViaCache:'none'});
+   const registration=await navigator.serviceWorker.register('./sw.js?v=95',{updateViaCache:'none'});
    await registration.update();
    document.addEventListener('visibilitychange',()=>{
     if(document.visibilityState==='visible')registration.update().catch(()=>{});
@@ -1545,6 +1561,22 @@ if('serviceWorker' in navigator){
      else thermalList.append(makeTelemetryRow('Aucun capteur remonté','Capteurs thermiques non exposés par le système','—','off'));
     }
    }
+  }
+  const updateStatus=nas.backup_metrics&&nas.backup_metrics.update_status;
+  const updateLight=document.getElementById('nasUpdateLight'),updateTitle=document.getElementById('nasUpdateTitle'),updateDetail=document.getElementById('nasUpdateDetail'),updateTag=document.getElementById('nasUpdateTag');
+  if(updateLight&&updateTitle&&updateDetail&&updateTag){
+   let updateState='waiting',updateLabel='EN ATTENTE',updateHeading='Contrôle des mises à jour',updateMessage='En attente du prochain relevé du NAS.';
+   if(nas.state!=='good'){updateState='waiting';updateLabel='HORS LIGNE';updateHeading='NAS non joignable';updateMessage='Le dernier état sera actualisé au prochain démarrage.';}
+   else if(updateStatus&&updateStatus.last_check_at){
+    const checkedDate=new Date(updateStatus.last_check_at);
+    updateMessage=(updateStatus.message||'Contrôle effectué')+' · '+(Number.isNaN(checkedDate.getTime())?'date inconnue':checkedDate.toLocaleString('fr-FR'))+' · prochain contrôle sous 6 h.';
+    if(updateStatus.state==='current'){updateState='good';updateLabel='À JOUR';updateHeading='Collecteur à jour';}
+    else if(updateStatus.state==='updated'){updateState='good';updateLabel='MIS À JOUR';updateHeading='Mise à jour appliquée';}
+    else if(updateStatus.state==='error'){updateState='bad';updateLabel='À VÉRIFIER';updateHeading='Contrôle des mises à jour en échec';}
+   }
+   updateLight.className='nas-update-light '+updateState;
+   updateTag.className='nas-update-tag '+(updateState==='bad'?'bad':updateState==='waiting'?'waiting':'');
+   updateTag.textContent=updateLabel;updateTitle.textContent=updateHeading;updateDetail.textContent=updateMessage;
   }
   const allGood=supabase.state==='good'&&nas.state==='good';
   const anyBad=supabase.state==='bad'||nas.state==='bad';
