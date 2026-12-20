@@ -1,4 +1,4 @@
-const CACHE='mes-applications-hub-v92-home-status-top';
+const CACHE='mes-applications-hub-v93-backup-overview';
 const CORE=['./','./index.html','./manifest.webmanifest','./icon-v2.svg'];
 self.addEventListener('install',event=>{
  event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(CORE)).then(()=>self.skipWaiting()));
