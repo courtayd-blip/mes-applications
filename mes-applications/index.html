@@ -607,7 +607,7 @@ function openModule(name,url){
 }
 function goHome(){
   setSubview(false);
-  if(moduleView.style.display!=='flex'&&vaultView.style.display!=='block'&&nasView.style.display!=='block'&&notificationView.style.display!=='block'&&calendarView.style.display!=='block'&&dailySummaryView.style.display!=='block')return;
+  if(moduleView.style.display!=='flex'&&vaultView.style.display!=='block'&&nasView.style.display!=='flex'&&notificationView.style.display!=='block'&&calendarView.style.display!=='block'&&dailySummaryView.style.display!=='block')return;
   returningHome=true;
   moduleView.style.display='none';moduleView.classList.remove('loading');
   home.style.display='block';vaultView.style.display='none';nasView.style.display='none';notificationView.style.display='none';calendarView.style.display='none';dailySummaryView.style.display='none';
@@ -621,7 +621,7 @@ homeButton.addEventListener('click',goHome);
 // le geste Retour depuis le bord de l'écran. Un second détecteur provoquait
 // des retours intempestifs et pouvait vider l'historique du WebView.
 window.addEventListener('popstate',event=>{
- const isSubview=moduleView.style.display==='flex'||vaultView.style.display==='block'||nasView.style.display==='block'||
+ const isSubview=moduleView.style.display==='flex'||vaultView.style.display==='block'||nasView.style.display==='flex'||
   notificationView.style.display==='block'||calendarView.style.display==='block'||
   dailySummaryView.style.display==='block';
  if(isSubview)goHome();
@@ -1228,7 +1228,7 @@ if('serviceWorker' in navigator){
  });
  window.addEventListener('load',async()=>{
   try{
-   const registration=await navigator.serviceWorker.register('./sw.js?v=76',{updateViaCache:'none'});
+   const registration=await navigator.serviceWorker.register('./sw.js?v=77',{updateViaCache:'none'});
    await registration.update();
    document.addEventListener('visibilitychange',()=>{
     if(document.visibilityState==='visible')registration.update().catch(()=>{});
