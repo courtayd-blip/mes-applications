@@ -1,4 +1,4 @@
-const CACHE='entretien-auto-v23-cache-isolation';
+const CACHE='entretien-auto-v24-cache-isolation';
 const PREFIX='entretien-auto-';
 const FILES=['./','./index.html','./manifest.webmanifest'];
 self.addEventListener('install',event=>event.waitUntil(
