@@ -379,10 +379,11 @@ def main():
     log("Service NAS démarré. Vérification des mises à jour au démarrage puis toutes les "
         f"{UPDATE_CHECK_INTERVAL // 3600} heures ; sauvegardes toutes les "
         f"{INTERVAL} secondes ; mesures CPU/RAM/stockage toutes les {METRICS_INTERVAL} secondes.")
-    threading.Thread(target=telemetry_loop, daemon=True).start()
-    # Always check immediately after container startup, then at the configured interval.
+    # Check before publishing telemetry so the dashboard never receives an initial
+    # "waiting" state when the update check can already be completed.
     check_for_updates()
     last_update_check = time.monotonic()
+    threading.Thread(target=telemetry_loop, daemon=True).start()
     while True:
         now = time.monotonic()
         if now - last_update_check >= UPDATE_CHECK_INTERVAL:
