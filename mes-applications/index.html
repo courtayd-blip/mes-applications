@@ -911,10 +911,10 @@ function setProtectionIndicator(id,state,label,detail){
  if(light)light.className='protection-light '+state;
 }
 function renderProtectionIndicators(supabase,nas,supabaseLastBackupAt){
- const backupCount=Number(supabase.backupCount)||0,backupTotal=Number(supabase.backupTotal)||4;
- const cloudState=supabase.state==='bad'?'bad':backupCount>=backupTotal?'good':'waiting';
- const cloudLabel=supabase.state==='bad'?'Service indisponible':backupCount>=backupTotal?'4/4 applications protégées':backupCount+' / '+backupTotal+' applications sauvegardées';
- const cloudDetail=backupCount?'Plus récente : '+vaultDate(supabaseLastBackupAt)+(supabase.oldestBackupAt?' · plus ancienne : '+vaultDate(supabase.oldestBackupAt):''):'Aucune sauvegarde confirmée';
+ const backupCount=Number(supabase.backupCount)||0,backupFreshCount=Number(supabase.backupFreshCount)||0,backupTotal=Number(supabase.backupTotal)||4;
+ const cloudState=supabase.state==='bad'?'bad':backupFreshCount>=backupTotal?'good':'waiting';
+ const cloudLabel=supabase.state==='bad'?'Service indisponible':backupFreshCount+' / '+backupTotal+' sauvegardes récentes';
+ const cloudDetail=backupCount?'Copies présentes : '+backupCount+'/'+backupTotal+' · plus récente : '+vaultDate(supabaseLastBackupAt):'Aucune sauvegarde confirmée';
  const nasState=nas.state==='good'?(nas.last_backup_at?'good':'waiting'):'bad';
  const nasLabel=nas.state==='good'?(nas.last_backup_at?'Connecté · copie reçue':'Connecté · copie absente'):'Hors ligne';
  const nasDetail=nas.last_backup_at?'Dernier transfert : '+vaultDate(nas.last_backup_at):nas.state==='good'?'En attente du premier transfert':'Serveur non joignable';
@@ -1570,7 +1570,8 @@ if('serviceWorker' in navigator){
      const tables=['budget_backups','maison_backups','quotidien_backups','auto_backups'];
      const rows=await Promise.all(tables.map(table=>vaultClient.from(table).select('updated_at').eq('user_id',userData.user.id).maybeSingle()));
      const dates=rows.filter(row=>!row.error&&row.data?.updated_at).map(row=>Date.parse(row.data.updated_at)).filter(Number.isFinite);
-     sup.backupCount=dates.length;sup.backupTotal=tables.length;
+     const freshnessWindow=7*24*60*60*1000,now=Date.now();
+     sup.backupCount=dates.length;sup.backupFreshCount=dates.filter(date=>now-date>=0&&now-date<=freshnessWindow).length;sup.backupTotal=tables.length;
      if(dates.length){supabaseLastBackupAt=new Date(Math.max(...dates)).toISOString();sup.oldestBackupAt=new Date(Math.min(...dates)).toISOString();}
     }
    }
