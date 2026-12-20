@@ -206,6 +206,7 @@ h1{font-size:clamp(26px,6vw,34px);letter-spacing:-.7px;margin:0}
 .infra-heading button{flex:none;border:1px solid var(--line);background:#164354;color:var(--text);border-radius:10px;padding:8px 10px;font-size:12px;font-weight:700}
 .infra-summary{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px;padding:9px 10px;border:1px solid var(--line);border-radius:11px;background:#071d2b88;margin-bottom:10px}
 .infra-backup-status{font-size:11px;line-height:1.5;color:var(--muted);padding:9px 10px;margin:0 0 10px;border:1px solid var(--line);border-radius:11px;background:#071d2b55}
+.infra-backup-status.cloud-backup-status{border-color:#2786bd;background:linear-gradient(110deg,#103b56,#0b2638);color:#d8f1ff}.infra-backup-status.nas-backup-status{border-color:#278c7b;background:linear-gradient(110deg,#10483f,#0b2d35);color:#d8fff2}
 .infra-dot{width:9px;height:9px;display:inline-block;flex:none;border-radius:50%;background:#e5ad52;box-shadow:0 0 0 3px #e5ad5222}
 .infra-dot.good{background:#45d49b;box-shadow:0 0 0 3px #45d49b26}.infra-dot.bad{background:#e06b76;box-shadow:0 0 0 3px #e06b7622}.infra-dot.waiting{background:#e5ad52}
 .infra-app-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:8px;padding:10px 2px;border-bottom:1px solid #285466}
@@ -385,7 +386,8 @@ h1{font-size:clamp(26px,6vw,34px);letter-spacing:-.7px;margin:0}
   <section class="infra-panel" aria-label="État des connexions">
     <div class="infra-heading"><div><h3>État des connexions</h3><p>Surveillance commune de tes quatre applications.</p></div><button id="infraRefresh" type="button">↻ Actualiser</button></div>
     <div id="infraStatus" class="infra-summary"><span class="infra-dot waiting"></span> Vérification des connexions…</div>
-    <div id="infraBackupStatus" class="infra-backup-status">Vérification du dernier transfert NAS…</div>
+    <div id="infraSupabaseBackupStatus" class="infra-backup-status cloud-backup-status">☁️ Supabase — Vérification de la dernière sauvegarde…</div>
+    <div id="infraBackupStatus" class="infra-backup-status nas-backup-status">🖥️ NAS — Vérification du dernier transfert…</div>
     <div class="infra-push"><button id="infraEnablePush" type="button">🔔 Activer les notifications</button><span id="infraPushStatus">Alertes NAS sur ce téléphone.</span></div>
     <p id="infraCheckedAt" class="infra-updated">Actualisation automatique toutes les 10 secondes.</p>
     <p class="infra-note">Les quatre applications utilisent le même service Supabase et le même NAS : leur état de connexion est donc commun. La rubrique des sauvegardes ci-dessous vérifie séparément les données de chaque application.</p>
@@ -1064,12 +1066,12 @@ if('serviceWorker' in navigator){
 </script>
 <script id="infrastructure-status-script">
 (()=>{
- const summary=document.getElementById('infraStatus'),updated=document.getElementById('infraCheckedAt'),backupStatus=document.getElementById('infraBackupStatus');
+ const summary=document.getElementById('infraStatus'),updated=document.getElementById('infraCheckedAt'),backupStatus=document.getElementById('infraBackupStatus'),cloudBackupStatus=document.getElementById('infraSupabaseBackupStatus');
  const nasUrl='https://wimxwebgokzqmnsdukkm.supabase.co/functions/v1/nas-status';
  if(!summary||!updated)return;
  const dot=(state)=>'<i class="infra-dot '+state+'"></i>';
  const stateChip=(name,state,label)=>'<span class="infra-chip">'+dot(state)+name+' : '+label+'</span>';
- function render(supabase,nas){
+ function render(supabase,nas,supabaseLastBackupAt){
   const homeSupabaseDot=document.getElementById("homeSupabaseDot"),homeNasDot=document.getElementById("homeNasDot");
   if(homeSupabaseDot)homeSupabaseDot.className="home-service-dot "+supabase.state;
   if(homeNasDot)homeNasDot.className="home-service-dot "+nas.state;
@@ -1084,18 +1086,27 @@ if('serviceWorker' in navigator){
   const t=document.createElement('span');t.textContent=allGood?'Toutes les connexions sont opérationnelles.':anyBad?'Au moins une connexion nécessite une vérification.':'Vérification en cours.';
   summary.append(d,t);
   updated.textContent='Dernière vérification : '+new Date().toLocaleTimeString('fr-FR')+' · Actualisation toutes les 10 secondes.';
+  if(cloudBackupStatus){
+   if(supabaseLastBackupAt){
+    const cloudDate=new Date(supabaseLastBackupAt);
+    cloudBackupStatus.textContent='☁️ Supabase — Dernière sauvegarde réussie : '+(Number.isNaN(cloudDate.getTime())?'date inconnue':cloudDate.toLocaleString('fr-FR'))+' · date la plus récente parmi les 4 applications.';
+   }else{
+    cloudBackupStatus.textContent='☁️ Supabase — Aucune date de sauvegarde disponible pour le moment.';
+   }
+  }
   if(backupStatus){
    if(nas.last_backup_at){
     const backupDate=new Date(nas.last_backup_at);
-    backupStatus.textContent='✓ Dernier transfert réussi sur le NAS : '+(Number.isNaN(backupDate.getTime())?'date inconnue':backupDate.toLocaleString('fr-FR'))+' · Fichier : '+(nas.last_backup_file||'latest.json');
+    backupStatus.textContent='🖥️ NAS — Dernier transfert réussi : '+(Number.isNaN(backupDate.getTime())?'date inconnue':backupDate.toLocaleString('fr-FR'))+' · Fichier : '+(nas.last_backup_file||'latest.json');
    }else{
-    backupStatus.textContent='Aucun transfert NAS confirmé pour le moment. Le voyant NAS indique uniquement que le NAS est joignable.';
+    backupStatus.textContent='🖥️ NAS — Aucun transfert confirmé pour le moment. Le voyant indique uniquement que le NAS est joignable.';
    }
   }
  }
  async function check(){
   let sup={state:'waiting',label:'Vérification…'};
   let nas={state:'waiting',label:'Vérification…'};
+  let supabaseLastBackupAt=null;
   try{
    if(typeof vaultClient==='undefined'||!vaultClient)throw new Error('Service indisponible');
    const {data:sessionData,error:sessionError}=await vaultClient.auth.getSession();
@@ -1105,6 +1116,12 @@ if('serviceWorker' in navigator){
     const {data:userData,error:userError}=await vaultClient.auth.getUser();
     if(userError)throw userError;
     sup=userData?.user?{state:'good',label:'connecté'}:{state:'bad',label:'non connecté'};
+    if(userData?.user){
+     const tables=['budget_backups','maison_backups','quotidien_backups','auto_backups'];
+     const rows=await Promise.all(tables.map(table=>vaultClient.from(table).select('updated_at').eq('user_id',userData.user.id).maybeSingle()));
+     const dates=rows.filter(row=>!row.error&&row.data?.updated_at).map(row=>Date.parse(row.data.updated_at)).filter(Number.isFinite);
+     if(dates.length)supabaseLastBackupAt=new Date(Math.max(...dates)).toISOString();
+    }
    }
   }catch(e){sup={state:'bad',label:'indisponible'};}
   try{
@@ -1113,7 +1130,7 @@ if('serviceWorker' in navigator){
    const result=await response.json();
    nas={state:result.online===true?'good':'bad',label:result.online===true?'connecté':'déconnecté',last_backup_at:result.last_backup_at||null,last_backup_file:result.last_backup_file||null};
   }catch(e){nas={state:'bad',label:'indisponible'};}
-  render(sup,nas);
+  render(sup,nas,supabaseLastBackupAt);
  }
  const pushButton=document.getElementById('infraEnablePush');
  const pushStatus=document.getElementById('infraPushStatus');
