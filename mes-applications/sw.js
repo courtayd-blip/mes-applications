@@ -1,4 +1,4 @@
-const CACHE='mes-applications-hub-v76-backup-weather-restore';
+const CACHE='mes-applications-hub-v77-nas-scroll-fix';
 const CORE=['./','./index.html','./manifest.webmanifest','./icon-v2.svg'];
 self.addEventListener('install',event=>{
  event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(CORE)).then(()=>self.skipWaiting()));
