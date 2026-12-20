@@ -1,0 +1,33 @@
+name: Allumer le NAS
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  wake:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Envoyer le paquet Wake-on-LAN à la Bbox
+        run: |
+          python3 - <<'PY'
+          import socket
+          import time
+
+          mac = "AC:16:2D:02:AE:27"
+          host = "94.238.120.195"
+          port = 9
+
+          raw = bytes.fromhex(mac.replace(":", ""))
+          packet = b"\xff" * 6 + raw * 16
+
+          sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+          for _ in range(3):
+              sock.sendto(packet, (host, port))
+              time.sleep(0.2)
+          sock.close()
+          print("Paquet Wake-on-LAN envoyé à la Bbox.")
+          PY
