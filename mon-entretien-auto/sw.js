@@ -1,4 +1,4 @@
-const CACHE='entretien-auto-v36-vehicle-folder';
+const CACHE='entretien-auto-v37-fullpage-dossier';
 const PREFIX='entretien-auto-';
 const FILES=['./','./index.html','./manifest.webmanifest'];
 self.addEventListener('install',event=>event.waitUntil(
