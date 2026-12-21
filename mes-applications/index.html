@@ -727,6 +727,7 @@ body,button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}
     <div id="infraStatus" class="infra-summary"><span class="infra-dot waiting"></span> Vérification des connexions…</div>
     <div id="infraSupabaseBackupStatus" class="infra-backup-status cloud-backup-status">☁️ Supabase — Vérification de la dernière sauvegarde…</div>
     <div id="infraBackupStatus" class="infra-backup-status nas-backup-status">🖥️ NAS — Vérification du dernier transfert…</div>
+    <div id="infraAppVersions" class="infra-backup-status" aria-live="polite">📱 Versions des applications — Vérification automatique…</div>
     <div class="infra-push"><button id="infraEnablePush" type="button">🔔 Activer les notifications</button><span id="infraPushStatus">Alertes NAS sur ce téléphone.</span></div>
     <p id="infraCheckedAt" class="infra-updated">Actualisation automatique toutes les 10 secondes.</p>
     <p class="infra-note">Mon Budget, Ma Maison et Mon Quotidien partagent le même projet Supabase. Mon Entretien Auto conserve son projet séparé ; la connexion commune ci-dessus ouvre les deux sessions sans déplacer les sauvegardes.</p>
@@ -1570,6 +1571,45 @@ if('serviceWorker' in navigator){
  const summary=document.getElementById('infraStatus'),updated=document.getElementById('infraCheckedAt'),backupStatus=document.getElementById('infraBackupStatus'),cloudBackupStatus=document.getElementById('infraSupabaseBackupStatus');
  const nasUrl='https://wimxwebgokzqmnsdukkm.supabase.co/functions/v1/nas-status';
  if(!summary||!updated)return;
+ const appVersionsEl=document.getElementById('infraAppVersions');
+ const managedApps=[
+  {name:'Mon Quotidien',scope:'/mes-applications',sw:'https://raw.githubusercontent.com/courtayd-blip/mes-applications/main/sw.js'},
+  {name:'Mes applications',scope:'/mes-applications/mes-applications',sw:'https://raw.githubusercontent.com/courtayd-blip/mes-applications/main/mes-applications/sw.js'},
+  {name:'Mon Budget',scope:'/Mon-budget',sw:'https://raw.githubusercontent.com/courtayd-blip/Mon-budget/main/sw.js'},
+  {name:'Ma Maison',scope:'/Ma-maison',sw:'https://raw.githubusercontent.com/courtayd-blip/Ma-maison/main/sw.js'},
+  {name:'Mon Entretien Auto',scope:'/mes-applications/mon-entretien-auto',sw:'https://raw.githubusercontent.com/courtayd-blip/mes-applications/main/mon-entretien-auto/sw.js'},
+  {name:'Mes Factures',scope:'/mes-applications/mes-applications/mes-factures',sw:'https://raw.githubusercontent.com/courtayd-blip/mes-applications/main/mes-applications/mes-factures/sw.js'}
+ ];
+ async function checkManagedAppVersions(){
+  if(!appVersionsEl||!('serviceWorker'in navigator))return;
+  appVersionsEl.textContent='📱 Versions des applications — Vérification automatique…';
+  try{
+   const registrations=await navigator.serviceWorker.getRegistrations();
+   const results=await Promise.all(managedApps.map(async app=>{
+    try{
+     const response=await fetch(app.sw,{cache:'no-store'});
+     if(!response.ok)throw new Error('GitHub indisponible');
+     const source=await response.text();
+     const cacheName=source.match(/CACHE\\s*=\\s*['"]([^'"]+)['"]/i)?.[1]||'';
+     const remoteVersion=cacheName.match(/-v(\\d+)(?:-|$)/i)?.[1]||null;
+     const registration=registrations.find(reg=>new URL(reg.scope).pathname.replace(/\\/$/,'')===app.scope);
+     const installedScript=registration?.active?.scriptURL||registration?.waiting?.scriptURL||'';
+     const installedVersion=new URL(installedScript||location.href).searchParams.get('v');
+     if(registration)registration.update().catch(()=>{});
+     return {name:app.name,remoteVersion,installedVersion,installed:!!registration};
+    }catch(error){return {name:app.name,error:error.message||'Contrôle impossible'};}
+   }));
+   const lines=results.map(item=>{
+    if(item.error)return '• '+item.name+' : contrôle indisponible';
+    if(!item.remoteVersion)return '• '+item.name+' : version distante inconnue';
+    if(!item.installed)return '• '+item.name+' : v'+item.remoteVersion+' disponible · pas installée sur ce navigateur';
+    if(item.installedVersion&&item.installedVersion!==item.remoteVersion)return '• '+item.name+' : mise à jour v'+item.remoteVersion+' détectée (installée v'+item.installedVersion+')';
+    return '• '+item.name+' : v'+item.remoteVersion+' · à jour';
+   });
+   appVersionsEl.textContent='📱 Versions GitHub · '+results.filter(x=>x.remoteVersion).length+'/'+managedApps.length+' contrôlées\\n'+lines.join('\\n');
+  }catch(error){appVersionsEl.textContent='📱 Vérification des versions indisponible.';}
+ }
+ checkManagedAppVersions();
  let optimisticNasPower=null;
  const dot=(state)=>'<i class="infra-dot '+state+'"></i>';
  const stateChip=(name,state,label)=>'<span class="infra-chip">'+dot(state)+name+' : '+label+'</span>';
