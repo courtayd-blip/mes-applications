@@ -978,10 +978,12 @@ body{background:radial-gradient(ellipse at 12% 0%,rgba(28,143,153,.18),transpare
 <style id="nas-schedule-balanced-layout">
 /* Mise en page horizontale : moins de hauteur, mêmes réglages et même identité visuelle. */
 #nasView .nas-schedule{padding:11px 12px!important}
-#nasView .nas-schedule-settings{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:end;gap:8px 10px;margin-top:1px}
-#nasView .nas-schedule-settings>div{min-width:0}
-#nasView .nas-schedule-settings label{display:block;margin:0 0 4px!important;color:#b8d5df;font-size:10px;font-weight:750}
-#nasView .nas-schedule-settings input,#nasView .nas-schedule-settings select{width:100%;min-width:0;min-height:36px!important;padding:7px 8px!important;font-size:12px!important}
+#nasView .nas-schedule-settings{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch;gap:8px 10px;margin-top:1px}
+#nasView .nas-schedule-settings>div{box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;min-width:0;min-height:76px;margin:0;padding:10px 11px 11px;border:1px solid rgba(119,185,197,.2);border-radius:17px;background:rgba(5,24,40,.38)}
+#nasView .nas-schedule-settings .nas-schedule-frequency{border-color:rgba(119,185,197,.2)}
+#nasView .nas-schedule-settings label{display:block;margin:0 0 8px!important;color:#a9d8d8;font-size:10px;font-weight:800;letter-spacing:.5px;text-transform:uppercase}
+#nasView .nas-schedule-settings input,#nasView .nas-schedule-settings select{box-sizing:border-box;width:100%;min-width:0;min-height:36px!important;margin:0;padding:7px 8px!important;font-size:12px!important}
+#nasView .nas-schedule-settings small{display:block;margin-top:5px;color:#9eb8ca;font-size:10px;line-height:1.3}
 #nasView .nas-schedule-times{margin-top:9px!important}
 #nasView .nas-schedule-actions{grid-template-columns:1.2fr  .8fr!important;gap:7px!important;margin-top:9px!important}
 #nasView .nas-schedule-actions button{min-height:37px!important;padding:6px 7px!important;font-size:10px!important;line-height:1.2!important}
