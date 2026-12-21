@@ -1,0 +1,27 @@
+name: Validate NAS backup collector
+
+on:
+  pull_request:
+    paths:
+      - "nas-backup/**"
+      - ".github/workflows/validate-nas-collector.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "nas-backup/**"
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile collector
+        run: python -m py_compile nas-backup/backup.py
+      - name: Validate Docker Compose
+        run: docker compose -f nas-backup/docker-compose.yml config -q

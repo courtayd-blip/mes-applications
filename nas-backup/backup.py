@@ -20,6 +20,12 @@ RETENTION_DAYS = max(7, int(os.environ.get("BACKUP_RETENTION_DAYS", "90")))
 UPDATE_STATUS = {"state": "waiting", "last_check_at": None, "message": "Contrôle en attente"}
 METRICS_INTERVAL = max(3, int(os.environ.get("METRICS_INTERVAL_SECONDS", "5")))
 BACKUP_DIR = Path("/backups")
+UPDATE_STATE_DIR = BACKUP_DIR / ".nas-app-backups"
+CANDIDATE_PATH = UPDATE_STATE_DIR / "candidate.py"
+REJECTED_PATH = UPDATE_STATE_DIR / "rejected.sha256"
+CURRENT_SOURCE_PATH = Path(__file__)
+CANDIDATE_FAILURES = 0
+MAX_CANDIDATE_FAILURES = 3
 EXPECTED_TABLES = {"budget_backups", "maison_backups", "quotidien_backups", "auto_backups"}
 
 def log(message):
@@ -409,22 +415,70 @@ def check_for_updates():
             source = response.read()
         if len(source) < 1000 or len(source) > 2_000_000:
             raise RuntimeError("Taille du fichier distant inattendue")
-        current_path = Path(__file__)
-        current = current_path.read_bytes()
-        if hashlib.sha256(source).digest() == hashlib.sha256(current).digest():
+        current = CURRENT_SOURCE_PATH.read_bytes()
+        remote_digest = hashlib.sha256(source).hexdigest()
+        if REJECTED_PATH.is_file() and REJECTED_PATH.read_text(encoding="utf-8").strip() == remote_digest:
+            UPDATE_STATUS = {"state": "rejected", "last_check_at": checked_at, "message": "Version écartée après échec des tests ; attente d'une nouvelle version"}
+            log("Mise à jour ignorée : cette version a déjà échoué lors de sa validation.")
+            return
+        if remote_digest == hashlib.sha256(current).hexdigest():
             UPDATE_STATUS = {"state": "current", "last_check_at": checked_at, "message": "Version actuelle confirmée"}
             log("Mise à jour : application déjà à jour.")
             return
-        compiled = compile(source.decode("utf-8"), str(current_path), "exec")
-        del compiled
-        update_path = Path("/tmp/backup.py.updated")
-        atomic_write(update_path, source)
-        UPDATE_STATUS = {"state": "updated", "last_check_at": checked_at, "message": "Mise à jour téléchargée et vérifiée"}
-        log("Nouvelle version du collecteur téléchargée et vérifiée ; redémarrage du service.")
-        os.execv(sys.executable, [sys.executable, str(update_path)])
+        compile(source.decode("utf-8"), str(CANDIDATE_PATH), "exec")
+        UPDATE_STATE_DIR.mkdir(parents=True, exist_ok=True)
+        atomic_write(CANDIDATE_PATH, source)
+        UPDATE_STATUS = {"state": "updated", "last_check_at": checked_at, "message": "Nouvelle version vérifiée ; activation après premier cycle réussi"}
+        log("Nouvelle version téléchargée et compilée. Elle sera conservée seulement après un premier cycle de sauvegarde réussi.")
+        os.execv(sys.executable, [sys.executable, str(CANDIDATE_PATH)])
     except Exception as error:
         UPDATE_STATUS = {"state": "error", "last_check_at": checked_at, "message": ("Contrôle impossible : " + str(error))[:220]}
         log(f"Vérification des mises à jour impossible ; fonctionnement actuel conservé : {error}")
+
+def rollback_candidate(reason):
+    """Return to the stable collector after repeated failed trial backup cycles."""
+    global CANDIDATE_FAILURES
+    if CURRENT_SOURCE_PATH.resolve() != CANDIDATE_PATH.resolve():
+        return False
+    CANDIDATE_FAILURES += 1
+    log(f"Échec du cycle de validation {CANDIDATE_FAILURES}/{MAX_CANDIDATE_FAILURES} : {reason}")
+    if CANDIDATE_FAILURES < MAX_CANDIDATE_FAILURES:
+        return False
+    stable = UPDATE_STATE_DIR / "active.py"
+    if not stable.is_file():
+        stable = Path("/app/backup.py")
+    if not stable.is_file():
+        log("Retour arrière impossible : version stable introuvable.")
+        return False
+    try:
+        REJECTED_PATH.parent.mkdir(parents=True, exist_ok=True)
+        REJECTED_PATH.write_text(hashlib.sha256(CANDIDATE_PATH.read_bytes()).hexdigest(), encoding="utf-8")
+    except Exception as error:
+        log(f"Impossible d'enregistrer la version écartée : {error}")
+    log("La nouvelle version a échoué trois cycles : retour automatique à la version stable.")
+    os.execv(sys.executable, [sys.executable, str(stable)])
+    return True
+
+def promote_candidate_if_healthy():
+    """Promote a downloaded update only after it has completed a valid backup cycle.
+
+    Until promotion, Docker restarts continue to use the previous stable script.
+    """
+    global CURRENT_SOURCE_PATH
+    if CURRENT_SOURCE_PATH.resolve() != CANDIDATE_PATH.resolve() or not CANDIDATE_PATH.is_file():
+        return
+    UPDATE_STATE_DIR.mkdir(parents=True, exist_ok=True)
+    active = UPDATE_STATE_DIR / "active.py"
+    previous = UPDATE_STATE_DIR / "previous.py"
+    if active.is_file():
+        atomic_write(previous, active.read_bytes())
+    else:
+        original = Path("/app/backup.py")
+        if original.is_file():
+            atomic_write(previous, original.read_bytes())
+    os.replace(CANDIDATE_PATH, active)
+    CURRENT_SOURCE_PATH = active
+    log("Mise à jour validée : première sauvegarde réussie ; nouvelle version persistée sur le NAS.")
 
 def main():
     if not ENDPOINT or not TOKEN:
@@ -448,10 +502,13 @@ def main():
             content = fetch_backup()
             save_snapshot(content)
             report_backup_success(content)
+            promote_candidate_if_healthy()
         except urllib.error.HTTPError as error:
             log(f"ERREUR HTTP {error.code} pendant la sauvegarde.")
+            rollback_candidate(f"HTTP {error.code}")
         except Exception as error:
             log(f"ERREUR de sauvegarde : {error}")
+            rollback_candidate(str(error)[:180])
         time.sleep(INTERVAL)
 
 if __name__ == "__main__":
