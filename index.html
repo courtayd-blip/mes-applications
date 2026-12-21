@@ -855,8 +855,10 @@ async function restoreQuotidienPushSubscription(){
  if(Notification.permission!=='granted')return;
  try{
   const registration=await navigator.serviceWorker.ready;
-  const subscription=await registration.pushManager.getSubscription();
-  if(!subscription){show('Autorisation accordée, mais abonnement Push absent. Appuie une fois sur « Activer les notifications Push ».');return}
+  let subscription=await registration.pushManager.getSubscription();
+  if(!subscription){
+   subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:quotidienUrlBase64ToUint8Array(QUOTIDIEN_VAPID_PUBLIC_KEY)});
+  }
   const {data,error}=await monQuotidienSupabase.functions.invoke('mon-quotidien-notifications',{body:{action:'subscribe',subscription:subscription.toJSON()}});
   if(error)throw error;
   if(!data?.success)throw new Error(data?.error||'Abonnement non confirmé');
