@@ -8,6 +8,7 @@ on:
       - "mon-entretien-auto/**/*.html"
       - "**/sw.js"
       - ".github/workflows/validate-pwa.yml"
+      - "nas-backup/**/*.py"
   push:
     branches:
       - main
@@ -87,6 +88,8 @@ jobs:
                       checked += 1
           print(f"Validated {checked} inline JavaScript blocks.")
           PY
+      - name: Check NAS backup collector Python syntax
+        run: python -m py_compile nas-backup/backup.py
       - name: Check service worker JavaScript
         run: |
           find . -name sw.js -not -path './.git/*' -print0 | xargs -0 -r -n1 node --check
