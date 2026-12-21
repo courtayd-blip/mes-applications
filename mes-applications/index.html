@@ -277,6 +277,67 @@ h1{font-size:clamp(26px,6vw,34px);letter-spacing:-.7px;margin:0}
 .home-modern .home-service-status{margin:0 0 10px!important}
 .home-modern .home-backup{margin:0 0 18px!important}
 .home-modern .welcome-editor:not([hidden]){margin-bottom:14px}
+
+/* Essai visuel 3D JARVIS — couche décorative, sans toucher aux fonctions. */
+@media (min-width: 600px){
+ .home-modern .grid{perspective:1100px}
+}
+.home-modern .tile{
+ transform:translateZ(0);
+ transform-style:preserve-3d;
+ border-color:#4be5e2aa;
+ background:
+  linear-gradient(145deg,rgba(35,151,164,.34),transparent 42%),
+  linear-gradient(155deg,#10566a 0%,#0b354d 58%,#071f35 100%);
+ box-shadow:
+  inset 0 1px 0 #d9ffff38,
+  inset 0 -2px 0 #00152199,
+  0 2px 0 #062b3c,
+  0 7px 0 #052334,
+  0 13px 24px #0008,
+  0 0 18px #00d9df18;
+ transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease;
+}
+.home-modern .tile:before{
+ width:180px;height:180px;right:-68px;top:-88px;
+ background:radial-gradient(circle at 38% 60%,#7affef66 0, #27d9df22 32%,transparent 69%);
+ filter:blur(1px);
+}
+.home-modern .tile:after{
+ height:2px;opacity:.9;
+ background:linear-gradient(90deg,transparent,#9ffff4,#38cfe8,transparent);
+ box-shadow:0 0 12px #42f5e8aa;
+}
+.home-modern .tile-visual{
+ transform:translateZ(17px);
+ filter:drop-shadow(0 7px 8px #00131eaa) drop-shadow(0 0 10px #28e6df55);
+}
+.home-modern .tile-copy{transform:translateZ(12px)}
+.home-modern .tile .arrow{
+ transform:translateZ(18px);
+ box-shadow:inset 0 1px #ffffff30,0 4px 10px #001a2a99,0 0 12px #20dcd955;
+}
+.home-modern .budget-add-btn{
+ box-shadow:inset 0 1px #ffffff66,0 4px 0 #087c80,0 7px 13px #001a2a99,0 0 14px #20dcd955;
+}
+@media (hover:hover) and (pointer:fine){
+ .home-modern .tile:hover{
+  transform:translateY(-5px) rotateX(2deg);
+  border-color:#9afff2;
+  box-shadow:inset 0 1px 0 #efffff55,0 3px 0 #087183,0 11px 0 #052334,0 20px 34px #0009,0 0 25px #20dcd944;
+ }
+}
+.home-modern .tile:active{
+ transform:translateY(2px) scale(.985);
+ box-shadow:inset 0 2px 8px #001b2b99,0 2px 0 #052334,0 5px 12px #0008;
+}
+.welcome-line,.home-backup{
+ box-shadow:inset 0 1px 0 #ffffff30,inset 0 -1px 0 #001c2b88,0 5px 0 #062b3b,0 10px 24px #0006,0 0 18px #00d9df18;
+}
+@media(prefers-reduced-motion:reduce){
+ .home-modern .tile,.welcome-line,.home-backup{transition:none!important}
+}
+
 </style>
 <style id="home-nas-control-style">
 .home-nas-panel{margin:12px 0 19px;padding:15px;border:1px solid #35cdbb99;border-radius:19px;background:linear-gradient(125deg,#0c4c56ee,#102f48f5);box-shadow:inset 0 1px #ffffff18,0 8px 24px #00131e55}
