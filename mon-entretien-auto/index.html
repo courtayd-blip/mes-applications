@@ -577,13 +577,18 @@ function refreshSettings(){
 }
 $('settingsBtn').onclick=openSettings;$('settingsBack').onclick=closeSettings;
 $('enableNotifications').onclick=()=>enableAutoPush(true);
-$('testNotification').onclick=async()=>{const btn=$('testNotification');btn.disabled=true;try{if(!cloudUser)throw new Error('Connecte-toi d’abord à ton compte Supabase dans les paramètres.');if(Notification.permission!=='granted')throw new Error('Autorise d’abord les notifications sur ce téléphone.');const client=await getSb();const {data,error}=await client.functions.invoke('mon-entretien-auto-notifications',{body:{action:'test'}});if(error)throw error;if(!data?.success)throw new Error(data?.message||'Aucune notification Push n’a été envoyée.');$('notificationStatus').textContent='Test Push envoyé sur '+data.sent+' appareil(s).';}catch(e){$('notificationStatus').textContent=e.message||'Test impossible.'}finally{btn.disabled=false}};
+$('testNotification').onclick=async()=>{const btn=$('testNotification');btn.disabled=true;try{const pushClient=await getPushSb();const {data:pushSession}=await pushClient.auth.getSession();if(!pushSession?.session?.user)throw new Error('Connecte-toi d’abord au Tableau de bord central.');if(Notification.permission!=='granted')throw new Error('Autorise d’abord les notifications sur ce téléphone.');const client=pushClient;const {data,error}=await client.functions.invoke('mon-entretien-auto-notifications',{body:{action:'test'}});if(error)throw error;if(!data?.success)throw new Error(data?.message||'Aucune notification Push n’a été envoyée.');$('notificationStatus').textContent='Test Push envoyé sur '+data.sent+' appareil(s).';}catch(e){$('notificationStatus').textContent=e.message||'Test impossible.'}finally{btn.disabled=false}};
 
 const SUPABASE_URL='https://aacrwltzzibdastszjex.supabase.co';
 const SUPABASE_KEY='sb_publishable_sA2sX9j8QKAlnciRMekoug_JNkuR3Ib';
 const CLOUD_READY_KEY='monEntretienAuto_cloudReadyUser';
 let sbClient=null,cloudUser=null,cloudSyncEnabled=false,cloudTimer=null,cloudBusy=false,cloudNeedsAnotherPass=false;
 async function getSb(){if(!sbClient){const mod=await import('https://esm.sh/@supabase/supabase-js@2');sbClient=mod.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'mon-entretien-auto-auth'}})}return sbClient}
+const PUSH_SUPABASE_URL='https://wimxwebgokzqmnsdukkm.supabase.co';
+const PUSH_SUPABASE_KEY='sb_publishable__OBYbGkI-M5tjjjZ8zP6fA_IYORHKmV';
+let pushSbClient=null;
+async function getPushSb(){if(!pushSbClient){const mod=await import('https://esm.sh/@supabase/supabase-js@2');pushSbClient=mod.createClient(PUSH_SUPABASE_URL,PUSH_SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}})}return pushSbClient}
+
 window.getCentralBackupTimestamp=async function(){
  if(!cloudUser)return null;
  const client=await getSb();
@@ -618,7 +623,7 @@ $('cloudConnect').onclick=async()=>{const btn=$('cloudConnect');btn.disabled=tru
 $('cloudUseLocal').onclick=async()=>{if(!cloudUser)return;if(!confirm('Remplacer l’ancienne sauvegarde Supabase par les données actuellement présentes sur ce téléphone ?'))return;cloudSyncEnabled=true;localStorage.setItem(CLOUD_READY_KEY,cloudUser.id);show('cloudDecision',false);show('cloudConnected',true);await pushCloudBackup()};
 $('cloudRestore').onclick=async()=>{if(!cloudUser)return;if(!confirm('Restaurer l’ancienne sauvegarde Supabase ? Elle remplacera les données actuellement présentes sur ce téléphone.'))return;const btn=$('cloudRestore');btn.disabled=true;try{const client=await getSb(),{data:row,error}=await client.from('user_backups').select('payload,updated_at').eq('user_id',cloudUser.id).single();if(error)throw error;await restoreCloudPayload(row.payload);cloudSyncEnabled=true;localStorage.setItem(CLOUD_READY_KEY,cloudUser.id);show('cloudDecision',false);show('cloudConnected',true);const stamp=row.updated_at||new Date().toISOString();$('lastCloudBackup').textContent=new Date(stamp).toLocaleString('fr-FR');cloudMessage('Ancienne sauvegarde restaurée sur ce téléphone.')}catch(e){cloudMessage('Restauration impossible : '+(e.message||e),true)}finally{btn.disabled=false}};
 $('cloudDisconnect').onclick=async()=>{try{const client=await getSb();await client.auth.signOut()}catch{}cloudSyncEnabled=false;cloudUser=null;localStorage.removeItem(CLOUD_READY_KEY);showCloudLogin();cloudMessage('Compte Supabase déconnecté.')};
-async function initCloudSession(){try{const client=await getSb(),{data,error}=await client.auth.getSession();if(error)throw error;if(data.session?.user){await inspectCloudAccount(data.session.user);if(Notification.permission==='granted')await enableAutoPush(false)}client.auth.onAuthStateChange((_event,session)=>{if(session?.user){cloudUser=session.user;setTimeout(()=>enableAutoPush(false),0)}})}catch(e){cloudMessage('Connexion Supabase indisponible : '+(e.message||e),true)}}
+async function initCloudSession(){try{const client=await getSb(),{data,error}=await client.auth.getSession();if(error)throw error;if(data.session?.user)await inspectCloudAccount(data.session.user);client.auth.onAuthStateChange((_event,session)=>{if(session?.user){cloudUser=session.user}});const pushClient=await getPushSb();const {data:pushSession}=await pushClient.auth.getSession();if(pushSession?.session?.user&&Notification.permission==='granted')await enableAutoPush(false);pushClient.auth.onAuthStateChange((_event,session)=>{if(session?.user&&Notification.permission==='granted')setTimeout(()=>enableAutoPush(false),0)})}catch(e){cloudMessage('Connexion Supabase indisponible : '+(e.message||e),true)}}
 window.addEventListener('online',()=>{if(cloudSyncEnabled)queueCloudBackup()});
 async function allMedia(){const d=await db();return new Promise((resolve,reject)=>{const q=d.transaction(STORE).objectStore(STORE).getAll();q.onsuccess=()=>resolve(q.result||[]);q.onerror=()=>reject(q.error)})}
 function blobAsDataURL(blob){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(blob)})}
@@ -688,7 +693,7 @@ async function enableAutoPush(askPermission=false){
  const status=$('notificationStatus');
  const show=s=>{if(status)status.textContent=s};
  if(!('Notification'in window)||!('serviceWorker'in navigator)||!('PushManager'in window)){show('Notifications Push non prises en charge par ce navigateur.');return false}
- if(!cloudUser){show('Connecte-toi à la sauvegarde Supabase pour enregistrer les notifications.');return false}
+ const pushClient=await getPushSb();\n const {data:pushSession,error:pushSessionError}=await pushClient.auth.getSession();\n if(pushSessionError)throw pushSessionError;\n if(!pushSession?.session?.user){show('Connecte-toi d’abord au Tableau de bord central pour activer les notifications.');return false}
  let permission=Notification.permission;
  if(permission!=='granted'&&askPermission)permission=await Notification.requestPermission();
  if(permission!=='granted'){show(permission==='denied'?'Notifications bloquées dans les paramètres Android. Autorise-les pour cette application.':'Autorisation à activer avec le bouton.');return false}
