@@ -34,9 +34,9 @@ jobs:
             fi
             echo "OK $url"
           }
-          check_page "$BASE/" "Mes applications"
+          check_page "$BASE/" "Mon Quotidien"
           check_page "$BASE/mes-applications/" "Mes applications"
-          check_page "$BASE/mes-applications/sw.js" "CACHE_NAME"
+          check_page "$BASE/mes-applications/sw.js" "mes-applications-hub-"
       - name: Ouvrir ou actualiser une alerte en cas d'échec
         if: failure()
         uses: actions/github-script@v7
