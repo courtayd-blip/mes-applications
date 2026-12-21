@@ -1101,9 +1101,12 @@ function renderProtectionIndicators(supabase,nas,supabaseLastBackupAt){
  const cloudState=supabase.state==='bad'?'bad':backupFreshCount>=backupTotal?'good':'waiting';
  const cloudLabel=supabase.state==='bad'?'Service indisponible':backupFreshCount+' / '+backupTotal+' sauvegardes récentes';
  const cloudDetail=backupCount?'Copies présentes : '+backupCount+'/'+backupTotal+' · plus récente : '+vaultDate(supabaseLastBackupAt):'Aucune sauvegarde confirmée';
- const backupFailed=nas.last_backup_status==='error'&&Date.parse(nas.last_backup_error_at||'')>Date.parse(nas.last_backup_at||'');
- const backupAge=nas.last_backup_at?Date.now()-Date.parse(nas.last_backup_at):Number.POSITIVE_INFINITY;
- const backupStale=nas.state==='good'&&backupAge>15*60*1000;
+ const backupTime=Date.parse(nas.last_backup_at||'');
+ const backupErrorTime=Date.parse(nas.last_backup_error_at||'');
+ const backupFailed=nas.last_backup_status==='error'&&Number.isFinite(backupErrorTime)&&(!Number.isFinite(backupTime)||backupErrorTime>backupTime);
+ const backupAge=Number.isFinite(backupTime)?Date.now()-backupTime:Number.POSITIVE_INFINITY;
+ // Invalid, future-dated or older-than-15-minute timestamps must never look healthy.
+ const backupStale=nas.state==='good'&&(!Number.isFinite(backupTime)||backupAge<0||backupAge>15*60*1000);
  const nasState=nas.state!=='good'?'bad':backupFailed||backupStale||!nas.last_backup_at?'waiting':'good';
  const nasLabel=nas.state!=='good'?'Hors ligne':backupFailed?'Échec de sauvegarde':backupStale?'Sauvegarde en retard':nas.last_backup_at?'Connecté · copie reçue':'Connecté · copie absente';
  const nasDetail=backupFailed?'Dernier échec : '+String(nas.last_backup_error||'cause inconnue').slice(0,120):backupStale?'Dernier transfert : '+vaultDate(nas.last_backup_at)+' · retard supérieur à 15 min':nas.last_backup_at?'Dernier transfert : '+vaultDate(nas.last_backup_at):nas.state==='good'?'En attente du premier transfert':'Serveur non joignable';
@@ -1819,14 +1822,20 @@ if('serviceWorker' in navigator){
     if(containerList){
      containerList.replaceChildren();
      const containers=containerMetrics&&Array.isArray(containerMetrics.items)?containerMetrics.items:[];
+     const dockerMeasuredAt=Date.parse(containerMetrics&&containerMetrics.measured_at||'');
+     const dockerAge=Number.isFinite(dockerMeasuredAt)?Date.now()-dockerMeasuredAt:Number.POSITIVE_INFINITY;
+     const dockerStale=containerMetrics&&containerMetrics.available&&(!Number.isFinite(dockerMeasuredAt)||dockerAge<0||dockerAge>3*60*1000);
+     if(dockerStale)containerList.append(makeTelemetryRow('Relevé Docker ancien','Dernière mesure : '+vaultDate(containerMetrics.measured_at)+' · actualisation attendue sous 3 minutes','À CONTRÔLER','warn'));
      if(containers.length){
       containers.forEach(c=>{
        const state=String(c.state||'unknown').toLowerCase(),healthState=String(c.health||'none').toLowerCase();
-       const label=state==='running'?(healthState==='unhealthy'?'EN PANNE':healthState==='healthy'?'ACTIF · SAIN':'ACTIF'):state.toUpperCase();
+       const inspectFailed=!!c.inspect_error;
+       const label=inspectFailed?'À CONTRÔLER':state==='running'?(healthState==='unhealthy'?'EN PANNE':healthState==='healthy'?'ACTIF · SAIN':'ACTIF'):state.toUpperCase();
        const restarts=Number.isInteger(c.restart_count)?' · Redémarrages : '+c.restart_count:'';
        const healthText=healthState!=='none'?' · Santé : '+healthState:'';
        const detail=(c.image||'Image inconnue')+healthText+restarts+(c.inspect_error?' · '+c.inspect_error:'');
-       containerList.append(makeTelemetryRow(c.name||'Conteneur',detail,label,state==='running'&&healthState!=='unhealthy'?'': 'warn'));
+       const rowState=state==='running'&&healthState!=='unhealthy'&&!inspectFailed?'':'warn';
+       containerList.append(makeTelemetryRow(c.name||'Conteneur',detail,label,rowState));
       });
      }else{
       const reason=containerMetrics&&containerMetrics.available?'Aucun conteneur détecté':'Surveillance Docker indisponible';
