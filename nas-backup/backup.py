@@ -22,6 +22,7 @@ METRICS_INTERVAL = max(3, int(os.environ.get("METRICS_INTERVAL_SECONDS", "5")))
 BACKUP_DIR = Path("/backups")
 UPDATE_STATE_DIR = BACKUP_DIR / ".nas-app-backups"
 CANDIDATE_PATH = UPDATE_STATE_DIR / "candidate.py"
+REJECTED_PATH = UPDATE_STATE_DIR / "rejected.sha256"
 CURRENT_SOURCE_PATH = Path(__file__)
 CANDIDATE_FAILURES = 0
 MAX_CANDIDATE_FAILURES = 3
@@ -415,7 +416,12 @@ def check_for_updates():
         if len(source) < 1000 or len(source) > 2_000_000:
             raise RuntimeError("Taille du fichier distant inattendue")
         current = CURRENT_SOURCE_PATH.read_bytes()
-        if hashlib.sha256(source).digest() == hashlib.sha256(current).digest():
+        remote_digest = hashlib.sha256(source).hexdigest()
+        if REJECTED_PATH.is_file() and REJECTED_PATH.read_text(encoding="utf-8").strip() == remote_digest:
+            UPDATE_STATUS = {"state": "rejected", "last_check_at": checked_at, "message": "Version écartée après échec des tests ; attente d'une nouvelle version"}
+            log("Mise à jour ignorée : cette version a déjà échoué lors de sa validation.")
+            return
+        if remote_digest == hashlib.sha256(current).hexdigest():
             UPDATE_STATUS = {"state": "current", "last_check_at": checked_at, "message": "Version actuelle confirmée"}
             log("Mise à jour : application déjà à jour.")
             return
@@ -444,6 +450,11 @@ def rollback_candidate(reason):
     if not stable.is_file():
         log("Retour arrière impossible : version stable introuvable.")
         return False
+    try:
+        REJECTED_PATH.parent.mkdir(parents=True, exist_ok=True)
+        REJECTED_PATH.write_text(hashlib.sha256(CANDIDATE_PATH.read_bytes()).hexdigest(), encoding="utf-8")
+    except Exception as error:
+        log(f"Impossible d'enregistrer la version écartée : {error}")
     log("La nouvelle version a échoué trois cycles : retour automatique à la version stable.")
     os.execv(sys.executable, [sys.executable, str(stable)])
     return True
