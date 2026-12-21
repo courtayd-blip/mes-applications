@@ -1,4 +1,4 @@
-const CACHE='mes-factures-v11-cache-isolation';
+const CACHE='mes-factures-v12-cache-isolation';
 const PREFIX='mes-factures-';
 const FILES=['./','./index.html','./manifest.webmanifest','./icon.svg'];
 self.addEventListener('install',event=>event.waitUntil((async()=>{
