@@ -1051,6 +1051,30 @@ body{background:radial-gradient(ellipse at 12% 0%,rgba(28,143,153,.18),transpare
 #nasView .nas-schedule-note{max-width:100%;}
 @media(max-width:350px){#nasView .nas-schedule-settings{grid-template-columns:1fr;gap:7px}#nasView .nas-schedule-actions{grid-template-columns:1fr!important}}
 </style>
+
+<style id="tiles-touch-response-v1">
+/* Réponse tactile immédiate : les éléments décoratifs ne capturent jamais le toucher. */
+#home.home-modern .grid>.tile,
+#home.home-modern .grid>.budget-tile-wrap>.tile{
+ touch-action:manipulation!important;
+ -webkit-tap-highlight-color:transparent!important;
+ cursor:pointer!important;
+}
+#home.home-modern .grid>.tile>*,
+#home.home-modern .grid>.budget-tile-wrap>.tile>*{
+ pointer-events:none!important;
+}
+@media(hover:none),(pointer:coarse){
+ #home.home-modern .grid>.tile,
+ #home.home-modern .grid>.budget-tile-wrap>.tile{
+  transition:none!important;
+ }
+ #home.home-modern .grid>.tile:active,
+ #home.home-modern .grid>.budget-tile-wrap>.tile:active{
+  transform:translateY(1px) scale(.99)!important;
+ }
+}
+</style>
 </head>
 <body class="auth-locked">
 <div id="app">
