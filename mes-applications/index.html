@@ -1709,9 +1709,10 @@ if('serviceWorker' in navigator){
      if(disks.length){
       disks.forEach(d=>{
        const capacity=Number(d.capacity_bytes)>0?fmtBytes(d.capacity_bytes):'Capacité inconnue';
-       const health=d.health==='good'?'SMART OK':d.health==='warning'?'ALERTE SMART':d.smart_available?'SMART disponible':'SMART non pris en charge';
+       const health=d.health==='good'?'SMART OK':d.health==='warning'?'ALERTE SMART':d.smart_available?'SMART disponible':'SMART indisponible';
        const temp=Number.isFinite(Number(d.temperature_celsius))&&d.temperature_celsius!==null?Number(d.temperature_celsius).toFixed(1)+' °C':'Temp. —';
-       diskList.append(makeTelemetryRow(d.name||'Disque',((d.model&&d.model!==(d.name||''))?d.model+' · ':'')+capacity+' · '+temp,health,d.health==='warning'?'warn':d.smart_available?'':'off'));
+       const diagnostic=!d.smart_available&&d.smart_diagnostic?' · '+d.smart_diagnostic:'';
+       diskList.append(makeTelemetryRow(d.name||'Disque',((d.model&&d.model!==(d.name||''))?d.model+' · ':'')+capacity+' · '+temp+diagnostic,health,d.health==='warning'?'warn':d.smart_available?'':'off'));
       });
      }else diskList.append(makeTelemetryRow('Aucun disque détecté',diskMetrics&&diskMetrics.available?'Aucun disque physique reconnu':'Accès aux disques hôte non configuré','—','off'));
     }
