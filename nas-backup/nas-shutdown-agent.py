@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Root-only OMV agent: secure shutdown requests and RTC-based NAS schedules."""
+import calendar
 import json
 import os
 import shutil
@@ -57,7 +58,6 @@ def parse_schedule(raw):
 def month_dates(first, month_day, count=15):
     year, month = first.year, first.month
     for _ in range(count):
-        import calendar
         day = min(month_day, calendar.monthrange(year, month)[1])
         yield date(year, month, day)
         month += 1
@@ -80,7 +80,8 @@ def schedule_cycles(schedule, now):
         first_month = date(now.year, now.month, 1)
         dates = list(month_dates(first_month, schedule["month_day"], 15))
         prev_month = first_month - timedelta(days=1)
-        dates.insert(0, min(schedule["month_day"], __import__("calendar").monthrange(prev_month.year, prev_month.month)[1]) and date(prev_month.year, prev_month.month, min(schedule["month_day"], __import__("calendar").monthrange(prev_month.year, prev_month.month)[1])))
+        prev_day = min(schedule["month_day"], calendar.monthrange(prev_month.year, prev_month.month)[1])
+        dates.insert(0, date(prev_month.year, prev_month.month, prev_day))
     cycles = []
     for day in dates:
         if mode == "once" and day != schedule["first"]:
