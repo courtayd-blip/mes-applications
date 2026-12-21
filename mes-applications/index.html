@@ -1478,12 +1478,13 @@ if('serviceWorker' in navigator){
  });
  window.addEventListener('load',async()=>{
   try{
-   const registration=await navigator.serviceWorker.register('./sw.js?v=95',{updateViaCache:'none'});
+   const registration=await navigator.serviceWorker.register('./sw.js?v=96',{updateViaCache:'none'});
    await registration.update();
    document.addEventListener('visibilitychange',()=>{
     if(document.visibilityState==='visible')registration.update().catch(()=>{});
    });
    window.addEventListener('focus',()=>registration.update().catch(()=>{}));
+    window.addEventListener('pageshow',()=>registration.update().catch(()=>{}));
   }catch(error){console.warn('Mise à jour automatique indisponible',error)}
  });
 }
