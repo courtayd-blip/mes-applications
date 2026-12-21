@@ -14,7 +14,7 @@ services:
       UPDATE_CHECK_INTERVAL_SECONDS: "21600"
       UPDATE_SOURCE_URL: "https://raw.githubusercontent.com/courtayd-blip/mes-applications/main/nas-backup/backup.py"
       TZ: "Europe/Paris"
-      DOCKER_API_PROXY_URL: "http://nas-docker-socket-proxy:2375"
+      DOCKER_API_PROXY_URL: "http://nas-docker-read-proxy:2375"
       DOCKER_METRICS_INTERVAL_SECONDS: "60"
     cap_add:
       - SYS_RAWIO
