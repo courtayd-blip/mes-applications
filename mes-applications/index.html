@@ -2691,9 +2691,8 @@ if('serviceWorker' in navigator){
 #home.home-modern .tile-visual{
  position:relative!important;z-index:3!important;
  transform:translateZ(34px)!important;
- border-color:rgba(220,255,251,.95)!important;
- background:linear-gradient(145deg,rgba(255,255,255,.42),rgba(22,177,177,.32) 48%,rgba(0,24,49,.55))!important;
- box-shadow:inset 0 2px 0 rgba(255,255,255,.8),inset 0 -5px 9px rgba(0,20,35,.38),0 10px 0 rgba(0,39,58,.65),0 14px 20px rgba(0,0,0,.5),0 0 25px rgba(38,245,225,.42)!important;
+ /* Conserve les couleurs et le fond propres à chaque icône */
+ box-shadow:inset 0 2px 0 rgba(255,255,255,.55),inset 0 -5px 9px rgba(0,20,35,.28),0 10px 0 rgba(0,39,58,.65),0 14px 20px rgba(0,0,0,.5),0 0 18px rgba(38,245,225,.22)!important;
 }
 #home.home-modern .tile-visual svg{filter:drop-shadow(0 3px 3px rgba(0,0,0,.6)) drop-shadow(0 0 9px currentColor)!important}
 #home.home-modern .tile-copy{position:relative!important;z-index:2!important;transform:translateZ(23px)!important;text-shadow:0 3px 8px rgba(0,0,0,.55)}
