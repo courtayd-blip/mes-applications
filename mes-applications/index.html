@@ -741,6 +741,38 @@ body,button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}
 @media(hover:hover){#home.home-modern .home-service-item:hover{transform:translateY(-2px);box-shadow:0 12px 24px #00131e55}}
 @media(prefers-reduced-motion:reduce){#home.home-modern .home-service-item,#home.home-modern .daily-home-card,#home.home-modern .backup-overview-item{transition:none}}
 </style>
+
+<style id="nas-incident-center-style">
+#nasIncidentCenter{margin:18px 0 24px;padding:18px;border:1px solid #397b7d;border-radius:23px;background:radial-gradient(ellipse at 100% 0%,#27c9ad20,transparent 45%),linear-gradient(145deg,#102f42,#081d2c 80%);box-shadow:0 15px 34px #00131d55,inset 0 1px #ffffff12;color:#effffb}
+.nas-incident-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.nas-incident-eyebrow{color:#7ee9d5;font-size:9px;font-weight:900;letter-spacing:1.5px}
+.nas-incident-head h3{margin:5px 0;color:#f0fffb;font-size:19px}
+.nas-incident-head p{margin:0;color:#9bbdc5;font-size:11px;line-height:1.5}
+#nasIncidentRefresh{flex:0 0 40px;width:40px;height:40px;border:1px solid #4b9b91;border-radius:13px;background:#0d4650;color:#a8ffeb;font-size:21px}
+.nas-incident-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:17px 0}
+.nas-incident-stats>div{display:grid;grid-template-columns:9px 1fr;grid-template-rows:auto auto;align-items:center;column-gap:7px;padding:11px;border:1px solid #315968;border-radius:14px;background:#071e2bbd}
+.nas-incident-stats strong{font-size:20px;line-height:1.1}
+.nas-incident-stats small{grid-column:2;color:#8fb7c0;font-size:8px;font-weight:850;letter-spacing:.7px;margin-top:4px}
+.nas-incident-light{grid-row:1/3;width:8px;height:8px;border-radius:50%;background:#e5a84b;box-shadow:0 0 0 4px #e5a84b20}
+.nas-incident-light.resolved{background:#45d49b;box-shadow:0 0 0 4px #45d49b20}
+.nas-incident-light.total{background:#69b9d1;box-shadow:0 0 0 4px #69b9d120}
+.nas-incident-list-head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 1px 9px;border-bottom:1px solid #47717d55}
+.nas-incident-list-head strong{font-size:12px}
+.nas-incident-list-head small{color:#89b3bd;font-size:9px}
+.nas-incident-list{display:grid;gap:8px;padding-top:10px}
+.nas-incident-item{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:10px;align-items:start;padding:11px;border:1px solid #315968;border-radius:14px;background:#071e2bbd}
+.nas-incident-item>i{width:8px;height:8px;margin-top:5px;border-radius:50%;background:#e5a84b;box-shadow:0 0 0 4px #e5a84b20}
+.nas-incident-item.resolved>i{background:#45d49b;box-shadow:0 0 0 4px #45d49b20}
+.nas-incident-copy{min-width:0}
+.nas-incident-copy strong{display:block;color:#effffb;font-size:11px;overflow-wrap:anywhere}
+.nas-incident-copy p{margin:4px 0;color:#a3c2c9;font-size:10px;line-height:1.45;overflow-wrap:anywhere}
+.nas-incident-copy small{color:#789faa;font-size:9px}
+.nas-incident-status{padding:5px 7px;border:1px solid #956f3c;border-radius:99px;background:#49371f;color:#ffdda0;font-size:8px;font-weight:900;white-space:nowrap}
+.nas-incident-item.resolved .nas-incident-status{border-color:#347e69;background:#104638;color:#9ff4d1}
+.nas-incident-empty{padding:14px;border:1px dashed #3c7078;border-radius:13px;color:#a2c6c8;text-align:center;font-size:11px}
+@media(max-width:390px){#nasIncidentCenter{padding:13px;border-radius:18px}.nas-incident-stats>div{padding:9px 7px}.nas-incident-stats strong{font-size:18px}.nas-incident-head h3{font-size:17px}}
+</style>
+
 </head>
 <body class="auth-locked">
 <div id="app">
@@ -832,6 +864,20 @@ body,button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}
     <p class="infra-note">Mon Budget, Ma Maison et Mon Quotidien partagent le même projet Supabase. Mon Entretien Auto conserve son projet séparé ; la connexion commune ci-dessus ouvre les deux sessions sans déplacer les sauvegardes.</p>
   </section>
 
+
+<section id="nasIncidentCenter" class="nas-incident-center" aria-label="Centre de sécurité et historique des incidents">
+ <div class="nas-incident-head">
+  <div><span class="nas-incident-eyebrow">PROTECTION DU SERVEUR</span><h3>Centre de sécurité</h3><p>Incidents détectés automatiquement et suivi de leur résolution.</p></div>
+  <button id="nasIncidentRefresh" type="button" aria-label="Actualiser l'historique">↻</button>
+ </div>
+ <div class="nas-incident-stats">
+  <div><span class="nas-incident-light open"></span><strong id="nasIncidentOpenCount">—</strong><small>EN COURS</small></div>
+  <div><span class="nas-incident-light resolved"></span><strong id="nasIncidentResolvedCount">—</strong><small>RÉSOLUS</small></div>
+  <div><span class="nas-incident-light total"></span><strong id="nasIncidentTotalCount">—</strong><small>ÉVÉNEMENTS</small></div>
+ </div>
+ <div class="nas-incident-list-head"><strong>Journal de sécurité</strong><small id="nasIncidentUpdated">Chargement…</small></div>
+ <div id="nasIncidentList" class="nas-incident-list" aria-live="polite"><p class="nas-hardware-note">Chargement de l'historique…</p></div>
+</section>
 </section>
 <section id="vault" class="vault-redesign" aria-label="Coffre-fort de sauvegardes">
   <div class="vault-head">
@@ -1200,6 +1246,53 @@ async function loadVault(){
  const total=document.createElement('div');total.className='dashboard-total';const totalStrong=document.createElement('strong');totalStrong.textContent=available+' / 4';const totalText=document.createElement('span');totalText.textContent='sauvegardes récentes sur 4 · seuil d’alerte : '+STALE_AFTER_DAYS+' jours';total.append(totalStrong,totalText);vaultOverview.append(total,overviewGrid);
  vaultMessage(recent+' sauvegarde(s) récente(s) sur 4 · '+available+' sauvegarde(s) actuelle(s) disponible(s). '+history.length+' ancienne(s) version(s) conservée(s). Compte : '+(user.email||'connecté')+'.');
 }
+
+async function loadNasIncidents(){
+ const list=document.getElementById('nasIncidentList');
+ const updated=document.getElementById('nasIncidentUpdated');
+ if(!list||!vaultClient)return;
+ list.innerHTML='<p class="nas-hardware-note">Chargement de l\'historique…</p>';
+ try{
+  const {data:sessionData,error:sessionError}=await vaultClient.auth.getSession();
+  if(sessionError)throw sessionError;
+  const user=sessionData?.session?.user;
+  if(!user){list.innerHTML='<p class="nas-incident-empty">Connecte-toi pour consulter ton journal de sécurité.</p>';return;}
+  const {data,error}=await vaultClient.from('infrastructure_incidents')
+   .select('id,title,body,severity,status,first_seen,last_seen,resolved_at,source_key')
+   .eq('user_id',user.id).order('created_at',{ascending:false}).limit(30);
+  if(error)throw error;
+  const incidents=Array.isArray(data)?data:[];
+  const openCount=incidents.filter(x=>x.status==='open').length;
+  const resolvedCount=incidents.filter(x=>x.status==='resolved').length;
+  document.getElementById('nasIncidentOpenCount').textContent=String(openCount);
+  document.getElementById('nasIncidentResolvedCount').textContent=String(resolvedCount);
+  document.getElementById('nasIncidentTotalCount').textContent=String(incidents.length);
+  list.replaceChildren();
+  if(!incidents.length){
+   const empty=document.createElement('div');empty.className='nas-incident-empty';empty.textContent='Aucun incident enregistré. La surveillance est prête.';list.append(empty);
+  }else{
+   for(const incident of incidents){
+    const item=document.createElement('article');item.className='nas-incident-item'+(incident.status==='resolved'?' resolved':'');
+    const light=document.createElement('i');light.setAttribute('aria-hidden','true');
+    const copy=document.createElement('div');copy.className='nas-incident-copy';
+    const title=document.createElement('strong');title.textContent=incident.title||'Incident système';
+    const body=document.createElement('p');body.textContent=incident.body||'Aucun détail supplémentaire.';
+    const date=document.createElement('small');const start=incident.first_seen?new Date(incident.first_seen):null;const end=incident.resolved_at?new Date(incident.resolved_at):null;
+    date.textContent=(start&&!Number.isNaN(start.getTime())?'Détecté le '+start.toLocaleString('fr-FR'):'Date inconnue')+(end&&!Number.isNaN(end.getTime())?' · Résolu le '+end.toLocaleString('fr-FR'):'');
+    copy.append(title,body,date);
+    const status=document.createElement('span');status.className='nas-incident-status';status.textContent=incident.status==='resolved'?'RÉSOLU':'EN COURS';
+    item.append(light,copy,status);list.append(item);
+   }
+  }
+  if(updated)updated.textContent='Mis à jour à '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+ }catch(error){
+  console.warn('Chargement du journal de sécurité impossible :',error);
+  list.innerHTML='<p class="nas-incident-empty">Historique momentanément indisponible. Réessaie dans un instant.</p>';
+  if(updated)updated.textContent='Erreur de lecture';
+ }
+}
+document.getElementById('nasIncidentRefresh')?.addEventListener('click',loadNasIncidents);
+
 function openNasControl(){
  setSubview(true);
  if(moduleView.style.display==='flex'){moduleView.style.display='none';moduleView.classList.remove('loading')}
@@ -1207,6 +1300,7 @@ function openNasControl(){
  nasView.style.display='flex';homeButton.hidden=false;barTitle.textContent='Mon NAS';
  history.pushState({nas:true},'','#mon-nas');
  document.getElementById('infraRefresh')?.click();
+ loadNasIncidents();
 }
 function openVault(){
  setSubview(true);
