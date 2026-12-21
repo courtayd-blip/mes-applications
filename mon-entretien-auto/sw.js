@@ -14,7 +14,6 @@ self.addEventListener('push',event=>{
  const title=data.title||'Mon Entretien Auto';
  event.waitUntil(self.registration.showNotification(title,{
   body:data.body||'Tu as un rappel à consulter dans Mon Entretien Auto.',
-  icon:'./icon-192.png',badge:'./icon-192.png',
   tag:data.tag||'mon-entretien-auto',
   data:{url:data.url||'./'}
  }));
