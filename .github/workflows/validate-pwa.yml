@@ -122,6 +122,28 @@ jobs:
           assert '"Env"' not in proxy_source and '"Mounts"' not in proxy_source
           print("Compose valide ; proxy Docker privé, strictement allowlisté et données sensibles filtrées.")
           PY
+      - name: Verify NAS simple mode and cache isolation safeguards
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          hub = Path("mes-applications/index.html").read_text(encoding="utf-8")
+          required = [
+              'id="nas-simple-mode"',
+              '#nasView #nasPowerToggle',
+              '#nasView #nasShutdownButton',
+              '#nasView #nasShutdownStatus',
+              '#nasView .nas-schedule',
+              '#nasView #nasWakeButton',
+          ]
+          missing = [item for item in required if item not in hub]
+          assert not missing, f"NAS simple mode safeguards missing: {missing}"
+          sw = Path("mes-applications/sw.js").read_text(encoding="utf-8")
+          assert "mes-applications-hub-" in sw
+          assert "key.startsWith('mes-applications-hub-')" in sw
+          assert "self.skipWaiting()" in sw and "self.clients.claim()" in sw
+          print("NAS: allumage uniquement visible ; arrêt et programmation masqués.")
+          print("PWA: cache isolé et activation immédiate du nouveau service worker.")
+          PY
       - name: Check service worker JavaScript
         run: |
           find . -name sw.js -not -path './.git/*' -print0 | xargs -0 -r -n1 node --check
