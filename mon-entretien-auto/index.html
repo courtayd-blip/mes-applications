@@ -576,8 +576,8 @@ function refreshSettings(){
  $('storageStatus').textContent=data.vehicles.length+' véhicule(s) enregistré(s) sur cet appareil.';
 }
 $('settingsBtn').onclick=openSettings;$('settingsBack').onclick=closeSettings;
-$('enableNotifications').onclick=async()=>{if(!('Notification'in window)){alert('Ce navigateur ne prend pas en charge les notifications.');return}try{const p=await Notification.requestPermission();refreshSettings();if(p==='granted')checkCTNotifications();else alert('Autorisation non accordée. Vérifie les réglages de notifications de ton navigateur.')}catch{alert('Impossible de demander l’autorisation ici. Vérifie les réglages du navigateur.')}};
-$('testNotification').onclick=()=>{if(!('Notification'in window)||Notification.permission!=='granted'){alert('Autorise d’abord les notifications.');return}try{new Notification('Mon Entretien Auto',{body:'Les notifications sont autorisées sur cet appareil.'})}catch{alert('Le test de notification n’a pas pu être envoyé.')}};
+$('enableNotifications').onclick=()=>enableAutoPush(true);
+$('testNotification').onclick=async()=>{const btn=$('testNotification');btn.disabled=true;try{if(!cloudUser)throw new Error('Connecte-toi d’abord à ton compte Supabase dans les paramètres.');if(Notification.permission!=='granted')throw new Error('Autorise d’abord les notifications sur ce téléphone.');const client=await getSb();const {data,error}=await client.functions.invoke('mon-entretien-auto-notifications',{body:{action:'test'}});if(error)throw error;if(!data?.success)throw new Error(data?.message||'Aucune notification Push n’a été envoyée.');$('notificationStatus').textContent='Test Push envoyé sur '+data.sent+' appareil(s).';}catch(e){$('notificationStatus').textContent=e.message||'Test impossible.'}finally{btn.disabled=false}};
 
 const SUPABASE_URL='https://aacrwltzzibdastszjex.supabase.co';
 const SUPABASE_KEY='sb_publishable_sA2sX9j8QKAlnciRMekoug_JNkuR3Ib';
@@ -614,11 +614,11 @@ async function inspectCloudAccount(user){cloudUser=user;cloudMessage('Compte con
   }
   cloudSyncEnabled=false;show('cloudDecision',true);const dte=row.updated_at?new Date(row.updated_at).toLocaleString('fr-FR'):'date inconnue';const n=Array.isArray(row.payload?.vehicles)?row.payload.vehicles.length:0;$('cloudExistingInfo').textContent='Une ancienne sauvegarde est déjà présente dans ton compte ('+dte+', '+n+' véhicule(s)). Choisis ce que tu veux conserver avant toute synchronisation :';cloudMessage('Ancienne sauvegarde retrouvée · aucune donnée remplacée.')}
  else{cloudSyncEnabled=true;localStorage.setItem(CLOUD_READY_KEY,user.id);show('cloudConnected',true);cloudMessage('Compte connecté · création de la première sauvegarde…');await pushCloudBackup()}}
-$('cloudConnect').onclick=async()=>{const btn=$('cloudConnect');btn.disabled=true;btn.textContent='Connexion…';try{const client=await getSb(),email=$('cloudEmail').value.trim(),password=$('cloudPassword').value;if(!email||!password)throw new Error('Renseigne ton adresse e-mail et ton mot de passe Supabase.');const {data:auth,error}=await client.auth.signInWithPassword({email,password});if(error)throw error;$('cloudPassword').value='';await inspectCloudAccount(auth.user)}catch(e){cloudMessage('Connexion impossible : '+(e.message||e),true)}finally{btn.disabled=false;btn.textContent='Se connecter à Supabase'}};
+$('cloudConnect').onclick=async()=>{const btn=$('cloudConnect');btn.disabled=true;btn.textContent='Connexion…';try{const client=await getSb(),email=$('cloudEmail').value.trim(),password=$('cloudPassword').value;if(!email||!password)throw new Error('Renseigne ton adresse e-mail et ton mot de passe Supabase.');const {data:auth,error}=await client.auth.signInWithPassword({email,password});if(error)throw error;$('cloudPassword').value='';await inspectCloudAccount(auth.user);if(Notification.permission==='granted')await enableAutoPush(false)}catch(e){cloudMessage('Connexion impossible : '+(e.message||e),true)}finally{btn.disabled=false;btn.textContent='Se connecter à Supabase'}};
 $('cloudUseLocal').onclick=async()=>{if(!cloudUser)return;if(!confirm('Remplacer l’ancienne sauvegarde Supabase par les données actuellement présentes sur ce téléphone ?'))return;cloudSyncEnabled=true;localStorage.setItem(CLOUD_READY_KEY,cloudUser.id);show('cloudDecision',false);show('cloudConnected',true);await pushCloudBackup()};
 $('cloudRestore').onclick=async()=>{if(!cloudUser)return;if(!confirm('Restaurer l’ancienne sauvegarde Supabase ? Elle remplacera les données actuellement présentes sur ce téléphone.'))return;const btn=$('cloudRestore');btn.disabled=true;try{const client=await getSb(),{data:row,error}=await client.from('user_backups').select('payload,updated_at').eq('user_id',cloudUser.id).single();if(error)throw error;await restoreCloudPayload(row.payload);cloudSyncEnabled=true;localStorage.setItem(CLOUD_READY_KEY,cloudUser.id);show('cloudDecision',false);show('cloudConnected',true);const stamp=row.updated_at||new Date().toISOString();$('lastCloudBackup').textContent=new Date(stamp).toLocaleString('fr-FR');cloudMessage('Ancienne sauvegarde restaurée sur ce téléphone.')}catch(e){cloudMessage('Restauration impossible : '+(e.message||e),true)}finally{btn.disabled=false}};
 $('cloudDisconnect').onclick=async()=>{try{const client=await getSb();await client.auth.signOut()}catch{}cloudSyncEnabled=false;cloudUser=null;localStorage.removeItem(CLOUD_READY_KEY);showCloudLogin();cloudMessage('Compte Supabase déconnecté.')};
-async function initCloudSession(){try{const client=await getSb(),{data,error}=await client.auth.getSession();if(error)throw error;if(data.session?.user)await inspectCloudAccount(data.session.user)}catch(e){cloudMessage('Connexion Supabase indisponible : '+(e.message||e),true)}}
+async function initCloudSession(){try{const client=await getSb(),{data,error}=await client.auth.getSession();if(error)throw error;if(data.session?.user){await inspectCloudAccount(data.session.user);if(Notification.permission==='granted')await enableAutoPush(false)}client.auth.onAuthStateChange((_event,session)=>{if(session?.user){cloudUser=session.user;setTimeout(()=>enableAutoPush(false),0)}})}catch(e){cloudMessage('Connexion Supabase indisponible : '+(e.message||e),true)}}
 window.addEventListener('online',()=>{if(cloudSyncEnabled)queueCloudBackup()});
 async function allMedia(){const d=await db();return new Promise((resolve,reject)=>{const q=d.transaction(STORE).objectStore(STORE).getAll();q.onsuccess=()=>resolve(q.result||[]);q.onerror=()=>reject(q.error)})}
 function blobAsDataURL(blob){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(blob)})}
@@ -683,6 +683,33 @@ async function requestCTNotification(item){
  if(Notification.permission==='default'){try{await Notification.requestPermission()}catch{}}
  if(Notification.permission==='granted')checkCTNotifications();
  else alert('Autorise les notifications dans les réglages du navigateur. La date est enregistrée.');
+}
+async function enableAutoPush(askPermission=false){
+ const status=$('notificationStatus');
+ const show=s=>{if(status)status.textContent=s};
+ if(!('Notification'in window)||!('serviceWorker'in navigator)||!('PushManager'in window)){show('Notifications Push non prises en charge par ce navigateur.');return false}
+ if(!cloudUser){show('Connecte-toi à la sauvegarde Supabase pour enregistrer les notifications.');return false}
+ let permission=Notification.permission;
+ if(permission!=='granted'&&askPermission)permission=await Notification.requestPermission();
+ if(permission!=='granted'){show(permission==='denied'?'Notifications bloquées dans les paramètres Android. Autorise-les pour cette application.':'Autorisation à activer avec le bouton.');return false}
+ try{
+  show('Vérification de l’abonnement Push…');
+  const client=await getSb();
+  const registration=await navigator.serviceWorker.ready;
+  let subscription=await registration.pushManager.getSubscription();
+  if(!subscription){
+   const {data:keyData,error:keyError}=await client.functions.invoke('mon-entretien-auto-notifications',{body:{action:'public-key'}});
+   if(keyError)throw keyError;
+   if(!keyData?.publicKey)throw new Error(keyData?.error||'Clé Push publique indisponible.');
+   const decode=value=>Uint8Array.from(atob(value.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+   subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:decode(keyData.publicKey)});
+  }
+  const {data,error}=await client.functions.invoke('mon-entretien-auto-notifications',{body:{action:'subscribe',subscription:subscription.toJSON()}});
+  if(error)throw error;
+  if(!data?.success)throw new Error(data?.error||'Enregistrement Push non confirmé.');
+  show('Notifications Push actives sur cet appareil.');
+  return true;
+ }catch(e){show('Activation Push impossible : '+(e.message||'vérifie la connexion.'));return false}
 }
 function checkCTNotifications(){
  if(!('Notification' in window)||Notification.permission!=='granted')return;
