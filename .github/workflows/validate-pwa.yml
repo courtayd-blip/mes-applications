@@ -13,6 +13,7 @@ on:
     branches:
       - main
     paths:
+      - "nas-backup/**/*.py"
       - "index.html"
       - "mes-applications/**/*.html"
       - "mon-entretien-auto/**/*.html"
