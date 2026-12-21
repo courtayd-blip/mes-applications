@@ -212,21 +212,55 @@ def collect_disk_metrics():
             "temperature_celsius": None,
         }
         device = devices / name
+        if not device.exists():
+            item["smart_diagnostic"] = "Périphérique absent dans /dev"
+            disks.append(item)
+            continue
         try:
             result = subprocess.run(
                 ["smartctl", "--json", "--all", str(device)],
-                capture_output=True, text=True, timeout=10, check=False
+                capture_output=True, text=True, timeout=15, check=False
             )
-            data = json.loads(result.stdout) if result.stdout.strip().startswith("{") else {}
+            # smartctl uses non-zero exit codes for health flags as well as errors;
+            # its JSON report is still useful and must be parsed regardless.
+            output = result.stdout or ""
+            json_start = output.find("{")
+            data = json.loads(output[json_start:]) if json_start >= 0 else {}
             smart = data.get("smart_status", {})
+            support = data.get("smart_support", {})
+            ata_attributes = data.get("ata_smart_attributes", {}).get("table", [])
+            nvme_health = data.get("nvme_smart_health_information_log", {})
+            item["smartctl_exit_code"] = result.returncode
+            item["smart_available"] = (
+                support.get("available") is True
+                or "passed" in smart
+                or bool(ata_attributes)
+                or bool(nvme_health)
+            )
             if "passed" in smart:
-                item["smart_available"] = True
                 item["health"] = "good" if smart.get("passed") else "warning"
+            messages = []
+            for message in data.get("smartctl", {}).get("messages", []):
+                if isinstance(message, dict) and message.get("string"):
+                    messages.append(str(message["string"]))
+            if result.stderr.strip():
+                messages.append(result.stderr.strip())
+            if not item["smart_available"]:
+                diagnostic = " · ".join(messages)
+                if "permission denied" in diagnostic.lower():
+                    diagnostic = "Accès au disque refusé (permissions du conteneur)"
+                elif "smart support is: disabled" in diagnostic.lower():
+                    diagnostic = "SMART désactivé sur le disque"
+                elif not diagnostic:
+                    diagnostic = "smartctl n'a pas détecté SMART sur ce disque"
+                item["smart_diagnostic"] = diagnostic[:180]
+            elif item["health"] == "unknown":
+                item["smart_diagnostic"] = "SMART détecté, état de santé non communiqué"
             temp = data.get("temperature", {}).get("current")
             if temp is None:
-                temp = data.get("nvme_smart_health_information_log", {}).get("temperature")
+                temp = nvme_health.get("temperature")
             if temp is None:
-                for attr in data.get("ata_smart_attributes", {}).get("table", []):
+                for attr in ata_attributes:
                     if str(attr.get("name", "")).lower() in ("temperature_celsius", "temperature"):
                         raw = attr.get("raw", {}).get("value")
                         if isinstance(raw, (int, float)):
@@ -234,8 +268,14 @@ def collect_disk_metrics():
                             break
             if isinstance(temp, (int, float)) and -10 <= temp <= 150:
                 item["temperature_celsius"] = round(float(temp), 1)
-        except (OSError, subprocess.TimeoutExpired, ValueError):
-            pass
+        except FileNotFoundError:
+            item["smart_diagnostic"] = "smartmontools absent du conteneur"
+        except PermissionError:
+            item["smart_diagnostic"] = "Accès au disque refusé (permissions du conteneur)"
+        except subprocess.TimeoutExpired:
+            item["smart_diagnostic"] = "Délai de réponse SMART dépassé"
+        except (OSError, ValueError, TypeError) as error:
+            item["smart_diagnostic"] = ("Erreur smartctl : " + str(error))[:180]
         disks.append(item)
     return {"available": True, "items": disks}
 
