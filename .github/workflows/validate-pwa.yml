@@ -117,7 +117,7 @@ jobs:
           assert 'def do_POST(self):' in proxy_source
           assert 'self.deny()' in proxy_source
           assert '"/containers/json"' in proxy_source
-          assert '"/containers/"' in proxy_source
+          assert 'r"^/containers/' in proxy_source
           assert '"RestartCount"' in proxy_source
           assert '"Env"' not in proxy_source and '"Mounts"' not in proxy_source
           print("Compose valide ; proxy Docker privé, strictement allowlisté et données sensibles filtrées.")
