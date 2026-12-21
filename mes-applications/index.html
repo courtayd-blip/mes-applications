@@ -869,6 +869,60 @@ body{background:radial-gradient(ellipse at 12% 0%,rgba(28,143,153,.18),transpare
  #home.home-modern .tile{min-height:155px;padding:15px;border-radius:21px}
  #nasView{padding:14px 12px 32px}
 }
+
+/* NEBULA / cockpit layout — vraie hiérarchie du portail */
+@media(min-width:1050px){
+ #home.home-modern{
+  display:grid;
+  grid-template-columns:minmax(0,1.22fr) minmax(340px,.78fr);
+  grid-template-areas:
+   "hero services-title"
+   "hero services"
+   "daily auth"
+   "apps-title apps-title"
+   "apps apps"
+   "hint hint"
+   "backup backup";
+  align-items:stretch;
+  column-gap:22px;
+  row-gap:0;
+ }
+ #home.home-modern>#welcomeHero{grid-area:hero;min-height:100%;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+ #home.home-modern>#welcomeEditor{grid-column:1/-1}
+ #home.home-modern>.home-services-heading{grid-area:services-title;align-self:end;margin:0 0 12px}
+ #home.home-modern>.home-service-status{grid-area:services;display:grid;grid-template-columns:1fr;gap:10px;align-content:start;margin:0}
+ #home.home-modern>.home-service-status .home-service-item{min-height:82px;display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;column-gap:12px}
+ #home.home-modern>.central-auth-card{grid-area:auth;align-self:stretch;margin-top:0}
+ #home.home-modern>.daily-home-card{grid-area:daily;align-self:stretch;margin-top:0;min-height:100%}
+ #home.home-modern>.home-section-title:not(.home-services-heading){grid-area:apps-title;margin-top:38px;margin-bottom:16px}
+ #home.home-modern>.grid{grid-area:apps}
+ #home.home-modern>.hint{grid-area:hint}
+ #home.home-modern>.home-backup{grid-area:backup}
+ #home.home-modern .welcome-hero h1{max-width:680px}
+ #home.home-modern .welcome-line{margin-top:24px}
+ #home.home-modern .home-service-icon{width:42px;height:42px}
+}
+@media(min-width:760px) and (max-width:1049px){
+ #home.home-modern{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:16px}
+ #home.home-modern>#welcomeHero,#home.home-modern>#welcomeEditor,
+ #home.home-modern>.home-services-heading,#home.home-modern>.home-service-status,
+ #home.home-modern>.central-auth-card,#home.home-modern>.daily-home-card,
+ #home.home-modern>.home-section-title:not(.home-services-heading),
+ #home.home-modern>.grid,#home.home-modern>.hint,#home.home-modern>.home-backup{grid-column:1/-1}
+ #home.home-modern .home-service-status{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+#home.home-modern .home-service-item{position:relative;overflow:hidden}
+#home.home-modern .home-service-item:after{content:"";position:absolute;inset:0 auto 0 0;width:2px;background:linear-gradient(180deg,transparent,var(--nebula-cyan),transparent);opacity:.7}
+#home.home-modern .home-service-state{font-variant-numeric:tabular-nums}
+#home.home-modern .welcome-hero .intro-mark{box-shadow:0 0 0 5px rgba(98,245,237,.055),0 0 28px rgba(98,245,237,.28)}
+#home.home-modern .welcome-hero{isolation:isolate}
+#home.home-modern .welcome-hero:after{background:radial-gradient(circle at 83% 38%,rgba(0,222,215,.12),transparent 25%),radial-gradient(circle at 83% 38%,transparent 0 17%,rgba(98,245,237,.12) 17.2% 17.5%,transparent 17.7% 25%,rgba(98,245,237,.08) 25.2% 25.5%,transparent 25.7%),linear-gradient(0deg,#031a2b88,transparent 62%);pointer-events:none}
+@media(max-width:759px){
+ #home.home-modern{display:block}
+ #home.home-modern>.home-services-heading{margin-top:26px}
+ #home.home-modern>.home-service-status{display:grid;grid-template-columns:1fr;gap:9px}
+}
+
 </style>
 </head>
 <body class="auth-locked">
