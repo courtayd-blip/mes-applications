@@ -1,4 +1,4 @@
-const CACHE='mes-applications-hub-v110-cache-isolation';
+const CACHE='mes-applications-hub-v111-cache-isolation';
 const CORE=['./','./index.html','./manifest.webmanifest','./icon-v2.svg'];
 self.addEventListener('install',event=>{
  event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(CORE)).then(()=>self.skipWaiting()));
