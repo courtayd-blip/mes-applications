@@ -362,6 +362,33 @@ def report_backup_success(content: bytes):
         log("Transfert NAS confirmé dans le tableau de bord.")
     except Exception as error:
         log(f"AVERTISSEMENT : fichier enregistré sur le NAS, mais confirmation Supabase impossible : {error}")
+        raise RuntimeError(f"Confirmation de sauvegarde Supabase impossible : {str(error)[:180]}") from error
+
+def report_backup_failure(error):
+    """Report a failed backup cycle so the dashboard can alert the user."""
+    if not STATUS_ENDPOINT:
+        log("ÉCHEC : NAS_STATUS_URL absent ; impossible de signaler l'échec au tableau de bord.")
+        return
+    message = " ".join(str(error).replace("\\r", " ").replace("\\n", " ").split())[:300] or "Erreur inconnue"
+    payload = json.dumps({"action": "backup_failure", "message": message}).encode("utf-8")
+    request = urllib.request.Request(
+        STATUS_ENDPOINT,
+        data=payload,
+        headers={
+            "x-nas-backup-token": TOKEN,
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+        },
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=20) as response:
+            result = json.loads(response.read().decode("utf-8"))
+            if response.status != 200 or result.get("backup_failed") is not True:
+                raise RuntimeError("Confirmation de signalement non reçue")
+        log("Échec de sauvegarde transmis au tableau de bord.")
+    except Exception as report_error:
+        log(f"Impossible de signaler l'échec à Supabase : {report_error}")
 
 def send_live_metrics():
     """Publish fresh host and storage measurements without recording a backup."""
@@ -505,9 +532,11 @@ def main():
             promote_candidate_if_healthy()
         except urllib.error.HTTPError as error:
             log(f"ERREUR HTTP {error.code} pendant la sauvegarde.")
+            report_backup_failure(f"HTTP {error.code}")
             rollback_candidate(f"HTTP {error.code}")
         except Exception as error:
             log(f"ERREUR de sauvegarde : {error}")
+            report_backup_failure(error)
             rollback_candidate(str(error)[:180])
         time.sleep(INTERVAL)
 
