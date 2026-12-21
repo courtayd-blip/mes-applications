@@ -645,7 +645,7 @@ body,button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}
 </style>
 <style id="nas-simple-mode">
 /* Mode simple demandé : allumage uniquement, sans arrêt ni programmation. */
-.nas-power-control,.nas-shutdown-button,.nas-schedule{display:none!important}
+.nas-power-control,.nas-shutdown-button{display:none!important}
 #nasShutdownStatus{margin-top:12px}
 #nasWakeButton{display:flex!important;width:100%;min-height:64px;align-items:center;justify-content:center}
 </style>
@@ -735,7 +735,7 @@ body,button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}
 #home.home-modern .backup-overview-item{transition:border-color .18s,background .18s}
 #home.home-modern .backup-overview-item:has(.infra-dot.good){border-color:#3ec99b77;background:linear-gradient(145deg,#0d403d99,#061f2dcc)}
 #home.home-modern .backup-overview-item:has(.infra-dot.bad){border-color:#e16e7a88;background:linear-gradient(145deg,#482a3599,#061f2dcc)}
-#nasView .nas-power-control,#nasView #nasPowerToggle,#nasView .nas-shutdown-button,#nasView #nasShutdownStatus,#nasView .nas-schedule,#nasView #nasTimeEditor{display:none!important}
+#nasView .nas-power-control,#nasView #nasPowerToggle,#nasView .nas-shutdown-button,#nasView #nasShutdownStatus{display:none!important}
 #nasView #nasWakeButton{display:flex!important;position:relative;width:100%!important;min-width:0!important;max-width:none!important;height:68px!important;min-height:68px!important;align-items:center;justify-content:center;gap:0;padding:0 18px!important;border:1px solid #547083!important;border-radius:22px;background:linear-gradient(135deg,#26394a,#17283a)!important;color:transparent!important;font-size:0;box-shadow:inset 0 2px 7px #0006,0 5px 14px #0003;vertical-align:middle;transition:background .22s,border-color .22s}
 #nasView #nasWakeButton:before{content:"";position:absolute;left:6px;top:6px;width:54px;height:54px;border:0;border-radius:17px;background:linear-gradient(145deg,#fff,#c8d8e2);box-shadow:0 3px 9px #0007;transform:none;transition:left .24s,background .22s}
 #nasView #nasWakeButton:after{content:"ÉTEINT";position:absolute;right:22px;left:auto;top:50%;bottom:auto;height:auto;transform:translateY(-50%);background:none;opacity:1;color:#c1d0dc;font-size:13px;font-weight:900;letter-spacing:1.2px}
@@ -939,7 +939,7 @@ body{background:radial-gradient(ellipse at 12% 0%,rgba(28,143,153,.18),transpare
 #nasView #nasPowerToggle[aria-checked=true]{border-color:#45d9bb!important;background:#08796d!important;box-shadow:0 0 10px rgba(38,209,178,.15)!important}
 #nasView #nasPowerToggle[aria-checked=true] .nas-power-knob{transform:translateX(25px)!important;background:#eafff8!important}
 #nasView #nasPowerToggle .nas-power-state{display:none!important}
-#nasView #nasWakeButton,#nasView #nasShutdownButton,#nasView .nas-schedule,#nasView #nasTimeEditor{display:none!important}
+#nasView #nasWakeButton,#nasView #nasShutdownButton{display:none!important}
 @media(max-width:430px){
  #nasView .nas-controls{padding:9px 10px!important}
  #nasView .nas-power-control{width:min(100%,310px)!important;min-height:56px!important;padding:7px 9px!important;gap:8px!important}
