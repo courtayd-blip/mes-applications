@@ -401,6 +401,21 @@ body,button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}
 .daily-pulse article span{display:block;font-size:19px}.daily-pulse article strong{display:block;margin:7px 0 3px;color:#8cefe0;font-size:22px;line-height:1.15}.daily-pulse article small{display:block;color:#a9bfd2;font-size:10px}
 @media(max-width:390px){.daily-pulse{gap:6px}.daily-pulse article{padding:10px 7px;border-radius:13px}.daily-pulse article strong{font-size:18px}.daily-pulse article small{font-size:9px}}
 </style>
+
+<style id="lagoon-visual-refresh">
+:root{--bg:#071c29;--panel:#103243;--panel2:#164252;--line:#285365;--txt:#effffc;--muted:#a2c2c8;--blue:#0b3445;--cyan:#5be3d2;--green:#27b7aa}
+body{background:radial-gradient(ellipse at 10% 0%,#17616b55,transparent 36%),linear-gradient(150deg,#061925,#0a2b3b 60%,#061925)!important;color:#effffc}
+header{background:linear-gradient(115deg,#0b3445,#0e5960)!important;border-bottom:1px solid #70e7d944;box-shadow:0 12px 32px #00131b66}
+nav button{background:#103b4b!important;border:1px solid #285d68!important;color:#c5e4e3!important}
+nav button.active{background:linear-gradient(110deg,#1d8d8c,#27b6aa)!important;color:#042a31!important;border-color:#5be3d2!important;box-shadow:0 7px 20px #28c7b533}
+.panel,.card,.modal,.task-card,.event-card,.summary-card{background:linear-gradient(145deg,#123b4b,#0b2939)!important;color:#effffc!important;border:1px solid #69d9d333!important;border-radius:22px!important;box-shadow:0 16px 38px #0005!important}
+h1,h2,h3{color:#effffc}p,.muted,.sub{color:#a7c7cd}
+button{border-radius:14px;transition:transform .18s,filter .18s,box-shadow .18s}button:active{transform:scale(.98)}
+button.primary,.primary,.btn-primary,.save-btn{background:linear-gradient(110deg,#27b7aa,#66ead6)!important;color:#042a31!important;border:0!important;box-shadow:0 8px 22px #28c7b544}
+input,select,textarea{background:#061f2d!important;color:#effffc!important;border:1px solid #4d8991!important;border-radius:13px!important}
+input:focus,select:focus,textarea:focus{outline:2px solid #62e8d7;outline-offset:1px}
+</style>
+
 </head>
 <body>
 <header><div class="topline"><div><h1>Mon Quotidien</h1><div class="sub">Ton espace personnel, simplement.</div></div><div class="home-head-actions"><div class="date" id="today"></div><div id="backup-indicator" class="backup-indicator local" role="status" aria-live="polite" title="Sauvegarde locale"><i></i><span id="backup-indicator-text">Local</span></div></div></div></header>
