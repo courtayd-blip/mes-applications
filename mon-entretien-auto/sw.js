@@ -1,4 +1,4 @@
-const CACHE='entretien-auto-v46-standalone-back-guard';
+const CACHE='entretien-auto-v47-auto-update';
 const PREFIX='entretien-auto-';
 const FILES=['./','./index.html','./manifest.webmanifest'];
 self.addEventListener('install',event=>event.waitUntil(
