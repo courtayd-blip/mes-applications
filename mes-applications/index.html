@@ -910,7 +910,7 @@ body{background:radial-gradient(ellipse at 12% 0%,rgba(28,143,153,.18),transpare
 #nasView .nas-control-buttons{display:block!important}
 #nasView .nas-power-control{
  display:flex!important;align-items:center!important;justify-content:space-between!important;
- gap:12px!important;width:min(100%,340px)!important;min-height:54px!important;
+ gap:12px!important;width:min(100%,340px)!important;min-height:58px!important;
  margin:0!important;padding:8px 10px!important;box-sizing:border-box!important;
  border:1px solid rgba(91,216,196,.2)!important;border-radius:13px!important;
  background:linear-gradient(110deg,rgba(17,48,62,.72),rgba(7,27,41,.82))!important;
@@ -921,8 +921,8 @@ body{background:radial-gradient(ellipse at 12% 0%,rgba(28,143,153,.18),transpare
 #nasView .nas-power-copy span{font-size:9px!important;line-height:1.25!important;color:#91b4bd!important}
 #nasView #nasPowerToggle{
  display:block!important;position:relative!important;justify-self:auto!important;flex:none!important;
- width:48px!important;min-width:48px!important;max-width:48px!important;
- height:26px!important;min-height:26px!important;padding:0!important;margin:0!important;
+ width:52px!important;min-width:52px!important;max-width:52px!important;
+ height:28px!important;min-height:28px!important;padding:0!important;margin:0!important;
  border:1px solid #496575!important;border-radius:20px!important;
  background:#102536!important;box-shadow:inset 0 1px 4px rgba(0,0,0,.35)!important;
  overflow:hidden!important;cursor:pointer!important;font-size:0!important;line-height:0!important;
@@ -930,24 +930,24 @@ body{background:radial-gradient(ellipse at 12% 0%,rgba(28,143,153,.18),transpare
 #nasView #nasPowerToggle::before,#nasView #nasPowerToggle::after{content:none!important;display:none!important}
 #nasView #nasPowerToggle .nas-power-track{position:absolute!important;inset:0!important;border-radius:20px!important;background:transparent!important}
 #nasView #nasPowerToggle .nas-power-knob{
- position:absolute!important;left:3px!important;top:3px!important;width:18px!important;height:18px!important;
+ position:absolute!important;left:3px!important;top:3px!important;width:20px!important;height:20px!important;
  transform:translateX(0)!important;border-radius:50%!important;
  background:linear-gradient(145deg,#fff,#c8d9df)!important;
  box-shadow:0 1px 4px rgba(0,0,0,.38)!important;
  transition:transform .2s ease,background .2s ease!important;
 }
 #nasView #nasPowerToggle[aria-checked=true]{border-color:#45d9bb!important;background:#08796d!important;box-shadow:0 0 10px rgba(38,209,178,.15)!important}
-#nasView #nasPowerToggle[aria-checked=true] .nas-power-knob{transform:translateX(22px)!important;background:#eafff8!important}
+#nasView #nasPowerToggle[aria-checked=true] .nas-power-knob{transform:translateX(24px)!important;background:#eafff8!important}
 #nasView #nasPowerToggle .nas-power-state{display:none!important}
 #nasView #nasWakeButton,#nasView #nasShutdownButton,#nasView .nas-schedule,#nasView #nasTimeEditor{display:none!important}
 @media(max-width:430px){
  #nasView .nas-controls{padding:9px 10px!important}
- #nasView .nas-power-control{width:min(100%,310px)!important;min-height:50px!important;padding:7px 9px!important;gap:8px!important}
+ #nasView .nas-power-control{width:min(100%,310px)!important;min-height:54px!important;padding:7px 9px!important;gap:8px!important}
  #nasView .nas-power-copy strong{font-size:11px!important}
  #nasView .nas-power-copy span{font-size:8px!important}
- #nasView #nasPowerToggle{width:46px!important;min-width:46px!important;max-width:46px!important;height:25px!important;min-height:25px!important}
- #nasView #nasPowerToggle .nas-power-knob{width:17px!important;height:17px!important;left:3px!important;top:3px!important}
- #nasView #nasPowerToggle[aria-checked=true] .nas-power-knob{transform:translateX(21px)!important}
+ #nasView #nasPowerToggle{width:49px!important;min-width:49px!important;max-width:49px!important;height:27px!important;min-height:27px!important}
+ #nasView #nasPowerToggle .nas-power-knob{width:19px!important;height:19px!important;left:3px!important;top:3px!important}
+ #nasView #nasPowerToggle[aria-checked=true] .nas-power-knob{transform:translateX(23px)!important}
 }
 @media(prefers-reduced-motion:reduce){#nasView #nasPowerToggle,#nasView #nasPowerToggle *{transition:none!important}}
 </style>
