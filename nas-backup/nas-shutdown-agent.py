@@ -121,6 +121,16 @@ def set_alarm(epoch):
         return False
 
 
+def clear_alarm():
+    global last_alarm
+    command = shutil.which("rtcwake") or "/usr/sbin/rtcwake"
+    try:
+        run([command, "-m", "disable"])
+        last_alarm = None
+    except Exception as error:
+        log(f"Impossible d'effacer l'ancien réveil RTC : {error}")
+
+
 def power_off(next_start, reason):
     command = shutil.which("rtcwake") or "/usr/sbin/rtcwake"
     if next_start:
@@ -157,6 +167,8 @@ def check():
 
     if next_start:
         set_alarm(int(next_start.timestamp()))
+    else:
+        clear_alarm()
 
     if payload.get("shutdown") is True and payload.get("request_id"):
         power_off(next_start, f"Arrêt manuel sécurisé confirmé (référence {payload['request_id']}).")
