@@ -597,6 +597,16 @@ body,button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}
 .nas-hardware-item em{font-style:normal;color:#a6ffe5;font-size:12px;font-weight:800;white-space:nowrap}
 .nas-hardware-item em.warn{color:#ffcf83}.nas-hardware-item em.off{color:#9bbdc5}
 </style>
+<style id="nas-schedule-style">
+.nas-schedule{margin-top:14px;padding:15px;border:1px solid #347b80;border-radius:17px;background:linear-gradient(145deg,#102f48,#0a2035);color:#eaf8ff}
+.nas-schedule-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}.nas-schedule-head strong{display:block;color:#85e5db;font-size:10px;letter-spacing:1.2px}.nas-schedule-head small{display:block;margin-top:4px;color:#b8d2df;font-size:11px}.nas-schedule-icon{display:grid;place-items:center;width:37px;height:37px;border-radius:12px;background:#164a57;color:#a6f2e8;font-size:22px}
+.nas-schedule label{margin:9px 0 5px;color:#cfe6f1}.nas-schedule input,.nas-schedule select{background:#071b30!important;border:1px solid #355a72!important;color:#f2fbff!important;border-radius:11px;padding:10px}.nas-schedule [hidden]{display:none!important}
+.nas-schedule-times{display:grid;grid-template-columns:1fr 1fr;gap:10px}.nas-schedule-monthly-fields small,#nasScheduleMonthlyFields small{display:block;color:#9eb8ca;font-size:10px;margin-top:5px}
+.nas-schedule-actions{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:13px}.nas-schedule-actions button{font-size:12px;padding:10px 12px}.nas-schedule-actions .secondary{background:#173a51!important;color:#e3f7ff!important}
+#nasScheduleStatus{margin:10px 0 0;color:#9de8d8;font-size:11px;line-height:1.5}#nasScheduleStatus.error{color:#ffb6b6}
+.nas-schedule-note{margin:8px 0 0;color:#9eb8ca;font-size:10px;line-height:1.5}
+@media(max-width:390px){.nas-schedule{padding:12px}.nas-schedule-actions{grid-template-columns:1fr}.nas-schedule-times{gap:7px}}
+</style>
 </head>
 <body class="auth-locked">
 <div id="app">
@@ -663,7 +673,19 @@ body,button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}
  <article class="nas-trend-card"><div class="nas-trend-top"><strong>STOCKAGE</strong><span class="nas-trend-value" id="nasTrendStorageValue">—</span></div><div class="nas-trend-bars" id="nasTrendStorageBars"></div><div class="nas-trend-foot" id="nasTrendStorageFoot">Historique de la session</div></article>
 </section>
   <section class="infra-panel" aria-label="État des connexions">
-    <div class="infra-heading"><div><h3>État des connexions</h3><p>Surveillance commune de tes quatre applications.</p></div><div class="infra-heading-actions"><button id="infraRefresh" type="button">↻ Actualiser</button></div></div><div class="nas-controls" aria-label="Commandes du NAS"><p class="nas-controls-title">COMMANDES DU NAS</p><div class="nas-control-buttons"><div class="nas-power-control"><div class="nas-power-copy"><strong id="nasPowerLabel">NAS hors ligne</strong><span id="nasPowerCaption">Appuie pour allumer le serveur</span></div><button id="nasPowerToggle" class="nas-power-toggle" type="button" role="switch" aria-checked="false" aria-label="Allumer le NAS"><span class="nas-power-track"><span class="nas-power-knob"></span></span><span class="nas-power-state" id="nasPowerState">OFF</span></button></div><button id="nasWakeButton" type="button" class="nas-wake-button legacy-nas-action">⏻ Allumer le NAS</button><button id="nasShutdownButton" type="button" class="nas-shutdown-button legacy-nas-action">⏻ Éteindre le NAS</button></div><p id="nasShutdownStatus" class="nas-control-hint" role="status">Allumage à distance et arrêt sécurisé du NAS.</p></div>
+    <div class="infra-heading"><div><h3>État des connexions</h3><p>Surveillance commune de tes quatre applications.</p></div><div class="infra-heading-actions"><button id="infraRefresh" type="button">↻ Actualiser</button></div></div><div class="nas-controls" aria-label="Commandes du NAS"><p class="nas-controls-title">COMMANDES DU NAS</p><div class="nas-control-buttons"><div class="nas-power-control"><div class="nas-power-copy"><strong id="nasPowerLabel">NAS hors ligne</strong><span id="nasPowerCaption">Appuie pour allumer le serveur</span></div><button id="nasPowerToggle" class="nas-power-toggle" type="button" role="switch" aria-checked="false" aria-label="Allumer le NAS"><span class="nas-power-track"><span class="nas-power-knob"></span></span><span class="nas-power-state" id="nasPowerState">OFF</span></button></div><button id="nasWakeButton" type="button" class="nas-wake-button legacy-nas-action">⏻ Allumer le NAS</button><button id="nasShutdownButton" type="button" class="nas-shutdown-button legacy-nas-action">⏻ Éteindre le NAS</button></div><p id="nasShutdownStatus" class="nas-control-hint" role="status">Allumage à distance et arrêt sécurisé du NAS.</p>
+    <div class="nas-schedule" aria-label="Programmation automatique du NAS">
+      <div class="nas-schedule-head"><div><strong>PROGRAMMATION AUTOMATIQUE</strong><small>Allumage et arrêt selon ton calendrier</small></div><span class="nas-schedule-icon">◷</span></div>
+      <label for="nasScheduleMode">Fréquence</label>
+      <select id="nasScheduleMode"><option value="once">Une seule fois</option><option value="weekly">Chaque semaine</option><option value="monthly">Chaque mois</option></select>
+      <div id="nasScheduleOnceFields"><label for="nasScheduleDate">Date de démarrage</label><input id="nasScheduleDate" type="date"></div>
+      <div id="nasScheduleWeeklyFields" hidden><label for="nasScheduleWeekday">Jour de la semaine</label><select id="nasScheduleWeekday"><option value="0">Lundi</option><option value="1">Mardi</option><option value="2">Mercredi</option><option value="3">Jeudi</option><option value="4">Vendredi</option><option value="5">Samedi</option><option value="6">Dimanche</option></select></div>
+      <div id="nasScheduleMonthlyFields" hidden><label for="nasScheduleMonthday">Jour du mois</label><input id="nasScheduleMonthday" type="number" min="1" max="31" value="1"><small>Si le mois est plus court, le dernier jour sera utilisé.</small></div>
+      <div class="nas-schedule-times"><div><label for="nasScheduleStart">Heure d'allumage</label><input id="nasScheduleStart" type="time" value="08:00"></div><div><label for="nasScheduleStop">Heure d'arrêt</label><input id="nasScheduleStop" type="time" value="23:00"></div></div>
+      <div class="nas-schedule-actions"><button id="nasScheduleSave" type="button">Enregistrer la programmation</button><button id="nasScheduleDisable" type="button" class="secondary">Désactiver</button></div>
+      <p id="nasScheduleStatus" role="status">Chargement de la programmation…</p>
+      <p class="nas-schedule-note">Le NAS doit être en ligne au moment de l'enregistrement. Le service local utilise son réveil RTC pour le rallumer même après un arrêt complet.</p>
+    </div></div>
     <div id="infraStatus" class="infra-summary"><span class="infra-dot waiting"></span> Vérification des connexions…</div>
     <div id="infraSupabaseBackupStatus" class="infra-backup-status cloud-backup-status">☁️ Supabase — Vérification de la dernière sauvegarde…</div>
     <div id="infraBackupStatus" class="infra-backup-status nas-backup-status">🖥️ NAS — Vérification du dernier transfert…</div>
@@ -1849,7 +1871,73 @@ if('serviceWorker' in navigator){
  document.getElementById('homeNasWake')?.addEventListener('click',()=>document.getElementById('nasWakeButton')?.click());
  document.getElementById('homeNasShutdown')?.addEventListener('click',()=>document.getElementById('nasShutdownButton')?.click());
  document.getElementById('homeNasDashboard')?.addEventListener('click',openVault);
- check();setInterval(check,30000);setInterval(checkNasOnly,5000);
+  // Programmation automatique du NAS : configuration enregistrée côté serveur.
+ const scheduleMode=document.getElementById('nasScheduleMode');
+ const scheduleDate=document.getElementById('nasScheduleDate');
+ const scheduleWeekday=document.getElementById('nasScheduleWeekday');
+ const scheduleMonthday=document.getElementById('nasScheduleMonthday');
+ const scheduleStart=document.getElementById('nasScheduleStart');
+ const scheduleStop=document.getElementById('nasScheduleStop');
+ const scheduleStatus=document.getElementById('nasScheduleStatus');
+ const scheduleSave=document.getElementById('nasScheduleSave');
+ const scheduleDisable=document.getElementById('nasScheduleDisable');
+ const localToday=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+ if(scheduleDate&&!scheduleDate.value)scheduleDate.value=localToday();
+ function scheduleFields(){
+  const mode=scheduleMode?.value||'once';
+  document.getElementById('nasScheduleOnceFields').hidden=mode!=='once';
+  document.getElementById('nasScheduleWeeklyFields').hidden=mode!=='weekly';
+  document.getElementById('nasScheduleMonthlyFields').hidden=mode!=='monthly';
+ }
+ scheduleMode?.addEventListener('change',scheduleFields);
+ async function scheduleRequest(action,schedule){
+  if(!vaultClient)throw new Error('Service Supabase indisponible.');
+  const {data:sessionData,error:sessionError}=await vaultClient.auth.getSession();
+  if(sessionError)throw sessionError;
+  if(!sessionData?.session?.access_token)throw new Error('Connecte-toi d’abord dans ton compte.');
+  const {data,error}=await vaultClient.functions.invoke('nas-shutdown',{body:{action,schedule}});
+  if(error)throw error;
+  if(!data?.success)throw new Error(data?.error||'Opération non confirmée.');
+  return data;
+ }
+ function fillSchedule(s){
+  if(!s)return;
+  scheduleMode.value=s.mode||'once';
+  if(s.start_date)scheduleDate.value=String(s.start_date).slice(0,10);
+  if(s.weekday!==null&&s.weekday!==undefined)scheduleWeekday.value=String(s.weekday);
+  if(s.month_day)scheduleMonthday.value=String(s.month_day);
+  if(s.start_time)scheduleStart.value=String(s.start_time).slice(0,5);
+  if(s.shutdown_time)scheduleStop.value=String(s.shutdown_time).slice(0,5);
+  scheduleFields();
+ }
+ async function loadNasSchedule(){
+  if(!scheduleStatus)return;
+  try{
+   const data=await scheduleRequest('get_schedule');
+   if(data.schedule){fillSchedule(data.schedule);scheduleStatus.textContent=data.schedule.enabled?'Programmation enregistrée et activée.':'Programmation enregistrée mais désactivée.';}
+   else{scheduleFields();scheduleStatus.textContent='Aucune programmation enregistrée.';}
+  }catch(error){scheduleStatus.textContent=error.message||'Lecture impossible.';scheduleStatus.classList.add('error');}
+ }
+ async function saveNasSchedule(enabled){
+  if(!scheduleSave||!scheduleStatus)return;
+  const mode=scheduleMode.value;
+  const schedule={enabled,mode,start_date:mode==='once'?scheduleDate.value:null,weekday:mode==='weekly'?Number(scheduleWeekday.value):null,month_day:mode==='monthly'?Number(scheduleMonthday.value):null,start_time:scheduleStart.value,shutdown_time:scheduleStop.value};
+  if(mode==='once'&&!schedule.start_date){scheduleStatus.textContent='Choisis une date.';scheduleStatus.classList.add('error');return;}
+  if(mode==='once'&&schedule.start_date<localToday()){scheduleStatus.textContent='La date doit être aujourd’hui ou dans le futur.';scheduleStatus.classList.add('error');return;}
+  if(mode==='monthly'&&(!Number.isInteger(schedule.month_day)||schedule.month_day<1||schedule.month_day>31)){scheduleStatus.textContent='Choisis un jour entre 1 et 31.';scheduleStatus.classList.add('error');return;}
+  if(!schedule.start_time||!schedule.shutdown_time||schedule.start_time===schedule.shutdown_time){scheduleStatus.textContent='Choisis deux heures différentes.';scheduleStatus.classList.add('error');return;}
+  scheduleSave.disabled=true;scheduleDisable.disabled=true;scheduleStatus.classList.remove('error');scheduleStatus.textContent='Enregistrement en cours…';
+  try{
+   const data=await scheduleRequest('save_schedule',schedule);
+   fillSchedule(data.schedule);
+   scheduleStatus.textContent=enabled?'✓ Programmation enregistrée et activée.':'✓ Programmation désactivée.';
+  }catch(error){scheduleStatus.textContent='❌ '+(error.message||'Enregistrement impossible.');scheduleStatus.classList.add('error');}
+  finally{scheduleSave.disabled=false;scheduleDisable.disabled=false;}
+ }
+ scheduleSave?.addEventListener('click',()=>saveNasSchedule(true));
+ scheduleDisable?.addEventListener('click',()=>saveNasSchedule(false));
+ scheduleFields();loadNasSchedule();
+  check();setInterval(check,30000);setInterval(checkNasOnly,5000);
 })();
 
 /* Menu compact des paramètres de l'accueil. */
