@@ -459,6 +459,42 @@ main{max-width:980px!important;padding-left:clamp(14px,3vw,28px)!important;paddi
 .home-shortcut{border-radius:17px!important;border:1px solid #e8e8ed!important;background:#fff!important;box-shadow:0 4px 16px #00000006!important}
 @media(max-width:520px){#nav{width:calc(100% - 16px)!important;bottom:calc(7px + env(safe-area-inset-bottom))!important;padding:6px!important}#nav button{font-size:10px!important;padding:10px 2px!important}#dailyPulse{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important}#dailyPulse article{padding:12px 7px!important}#dailyPulse article strong{font-size:21px!important}}
 </style>
+
+<style id="apple-premium-complete-2026">
+:root{color-scheme:light!important;--bg:#f4f6fa!important;--paper:#fff!important;--panel:#fff!important;--panel2:#f7f9fc!important;--white:#fff!important;--ink:#172033!important;--text:#172033!important;--txt:#172033!important;--muted:#778399!important;--line:#e6eaf0!important;--blue:#2864dc!important;--blue2:#4b83ef!important;--cyan:#4b83ef!important;--cyan2:#2864dc!important;--teal:#2864dc!important;--green:#16a36a!important;--shadow:0 12px 34px rgba(27,43,72,.07)!important;--radius:22px!important}
+html,body{background:#f4f6fa!important;background-image:none!important;color:#172033!important;color-scheme:light!important;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",sans-serif!important;letter-spacing:-.01em}
+body:before{display:none!important}
+header,.hero,.detail-hero{background:linear-gradient(135deg,#fff 0%,#f2f6ff 100%)!important;color:#172033!important;border:1px solid #e8edf5!important;border-radius:0 0 30px 30px!important;box-shadow:0 10px 35px rgba(32,55,94,.06)!important}
+header p,.sub,.hero p,.detail-title p{color:#748198!important}
+h1,h2,h3,.hero h1,.detail-title h1{color:#172033!important;letter-spacing:-.045em!important}
+main,.wrap{max-width:1180px!important}
+.panel,.card,.meter,.stat,.record,.car-card,.empty,.section,.lock-card,.dialog-card,.agenda-calendar,.agenda-detail{background:#fff!important;color:#172033!important;border:1px solid #e8edf4!important;border-radius:23px!important;box-shadow:0 10px 30px rgba(24,43,76,.055)!important}
+.stat,.meter{background:linear-gradient(145deg,#fff,#f8faff)!important}
+.stat strong,.stat b,.meter strong,.price,.car-foot b{color:#245bd0!important}
+small,.muted,.note,.stat small,.stat span,.meter small,.car-info .sub,.car-foot{color:#778399!important}
+button,.btn,.primary{background:linear-gradient(135deg,#3977eb,#245bd0)!important;color:#fff!important;border:0!important;border-radius:14px!important;box-shadow:0 7px 17px rgba(44,100,220,.18)!important;font-weight:750!important}
+button.secondary,.secondary,.ghost,.text-btn{background:#eef3fc!important;color:#285bb8!important;border:1px solid #e1e9f7!important;box-shadow:none!important}
+button.danger,.danger{background:#fff0f1!important;color:#c34252!important;border:1px solid #ffdde1!important}
+input,textarea,select,.field input,.field select{background:#fff!important;color:#172033!important;border:1px solid #dfe5ee!important;border-radius:13px!important;color-scheme:light!important;box-shadow:none!important}
+input:focus,textarea:focus,select:focus{border-color:#6b95ed!important;box-shadow:0 0 0 4px rgba(61,113,220,.12)!important;outline:0!important}
+label,.field{color:#536178!important}
+nav,.tabs{gap:8px!important}
+nav button,.tab{background:#edf1f7!important;color:#526078!important;border:1px solid #e5eaf1!important;border-radius:14px!important;box-shadow:none!important}
+nav button.active,.tab.active{background:#245bd0!important;color:#fff!important;border-color:#245bd0!important;box-shadow:0 6px 16px rgba(36,91,208,.18)!important}
+.bottom,.bottom-nav{background:rgba(255,255,255,.9)!important;border-top:1px solid #e8edf4!important;box-shadow:0 -8px 26px rgba(30,48,80,.06)!important;backdrop-filter:blur(20px)!important}
+.bottom button,.bottom-nav a{color:#8a95a7!important}.bottom button.active,.bottom-nav a.active{color:#245bd0!important}
+.item,.history-item,.expense-row,.simple-row,.record{border-color:#edf0f5!important}
+.pill,.tag,.count{background:#edf3ff!important;color:#285bb8!important;border:1px solid #e0e9fb!important}
+.progress,.week-track{background:#e9eef6!important}.progress i,.week-track span{background:linear-gradient(90deg,#3977eb,#48b6a7)!important}
+.agenda-calendar,.agenda-day{background:#fff!important;color:#172033!important;border-color:#e6ebf2!important}
+.agenda-cal-month,.agenda-day-number{color:#172033!important}.agenda-weekdays span,.agenda-cal-legend,.agenda-cal-hint{color:#778399!important}
+.agenda-day.today{background:#f0f5ff!important;border-color:#4d7fe0!important}.agenda-day.selected{outline-color:#3977eb!important}
+.car-cover,.no-photo{background:linear-gradient(135deg,#e9eff8,#dce6f4)!important}
+.brandmark,.logo{background:linear-gradient(135deg,#3977eb,#245bd0)!important;color:#fff!important}
+footer{color:#98a2b2!important}
+@media(min-width:760px){.panel,.card{padding:24px!important}.hero{padding:34px!important}}
+@media(prefers-reduced-motion:no-preference){button,.btn,.card,.panel,.meter,.stat,.car-card,.tab{transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease!important}button:hover,.btn:hover,.car-card:hover{transform:translateY(-2px)!important;box-shadow:0 14px 30px rgba(24,43,76,.10)!important}}
+</style>
 </head>
 <body>
 <header><div class="topline"><div><h1>Mon Quotidien</h1><div class="sub">Ton espace personnel, simplement.</div></div><div class="home-head-actions"><div class="date" id="today"></div><div id="backup-indicator" class="backup-indicator local" role="status" aria-live="polite" title="Sauvegarde locale"><i></i><span id="backup-indicator-text">Local</span></div></div></div></header>
