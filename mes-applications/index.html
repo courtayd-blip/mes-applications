@@ -1089,7 +1089,7 @@ body{background:radial-gradient(ellipse at 12% 0%,rgba(28,143,153,.18),transpare
 <button class="budget-add-btn" type="button" aria-label="Ajouter une dépense" title="Ajouter une dépense" onclick="event.stopPropagation();openModule('Ajouter une dépense','/Mon-budget/#quickExpensePanel')">+</button>
 </div>
 <button class="tile tile-auto" onclick="openModule('Mon Entretien Auto','../mon-entretien-auto/')" data-name="Mon Entretien Auto" data-url="../mon-entretien-auto/" type="button"><span class="tile-visual visual-auto" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="m9 27 3-9a5 5 0 0 1 4.7-3.3h14.6A5 5 0 0 1 36 18l3 9"/><path d="M6 27h36v9a3 3 0 0 1-3 3h-3v-4H12v4H9a3 3 0 0 1-3-3v-9Z"/><path d="M12 27h24M14 21h20"/><circle cx="13" cy="31" r="2"/><circle cx="35" cy="31" r="2"/></svg></span><span class="tile-copy"><span class="name">Mon Entretien Auto</span><span class="desc">Suivi de ta voiture</span></span><span class="tile-echo echo-wrench" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M39 10a17 17 0 0 0-19 22L9 43a7 7 0 0 0 10 10l11-11a17 17 0 0 0 22-19l-11 11-10-10Z"/><path d="m36 17 11 11"/></svg></span><span class="arrow">↗</span></button>
-<button class="tile tile-auto" onclick="openModule('Mes Factures','./mes-factures/')" data-name="Mes Factures" data-url="./mes-factures/" type="button"><span class="tile-visual visual-auto" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M13 6h16l8 8v28H13z"/><path d="M29 6v9h8M19 23h12M19 29h12M19 35h8"/></svg></span><span class="tile-copy"><span class="name">Mes Factures</span><span class="desc">Factures et garanties de tes achats</span></span><span class="tile-echo echo-wrench" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M15 8h23l12 12v36H15zM38 8v13h12M23 31h19M23 39h19M23 47h13"/></svg></span><span class="arrow">↗</span></button>
+<button class="tile tile-auto tile-invoices" onclick="openModule('Mes Factures','./mes-factures/')" data-name="Mes Factures" data-url="./mes-factures/" type="button"><span class="tile-visual visual-auto" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M13 6h16l8 8v28H13z"/><path d="M29 6v9h8M19 23h12M19 29h12M19 35h8"/></svg></span><span class="tile-copy"><span class="name">Mes Factures</span><span class="desc">Factures et garanties de tes achats</span></span><span class="tile-echo echo-wrench" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M15 8h23l12 12v36H15zM38 8v13h12M23 31h19M23 39h19M23 47h13"/></svg></span><span class="arrow">↗</span></button>
 <button class="tile tile-nas" onclick="openNasControl()" type="button" aria-label="Ouvrir Mon NAS">
 <span class="tile-visual visual-nas" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="8" y="7" width="32" height="34" rx="6"/><path d="M14 15h20M14 23h20M14 31h12"/><circle cx="33" cy="31" r="2" fill="currentColor" stroke="none"/></svg></span>
 <span class="tile-copy"><span class="name">Mon NAS</span><span class="desc">État, matériel et sauvegardes</span></span><span class="tile-echo" aria-hidden="true">⌁</span><span class="arrow">↗</span></button>
@@ -2706,6 +2706,38 @@ if('serviceWorker' in navigator){
  }
 }
 @media(prefers-reduced-motion:reduce){#home.home-modern .tile{transition:none!important}}
+
+/* Palette premium : une identité lumineuse par application, sans toucher aux fonctions. */
+#home.home-modern .tile-home{
+ background:linear-gradient(145deg,#35dfbd 0%,#087f78 43%,#07334b 100%)!important;
+ border-color:#9bffe2!important;
+}
+#home.home-modern .tile-daily{
+ background:linear-gradient(145deg,#72cfff 0%,#276fbd 45%,#172b61 100%)!important;
+ border-color:#b3e8ff!important;
+}
+#home.home-modern .tile-budget{
+ background:linear-gradient(145deg,#8de7bd 0%,#278c72 45%,#123d50 100%)!important;
+ border-color:#b8ffe0!important;
+}
+#home.home-modern .tile-auto:not(.tile-invoices){
+ background:linear-gradient(145deg,#b2a1ff 0%,#6656b4 44%,#252b5a 100%)!important;
+ border-color:#d5caff!important;
+}
+#home.home-modern .tile-invoices{
+ background:linear-gradient(145deg,#ffbd91 0%,#c66b62 44%,#542e4b 100%)!important;
+ border-color:#ffdfc5!important;
+}
+#home.home-modern .tile-nas{
+ background:linear-gradient(145deg,#63e8e2 0%,#147f91 44%,#102d50 100%)!important;
+ border-color:#b3fff5!important;
+}
+#home.home-modern .tile-home .visual-house{color:#d9fff2!important}
+#home.home-modern .tile-daily .visual-daily{color:#e1f6ff!important}
+#home.home-modern .tile-budget .visual-budget{color:#e0ffec!important}
+#home.home-modern .tile-auto .visual-auto{color:#f0eaff!important}
+#home.home-modern .tile-invoices .visual-auto{color:#fff0df!important}
+#home.home-modern .tile-nas .visual-nas{color:#d7fffb!important}
 </style>
 </body>
 </html>
