@@ -191,7 +191,18 @@ $('save').onclick=async()=>{
  }catch(e){$('uploadMsg').textContent='Erreur : '+e.message}
  finally{$('save').disabled=false}
 };
-if('serviceWorker' in navigator){window.addEventListener('load',async()=>{try{const reg=await navigator.serviceWorker.register('./sw.js?v=11',{updateViaCache:'none'});await reg.update()}catch(e){}});}
+if('serviceWorker' in navigator){
+ let invoiceRefreshing=false;
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(invoiceRefreshing)return;invoiceRefreshing=true;location.reload()});
+ window.addEventListener('load',async()=>{try{
+  const reg=await navigator.serviceWorker.register('./sw.js?v=12',{updateViaCache:'none'});
+  await reg.update();
+  const checkInvoiceUpdate=()=>reg.update().catch(()=>{});
+  window.addEventListener('focus',checkInvoiceUpdate);
+  window.addEventListener('pageshow',checkInvoiceUpdate);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkInvoiceUpdate()});
+ }catch(e){console.warn('Mise à jour automatique de Mes Factures indisponible',e)}});
+}
 start();
 </script>
 </body></html>
