@@ -14,6 +14,7 @@ on:
     branches:
       - main
     paths:
+      - "nas-backup/docker-compose.yml"
       - "nas-backup/**/*.py"
       - "index.html"
       - "mes-applications/**/*.html"
@@ -91,7 +92,7 @@ jobs:
           print(f"Validated {checked} inline JavaScript blocks.")
           PY
       - name: Check NAS backup collector Python syntax
-        run: python -m py_compile nas-backup/backup.py
+        run: python -m py_compile nas-backup/backup.py nas-backup/docker_proxy.py
       - name: Validate NAS Docker Compose and read-only proxy safeguards
         run: |
           python -m pip install --disable-pip-version-check pyyaml
@@ -102,22 +103,24 @@ jobs:
           compose = yaml.safe_load(Path("nas-backup/docker-compose.yml").read_text(encoding="utf-8"))
           services = compose["services"]
           backup = services["nas-app-backups"]
-          proxy = services["nas-docker-socket-proxy"]
+          proxy = services["nas-docker-read-proxy"]
           assert "nas-monitoring" in backup["networks"]
-          assert proxy["environment"]["CONTAINERS"] == "1"
-          assert proxy["environment"]["POST"] == "0"
-          assert proxy["environment"]["ALLOW_LOGS"] == "0"
-          assert proxy["environment"]["ALLOW_TOP"] == "0"
-          assert proxy["environment"]["ALLOW_ARCHIVE"] == "0"
-          assert proxy["environment"]["ALLOW_EXPORT"] == "0"
-          assert proxy["environment"]["ALLOW_START"] == "0"
-          assert proxy["environment"]["ALLOW_STOP"] == "0"
-          assert proxy["environment"]["ALLOW_RESTARTS"] == "0"
+          assert "nas-docker-read-proxy" in backup["depends_on"]
           assert not proxy.get("ports"), "Docker proxy must not publish a host port"
           assert proxy.get("read_only") is True
+          assert "ALL" in proxy.get("cap_drop", [])
+          assert "no-new-privileges:true" in proxy.get("security_opt", [])
           assert "/var/run/docker.sock:/var/run/docker.sock:ro" in proxy["volumes"]
+          assert "./docker_proxy.py:/app/docker_proxy.py:ro" in proxy["volumes"]
           assert compose["networks"]["nas-monitoring"]["internal"] is True
-          print("Compose valide ; proxy Docker isolé et lecture seule.")
+          proxy_source = Path("nas-backup/docker_proxy.py").read_text(encoding="utf-8")
+          assert 'def do_POST(self):' in proxy_source
+          assert 'self.deny()' in proxy_source
+          assert '"/containers/json"' in proxy_source
+          assert '"/containers/"' in proxy_source
+          assert '"RestartCount"' in proxy_source
+          assert '"Env"' not in proxy_source and '"Mounts"' not in proxy_source
+          print("Compose valide ; proxy Docker privé, strictement allowlisté et données sensibles filtrées.")
           PY
       - name: Check service worker JavaScript
         run: |
