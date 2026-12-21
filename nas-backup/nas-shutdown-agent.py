@@ -99,9 +99,10 @@ def next_events(raw):
     now = datetime.now().astimezone()
     cycles = schedule_cycles(schedule, now)
     future_starts = [start for start, _ in cycles if start > now]
-    active_or_future_stops = [stop for start, stop in cycles if stop > now and (start <= now or start > now)]
+    active_or_future_stops = [stop for start, stop in cycles if stop > now]
+    just_passed_stops = [stop for start, stop in cycles if start <= now and timedelta(0) <= now - stop <= timedelta(minutes=5)]
     next_start = min(future_starts) if future_starts else None
-    next_stop = min(active_or_future_stops) if active_or_future_stops else None
+    next_stop = min(just_passed_stops) if just_passed_stops else (min(active_or_future_stops) if active_or_future_stops else None)
     return next_start, next_stop
 
 
