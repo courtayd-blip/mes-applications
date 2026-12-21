@@ -416,6 +416,17 @@ input,select,textarea{background:#061f2d!important;color:#effffc!important;borde
 input:focus,select:focus,textarea:focus{outline:2px solid #62e8d7;outline-offset:1px}
 </style>
 
+<style id="ecosystem-theme-daily-v1">
+:root{--blue:#286fc4;--cyan:#83cfff;--green:#55e6a1}
+body{background:radial-gradient(ellipse at top,#173d69 0%,#07182d 48%,#050f1f 100%)!important}
+header{background:linear-gradient(125deg,#142b61,#286fc4 58%,#83cfff)!important;border:1px solid #477fbd!important}
+nav button.active{background:linear-gradient(135deg,#286fc4,#83cfff)!important;border-color:#83cfff!important}
+button,.btn{border-color:#3986d4!important}
+button:not(.secondary):not(.danger),.btn:not(.secondary):not(.danger){background:linear-gradient(135deg,#83cfff,#286fc4)!important}
+.panel,.stat{border-color:#315b87!important}
+.progress i{background:linear-gradient(90deg,#286fc4,#83cfff)!important}
+.item input[type=checkbox]{accent-color:#83cfff!important}
+</style>
 </head>
 <body>
 <header><div class="topline"><div><h1>Mon Quotidien</h1><div class="sub">Ton espace personnel, simplement.</div></div><div class="home-head-actions"><div class="date" id="today"></div><div id="backup-indicator" class="backup-indicator local" role="status" aria-live="polite" title="Sauvegarde locale"><i></i><span id="backup-indicator-text">Local</span></div></div></div></header>
