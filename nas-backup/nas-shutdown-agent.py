@@ -221,6 +221,7 @@ def check():
 
 
 def main():
+    global connection_logged
     if not ENDPOINT or not TOKEN:
         raise SystemExit("NAS_SHUTDOWN_URL ou NAS_BACKUP_TOKEN absent.")
     log(f"Agent NAS démarré. Vérification toutes les {INTERVAL} secondes.")
