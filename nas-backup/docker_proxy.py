@@ -93,6 +93,9 @@ class Handler(BaseHTTPRequestHandler):
                 state = details.get("State") or {}
                 health_data = state.get("Health") or {}
                 safe_state = {"Status": str(state.get("Status") or "unknown")[:32]}
+                started_at = state.get("StartedAt")
+                if isinstance(started_at, str) and started_at:
+                    safe_state["StartedAt"] = started_at[:48]
                 if health_data.get("Status"):
                     safe_state["Health"] = {"Status": str(health_data["Status"])[:32]}
                 restarts = details.get("RestartCount")
