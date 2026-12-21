@@ -1771,11 +1771,19 @@ if('serviceWorker' in navigator){
     if(userError)throw userError;
     sup=userData?.user?{state:'good',label:'connecté'}:{state:'bad',label:'non connecté'};
     if(userData?.user){
-     const tables=['budget_backups','maison_backups','quotidien_backups','auto_backups'];
-     const rows=await Promise.all(tables.map(table=>vaultClient.from(table).select('updated_at').eq('user_id',userData.user.id).maybeSingle()));
+     const tables=['budget_backups','maison_backups','quotidien_backups'];
+     const [mainRows,autoSessionResult]=await Promise.all([
+      Promise.all(tables.map(table=>vaultClient.from(table).select('updated_at').eq('user_id',userData.user.id).maybeSingle())),
+      autoAuthClient.auth.getSession()
+     ]);
+     const autoUser=autoSessionResult.data?.session?.user||null;
+     const autoBackup=autoUser
+      ?await autoAuthClient.from('user_backups').select('updated_at').eq('user_id',autoUser.id).maybeSingle()
+      :{data:null,error:null};
+     const rows=[...mainRows,autoBackup];
      const dates=rows.filter(row=>!row.error&&row.data?.updated_at).map(row=>Date.parse(row.data.updated_at)).filter(Number.isFinite);
      const freshnessWindow=7*24*60*60*1000,now=Date.now();
-     sup.backupCount=dates.length;sup.backupFreshCount=dates.filter(date=>now-date>=0&&now-date<=freshnessWindow).length;sup.backupTotal=tables.length;
+     sup.backupCount=dates.length;sup.backupFreshCount=dates.filter(date=>now-date>=0&&now-date<=freshnessWindow).length;sup.backupTotal=tables.length+1;
      if(dates.length){supabaseLastBackupAt=new Date(Math.max(...dates)).toISOString();sup.oldestBackupAt=new Date(Math.min(...dates)).toISOString();}
     }
    }
