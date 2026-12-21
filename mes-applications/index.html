@@ -923,6 +923,39 @@ body{background:radial-gradient(ellipse at 12% 0%,rgba(28,143,153,.18),transpare
  #home.home-modern>.home-service-status{display:grid;grid-template-columns:1fr;gap:9px}
 }
 
+
+/* NEBULA / NAS operations deck + protection vault */
+#nasView .vault-head{padding:24px 0 18px}
+#nasView .nas-stat-card{position:relative;overflow:hidden;border-radius:20px;background:linear-gradient(150deg,rgba(10,43,62,.94),rgba(4,20,35,.98))}
+#nasView .nas-stat-card:after{content:"";position:absolute;inset:0 0 auto;height:1px;background:linear-gradient(90deg,transparent,rgba(98,245,237,.45),transparent)}
+#nasView .nas-stat-title,#nasView .nas-incident-eyebrow{letter-spacing:1.6px}
+#nasView .nas-gauge{filter:drop-shadow(0 0 12px rgba(98,245,237,.12))}
+#nasView .nas-trend-card{border-radius:18px;background:linear-gradient(150deg,rgba(9,39,58,.92),rgba(4,20,34,.96))}
+#nasView .nas-trend-bars{min-height:56px}
+#nasView .infra-panel,#nasView .nas-controls,#nasView .nas-schedule{border:1px solid rgba(98,245,237,.18);border-radius:22px;background:linear-gradient(145deg,rgba(7,31,49,.92),rgba(4,19,33,.96));box-shadow:0 16px 36px rgba(0,0,0,.2)}
+#nasView .nas-controls-title,#nasView .nas-schedule-head{letter-spacing:.3px}
+#nasView .nas-power-control{border-color:rgba(98,245,237,.22);background:rgba(3,17,30,.5)}
+#nasView .nas-wake-button{box-shadow:0 0 22px rgba(98,245,237,.12)}
+#nasView .nas-incident-center{border-radius:22px;background:linear-gradient(145deg,rgba(8,34,52,.96),rgba(3,17,30,.98))}
+#nasView .nas-incident-stats>div{background:rgba(1,14,25,.48);border:1px solid rgba(98,245,237,.12);border-radius:15px}
+#vault.vault-redesign{width:min(1480px,100%);max-width:1480px;margin-inline:auto;padding:clamp(20px,3vw,46px)}
+#vault .vault-head{padding:20px 0 28px}
+#vault .protection-card,#vault .backup-destination{border-color:rgba(98,245,237,.2);background:linear-gradient(145deg,rgba(9,38,57,.95),rgba(4,19,33,.98));box-shadow:inset 0 1px rgba(255,255,255,.05),0 18px 38px rgba(0,0,0,.2)}
+#vault .protection-orbit{filter:drop-shadow(0 0 18px rgba(98,245,237,.2))}
+#vault .vault-section-label{letter-spacing:1.8px}
+@media(min-width:1050px){
+ #nasView .nas-hardware{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+ #nasView .nas-stat-card.wide{grid-column:span 2}
+ #nasView #nasTrendHistory{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+ #nasView .nas-hardware-lists{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+ #nasView .infra-panel{padding:22px}
+ #nasView .nas-incident-center{padding:24px}
+}
+@media(max-width:759px){
+ #nasView .nas-stat-card,#nasView .nas-trend-card,#nasView .nas-incident-center{border-radius:17px}
+ #vault.vault-redesign{padding:14px 12px 32px}
+}
+
 </style>
 </head>
 <body class="auth-locked">
