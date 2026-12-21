@@ -130,7 +130,7 @@ jobs:
           required = [
               'id="nas-simple-mode"',
               '#nasView #nasPowerToggle',
-              '#nasView #nasShutdownButton',
+              '.nas-shutdown-button',
               '#nasView #nasShutdownStatus',
               '#nasView .nas-schedule',
               '#nasView #nasWakeButton',
