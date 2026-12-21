@@ -98,3 +98,13 @@ jobs:
       - name: Publier le site
         id: deployment
         uses: actions/deploy-pages@v4
+      - name: Vérifier que le site publié répond correctement
+        env:
+          PUBLISHED_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          set -euo pipefail
+          test -n "$PUBLISHED_URL"
+          curl --fail --silent --show-error --location --retry 5 --retry-delay 5 --retry-connrefused "$PUBLISHED_URL" -o /tmp/published-index.html
+          test -s /tmp/published-index.html
+          grep -Eiq '<html|<!doctype' /tmp/published-index.html
+          echo "Contrôle après publication réussi : $PUBLISHED_URL"
