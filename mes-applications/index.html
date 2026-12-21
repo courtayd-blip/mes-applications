@@ -1590,8 +1590,8 @@ if('serviceWorker' in navigator){
      const response=await fetch(app.sw,{cache:'no-store'});
      if(!response.ok)throw new Error('GitHub indisponible');
      const source=await response.text();
-     const cacheName=source.match(/CACHE\\s*=\\s*['"]([^'"]+)['"]/i)?.[1]||'';
-     const remoteVersion=cacheName.match(/-v(\\d+)(?:-|$)/i)?.[1]||null;
+     const cacheName=source.match(/CACHE\s*=\s*['"]([^'"]+)['"]/i)?.[1]||'';
+     const remoteVersion=cacheName.match(/-v(\d+)(?:-|$)/i)?.[1]||null;
      const registration=registrations.find(reg=>new URL(reg.scope).pathname.replace(/\\/$/,'')===app.scope);
      const installedScript=registration?.active?.scriptURL||registration?.waiting?.scriptURL||'';
      const installedVersion=new URL(installedScript||location.href).searchParams.get('v');
@@ -1606,7 +1606,7 @@ if('serviceWorker' in navigator){
     if(item.installedVersion&&item.installedVersion!==item.remoteVersion)return '• '+item.name+' : mise à jour v'+item.remoteVersion+' détectée (installée v'+item.installedVersion+')';
     return '• '+item.name+' : v'+item.remoteVersion+' · à jour';
    });
-   appVersionsEl.textContent='📱 Versions GitHub · '+results.filter(x=>x.remoteVersion).length+'/'+managedApps.length+' contrôlées\\n'+lines.join('\\n');
+   appVersionsEl.textContent='📱 Versions GitHub · '+results.filter(x=>x.remoteVersion).length+'/'+managedApps.length+' contrôlées\n'+lines.join('\n');
   }catch(error){appVersionsEl.textContent='📱 Vérification des versions indisponible.';}
  }
  checkManagedAppVersions();
