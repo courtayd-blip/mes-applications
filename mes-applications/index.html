@@ -598,14 +598,33 @@ body,button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}
 .nas-hardware-item em.warn{color:#ffcf83}.nas-hardware-item em.off{color:#9bbdc5}
 </style>
 <style id="nas-schedule-style">
-.nas-schedule{margin-top:14px;padding:15px;border:1px solid #347b80;border-radius:17px;background:linear-gradient(145deg,#102f48,#0a2035);color:#eaf8ff}
-.nas-schedule-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}.nas-schedule-head strong{display:block;color:#85e5db;font-size:10px;letter-spacing:1.2px}.nas-schedule-head small{display:block;margin-top:4px;color:#b8d2df;font-size:11px}.nas-schedule-icon{display:grid;place-items:center;width:37px;height:37px;border-radius:12px;background:#164a57;color:#a6f2e8;font-size:22px}
-.nas-schedule label{margin:9px 0 5px;color:#cfe6f1}.nas-schedule input,.nas-schedule select{background:#071b30!important;border:1px solid #355a72!important;color:#f2fbff!important;border-radius:11px;padding:10px}.nas-schedule [hidden]{display:none!important}
-.nas-schedule-times{display:grid;grid-template-columns:1fr 1fr;gap:10px}.nas-schedule-monthly-fields small,#nasScheduleMonthlyFields small{display:block;color:#9eb8ca;font-size:10px;margin-top:5px}
-.nas-schedule-actions{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:13px}.nas-schedule-actions button{font-size:12px;padding:10px 12px}.nas-schedule-actions .secondary{background:#173a51!important;color:#e3f7ff!important}
-#nasScheduleStatus{margin:10px 0 0;color:#9de8d8;font-size:11px;line-height:1.5}#nasScheduleStatus.error{color:#ffb6b6}
-.nas-schedule-note{margin:8px 0 0;color:#9eb8ca;font-size:10px;line-height:1.5}
-@media(max-width:390px){.nas-schedule{padding:12px}.nas-schedule-actions{grid-template-columns:1fr}.nas-schedule-times{gap:7px}}
+/* Programmation NAS — refonte visuelle mobile */
+.nas-schedule{position:relative;overflow:hidden;margin-top:18px;padding:18px;border:1px solid rgba(89,210,199,.42);border-radius:24px;background:radial-gradient(ellipse at 100% 0%,rgba(35,177,163,.16),transparent 42%),linear-gradient(155deg,#102f46 0%,#0a2034 72%);box-shadow:0 16px 38px rgba(0,8,18,.22),inset 0 1px 0 rgba(255,255,255,.06);color:#eaf8ff}
+.nas-schedule:before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:linear-gradient(#70f0d7,#1b9f9e);opacity:.85}
+.nas-schedule-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 20px;padding:0 0 15px;border-bottom:1px solid rgba(132,207,211,.16)}
+.nas-schedule-head strong{display:block;color:#8ce9dd;font-size:11px;font-weight:850;letter-spacing:1.45px}
+.nas-schedule-head small{display:block;margin-top:6px;color:#b4cfdb;font-size:12px;line-height:1.4}
+.nas-schedule-icon{display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;border:1px solid rgba(116,229,215,.24);border-radius:15px;background:linear-gradient(145deg,#1b6570,#124253);color:#b4fff0;font-size:23px;box-shadow:0 6px 16px #061b2b66}
+.nas-schedule>label,.nas-schedule>div[id$="Fields"]>label{display:block;margin:14px 0 7px;color:#b8d5df;font-size:12px;font-weight:750;letter-spacing:.25px}
+.nas-schedule input,.nas-schedule select{display:block;box-sizing:border-box;width:100%;min-height:49px;background:#071b30!important;border:1px solid #31576d!important;color:#f4fdff!important;border-radius:14px;padding:12px 14px;font-size:15px;font-weight:650;box-shadow:inset 0 1px 3px #0003;accent-color:#4bd7c3}
+.nas-schedule input:focus,.nas-schedule select:focus{outline:none;border-color:#65dfd0!important;box-shadow:0 0 0 3px #42cdbb26}
+.nas-schedule [hidden]{display:none!important}
+#nasScheduleOnceFields,#nasScheduleWeeklyFields,#nasScheduleMonthlyFields{margin:13px 0 4px;padding:13px 14px 14px;border:1px solid rgba(119,185,197,.2);border-radius:17px;background:rgba(5,24,40,.38)}
+#nasScheduleOnceFields>label,#nasScheduleWeeklyFields>label,#nasScheduleMonthlyFields>label{display:block;margin:0 0 8px;color:#a9d8d8;font-size:11px;font-weight:800;letter-spacing:.7px;text-transform:uppercase}
+#nasScheduleMonthlyFields small{display:block;margin-top:7px;color:#9eb8ca;font-size:11px;line-height:1.4}
+.nas-schedule-times{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:17px}
+.nas-schedule-times>div{min-width:0;padding:13px 11px 12px;border:1px solid rgba(112,203,202,.26);border-radius:18px;background:linear-gradient(155deg,rgba(18,65,81,.8),rgba(7,29,48,.94));box-shadow:inset 0 1px 0 #ffffff0a}
+.nas-schedule-times label{display:block;min-height:30px;margin:0 0 8px;color:#a9d9d8;font-size:11px;font-weight:800;line-height:1.35}
+.nas-schedule-times input{min-height:54px;padding:9px 7px;text-align:center;font-size:19px;letter-spacing:1px;border-color:#3a7180!important;background:#061a2c!important}
+.nas-schedule-actions{display:grid;grid-template-columns:1fr;gap:9px;margin-top:17px}
+.nas-schedule-actions button{min-height:49px;border-radius:14px;font-size:13px;font-weight:800;letter-spacing:.2px}
+.nas-schedule-actions button:first-child{border:1px solid #4bd7c3!important;background:linear-gradient(105deg,#168f88,#20b9a5)!important;color:#032a31!important;box-shadow:0 7px 18px #0ab39b2b}
+.nas-schedule-actions button:first-child:active{transform:translateY(1px);filter:brightness(.94)}
+.nas-schedule-actions .secondary{border:1px solid rgba(128,179,196,.25)!important;background:rgba(19,54,76,.75)!important;color:#c9e6ef!important}
+#nasScheduleStatus{display:flex;align-items:flex-start;gap:8px;margin:13px 0 0;padding:11px 12px;border:1px solid rgba(85,207,184,.2);border-radius:13px;background:rgba(13,67,67,.28);color:#a7f0dc;font-size:12px;font-weight:650;line-height:1.5}
+#nasScheduleStatus.error{border-color:#a44c5a66;background:#582b3838;color:#ffc1c8}
+.nas-schedule-note{margin:11px 2px 0;color:#9db7c7;font-size:11px;line-height:1.55}
+@media(max-width:390px){.nas-schedule{padding:15px;border-radius:21px}.nas-schedule-times{gap:7px}.nas-schedule-times>div{padding:11px 8px}.nas-schedule-times label{font-size:10px}.nas-schedule-times input{font-size:17px}}
 </style>
 </head>
 <body class="auth-locked">
