@@ -698,6 +698,7 @@ body,button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}
 <section id="nasView" aria-label="Centre de contrôle du NAS" style="display:none">
  <div class="vault-head"><h2>🖥️ Mon NAS</h2><p>État du serveur, commandes à distance et surveillance du matériel.</p></div>
  <section id="nasHardwareDashboard" class="nas-hardware" aria-label="Ressources matérielles du NAS"><article class="nas-stat-card wide"><div class="nas-stat-head"><span class="nas-stat-title">STOCKAGE DU NAS</span><span class="nas-stat-icon">▤</span></div><div class="nas-stat-main"><div class="nas-gauge"><strong>—</strong></div><div class="nas-stat-detail"><strong>Mesure en attente</strong>Volume de sauvegarde</div></div><div class="nas-progress"><span></span></div><div class="nas-stat-foot">Les mesures seront affichées après réception du prochain rapport du NAS.</div></article><article class="nas-stat-card"><div class="nas-stat-head"><span class="nas-stat-title">PROCESSEUR</span><span class="nas-stat-icon">⌁</span></div><div class="nas-stat-main"><div class="nas-gauge"><strong>—</strong></div><div class="nas-stat-detail"><strong>En attente</strong>Utilisation CPU</div></div></article><article class="nas-stat-card"><div class="nas-stat-head"><span class="nas-stat-title">MÉMOIRE RAM</span><span class="nas-stat-icon">▦</span></div><div class="nas-stat-main"><div class="nas-gauge"><strong>—</strong></div><div class="nas-stat-detail"><strong>En attente</strong>Utilisation mémoire</div></div></article><article class="nas-stat-card wide"><div class="nas-stat-head"><span class="nas-stat-title">DISQUES &amp; TEMPÉRATURES</span><span class="nas-stat-icon">◉</span></div><div class="nas-disk-row"><span class="nas-disk-symbol">▤</span><div class="nas-disk-info"><strong>Volume des sauvegardes</strong><small>Capacité réellement disponible pour les sauvegardes</small></div><span class="nas-disk-status">En attente</span></div><div class="nas-hardware-lists"><div><h4>DISQUES PHYSIQUES</h4><div id="nasPhysicalDiskList" class="nas-hardware-list"><p class="nas-hardware-note">En attente des relevés SMART.</p></div></div><div><h4>TEMPÉRATURES DES CAPTEURS</h4><div id="nasThermalMetricsList" class="nas-hardware-list"><p class="nas-hardware-note">En attente des capteurs système.</p></div></div></div></article></section>
+<section id="nasContainersCard" class="nas-hardware" aria-label="Surveillance des conteneurs Docker"><article class="nas-stat-card wide"><div class="nas-stat-head"><span class="nas-stat-title">SURVEILLANCE DOCKER</span><span class="nas-stat-icon">▣</span></div><div id="nasContainerList" class="nas-hardware-list"><p class="nas-hardware-note">En attente des informations Docker.</p></div></article></section>
 <article id="nasUptimeCard" class="nas-uptime-card" aria-live="polite"><div class="nas-uptime-icon">◷</div><div class="nas-uptime-copy"><span>DURÉE DE FONCTIONNEMENT</span><strong id="nasUptimeValue">En attente</strong><small id="nasBootTime">Dernier démarrage : en attente des mesures du NAS</small></div><span class="nas-uptime-live"><i></i> EN DIRECT</span></article>
 <section id="nasUpdateStatus" class="nas-update-card" aria-live="polite">
  <span id="nasUpdateLight" class="nas-update-light waiting"></span>
@@ -1715,6 +1716,24 @@ if('serviceWorker' in navigator){
        diskList.append(makeTelemetryRow(d.name||'Disque',((d.model&&d.model!==(d.name||''))?d.model+' · ':'')+capacity+' · '+temp+diagnostic,health,d.health==='warning'?'warn':d.smart_available?'':'off'));
       });
      }else diskList.append(makeTelemetryRow('Aucun disque détecté',diskMetrics&&diskMetrics.available?'Aucun disque physique reconnu':'Accès aux disques hôte non configuré','—','off'));
+    }
+    const containerList=document.getElementById('nasContainerList'),containerMetrics=m&&m.container_metrics;
+    if(containerList){
+     containerList.replaceChildren();
+     const containers=containerMetrics&&Array.isArray(containerMetrics.items)?containerMetrics.items:[];
+     if(containers.length){
+      containers.forEach(c=>{
+       const state=String(c.state||'unknown').toLowerCase(),healthState=String(c.health||'none').toLowerCase();
+       const label=state==='running'?(healthState==='unhealthy'?'EN PANNE':healthState==='healthy'?'ACTIF · SAIN':'ACTIF'):state.toUpperCase();
+       const restarts=Number.isInteger(c.restart_count)?' · Redémarrages : '+c.restart_count:'';
+       const healthText=healthState!=='none'?' · Santé : '+healthState:'';
+       const detail=(c.image||'Image inconnue')+healthText+restarts+(c.inspect_error?' · '+c.inspect_error:'');
+       containerList.append(makeTelemetryRow(c.name||'Conteneur',detail,label,state==='running'&&healthState!=='unhealthy'?'': 'warn'));
+      });
+     }else{
+      const reason=containerMetrics&&containerMetrics.available?'Aucun conteneur détecté':'Surveillance Docker indisponible';
+      containerList.append(makeTelemetryRow(reason,containerMetrics&&containerMetrics.detail?containerMetrics.detail:'Le proxy Docker privé est en attente.','—','off'));
+     }
     }
     if(thermalList){
      thermalList.replaceChildren();
