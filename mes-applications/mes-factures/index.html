@@ -37,6 +37,15 @@ body,button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}
 .recent-panel h3{margin:0 0 12px;font-size:16px}.recent-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #ffffff12}.recent-row:first-of-type{border-top:0}.recent-row .recent-info{min-width:0;flex:1}.recent-row strong{display:block;overflow-wrap:anywhere;font-size:13px}.recent-row small{color:var(--muted);font-size:11px}
 @media(max-width:520px){.insight-grid{gap:7px}.insight-card{padding:11px 8px;border-radius:14px}.insight-icon{font-size:17px}.insight-card strong{font-size:19px}.insight-card small{font-size:9px}.invoice-tools{display:block}.invoice-tools input{margin-bottom:8px}.recent-panel{padding:13px}}
 </style>
+<style id="nebula-factures">
+/* NEBULA / ARCHIVES — coffre documentaire */
+:root{--archive-glow:#9db8ff;--archive-line:rgba(157,184,255,.22)}
+body{background:radial-gradient(ellipse at 85% 0%,rgba(102,136,224,.18),transparent 38%),linear-gradient(150deg,#071321,#101d35 62%,#091727)!important}
+header{border-bottom-color:var(--archive-line);background:rgba(6,17,32,.82);backdrop-filter:blur(16px)}
+.welcome,.insight-card,.recent-panel,.folder-card,.invoice-card{border-color:var(--archive-line)}
+.insight-card,.recent-panel{background:linear-gradient(145deg,rgba(20,39,68,.94),rgba(8,22,42,.98));box-shadow:inset 0 1px rgba(255,255,255,.06),0 15px 32px rgba(0,0,0,.2)}
+button.primary,#loginBtn{box-shadow:0 8px 24px rgba(120,151,240,.16)}
+</style>
 </head>
 <body>
 <header><div class="brand"><div class="logo">€</div><div><h1>Mes Factures</h1><small>Mes documents, bien rangés</small></div></div><button id="logout" class="secondary hidden">Déconnexion</button></header>
