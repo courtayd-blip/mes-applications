@@ -643,6 +643,12 @@ body,button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}
 @media(max-width:390px){.nas-time-dialog{width:min(100%,310px);padding:13px}.nas-time-digital{font-size:45px}.nas-time-unit{padding:7px}}
 @media(max-width:390px){.nas-schedule{padding:15px;border-radius:21px}.nas-schedule-times{gap:7px}.nas-schedule-times>div{padding:11px 8px}.nas-schedule-times label{font-size:10px}.nas-time-open{gap:5px}.nas-time-open strong{font-size:19px}}
 </style>
+<style id="nas-simple-mode">
+/* Mode simple demandé : allumage uniquement, sans arrêt ni programmation. */
+.nas-power-control,.nas-shutdown-button,.nas-schedule{display:none!important}
+#nasShutdownStatus{margin-top:12px}
+#nasWakeButton{display:flex!important;width:100%;min-height:64px;align-items:center;justify-content:center}
+</style>
 </head>
 <body class="auth-locked">
 <div id="app">
