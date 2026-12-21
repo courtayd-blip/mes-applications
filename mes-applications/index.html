@@ -1001,9 +1001,12 @@ function renderProtectionIndicators(supabase,nas,supabaseLastBackupAt){
  const cloudState=supabase.state==='bad'?'bad':backupFreshCount>=backupTotal?'good':'waiting';
  const cloudLabel=supabase.state==='bad'?'Service indisponible':backupFreshCount+' / '+backupTotal+' sauvegardes récentes';
  const cloudDetail=backupCount?'Copies présentes : '+backupCount+'/'+backupTotal+' · plus récente : '+vaultDate(supabaseLastBackupAt):'Aucune sauvegarde confirmée';
- const nasState=nas.state==='good'?(nas.last_backup_at?'good':'waiting'):'bad';
- const nasLabel=nas.state==='good'?(nas.last_backup_at?'Connecté · copie reçue':'Connecté · copie absente'):'Hors ligne';
- const nasDetail=nas.last_backup_at?'Dernier transfert : '+vaultDate(nas.last_backup_at):nas.state==='good'?'En attente du premier transfert':'Serveur non joignable';
+ const backupFailed=nas.last_backup_status==='error'&&Date.parse(nas.last_backup_error_at||'')>Date.parse(nas.last_backup_at||'');
+ const backupAge=nas.last_backup_at?Date.now()-Date.parse(nas.last_backup_at):Number.POSITIVE_INFINITY;
+ const backupStale=nas.state==='good'&&backupAge>15*60*1000;
+ const nasState=nas.state!=='good'?'bad':backupFailed||backupStale||!nas.last_backup_at?'waiting':'good';
+ const nasLabel=nas.state!=='good'?'Hors ligne':backupFailed?'Échec de sauvegarde':backupStale?'Sauvegarde en retard':nas.last_backup_at?'Connecté · copie reçue':'Connecté · copie absente';
+ const nasDetail=backupFailed?'Dernier échec : '+String(nas.last_backup_error||'cause inconnue').slice(0,120):backupStale?'Dernier transfert : '+vaultDate(nas.last_backup_at)+' · retard supérieur à 15 min':nas.last_backup_at?'Dernier transfert : '+vaultDate(nas.last_backup_at):nas.state==='good'?'En attente du premier transfert':'Serveur non joignable';
  const overallState=cloudState==='good'&&nasState==='good'?'good':cloudState==='bad'&&nasState==='bad'?'bad':'waiting';
  const overallLabel=overallState==='good'?'Double protection active':overallState==='bad'?'Protection indisponible':'Protection à vérifier';
  const overallDetail=overallState==='good'?'Cloud et NAS ont une sauvegarde confirmée': 'Vérifie les deux emplacements ci-dessous';
@@ -1614,7 +1617,11 @@ if('serviceWorker' in navigator){
   if(nasPanelLabel)nasPanelLabel.textContent=nas.label==='connecté'?'En ligne':nas.label==='déconnecté'?'Hors ligne':nas.label;
   if(nasDetail)nasDetail.textContent=nas.state==='good'?'Le NAS répond et peut recevoir les sauvegardes.':nas.state==='bad'?'Le NAS ne répond pas actuellement.':'Vérification de la connexion au NAS…';
   if(nasBackup){
-   if(nas.last_backup_at){const d=new Date(nas.last_backup_at);nasBackup.textContent='Dernière sauvegarde reçue : '+(Number.isNaN(d.getTime())?'date inconnue':d.toLocaleString('fr-FR'));}
+   const when=nas.last_backup_at?new Date(nas.last_backup_at):null;
+   const stamp=when&&!Number.isNaN(when.getTime())?when.toLocaleString('fr-FR'):'date inconnue';
+   const failed=nas.last_backup_status==='error'&&Date.parse(nas.last_backup_error_at||'')>Date.parse(nas.last_backup_at||'');
+   if(failed)nasBackup.textContent='⚠️ Échec du dernier transfert : '+String(nas.last_backup_error||'erreur inconnue').slice(0,150)+' · Dernière réussite : '+stamp;
+   else if(nas.last_backup_at)nasBackup.textContent='Dernière sauvegarde reçue : '+stamp+(nas.state==='good'&&Date.now()-Date.parse(nas.last_backup_at)>15*60*1000?' · ⚠️ en retard':'');
    else nasBackup.textContent='Aucune sauvegarde récente confirmée pour le moment.';
   }
   const dashboard=document.getElementById('nasHardwareDashboard');
@@ -1779,7 +1786,7 @@ if('serviceWorker' in navigator){
    const response=await fetch(nasUrl,{cache:'no-store'});
    if(!response.ok)throw new Error('NAS status');
    const result=await response.json();
-   nas={state:result.online===true?'good':'bad',label:result.online===true?'connecté':'déconnecté',last_backup_at:result.last_backup_at||null,last_backup_file:result.last_backup_file||null,backup_metrics:result.backup_metrics||null};
+   nas={state:result.online===true?'good':'bad',label:result.online===true?'connecté':'déconnecté',last_backup_at:result.last_backup_at||null,last_backup_file:result.last_backup_file||null,last_backup_status:result.last_backup_status||'unknown',last_backup_error:result.last_backup_error||null,last_backup_error_at:result.last_backup_error_at||null,backup_metrics:result.backup_metrics||null};
   }catch(e){nas={state:'bad',label:'indisponible'};}
   cachedNas=nas;
   render(sup,nas,supabaseLastBackupAt);
@@ -1791,7 +1798,7 @@ if('serviceWorker' in navigator){
    const response=await fetch(nasUrl,{cache:'no-store'});
    if(!response.ok)throw new Error('NAS status');
    const result=await response.json();
-   cachedNas={state:result.online===true?'good':'bad',label:result.online===true?'connecté':'déconnecté',last_backup_at:result.last_backup_at||null,last_backup_file:result.last_backup_file||null,backup_metrics:result.backup_metrics||null};
+   cachedNas={state:result.online===true?'good':'bad',label:result.online===true?'connecté':'déconnecté',last_backup_at:result.last_backup_at||null,last_backup_file:result.last_backup_file||null,last_backup_status:result.last_backup_status||'unknown',last_backup_error:result.last_backup_error||null,last_backup_error_at:result.last_backup_error_at||null,backup_metrics:result.backup_metrics||null};
   }catch(e){cachedNas={state:'bad',label:'indisponible'};}
   finally{nasPollBusy=false;}
   render(cachedSup,cachedNas,cachedSupabaseLastBackupAt);
