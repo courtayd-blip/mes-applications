@@ -40,7 +40,12 @@ jobs:
           }
           check_page "$BASE/" "Mon Quotidien"
           check_page "$BASE/mes-applications/" "Mes applications"
-          check_page "$BASE/mes-applications/sw.js" "mes-applications-hub-"\n          check_page "$BASE/mon-entretien-auto/" "Mon Entretien Auto"\n          check_page "$BASE/mon-entretien-auto/sw.js" "entretien-auto-"\n          check_page "$BASE/mes-applications/mes-factures/" "Mes Factures"\n          check_page "$BASE/mes-applications/mes-factures/sw.js" "mes-factures-"\n          check_page "$BASE/sw.js" "mon-quotidien-"
+          check_page "$BASE/mes-applications/sw.js" "mes-applications-hub-"
+          check_page "$BASE/mon-entretien-auto/" "Mon Entretien Auto"
+          check_page "$BASE/mon-entretien-auto/sw.js" "entretien-auto-"
+          check_page "$BASE/mes-applications/mes-factures/" "Mes Factures"
+          check_page "$BASE/mes-applications/mes-factures/sw.js" "mes-factures-"
+          check_page "$BASE/sw.js" "mon-quotidien-"
       - name: Ouvrir ou actualiser une alerte en cas d'échec
         if: failure()
         uses: actions/github-script@v7
