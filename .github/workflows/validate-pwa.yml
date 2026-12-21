@@ -16,6 +16,7 @@ on:
       - "mes-applications/**/*.html"
       - "mon-entretien-auto/**/*.html"
       - "**/sw.js"
+      - ".github/workflows/validate-pwa.yml"
 
 jobs:
   syntax:
