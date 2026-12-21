@@ -836,6 +836,72 @@ body{background:radial-gradient(ellipse at 12% 0%,rgba(28,143,153,.18),transpare
 @media(prefers-reduced-motion:reduce){#home.home-modern *{animation:none!important;transition:none!important}}
 </style>
 
+
+<style id="nas-jarvis-command-v2">
+/* Commande NAS — interface JARVIS, état immédiatement lisible */
+#nasView .nas-controls{
+  padding:22px!important;border-radius:26px!important;
+  background:radial-gradient(ellipse at 50% 0%,rgba(38,224,202,.13),transparent 58%),linear-gradient(145deg,#102b40 0%,#071827 100%)!important;
+  border:1px solid rgba(89,220,207,.32)!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.07),0 18px 38px rgba(0,0,0,.32)!important
+}
+#nasView .nas-controls-title{
+  display:flex!important;align-items:center;gap:10px;margin:0 0 17px!important;
+  color:#b8e9e5!important;font-size:11px!important;letter-spacing:2px!important
+}
+#nasView .nas-controls-title:before{
+  content:"";width:9px;height:9px;border-radius:50%;background:#56e6d0;
+  box-shadow:0 0 0 5px rgba(86,230,208,.12),0 0 17px #56e6d0
+}
+#nasView .nas-control-buttons{display:block!important}
+#nasView #nasWakeButton{
+  height:88px!important;min-height:88px!important;padding:0 24px!important;
+  border-radius:27px!important;border:1px solid rgba(155,183,199,.36)!important;
+  background:linear-gradient(110deg,#1b3043,#122638 65%,#0d2031)!important;
+  box-shadow:inset 0 2px 9px rgba(0,0,0,.32),0 9px 22px rgba(0,0,0,.22)!important;
+  overflow:hidden!important;isolation:isolate
+}
+#nasView #nasWakeButton:before{
+  content:"⏻"!important;display:grid;place-items:center;left:8px!important;top:8px!important;
+  width:70px!important;height:70px!important;border-radius:22px!important;
+  color:#38566a!important;font-size:30px!important;font-weight:500;
+  background:linear-gradient(145deg,#ffffff,#c7dce5)!important;
+  box-shadow:0 5px 15px rgba(0,0,0,.36),inset 0 1px #fff!important;
+  transition:left .32s cubic-bezier(.2,.8,.2,1),color .25s,box-shadow .25s!important
+}
+#nasView #nasWakeButton:after{
+  content:"TOUCHER POUR DÉMARRER"!important;left:98px!important;right:18px!important;
+  top:50%!important;bottom:auto!important;transform:translateY(-50%)!important;
+  height:auto!important;text-align:left!important;color:#c4d5df!important;
+  font-size:12px!important;font-weight:900!important;letter-spacing:1.35px!important;
+  white-space:nowrap
+}
+#nasView #nasWakeButton.is-on{
+  border-color:rgba(78,242,210,.85)!important;
+  background:linear-gradient(105deg,#087a73,#0c9d8b 55%,#126b70)!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.22),0 0 0 1px rgba(69,236,205,.16),0 0 30px rgba(21,215,184,.19),0 10px 24px rgba(0,0,0,.25)!important
+}
+#nasView #nasWakeButton.is-on:before{
+  left:calc(100% - 78px)!important;color:#087f77!important;
+  box-shadow:0 0 0 5px rgba(255,255,255,.13),0 0 24px rgba(183,255,239,.5),0 5px 15px rgba(0,0,0,.25)!important
+}
+#nasView #nasWakeButton.is-on:after{
+  content:"NAS EN LIGNE"!important;left:24px!important;right:96px!important;
+  color:#effffb!important;text-align:left!important
+}
+#nasView #nasWakeButton:disabled{opacity:.72!important;filter:saturate(.7)}
+#nasView #nasWakeButton:focus-visible{outline:3px solid #a1ffed!important;outline-offset:4px}
+@media(max-width:430px){
+ #nasView .nas-controls{padding:17px!important}
+ #nasView #nasWakeButton{height:80px!important;min-height:80px!important;padding:0 15px!important}
+ #nasView #nasWakeButton:before{width:62px!important;height:62px!important;top:8px!important;left:8px!important;border-radius:20px!important}
+ #nasView #nasWakeButton:after{left:84px!important;font-size:10px!important;letter-spacing:.8px!important}
+ #nasView #nasWakeButton.is-on:before{left:calc(100% - 70px)!important}
+ #nasView #nasWakeButton.is-on:after{left:17px!important;right:78px!important}
+}
+@media(prefers-reduced-motion:reduce){#nasView #nasWakeButton,#nasView #nasWakeButton:before{transition:none!important}}
+</style>
+
 </head>
 <body class="auth-locked">
 <div id="app">
