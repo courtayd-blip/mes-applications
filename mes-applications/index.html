@@ -2676,13 +2676,36 @@ if('serviceWorker' in navigator){
 })();
 </script>
 <style id="jarvis-3d-final">
-#home.home-modern .grid{perspective:1200px;transform-style:preserve-3d}
-#home.home-modern .grid>.tile,#home.home-modern .grid>.budget-tile-wrap>.tile{position:relative!important;transform:perspective(900px) translateY(-2px)!important;border:1px solid rgba(151,255,244,.9)!important;box-shadow:inset 0 2px 0 #ffffff55,inset 0 -3px 0 #0008,0 3px 0 #08717b,0 7px 0 #06485c,0 12px 0 #052f46,0 20px 30px #000a,0 0 26px #1be8dc44!important;transition:transform .22s ease,box-shadow .22s ease!important}
-#home.home-modern .tile-visual{transform:translateZ(18px)!important;box-shadow:inset 0 2px 0 #ffffff66,0 9px 18px #0009,0 0 24px #26f5e177!important}
-#home.home-modern .tile-copy{transform:translateZ(12px)!important}
-#home.home-modern .tile .arrow{transform:translateZ(20px)!important;box-shadow:inset 0 1px 0 #ffffff66,0 5px 12px #00131eaa,0 0 16px #36eee077!important}
-#home.home-modern .tile:after{height:5px!important;box-shadow:0 0 13px #72fff2,0 0 25px #20d9df!important}
-@media(hover:hover) and (pointer:fine){#home.home-modern .grid>.tile:hover,#home.home-modern .grid>.budget-tile-wrap>.tile:hover{transform:perspective(900px) translateY(-7px) rotateX(3deg)!important;box-shadow:inset 0 2px 0 #ffffff66,0 4px 0 #0b9297,0 9px 0 #07516a,0 15px 0 #052f46,0 25px 36px #000b,0 0 32px #20e9df66!important}}
+/* JARVIS 3D : profondeur réelle, visible aussi sur écran tactile */
+#home.home-modern .grid{perspective:1400px;transform-style:preserve-3d}
+#home.home-modern .grid>.tile,
+#home.home-modern .grid>.budget-tile-wrap>.tile{
+ position:relative!important;
+ transform:perspective(1000px) rotateX(2deg) translateY(-3px)!important;
+ transform-style:preserve-3d!important;
+ border:1px solid rgba(173,255,247,.95)!important;
+ background-image:linear-gradient(145deg,rgba(255,255,255,.16),transparent 38%,rgba(0,8,28,.24)) ,var(--tile-bg,linear-gradient(145deg,#12616b,#092c49))!important;
+ box-shadow:inset 0 2px 0 rgba(255,255,255,.62),inset 0 -4px 0 rgba(0,8,25,.45),0 3px 0 #08717b,0 7px 0 #075267,0 11px 0 #04364c,0 17px 24px rgba(0,0,0,.62),0 0 25px rgba(28,232,220,.28)!important;
+ transition:transform .22s ease,box-shadow .22s ease!important;
+}
+#home.home-modern .tile-visual{
+ position:relative!important;z-index:3!important;
+ transform:translateZ(34px)!important;
+ border-color:rgba(220,255,251,.95)!important;
+ background:linear-gradient(145deg,rgba(255,255,255,.42),rgba(22,177,177,.32) 48%,rgba(0,24,49,.55))!important;
+ box-shadow:inset 0 2px 0 rgba(255,255,255,.8),inset 0 -5px 9px rgba(0,20,35,.38),0 10px 0 rgba(0,39,58,.65),0 14px 20px rgba(0,0,0,.5),0 0 25px rgba(38,245,225,.42)!important;
+}
+#home.home-modern .tile-visual svg{filter:drop-shadow(0 3px 3px rgba(0,0,0,.6)) drop-shadow(0 0 9px currentColor)!important}
+#home.home-modern .tile-copy{position:relative!important;z-index:2!important;transform:translateZ(23px)!important;text-shadow:0 3px 8px rgba(0,0,0,.55)}
+#home.home-modern .tile .arrow{transform:translateZ(30px)!important;box-shadow:inset 0 1px 0 #ffffff88,0 5px 0 #052b40,0 9px 14px #00131eaa,0 0 16px #36eee077!important}
+#home.home-modern .tile:after{content:""!important;inset:auto 13px 0 13px!important;width:auto!important;height:4px!important;border:0!important;border-radius:8px!important;background:linear-gradient(90deg,transparent,#c4fff8,#39e6dc,transparent)!important;box-shadow:0 0 12px #72fff2,0 0 24px #20d9df!important;transform:translateZ(5px)!important}
+#home.home-modern .tile:active{transform:perspective(1000px) translateY(1px) scale(.985)!important;box-shadow:inset 0 2px 0 #ffffff55,0 1px 0 #075267,0 5px 12px #0009!important}
+@media(hover:hover) and (pointer:fine){
+ #home.home-modern .grid>.tile:hover,#home.home-modern .grid>.budget-tile-wrap>.tile:hover{
+  transform:perspective(1000px) rotateX(5deg) rotateY(-2deg) translateY(-8px)!important;
+  box-shadow:inset 0 2px 0 #ffffff88,0 4px 0 #0b9297,0 9px 0 #07516a,0 14px 0 #052f46,0 26px 34px #000c,0 0 34px #20e9df77!important
+ }
+}
 @media(prefers-reduced-motion:reduce){#home.home-modern .tile{transition:none!important}}
 </style>
 </body>
