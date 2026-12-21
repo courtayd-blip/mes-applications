@@ -12,18 +12,26 @@ ENV_FILE="/etc/default/nas-shutdown-agent"
 SERVICE="/etc/systemd/system/nas-shutdown-agent.service"
 FUNCTION_URL="https://wimxwebgokzqmnsdukkm.supabase.co/functions/v1/nas-shutdown"
 
-echo "Installation de l'agent d'arrêt sécurisé du NAS."
-echo "Récupère dans Portainer la valeur de NAS_BACKUP_TOKEN du conteneur nas-app-backups."
-echo "Ne la colle pas dans une conversation. Elle sera saisie localement ici."
-if [[ ! -r /dev/tty ]]; then
-  echo "Terminal interactif requis."
-  exit 1
+echo "Installation de l'agent de programmation RTC et d'arrêt sécurisé du NAS."
+NAS_TOKEN=""
+if [[ -r "$ENV_FILE" ]]; then
+  NAS_TOKEN="$(sed -n 's/^NAS_BACKUP_TOKEN=//p' "$ENV_FILE" | head -n 1)"
 fi
-read -r -s -p "Colle le token NAS_BACKUP_TOKEN puis appuie sur Entrée : " NAS_TOKEN </dev/tty
-echo
-if [[ -z "$NAS_TOKEN" ]]; then
-  echo "Token vide : installation annulée."
-  exit 1
+if [[ -n "$NAS_TOKEN" ]]; then
+  echo "Token existant réutilisé sans l'afficher."
+else
+  echo "Récupère dans Portainer la valeur de NAS_BACKUP_TOKEN du conteneur nas-app-backups."
+  echo "Ne la colle pas dans une conversation. Elle sera saisie localement ici."
+  if [[ ! -r /dev/tty ]]; then
+    echo "Terminal interactif requis."
+    exit 1
+  fi
+  read -r -s -p "Colle le token NAS_BACKUP_TOKEN puis appuie sur Entrée : " NAS_TOKEN </dev/tty
+  echo
+  if [[ -z "$NAS_TOKEN" ]]; then
+    echo "Token vide : installation annulée."
+    exit 1
+  fi
 fi
 
 command -v python3 >/dev/null || { echo "Python 3 est requis."; exit 1; }
