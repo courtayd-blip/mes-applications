@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Root-only OMV agent: poll Supabase for an authenticated NAS shutdown request."""
+"""Root-only OMV agent: secure shutdown requests and RTC-based NAS schedules."""
 import json
 import os
 import shutil
@@ -7,43 +7,183 @@ import subprocess
 import time
 import urllib.error
 import urllib.request
-from datetime import datetime
+from datetime import date, datetime, time as dtime, timedelta
 
 ENDPOINT = os.environ.get("NAS_SHUTDOWN_URL", "").strip()
 TOKEN = os.environ.get("NAS_BACKUP_TOKEN", "").strip()
 INTERVAL = max(15, int(os.environ.get("NAS_SHUTDOWN_POLL_SECONDS", "30")))
+last_alarm = None
+
 
 def log(message):
     print(f"[{datetime.now().astimezone().isoformat(timespec='seconds')}] {message}", flush=True)
 
-def check():
+
+def run(command):
+    return subprocess.run(command, check=True, capture_output=True, text=True, timeout=20)
+
+
+def parse_schedule(raw):
+    if not raw or raw.get("enabled") is not True:
+        return None
+    mode = raw.get("mode")
+    start_text = str(raw.get("start_time", "08:00"))[:5]
+    stop_text = str(raw.get("shutdown_time", "23:00"))[:5]
+    try:
+        start_t = dtime.fromisoformat(start_text)
+        stop_t = dtime.fromisoformat(stop_text)
+        if mode == "once":
+            first = date.fromisoformat(str(raw["start_date"])[:10])
+        elif mode == "weekly":
+            weekday = int(raw["weekday"])
+            if not 0 <= weekday <= 6:
+                return None
+            first = date.today()
+        elif mode == "monthly":
+            day = int(raw["month_day"])
+            if not 1 <= day <= 31:
+                return None
+            first = date.today()
+        else:
+            return None
+        return {"mode": mode, "start_t": start_t, "stop_t": stop_t,
+                "first": first, "weekday": int(raw.get("weekday") or 0),
+                "month_day": int(raw.get("month_day") or 1)}
+    except (ValueError, KeyError, TypeError):
+        log("Programmation NAS invalide : vérifie ses paramètres dans Mon NAS.")
+        return None
+
+
+def month_dates(first, month_day, count=15):
+    year, month = first.year, first.month
+    for _ in range(count):
+        import calendar
+        day = min(month_day, calendar.monthrange(year, month)[1])
+        yield date(year, month, day)
+        month += 1
+        if month == 13:
+            year += 1
+            month = 1
+
+
+def schedule_cycles(schedule, now):
+    if not schedule:
+        return []
+    mode = schedule["mode"]
+    if mode == "once":
+        dates = [schedule["first"]]
+    elif mode == "weekly":
+        base = now.date() - timedelta(days=7)
+        dates = [base + timedelta(days=i) for i in range(380)
+                 if (base + timedelta(days=i)).weekday() == schedule["weekday"]]
+    else:
+        first_month = date(now.year, now.month, 1)
+        dates = list(month_dates(first_month, schedule["month_day"], 15))
+        prev_month = first_month - timedelta(days=1)
+        dates.insert(0, min(schedule["month_day"], __import__("calendar").monthrange(prev_month.year, prev_month.month)[1]) and date(prev_month.year, prev_month.month, min(schedule["month_day"], __import__("calendar").monthrange(prev_month.year, prev_month.month)[1])))
+    cycles = []
+    for day in dates:
+        if mode == "once" and day != schedule["first"]:
+            continue
+        start = datetime.combine(day, schedule["start_t"]).astimezone()
+        stop_day = day + timedelta(days=1) if schedule["stop_t"] <= schedule["start_t"] else day
+        stop = datetime.combine(stop_day, schedule["stop_t"]).astimezone()
+        cycles.append((start, stop))
+    return sorted(cycles, key=lambda pair: pair[0])
+
+
+def next_events(raw):
+    schedule = parse_schedule(raw)
+    if not schedule:
+        return None, None
+    now = datetime.now().astimezone()
+    cycles = schedule_cycles(schedule, now)
+    future_starts = [start for start, _ in cycles if start > now]
+    active_or_future_stops = [stop for start, stop in cycles if stop > now and (start <= now or start > now)]
+    next_start = min(future_starts) if future_starts else None
+    next_stop = min(active_or_future_stops) if active_or_future_stops else None
+    return next_start, next_stop
+
+
+def set_alarm(epoch):
+    global last_alarm
+    if epoch == last_alarm:
+        return True
+    command = shutil.which("rtcwake") or "/usr/sbin/rtcwake"
+    try:
+        run([command, "-m", "no", "-t", str(epoch)])
+        last_alarm = epoch
+        log("Réveil RTC programmé pour " + datetime.fromtimestamp(epoch).astimezone().strftime("%d/%m/%Y à %H:%M"))
+        return True
+    except Exception as error:
+        log(f"Impossible de programmer le réveil RTC : {error}")
+        return False
+
+
+def power_off(next_start, reason):
+    command = shutil.which("rtcwake") or "/usr/sbin/rtcwake"
+    if next_start:
+        epoch = int(next_start.timestamp())
+        try:
+            log(f"{reason} Prochain démarrage prévu : {next_start.strftime('%d/%m/%Y à %H:%M')}.")
+            run([command, "-m", "off", "-t", str(epoch)])
+            return
+        except Exception as error:
+            log(f"Échec du réveil/arrêt RTC : {error}. Arrêt annulé pour éviter de perdre le prochain démarrage.")
+            return
+    log(f"{reason} Aucun prochain démarrage programmé : arrêt normal.")
+    try:
+        run([command, "-m", "disable"])
+    except Exception:
+        pass
+    subprocess.run([shutil.which("poweroff") or "/usr/sbin/poweroff"], check=True)
+
+
+def fetch():
     request = urllib.request.Request(
         ENDPOINT,
         headers={"x-nas-backup-token": TOKEN, "Accept": "application/json"},
         method="GET",
     )
     with urllib.request.urlopen(request, timeout=20) as response:
-        payload = json.loads(response.read().decode("utf-8"))
+        return json.loads(response.read().decode("utf-8"))
+
+
+def check():
+    payload = fetch()
+    schedule = payload.get("schedule")
+    next_start, next_stop = next_events(schedule)
+
+    if next_start:
+        set_alarm(int(next_start.timestamp()))
+
     if payload.get("shutdown") is True and payload.get("request_id"):
-        log(f"Demande d'arrêt validée (référence {payload['request_id']}). Arrêt du NAS.")
-        command = shutil.which("poweroff") or "/usr/sbin/poweroff"
-        subprocess.run([command], check=True)
-        return True
-    return False
+        power_off(next_start, f"Arrêt manuel sécurisé confirmé (référence {payload['request_id']}).")
+        return
+
+    if next_stop and datetime.now().astimezone() >= next_stop:
+        # Recompute after the stop boundary so the RTC receives the following cycle.
+        later_starts = []
+        if schedule and schedule.get("enabled") is True:
+            future_start, _ = next_events(schedule)
+            if future_start and future_start > datetime.now().astimezone():
+                later_starts.append(future_start)
+        power_off(min(later_starts) if later_starts else None, "Heure d'arrêt programmée atteinte.")
+
 
 def main():
     if not ENDPOINT or not TOKEN:
         raise SystemExit("NAS_SHUTDOWN_URL ou NAS_BACKUP_TOKEN absent.")
-    log(f"Agent d'arrêt OMV démarré. Vérification toutes les {INTERVAL} secondes.")
+    log(f"Agent NAS démarré. Vérification toutes les {INTERVAL} secondes.")
     while True:
         try:
-            if check():
-                return
+            check()
         except urllib.error.HTTPError as error:
             log(f"Erreur HTTP {error.code} pendant la vérification.")
         except Exception as error:
             log(f"Vérification impossible : {error}")
         time.sleep(INTERVAL)
+
 
 if __name__ == "__main__":
     main()
