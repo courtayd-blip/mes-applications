@@ -1882,6 +1882,21 @@ if('serviceWorker' in navigator){
  const scheduleSave=document.getElementById('nasScheduleSave');
  const scheduleDisable=document.getElementById('nasScheduleDisable');
  const localToday=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+ function schedulePreview(s){
+  if(!s||s.enabled!==true)return 'Programmation désactivée.';
+  const now=new Date(),[sh,sm]=String(s.start_time||'08:00').slice(0,5).split(':').map(Number),[eh,em]=String(s.shutdown_time||'23:00').slice(0,5).split(':').map(Number);
+  const cycles=[];
+  const addDay=(y,m,d)=>{const start=new Date(y,m,d,sh,sm),stop=new Date(y,m,d,eh,em);if(stop<=start)stop.setDate(stop.getDate()+1);cycles.push({start,stop});};
+  if(s.mode==='once'&&s.start_date){const [y,m,d]=String(s.start_date).slice(0,10).split('-').map(Number);addDay(y,m-1,d);}
+  else if(s.mode==='weekly'){
+   for(let offset=-1;offset<=14;offset++){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+offset);if((d.getDay()+6)%7===Number(s.weekday))addDay(d.getFullYear(),d.getMonth(),d.getDate());}
+  }else if(s.mode==='monthly'){
+   for(let offset=-1;offset<=14;offset++){const first=new Date(now.getFullYear(),now.getMonth()+offset,1),last=new Date(first.getFullYear(),first.getMonth()+1,0).getDate();addDay(first.getFullYear(),first.getMonth(),Math.min(Number(s.month_day)||1,last));}
+  }
+  const starts=cycles.map(c=>c.start).filter(d=>d>now).sort((a,b)=>a-b),stops=cycles.map(c=>c.stop).filter(d=>d>now).sort((a,b)=>a-b);
+  const fmt=d=>d?new Intl.DateTimeFormat('fr-FR',{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}).format(d):'non prévu';
+  return '✓ Active · prochain allumage : '+fmt(starts[0])+' · prochain arrêt : '+fmt(stops[0])+'.';
+ }
  if(scheduleDate&&!scheduleDate.value)scheduleDate.value=localToday();
  function scheduleFields(){
   const mode=scheduleMode?.value||'once';
@@ -1914,7 +1929,7 @@ if('serviceWorker' in navigator){
   if(!scheduleStatus)return;
   try{
    const data=await scheduleRequest('get_schedule');
-   if(data.schedule){fillSchedule(data.schedule);scheduleStatus.textContent=data.schedule.enabled?'Programmation enregistrée et activée.':'Programmation enregistrée mais désactivée.';}
+   if(data.schedule){fillSchedule(data.schedule);scheduleStatus.textContent=schedulePreview(data.schedule);}
    else{scheduleFields();scheduleStatus.textContent='Aucune programmation enregistrée.';}
   }catch(error){scheduleStatus.textContent=error.message||'Lecture impossible.';scheduleStatus.classList.add('error');}
  }
@@ -1931,7 +1946,7 @@ if('serviceWorker' in navigator){
   try{
    const data=await scheduleRequest('save_schedule',schedule);
    fillSchedule(data.schedule);
-   scheduleStatus.textContent=enabled?'✓ Programmation enregistrée et activée.':'✓ Programmation désactivée.';
+   scheduleStatus.textContent=schedulePreview(data.schedule);
   }catch(error){scheduleStatus.textContent='❌ '+(error.message||'Enregistrement impossible.');scheduleStatus.classList.add('error');}
   finally{scheduleSave.disabled=false;scheduleDisable.disabled=false;}
  }
