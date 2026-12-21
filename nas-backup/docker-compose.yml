@@ -14,6 +14,8 @@ services:
       UPDATE_CHECK_INTERVAL_SECONDS: "21600"
       UPDATE_SOURCE_URL: "https://raw.githubusercontent.com/courtayd-blip/mes-applications/main/nas-backup/backup.py"
       TZ: "Europe/Paris"
+      DOCKER_API_PROXY_URL: "http://nas-docker-socket-proxy:2375"
+      DOCKER_METRICS_INTERVAL_SECONDS: "60"
     cap_add:
       - SYS_RAWIO
     volumes:
@@ -22,3 +24,59 @@ services:
       - /dev:/host/dev:ro
       - ./backup.py:/app/backup.py:ro
       - /srv/dev-disk-by-uuid-badccaec-663d-4d5f-b7fc-75dc831d3953/Sauvegardes-Applications:/backups
+    networks:
+      - default
+      - nas-monitoring
+
+  nas-docker-socket-proxy:
+    image: lscr.io/linuxserver/socket-proxy:latest
+    container_name: nas-docker-socket-proxy
+    restart: unless-stopped
+    read_only: true
+    environment:
+      CONTAINERS: "1"
+      POST: "0"
+      ALLOW_ARCHIVE: "0"
+      ALLOW_CHANGES: "0"
+      ALLOW_EXPORT: "0"
+      ALLOW_LOGS: "0"
+      ALLOW_PAUSE: "0"
+      ALLOW_RESTARTS: "0"
+      ALLOW_START: "0"
+      ALLOW_STOP: "0"
+      ALLOW_TOP: "0"
+      ALLOW_UNPAUSE: "0"
+      AUTH: "0"
+      BUILD: "0"
+      COMMIT: "0"
+      CONFIGS: "0"
+      DISTRIBUTION: "0"
+      EVENTS: "0"
+      EXEC: "0"
+      IMAGES: "0"
+      INFO: "0"
+      NETWORKS: "0"
+      NODES: "0"
+      PING: "1"
+      PLUGINS: "0"
+      SECRETS: "0"
+      SERVICES: "0"
+      SESSION: "0"
+      SWARM: "0"
+      SYSTEM: "0"
+      TASKS: "0"
+      VERSION: "1"
+      VOLUMES: "0"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    tmpfs:
+      - /run
+    expose:
+      - "2375"
+    networks:
+      - nas-monitoring
+
+networks:
+  default: {}
+  nas-monitoring:
+    internal: true
