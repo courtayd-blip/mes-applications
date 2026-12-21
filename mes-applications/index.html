@@ -1924,6 +1924,7 @@ if('serviceWorker' in navigator){
   const schedule={enabled,mode,start_date:mode==='once'?scheduleDate.value:null,weekday:mode==='weekly'?Number(scheduleWeekday.value):null,month_day:mode==='monthly'?Number(scheduleMonthday.value):null,start_time:scheduleStart.value,shutdown_time:scheduleStop.value};
   if(mode==='once'&&!schedule.start_date){scheduleStatus.textContent='Choisis une date.';scheduleStatus.classList.add('error');return;}
   if(mode==='once'&&schedule.start_date<localToday()){scheduleStatus.textContent='La date doit être aujourd’hui ou dans le futur.';scheduleStatus.classList.add('error');return;}
+  if(mode==='once'&&schedule.start_date===localToday()&&schedule.start_time<=new Date().toTimeString().slice(0,5)){scheduleStatus.textContent='Pour aujourd’hui, choisis une heure d’allumage qui n’est pas déjà passée.';scheduleStatus.classList.add('error');return;}
   if(mode==='monthly'&&(!Number.isInteger(schedule.month_day)||schedule.month_day<1||schedule.month_day>31)){scheduleStatus.textContent='Choisis un jour entre 1 et 31.';scheduleStatus.classList.add('error');return;}
   if(!schedule.start_time||!schedule.shutdown_time||schedule.start_time===schedule.shutdown_time){scheduleStatus.textContent='Choisis deux heures différentes.';scheduleStatus.classList.add('error');return;}
   scheduleSave.disabled=true;scheduleDisable.disabled=true;scheduleStatus.classList.remove('error');scheduleStatus.textContent='Enregistrement en cours…';
