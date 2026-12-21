@@ -14,6 +14,9 @@ ENDPOINT = os.environ.get("NAS_SHUTDOWN_URL", "").strip()
 TOKEN = os.environ.get("NAS_BACKUP_TOKEN", "").strip()
 INTERVAL = max(15, int(os.environ.get("NAS_SHUTDOWN_POLL_SECONDS", "30")))
 last_alarm = None
+last_status = None
+alarm_clear_logged = False
+connection_logged = False
 
 
 def log(message):
@@ -108,14 +111,15 @@ def next_events(raw):
 
 
 def set_alarm(epoch):
-    global last_alarm
+    global last_alarm, alarm_clear_logged
     if epoch == last_alarm:
         return True
     command = shutil.which("rtcwake") or "/usr/sbin/rtcwake"
     try:
         run([command, "-m", "no", "-t", str(epoch)])
         last_alarm = epoch
-        log("Réveil RTC programmé pour " + datetime.fromtimestamp(epoch).astimezone().strftime("%d/%m/%Y à %H:%M"))
+        alarm_clear_logged = False
+        log("Réveil RTC confirmé pour " + datetime.fromtimestamp(epoch).astimezone().strftime("%d/%m/%Y à %H:%M"))
         return True
     except Exception as error:
         log(f"Impossible de programmer le réveil RTC : {error}")
@@ -123,11 +127,14 @@ def set_alarm(epoch):
 
 
 def clear_alarm():
-    global last_alarm
+    global last_alarm, alarm_clear_logged
     command = shutil.which("rtcwake") or "/usr/sbin/rtcwake"
     try:
         run([command, "-m", "disable"])
         last_alarm = None
+        if not alarm_clear_logged:
+            log("Réveil RTC désactivé : aucune alarme de démarrage n'est actuellement programmée.")
+            alarm_clear_logged = True
     except Exception as error:
         log(f"Impossible d'effacer l'ancien réveil RTC : {error}")
 
@@ -162,9 +169,37 @@ def fetch():
 
 
 def check():
+    global last_status, connection_logged
     payload = fetch()
+    if not connection_logged:
+        log("Connexion à Supabase OK : récupération des commandes et de la programmation réussie.")
+        connection_logged = True
     schedule = payload.get("schedule")
     next_start, next_stop = next_events(schedule)
+
+    if schedule and schedule.get("enabled") is True:
+        description = (
+            f"Programmation active ({schedule.get('mode', 'inconnue')}) : "
+            f"allumage {str(schedule.get('start_time', '08:00'))[:5]}, "
+            f"arrêt {str(schedule.get('shutdown_time', '23:00'))[:5]}"
+        )
+        if schedule.get("mode") == "weekly":
+            description += f", jour de semaine {schedule.get('weekday')}"
+        elif schedule.get("mode") == "monthly":
+            description += f", jour du mois {schedule.get('month_day')}"
+        elif schedule.get("mode") == "once":
+            description += f", date {schedule.get('start_date')}"
+        description += (
+            f". Prochain allumage : {next_start.strftime('%d/%m/%Y à %H:%M') if next_start else 'aucun'}"
+            f" ; prochain arrêt : {next_stop.strftime('%d/%m/%Y à %H:%M') if next_stop else 'aucun'}."
+        )
+        status = json.dumps(schedule, sort_keys=True, ensure_ascii=False)
+    else:
+        description = "Aucune programmation automatique active dans Supabase."
+        status = "disabled"
+    if status != last_status:
+        log(description)
+        last_status = status
 
     if next_start:
         set_alarm(int(next_start.timestamp()))
@@ -193,8 +228,10 @@ def main():
         try:
             check()
         except urllib.error.HTTPError as error:
-            log(f"Erreur HTTP {error.code} pendant la vérification.")
+            connection_logged = False
+            log(f"Erreur HTTP {error.code} pendant la vérification auprès de Supabase.")
         except Exception as error:
+            connection_logged = False
             log(f"Vérification impossible : {error}")
         time.sleep(INTERVAL)
 
