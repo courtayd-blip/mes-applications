@@ -736,12 +736,12 @@ body,button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}
 #home.home-modern .backup-overview-item:has(.infra-dot.good){border-color:#3ec99b77;background:linear-gradient(145deg,#0d403d99,#061f2dcc)}
 #home.home-modern .backup-overview-item:has(.infra-dot.bad){border-color:#e16e7a88;background:linear-gradient(145deg,#482a3599,#061f2dcc)}
 #nasView .nas-power-control,#nasView #nasPowerToggle,#nasView .nas-shutdown-button,#nasView #nasShutdownStatus,#nasView .nas-schedule,#nasView #nasTimeEditor{display:none!important}
-#nasView #nasWakeButton{display:inline-flex!important;position:relative;width:68px;min-width:68px;max-width:68px;height:38px;min-height:38px;align-items:center;justify-content:center;gap:0;padding:0;border:1px solid #547083!important;border-radius:999px;background:linear-gradient(135deg,#26394a,#17283a)!important;color:transparent!important;font-size:0;box-shadow:inset 0 2px 5px #0006,0 3px 10px #0003;vertical-align:middle;transition:background .22s,border-color .22s}
-#nasView #nasWakeButton:before{content:"";position:absolute;left:4px;top:3px;width:30px;height:30px;border:0;border-radius:50%;background:linear-gradient(145deg,#fff,#c8d8e2);box-shadow:0 2px 6px #0007;transform:translateX(0);transition:transform .22s}
-#nasView #nasWakeButton:after{content:"OFF";position:absolute;right:7px;bottom:auto;height:auto;background:none;opacity:1;color:#c1d0dc;font-size:9px;font-weight:850;letter-spacing:.5px}
-#nasView #nasWakeButton.is-on{border-color:#54e2c7!important;background:linear-gradient(135deg,#087e78,#18bba3)!important;box-shadow:0 0 0 3px #36d8bd20,0 5px 16px #00bda633}
-#nasView #nasWakeButton.is-on:before{transform:translateX(30px);background:linear-gradient(145deg,#fff,#d5fff3)}
-#nasView #nasWakeButton.is-on:after{content:"ON";left:9px;right:auto;color:#eafffa}
+#nasView #nasWakeButton{display:flex!important;position:relative;width:100%!important;min-width:0!important;max-width:none!important;height:68px!important;min-height:68px!important;align-items:center;justify-content:center;gap:0;padding:0 18px!important;border:1px solid #547083!important;border-radius:22px;background:linear-gradient(135deg,#26394a,#17283a)!important;color:transparent!important;font-size:0;box-shadow:inset 0 2px 7px #0006,0 5px 14px #0003;vertical-align:middle;transition:background .22s,border-color .22s}
+#nasView #nasWakeButton:before{content:"";position:absolute;left:6px;top:6px;width:54px;height:54px;border:0;border-radius:17px;background:linear-gradient(145deg,#fff,#c8d8e2);box-shadow:0 3px 9px #0007;transform:none;transition:left .24s,background .22s}
+#nasView #nasWakeButton:after{content:"ÉTEINT";position:absolute;right:22px;left:auto;top:50%;bottom:auto;height:auto;transform:translateY(-50%);background:none;opacity:1;color:#c1d0dc;font-size:13px;font-weight:900;letter-spacing:1.2px}
+#nasView #nasWakeButton.is-on{border-color:#54e2c7!important;background:linear-gradient(135deg,#087e78,#18bba3)!important;box-shadow:0 0 0 3px #36d8bd20,0 7px 19px #00bda633}
+#nasView #nasWakeButton.is-on:before{left:calc(100% - 60px);background:linear-gradient(145deg,#fff,#d5fff3)}
+#nasView #nasWakeButton.is-on:after{content:"ALLUMÉ";left:22px;right:auto;color:#eafffa}
 #nasView #nasWakeButton:disabled{opacity:.65;cursor:wait}
 #nasView .nas-control-buttons{align-items:center}
 #nasView .nas-controls-title{display:inline-block;vertical-align:middle;margin-right:12px}
