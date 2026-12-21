@@ -570,7 +570,7 @@ function reminderRows(){const rows=[];data.vehicles.forEach(v=>{(v.technical||[]
 function refreshSettings(){
  const status=$('notificationStatus');
  if(!('Notification'in window)){status.textContent='Notifications non prises en charge par ce navigateur.';$('enableNotifications').disabled=true}
- else{const p=Notification.permission;status.textContent=p==='granted'?'Autorisation accordée sur cet appareil.':p==='denied'?'Notifications bloquées dans les réglages du navigateur.':'Autorisation pas encore accordée.';$('enableNotifications').disabled=p==='granted'}
+ else{const p=Notification.permission;status.textContent=p==='granted'?'Autorisation accordée · vérification Push en cours.':p==='denied'?'Notifications bloquées dans les réglages du navigateur.':'Autorisation pas encore accordée.';$('enableNotifications').disabled=p==='denied'}
  const rows=reminderRows();$('notificationList').innerHTML=rows.length?rows.map(x=>'<div class="settings-row"><strong>'+esc(x.name)+' · '+esc(x.vehicle)+'</strong><small>'+esc(x.detail)+' — '+esc(niceDate(x.date))+'</small></div>').join(''):'<div class="empty" style="padding:16px">Aucun rappel daté enregistré pour le moment.</div>';
  const last=localStorage.getItem('monEntretienAuto_lastBackup');$('lastBackup').textContent=last?new Date(last).toLocaleString('fr-FR'):'Aucune sauvegarde créée ici';
  $('storageStatus').textContent=data.vehicles.length+' véhicule(s) enregistré(s) sur cet appareil.';
