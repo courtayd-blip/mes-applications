@@ -279,6 +279,85 @@ def collect_disk_metrics():
         disks.append(item)
     return {"available": True, "items": disks}
 
+DOCKER_API_URL = os.environ.get("DOCKER_API_PROXY_URL", "").strip().rstrip("/")
+DOCKER_METRICS_INTERVAL = max(30, int(os.environ.get("DOCKER_METRICS_INTERVAL_SECONDS", "60")))
+CONTAINER_METRICS_CACHE = None
+CONTAINER_METRICS_LAST_CHECK = 0.0
+
+def collect_container_metrics():
+    """Read a small, allow-listed Docker status summary through a private read-only API proxy."""
+    global CONTAINER_METRICS_CACHE, CONTAINER_METRICS_LAST_CHECK
+    now = time.monotonic()
+    if CONTAINER_METRICS_CACHE is not None and now - CONTAINER_METRICS_LAST_CHECK < DOCKER_METRICS_INTERVAL:
+        return CONTAINER_METRICS_CACHE
+    if not DOCKER_API_URL:
+        CONTAINER_METRICS_CACHE = {"available": False, "reason": "docker_api_proxy_not_configured", "items": []}
+        CONTAINER_METRICS_LAST_CHECK = now
+        return CONTAINER_METRICS_CACHE
+
+    def get_json(path, timeout=8):
+        request = urllib.request.Request(DOCKER_API_URL + path, headers={"Accept": "application/json"})
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            if response.status != 200:
+                raise RuntimeError("Docker API HTTP " + str(response.status))
+            return json.loads(response.read().decode("utf-8"))
+
+    try:
+        summaries = get_json("/containers/json?all=1")
+        if not isinstance(summaries, list):
+            raise RuntimeError("Réponse Docker inattendue")
+        from concurrent.futures import ThreadPoolExecutor
+
+        def inspect_one(summary):
+            container_id = str(summary.get("Id", ""))
+            names = summary.get("Names") or []
+            name = str(names[0] if names else container_id[:12]).lstrip("/")
+            state = str(summary.get("State") or "unknown").lower()
+            image = str(summary.get("Image") or "Image inconnue")[:120]
+            health = "none"
+            restart_count = None
+            started_at = None
+            inspect_error = None
+            if container_id:
+                try:
+                    details = get_json("/containers/" + container_id + "/json", timeout=5)
+                    state_data = details.get("State") or {}
+                    state = str(state_data.get("Status") or state).lower()
+                    health_data = state_data.get("Health") or {}
+                    health = str(health_data.get("Status") or "none").lower()
+                    restart_count = details.get("RestartCount")
+                    started_at = state_data.get("StartedAt")
+                except Exception:
+                    inspect_error = "Détails indisponibles"
+            return {
+                "id": container_id[:12],
+                "name": name[:100],
+                "image": image,
+                "state": state,
+                "health": health,
+                "restart_count": restart_count if isinstance(restart_count, int) else None,
+                "started_at": started_at,
+                "inspect_error": inspect_error,
+            }
+
+        with ThreadPoolExecutor(max_workers=5) as pool:
+            items = list(pool.map(inspect_one, summaries[:60]))
+        CONTAINER_METRICS_CACHE = {
+            "available": True,
+            "measured_at": datetime.now(timezone.utc).isoformat(),
+            "total": len(summaries),
+            "items": items,
+        }
+    except Exception as error:
+        CONTAINER_METRICS_CACHE = {
+            "available": False,
+            "reason": "docker_api_unavailable",
+            "detail": str(error)[:160],
+            "items": [],
+        }
+    CONTAINER_METRICS_LAST_CHECK = time.monotonic()
+    return CONTAINER_METRICS_CACHE
+
 def collect_rtc_metrics():
     """Inspect host RTC/wakealarm capabilities without changing any power setting."""
     sysfs = Path("/host/sys")
@@ -351,6 +430,7 @@ def collect_backup_metrics():
         "archive_count": sum(1 for path in BACKUP_DIR.glob("applications_*.json") if path.is_file()),
         "host_metrics": safe_collect_host_metrics(),
         "disk_metrics": safe_collect_disk_metrics(),
+        "container_metrics": collect_container_metrics(),
         "rtc_metrics": safe_collect_rtc_metrics(),
         "update_status": dict(UPDATE_STATUS),
     }
