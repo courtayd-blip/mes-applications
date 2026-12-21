@@ -302,6 +302,11 @@ h1{font-size:clamp(26px,6vw,34px);letter-spacing:-.7px;margin:0}
 .nas-overview-intro strong{font-size:14px}.nas-overview-intro p{margin:3px 0 0;color:#a9c8ce;font-size:11px}
 #nasView .infra-panel{margin-top:0}.nas-back-to-vault{margin:16px 0;text-align:center}.nas-back-to-vault button{border:1px solid #4d9d9a;border-radius:12px;padding:12px 17px;background:#103e4a;color:#d9fffa;font-weight:750}
 
+/* Durée réelle de fonctionnement du NAS */
+.nas-uptime-card{display:flex;align-items:center;gap:14px;margin:-4px 0 17px;padding:16px;border:1px solid #45cbb188;border-radius:18px;background:radial-gradient(ellipse at 0% 50%,#28c9b51b,transparent 58%),linear-gradient(135deg,#10394a,#092434);box-shadow:inset 0 1px #ffffff18,0 10px 24px #00131d55}
+.nas-uptime-icon{display:grid;place-items:center;flex:0 0 44px;height:44px;border:1px solid #62e2c455;border-radius:14px;background:#145b5b;color:#a4ffe9;font-size:25px}
+.nas-uptime-copy{display:grid;gap:4px;min-width:0;flex:1}.nas-uptime-copy>span{font-size:9px;font-weight:850;letter-spacing:1.3px;color:#a8d7dc}.nas-uptime-copy strong{font-size:19px;line-height:1.2;color:#edfffb}.nas-uptime-copy small{font-size:10px;color:#9bbdc5;line-height:1.4}.nas-uptime-live{display:flex;align-items:center;gap:5px;font-size:8px;font-weight:850;letter-spacing:.7px;color:#8ef3d5;white-space:nowrap}.nas-uptime-live i{width:7px;height:7px;border-radius:50%;background:#48e0b5;box-shadow:0 0 10px #48e0b5}
+.nas-uptime-card.offline{border-color:#54708088}.nas-uptime-card.offline .nas-uptime-live{color:#a7bac2}.nas-uptime-card.offline .nas-uptime-live i{background:#8297a2;box-shadow:none}
 /* Tableau de bord matériel NAS */
 .nas-hardware{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0 18px}
 .nas-stat-card{min-width:0;padding:16px;border:1px solid #285b69;border-radius:18px;background:linear-gradient(145deg,#102f40,#0b2433);box-shadow:0 8px 24px #00131d44}
@@ -693,6 +698,7 @@ body,button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}
 <section id="nasView" aria-label="Centre de contrôle du NAS" style="display:none">
  <div class="vault-head"><h2>🖥️ Mon NAS</h2><p>État du serveur, commandes à distance et surveillance du matériel.</p></div>
  <section id="nasHardwareDashboard" class="nas-hardware" aria-label="Ressources matérielles du NAS"><article class="nas-stat-card wide"><div class="nas-stat-head"><span class="nas-stat-title">STOCKAGE DU NAS</span><span class="nas-stat-icon">▤</span></div><div class="nas-stat-main"><div class="nas-gauge"><strong>—</strong></div><div class="nas-stat-detail"><strong>Mesure en attente</strong>Volume de sauvegarde</div></div><div class="nas-progress"><span></span></div><div class="nas-stat-foot">Les mesures seront affichées après réception du prochain rapport du NAS.</div></article><article class="nas-stat-card"><div class="nas-stat-head"><span class="nas-stat-title">PROCESSEUR</span><span class="nas-stat-icon">⌁</span></div><div class="nas-stat-main"><div class="nas-gauge"><strong>—</strong></div><div class="nas-stat-detail"><strong>En attente</strong>Utilisation CPU</div></div></article><article class="nas-stat-card"><div class="nas-stat-head"><span class="nas-stat-title">MÉMOIRE RAM</span><span class="nas-stat-icon">▦</span></div><div class="nas-stat-main"><div class="nas-gauge"><strong>—</strong></div><div class="nas-stat-detail"><strong>En attente</strong>Utilisation mémoire</div></div></article><article class="nas-stat-card wide"><div class="nas-stat-head"><span class="nas-stat-title">DISQUES &amp; TEMPÉRATURES</span><span class="nas-stat-icon">◉</span></div><div class="nas-disk-row"><span class="nas-disk-symbol">▤</span><div class="nas-disk-info"><strong>Volume des sauvegardes</strong><small>Capacité réellement disponible pour les sauvegardes</small></div><span class="nas-disk-status">En attente</span></div><div class="nas-hardware-lists"><div><h4>DISQUES PHYSIQUES</h4><div id="nasPhysicalDiskList" class="nas-hardware-list"><p class="nas-hardware-note">En attente des relevés SMART.</p></div></div><div><h4>TEMPÉRATURES DES CAPTEURS</h4><div id="nasThermalMetricsList" class="nas-hardware-list"><p class="nas-hardware-note">En attente des capteurs système.</p></div></div></div></article></section>
+<article id="nasUptimeCard" class="nas-uptime-card" aria-live="polite"><div class="nas-uptime-icon">◷</div><div class="nas-uptime-copy"><span>DURÉE DE FONCTIONNEMENT</span><strong id="nasUptimeValue">En attente</strong><small id="nasBootTime">Dernier démarrage : en attente des mesures du NAS</small></div><span class="nas-uptime-live"><i></i> EN DIRECT</span></article>
 <section id="nasUpdateStatus" class="nas-update-card" aria-live="polite">
  <span id="nasUpdateLight" class="nas-update-light waiting"></span>
  <span class="nas-update-copy"><strong id="nasUpdateTitle">Contrôle des mises à jour</strong><small id="nasUpdateDetail">En attente du prochain relevé du NAS.</small></span>
@@ -1668,6 +1674,22 @@ if('serviceWorker' in navigator){
      if(sensors.length)sensors.forEach(t=>thermalList.append(makeTelemetryRow(t.label||'Capteur système','Température relevée',''+Number(t.celsius).toFixed(1)+' °C')));
      else thermalList.append(makeTelemetryRow('Aucun capteur remonté','Capteurs thermiques non exposés par le système','—','off'));
     }
+   }
+  }
+  const uptimeCard=document.getElementById('nasUptimeCard'),uptimeValue=document.getElementById('nasUptimeValue'),bootTimeLabel=document.getElementById('nasBootTime');
+  if(uptimeCard&&uptimeValue&&bootTimeLabel){
+   const hostMetrics=nas.backup_metrics&&nas.backup_metrics.host_metrics;
+   const uptimeSeconds=hostMetrics&&hostMetrics.available?Number(hostMetrics.uptime_seconds):NaN;
+   if(nas.state==='good'&&Number.isFinite(uptimeSeconds)&&uptimeSeconds>=0){
+    const total=Math.floor(uptimeSeconds),days=Math.floor(total/86400),hours=Math.floor((total%86400)/3600),minutes=Math.floor((total%3600)/60),seconds=total%60;
+    uptimeValue.textContent=(days?days+' j ':'')+(hours?hours+' h ':'')+(minutes?minutes+' min ':'')+seconds+' s';
+    const bootDate=new Date(Date.now()-total*1000);
+    bootTimeLabel.textContent='Dernier démarrage : '+bootDate.toLocaleString('fr-FR');
+    uptimeCard.classList.remove('offline');
+   }else{
+    uptimeValue.textContent=nas.state==='good'?'Mesure indisponible':'NAS hors ligne';
+    bootTimeLabel.textContent=nas.state==='good'?'Le prochain relevé fournira la durée de fonctionnement.':'La durée sera actualisée au prochain démarrage.';
+    uptimeCard.classList.toggle('offline',nas.state!=='good');
    }
   }
   const updateStatus=nas.backup_metrics&&nas.backup_metrics.update_status;
