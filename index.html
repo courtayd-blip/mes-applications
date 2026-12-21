@@ -445,6 +445,20 @@ input,select,textarea,.field input,.field select{background:#fff!important;color
 .step-number{background:#007aff!important}
 @media(prefers-reduced-motion:no-preference){.card,.meter,button,.btn,.tab{transition:transform .2s ease,box-shadow .2s ease}.card:hover,.meter:hover{box-shadow:0 12px 30px #0000000b!important}}
 </style>
+<style id="apple-premium-layout-2026">
+/* Mon Quotidien — navigation basse et accueil hiérarchisé */
+body{padding-bottom:calc(86px + env(safe-area-inset-bottom))!important}
+#nav{position:fixed!important;z-index:50!important;left:50%!important;transform:translateX(-50%)!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;width:min(760px,calc(100% - 24px))!important;display:flex!important;justify-content:space-around!important;gap:5px!important;padding:8px!important;margin:0!important;border:1px solid #e5e5ea!important;border-radius:22px!important;background:#ffffffed!important;box-shadow:0 10px 34px #00000012!important;backdrop-filter:blur(22px)!important}
+#nav button{flex:1!important;min-width:0!important;text-align:center!important;padding:11px 6px!important;border-radius:15px!important;font-size:12px!important;font-weight:650!important;background:transparent!important;color:#737780!important;border:0!important}
+#nav button.active{background:#007aff!important;color:#fff!important;box-shadow:0 4px 12px #007aff25!important}
+main{max-width:980px!important;padding-left:clamp(14px,3vw,28px)!important;padding-right:clamp(14px,3vw,28px)!important}
+#home .home-hero{padding:25px!important;border-radius:25px!important}
+#dailyPulse{gap:12px!important}
+#dailyPulse article{background:#fff!important;border:1px solid #e8e8ed!important;border-radius:19px!important;box-shadow:0 5px 18px #00000006!important;padding:17px!important}
+.home-shortcuts{gap:12px!important}
+.home-shortcut{border-radius:17px!important;border:1px solid #e8e8ed!important;background:#fff!important;box-shadow:0 4px 16px #00000006!important}
+@media(max-width:520px){#nav{width:calc(100% - 16px)!important;bottom:calc(7px + env(safe-area-inset-bottom))!important;padding:6px!important}#nav button{font-size:10px!important;padding:10px 2px!important}#dailyPulse{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important}#dailyPulse article{padding:12px 7px!important}#dailyPulse article strong{font-size:21px!important}}
+</style>
 </head>
 <body>
 <header><div class="topline"><div><h1>Mon Quotidien</h1><div class="sub">Ton espace personnel, simplement.</div></div><div class="home-head-actions"><div class="date" id="today"></div><div id="backup-indicator" class="backup-indicator local" role="status" aria-live="polite" title="Sauvegarde locale"><i></i><span id="backup-indicator-text">Local</span></div></div></div></header>
