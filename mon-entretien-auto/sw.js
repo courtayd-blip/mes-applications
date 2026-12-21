@@ -1,4 +1,4 @@
-const CACHE='entretien-auto-v45-android-back-fallback';
+const CACHE='entretien-auto-v46-standalone-back-guard';
 const PREFIX='entretien-auto-';
 const FILES=['./','./index.html','./manifest.webmanifest'];
 self.addEventListener('install',event=>event.waitUntil(
