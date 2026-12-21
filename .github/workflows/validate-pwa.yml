@@ -1,0 +1,91 @@
+name: Validate PWA application scripts
+
+on:
+  pull_request:
+    paths:
+      - "index.html"
+      - "mes-applications/**/*.html"
+      - "mon-entretien-auto/**/*.html"
+      - "**/sw.js"
+      - ".github/workflows/validate-pwa.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "index.html"
+      - "mes-applications/**/*.html"
+      - "mon-entretien-auto/**/*.html"
+      - "**/sw.js"
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check inline JavaScript in app pages
+        run: |
+          python - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          import subprocess
+          import tempfile
+
+          class Scripts(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.current = None
+                  self.parts = []
+                  self.scripts = []
+
+              def handle_starttag(self, tag, attrs):
+                  if tag.lower() != "script":
+                      return
+                  attrs = dict(attrs)
+                  if attrs.get("src"):
+                      self.current = None
+                      return
+                  kind = (attrs.get("type") or "text/javascript").lower()
+                  if kind not in ("text/javascript", "application/javascript", "module"):
+                      self.current = None
+                      return
+                  self.current = []
+                  self.parts.append(self.current)
+
+              def handle_data(self, data):
+                  if self.current is not None:
+                      self.current.append(data)
+
+              def handle_endtag(self, tag):
+                  if tag.lower() == "script":
+                      self.current = None
+
+          pages = [
+              "index.html",
+              "mes-applications/index.html",
+              "mes-applications/mes-factures/index.html",
+              "mon-entretien-auto/index.html",
+          ]
+          checked = 0
+          with tempfile.TemporaryDirectory() as temp:
+              for page in pages:
+                  path = Path(page)
+                  if not path.exists():
+                      continue
+                  parser = Scripts()
+                  parser.feed(path.read_text(encoding="utf-8"))
+                  for number, parts in enumerate(parser.parts, 1):
+                      script = Path(temp) / f"{path.parent.name or 'root'}-{number}.js"
+                      script.write_text("".join(parts), encoding="utf-8")
+                      subprocess.run(["node", "--check", str(script)], check=True)
+                      checked += 1
+          print(f"Validated {checked} inline JavaScript blocks.")
+          PY
+      - name: Check service worker JavaScript
+        run: |
+          find . -name sw.js -not -path './.git/*' -print0 | xargs -0 -r -n1 node --check
