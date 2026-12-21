@@ -56,6 +56,7 @@ After=network-online.target
 Type=simple
 User=root
 EnvironmentFile=/etc/default/nas-shutdown-agent
+Environment=TZ=Europe/Paris
 ExecStart=/usr/bin/python3 /usr/local/sbin/nas-shutdown-agent.py
 Restart=always
 RestartSec=10
