@@ -23,6 +23,8 @@ BACKUP_DIR = Path("/backups")
 UPDATE_STATE_DIR = BACKUP_DIR / ".nas-app-backups"
 CANDIDATE_PATH = UPDATE_STATE_DIR / "candidate.py"
 CURRENT_SOURCE_PATH = Path(__file__)
+CANDIDATE_FAILURES = 0
+MAX_CANDIDATE_FAILURES = 3
 EXPECTED_TABLES = {"budget_backups", "maison_backups", "quotidien_backups", "auto_backups"}
 
 def log(message):
@@ -427,6 +429,25 @@ def check_for_updates():
         UPDATE_STATUS = {"state": "error", "last_check_at": checked_at, "message": ("Contrôle impossible : " + str(error))[:220]}
         log(f"Vérification des mises à jour impossible ; fonctionnement actuel conservé : {error}")
 
+def rollback_candidate(reason):
+    """Return to the stable collector after repeated failed trial backup cycles."""
+    global CANDIDATE_FAILURES
+    if CURRENT_SOURCE_PATH.resolve() != CANDIDATE_PATH.resolve():
+        return False
+    CANDIDATE_FAILURES += 1
+    log(f"Échec du cycle de validation {CANDIDATE_FAILURES}/{MAX_CANDIDATE_FAILURES} : {reason}")
+    if CANDIDATE_FAILURES < MAX_CANDIDATE_FAILURES:
+        return False
+    stable = UPDATE_STATE_DIR / "active.py"
+    if not stable.is_file():
+        stable = Path("/app/backup.py")
+    if not stable.is_file():
+        log("Retour arrière impossible : version stable introuvable.")
+        return False
+    log("La nouvelle version a échoué trois cycles : retour automatique à la version stable.")
+    os.execv(sys.executable, [sys.executable, str(stable)])
+    return True
+
 def promote_candidate_if_healthy():
     """Promote a downloaded update only after it has completed a valid backup cycle.
 
@@ -469,12 +490,14 @@ def main():
         try:
             content = fetch_backup()
             save_snapshot(content)
-            promote_candidate_if_healthy()
             report_backup_success(content)
+            promote_candidate_if_healthy()
         except urllib.error.HTTPError as error:
             log(f"ERREUR HTTP {error.code} pendant la sauvegarde.")
+            rollback_candidate(f"HTTP {error.code}")
         except Exception as error:
             log(f"ERREUR de sauvegarde : {error}")
+            rollback_candidate(str(error)[:180])
         time.sleep(INTERVAL)
 
 if __name__ == "__main__":
