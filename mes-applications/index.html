@@ -974,6 +974,20 @@ body{background:radial-gradient(ellipse at 12% 0%,rgba(28,143,153,.18),transpare
 #nasView .nas-schedule-note{margin:6px 1px 0!important;font-size:9px!important;line-height:1.35!important}
 @media(max-width:430px){#nasView .nas-schedule{padding:9px 10px!important;border-radius:15px!important}}
 </style>
+
+<style id="nas-schedule-balanced-layout">
+/* Mise en page horizontale : moins de hauteur, mêmes réglages et même identité visuelle. */
+#nasView .nas-schedule{padding:11px 12px!important}
+#nasView .nas-schedule-settings{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:end;gap:8px 10px;margin-top:1px}
+#nasView .nas-schedule-settings>div{min-width:0}
+#nasView .nas-schedule-settings label{display:block;margin:0 0 4px!important;color:#b8d5df;font-size:10px;font-weight:750}
+#nasView .nas-schedule-settings input,#nasView .nas-schedule-settings select{width:100%;min-width:0;min-height:36px!important;padding:7px 8px!important;font-size:12px!important}
+#nasView .nas-schedule-times{margin-top:9px!important}
+#nasView .nas-schedule-actions{grid-template-columns:1.2fr  .8fr!important;gap:7px!important;margin-top:9px!important}
+#nasView .nas-schedule-actions button{min-height:37px!important;padding:6px 7px!important;font-size:10px!important;line-height:1.2!important}
+#nasView .nas-schedule-note{max-width:100%;}
+@media(max-width:350px){#nasView .nas-schedule-settings{grid-template-columns:1fr;gap:7px}#nasView .nas-schedule-actions{grid-template-columns:1fr!important}}
+</style>
 </head>
 <body class="auth-locked">
 <div id="app">
@@ -1045,11 +1059,12 @@ body{background:radial-gradient(ellipse at 12% 0%,rgba(28,143,153,.18),transpare
     <div class="infra-heading"><div><h3>État des connexions</h3><p>Surveillance commune de tes quatre applications.</p></div><div class="infra-heading-actions"><button id="infraRefresh" type="button">↻ Actualiser</button></div></div><div class="nas-controls" aria-label="Commandes du NAS"><p class="nas-controls-title">COMMANDES DU NAS</p><div class="nas-control-buttons"><div class="nas-power-control"><div class="nas-power-copy"><strong id="nasPowerLabel">NAS hors ligne</strong><span id="nasPowerCaption">Appuie pour allumer le serveur</span></div><button id="nasPowerToggle" class="nas-power-toggle" type="button" role="switch" aria-checked="false" aria-label="Allumer le NAS"><span class="nas-power-track"><span class="nas-power-knob"></span></span><span class="nas-power-state" id="nasPowerState">OFF</span></button></div><button id="nasWakeButton" type="button" class="nas-wake-button legacy-nas-action" role="switch" aria-checked="false" aria-label="Allumer le NAS">⏻ Allumer le NAS</button><button id="nasShutdownButton" type="button" class="nas-shutdown-button legacy-nas-action">⏻ Éteindre le NAS</button></div><p id="nasShutdownStatus" class="nas-control-hint" role="status">Allumage à distance et arrêt sécurisé du NAS.</p>
     <div class="nas-schedule" aria-label="Programmation automatique du NAS">
       <div class="nas-schedule-head"><div><strong>PROGRAMMATION AUTOMATIQUE</strong><small>Allumage et arrêt selon ton calendrier</small></div><span class="nas-schedule-icon">◷</span></div>
-      <label for="nasScheduleMode">Fréquence</label>
-      <select id="nasScheduleMode"><option value="once">Une seule fois</option><option value="weekly">Chaque semaine</option><option value="monthly">Chaque mois</option></select>
-      <div id="nasScheduleOnceFields"><label for="nasScheduleDate">Date de démarrage</label><input id="nasScheduleDate" type="date"></div>
-      <div id="nasScheduleWeeklyFields" hidden><label for="nasScheduleWeekday">Jour de la semaine</label><select id="nasScheduleWeekday"><option value="0">Lundi</option><option value="1">Mardi</option><option value="2">Mercredi</option><option value="3">Jeudi</option><option value="4">Vendredi</option><option value="5">Samedi</option><option value="6">Dimanche</option></select></div>
-      <div id="nasScheduleMonthlyFields" hidden><label for="nasScheduleMonthday">Jour du mois</label><input id="nasScheduleMonthday" type="number" min="1" max="31" value="1"><small>Si le mois est plus court, le dernier jour sera utilisé.</small></div>
+      <div class="nas-schedule-settings">
+        <div class="nas-schedule-frequency"><label for="nasScheduleMode">Fréquence</label><select id="nasScheduleMode"><option value="once">Une seule fois</option><option value="weekly">Chaque semaine</option><option value="monthly">Chaque mois</option></select></div>
+        <div id="nasScheduleOnceFields"><label for="nasScheduleDate">Date de démarrage</label><input id="nasScheduleDate" type="date"></div>
+        <div id="nasScheduleWeeklyFields" hidden><label for="nasScheduleWeekday">Jour de la semaine</label><select id="nasScheduleWeekday"><option value="0">Lundi</option><option value="1">Mardi</option><option value="2">Mercredi</option><option value="3">Jeudi</option><option value="4">Vendredi</option><option value="5">Samedi</option><option value="6">Dimanche</option></select></div>
+        <div id="nasScheduleMonthlyFields" hidden><label for="nasScheduleMonthday">Jour du mois</label><input id="nasScheduleMonthday" type="number" min="1" max="31" value="1"><small>Si le mois est plus court, le dernier jour sera utilisé.</small></div>
+      </div>
       <div class="nas-schedule-times"><div><label>HEURE D'ALLUMAGE</label><button class="nas-time-open" id="nasStartTimeOpen" type="button"><span>◷</span><strong id="nasStartTimeText">08:00</strong><small>Modifier</small></button><input id="nasScheduleStart" type="time" value="08:00" tabindex="-1" aria-hidden="true"></div><div><label>HEURE D'ARRÊT</label><button class="nas-time-open" id="nasStopTimeOpen" type="button"><span>◷</span><strong id="nasStopTimeText">23:00</strong><small>Modifier</small></button><input id="nasScheduleStop" type="time" value="23:00" tabindex="-1" aria-hidden="true"></div></div>
       <div class="nas-time-editor" id="nasTimeEditor" hidden><div class="nas-time-dialog" role="dialog" aria-modal="true" aria-labelledby="nasTimeEditorTitle"><div class="nas-time-editor-head"><div><small>RÉGLAGE DE L'HORAIRE</small><strong id="nasTimeEditorTitle">Heure d'allumage</strong></div><button id="nasTimeEditorClose" type="button" aria-label="Fermer">✕</button></div><div class="nas-time-digital"><span id="nasTimeHourDisplay">08</span><i>:</i><span id="nasTimeMinuteDisplay">00</span></div><div class="nas-time-pickers"><div class="nas-time-unit"><button type="button" data-time-unit="hour" data-time-delta="1" aria-label="Augmenter les heures">＋</button><label for="nasTimeHour">HEURES</label><select id="nasTimeHour"></select><button type="button" data-time-unit="hour" data-time-delta="-1" aria-label="Diminuer les heures">−</button></div><div class="nas-time-unit"><button type="button" data-time-unit="minute" data-time-delta="1" aria-label="Augmenter les minutes">＋</button><label for="nasTimeMinute">MINUTES</label><select id="nasTimeMinute"></select><button type="button" data-time-unit="minute" data-time-delta="-1" aria-label="Diminuer les minutes">−</button></div></div><div class="nas-time-presets"><span>Minutes rapides</span><div><button type="button" data-time-minute="00">00</button><button type="button" data-time-minute="15">15</button><button type="button" data-time-minute="30">30</button><button type="button" data-time-minute="45">45</button></div></div><button id="nasTimeEditorApply" type="button">Valider l'heure</button></div></div>
       <div class="nas-schedule-actions"><button id="nasScheduleSave" type="button">Enregistrer la programmation</button><button id="nasScheduleDisable" type="button" class="secondary">Désactiver</button></div>
