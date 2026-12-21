@@ -952,6 +952,28 @@ body{background:radial-gradient(ellipse at 12% 0%,rgba(28,143,153,.18),transpare
 @media(prefers-reduced-motion:reduce){#nasView #nasPowerToggle,#nasView #nasPowerToggle *{transition:none!important}}
 </style>
 
+
+<style id="nas-schedule-compact-final">
+/* Carte de programmation réellement compacte, sans masquer aucun réglage. */
+#nasView .nas-schedule{box-sizing:border-box;width:100%;max-width:100%;margin:8px 0 0!important;padding:10px 11px!important;border-radius:16px!important;box-shadow:0 8px 20px rgba(0,8,18,.18),inset 0 1px 0 rgba(255,255,255,.05)!important}
+#nasView .nas-schedule-head{gap:8px!important;margin:0 0 8px!important;padding:0 0 7px!important}
+#nasView .nas-schedule-head strong{font-size:11px!important;letter-spacing:.55px!important}
+#nasView .nas-schedule-head small{font-size:9px!important;line-height:1.25!important}
+#nasView .nas-schedule-icon{flex-basis:32px!important;width:32px!important;height:32px!important;border-radius:11px!important;font-size:18px!important}
+#nasView .nas-schedule>label,#nasView .nas-schedule>div[id$="Fields"]>label{margin:7px 0 4px!important;font-size:10px!important}
+#nasView .nas-schedule input,#nasView .nas-schedule select{min-height:36px!important;padding:7px 10px!important;border-radius:10px!important;font-size:13px!important}
+#nasView .nas-schedule-times{gap:6px!important;margin-top:8px!important}
+#nasView .nas-schedule-times>div{padding:7px 7px 6px!important;border-radius:11px!important}
+#nasView .nas-schedule-times label{min-height:0!important;margin:0 0 4px!important;font-size:9px!important}
+#nasView .nas-schedule-times .nas-time-open{min-height:42px!important;padding:6px!important;border-radius:9px!important}
+#nasView .nas-schedule-times .nas-time-open strong{font-size:17px!important}
+#nasView .nas-schedule-times .nas-time-open small{font-size:9px!important}
+#nasView .nas-schedule-actions{gap:6px!important;margin-top:8px!important}
+#nasView .nas-schedule-actions button{min-height:36px!important;border-radius:10px!important;font-size:11px!important}
+#nasView #nasScheduleStatus{margin:7px 0 0!important;padding:7px 8px!important;font-size:10px!important;line-height:1.3!important}
+#nasView .nas-schedule-note{margin:6px 1px 0!important;font-size:9px!important;line-height:1.35!important}
+@media(max-width:430px){#nasView .nas-schedule{padding:9px 10px!important;border-radius:15px!important}}
+</style>
 </head>
 <body class="auth-locked">
 <div id="app">
