@@ -1016,12 +1016,25 @@ async function loadVault(){
  const {data:sessionData,error:sessionError}=await vaultClient.auth.getSession();
  if(sessionError||!sessionData?.session?.user){vaultMessage('Tu n’es pas connecté à Supabase dans cette session. Ouvre un module, connecte-toi à ton compte, puis reviens ici.');return}
  const user=sessionData.session.user;
+ const {data:autoSessionData,error:autoSessionError}=await autoAuthClient.auth.getSession();
+ const autoUser=autoSessionData?.session?.user||null;
+ if(autoSessionError||!autoUser){vaultMessage('La connexion à Mon Entretien Auto est absente. Connecte-toi aux applications puis actualise le coffre-fort.');return}
  const [historyResult,...liveResults]=await Promise.all([
   vaultClient.from('app_backup_history').select('id,module,backup_data,source_updated_at,archived_at').eq('user_id',user.id).order('archived_at',{ascending:false}).limit(100),
-  ...vaultModules.map(m=>vaultClient.from(m.table).select('backup_data,updated_at').eq('user_id',user.id).maybeSingle())
+  ...vaultModules.map(m=>m.key==='auto'
+   ?autoAuthClient.from('user_backups').select('payload,updated_at').eq('user_id',autoUser.id).maybeSingle().then(({data,error})=>({data:data?{backup_data:data.payload,updated_at:data.updated_at}:null,error}))
+   :vaultClient.from(m.table).select('backup_data,updated_at').eq('user_id',user.id).maybeSingle())
  ]);
  if(historyResult.error){vaultMessage('Lecture de l’historique impossible : '+historyResult.error.message);return}
  const history=historyResult.data||[];
+ async function writeVaultCurrent(module,backupData){
+  if(module.key==='auto'){
+   const {error}=await autoAuthClient.from('user_backups').upsert({user_id:autoUser.id,payload:backupData,updated_at:new Date().toISOString()},{onConflict:'user_id'});
+   return {error};
+  }
+  const {error}=await vaultClient.from(module.table).upsert({user_id:user.id,backup_data:backupData,updated_at:new Date().toISOString()},{onConflict:'user_id'});
+  return {error};
+ }
  const checkedAt=new Date();
  vaultCheckedAt.textContent='Dernière vérification : '+vaultDate(checkedAt.toISOString())+' · Alerte si aucune sauvegarde depuis '+STALE_AFTER_DAYS+' jours.';
  const overviewGrid=document.createElement('div');overviewGrid.className='dashboard-summary';
@@ -1063,7 +1076,7 @@ async function loadVault(){
     makeVaultActionButton('Restaurer',async()=>{
       const when=vaultDate(v.source_updated_at||v.archived_at);
       if(!confirm('Restaurer '+m.name+' avec la sauvegarde du '+when+' ?\n\nLa sauvegarde actuelle sera d’abord conservée dans l’historique. Ferme le module correspondant sur tes autres appareils avant de continuer.'))return;
-      const {error}=await vaultClient.from(m.table).upsert({user_id:user.id,backup_data:v.backup_data,updated_at:new Date().toISOString()},{onConflict:'user_id'});
+      const {error}=await writeVaultCurrent(m,v.backup_data);
       if(error){vaultMessage('Restauration impossible : '+error.message);return}
       vaultMessage('Version restaurée pour '+m.name+'. La version remplacée a été conservée dans l’historique.');
       await loadVault();
