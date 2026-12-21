@@ -1592,7 +1592,7 @@ if('serviceWorker' in navigator){
      const source=await response.text();
      const cacheName=source.match(/CACHE\s*=\s*['"]([^'"]+)['"]/i)?.[1]||'';
      const remoteVersion=cacheName.match(/-v(\d+)(?:-|$)/i)?.[1]||null;
-     const registration=registrations.find(reg=>new URL(reg.scope).pathname.replace(/\\/$/,'')===app.scope);
+     const registration=registrations.find(reg=>{const scopePath=new URL(reg.scope).pathname;return (scopePath.endsWith('/')?scopePath.slice(0,-1):scopePath)===app.scope;});
      const installedScript=registration?.active?.scriptURL||registration?.waiting?.scriptURL||'';
      const installedVersion=new URL(installedScript||location.href).searchParams.get('v');
      if(registration)registration.update().catch(()=>{});
