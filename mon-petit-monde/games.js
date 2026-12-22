@@ -33,7 +33,7 @@ function jigsaw(){
  const n=jigsawSize,total=n*n;
  jigsawPlaced=Array(total).fill(false);jigsawSelected=null;
  const svg=jigsawArtwork();
- jigsawImage='url("data:image/svg+xml,'+encodeURIComponent(svg)+'")';
+ const artwork=svg.slice(svg.indexOf('>')+1,svg.lastIndexOf('</svg>'));
  $g('gameRound').textContent=n+' × '+n+' pièces';
  $g('gameFeedback').textContent='';
  $g('gameNext').style.display='none';
@@ -41,13 +41,13 @@ function jigsaw(){
  let slots='',pieces='';
  const order=shuffle(Array.from({length:total},(_,i)=>i));
  for(let i=0;i<total;i++){slots+='<button type="button" class="jigsaw-slot" data-slot="'+i+'" aria-label="Emplacement '+(i+1)+'">＋</button>'}
- for(const piece of order){const row=Math.floor(piece/n),col=piece%n;pieces+='<button type="button" class="jigsaw-piece" data-piece="'+piece+'" aria-label="Pièce '+(piece+1)+'" style="background-image:'+jigsawImage+';background-size:'+(n*100)+'% '+(n*100)+'%;background-position:'+(n===1?0:col/(n-1)*100)+'% '+(n===1?0:row/(n-1)*100)+'%"></button>'}
+ for(const piece of order){const row=Math.floor(piece/n),col=piece%n,x=col*400/n,y=row*400/n,w=400/n;pieces+='<button type="button" class="jigsaw-piece" data-piece="'+piece+'" aria-label="Pièce '+(piece+1)+'"><svg xmlns="http://www.w3.org/2000/svg" viewBox="'+x+' '+y+' '+w+' '+w+'" preserveAspectRatio="xMidYMid slice">'+artwork+'</svg></button>'}
  $g('gameQuestion').innerHTML='<div class="jigsaw-instructions">🧩 Reconstitue l’image !<br><b>1. Choisis un univers, puis touche une pièce et sa place.</b></div><div class="jigsaw-themes">'+jigsawThemes.map(t=>'<button type="button" class="jigsaw-theme '+(t.id===jigsawTheme?'active':'')+'" data-theme="'+t.id+'">'+t.emoji+'<small>'+t.name+'</small></button>').join('')+'</div><div class="jigsaw-board" style="--jigsaw-n:'+n+'">'+slots+'</div><div class="jigsaw-tray" style="--jigsaw-n:'+n+'">'+pieces+'</div>';
  const board=$g('gameQuestion');
  board.querySelectorAll('[data-theme]').forEach(btn=>btn.addEventListener('click',()=>{jigsawTheme=btn.dataset.theme;locked=false;jigsaw()}));
  board.querySelectorAll('[data-piece]').forEach(btn=>btn.addEventListener('click',()=>{if(locked||btn.disabled)return;board.querySelectorAll('.jigsaw-piece').forEach(x=>x.classList.remove('selected'));btn.classList.add('selected');jigsawSelected=Number(btn.dataset.piece);$g('gameFeedback').textContent='Maintenant, touche la case où va cette pièce.'}));
  board.querySelectorAll('[data-slot]').forEach(slot=>slot.addEventListener('click',()=>{if(locked||jigsawSelected===null||slot.dataset.filled==='1')return;const target=Number(slot.dataset.slot);if(target!==jigsawSelected){$g('gameFeedback').textContent='😊 Essaie une autre case. Regarde la forme et les couleurs !';return}
- const piece=board.querySelector('[data-piece="'+jigsawSelected+'"]');slot.style.backgroundImage=piece.style.backgroundImage;slot.style.backgroundSize=piece.style.backgroundSize;slot.style.backgroundPosition=piece.style.backgroundPosition;slot.classList.add('filled');slot.textContent='';slot.dataset.filled='1';piece.disabled=true;piece.classList.remove('selected');piece.classList.add('used');jigsawPlaced[target]=true;jigsawSelected=null;
+ const piece=board.querySelector('[data-piece="'+jigsawSelected+'"]');slot.innerHTML=piece.innerHTML;slot.classList.add('filled');slot.dataset.filled='1';piece.disabled=true;piece.classList.remove('selected');piece.classList.add('used');jigsawPlaced[target]=true;jigsawSelected=null;
  if(jigsawPlaced.every(Boolean)){locked=true;stars++;try{localStorage.setItem('mpmGamesStars',String(stars))}catch(e){}showStars();$g('gameFeedback').textContent='🎉 Bravo ! Tu as reconstitué toute l’image !';$g('gameNext').style.display='inline-block';$g('gameNext').textContent='Faire un autre puzzle ➜'}
  else{$g('gameFeedback').textContent='⭐ Bravo ! Cette pièce est à sa place.'}
  }));
