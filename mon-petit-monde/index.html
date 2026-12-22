@@ -17,7 +17,7 @@ footer{text-align:center;color:#648193;font-size:12px;margin:20px 0 0}.panel{dis
 .game-card{font-size:42px;min-height:90px;background:linear-gradient(145deg,#e9e1ff,#d3ccff)}.game-card.open{background:linear-gradient(145deg,#fff,#e3faff)}.game-card.matched{background:linear-gradient(145deg,#d9f7df,#b8eac8);opacity:.8}.game-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 .draw-tools{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px 0}.draw-tools button{border:2px solid white;border-radius:13px;padding:9px 12px;background:#e8f5ff;color:var(--ink);font-weight:750;box-shadow:0 3px 0 #9bb9c8;cursor:pointer}.draw-tools button.selected{background:#baf0e5;outline:2px solid #258c83}.palette{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:12px}.swatch{width:35px;height:35px;border-radius:50%;border:3px solid white;box-shadow:0 3px 0 #789;cursor:pointer}.swatch.selected{outline:3px solid #286d78}.canvas-wrap{background:white;border:3px solid #d5edf0;border-radius:18px;overflow:hidden;box-shadow:inset 0 2px 8px #3454;touch-action:none}.canvas-wrap canvas{display:block;width:100%;height:330px;touch-action:none;cursor:crosshair}.saved-list{display:flex;gap:9px;overflow-x:auto;padding:8px}.saved-list img{width:105px;height:85px;object-fit:contain;background:white;border-radius:12px;border:2px solid #d7edf0}
 .appbar{display:flex;justify-content:space-between;align-items:center;gap:8px;max-width:680px;margin:0 auto 12px}.appbar button,.dock button{border:2px solid #fff;background:#ffffffd9;border-radius:15px;padding:9px 13px;color:#286978;font-weight:800;box-shadow:0 4px 0 #91c9c4;cursor:pointer}.dock{position:fixed;z-index:20;bottom:max(9px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:none;gap:8px;padding:7px;border:1px solid #fff;border-radius:20px;background:#ffffffdf;box-shadow:0 8px 25px #25556b30;backdrop-filter:blur(10px)}.dock.visible{display:flex}.dock button{min-width:76px;padding:8px 10px}.story-cover{border-radius:24px;padding:22px 14px;background:linear-gradient(145deg,#fff0b7,#ffd2db);border:2px solid white;box-shadow:var(--shadow);margin:12px 0}.story-art{font-size:clamp(65px,18vw,105px);line-height:1.35;min-height:120px}.story-text{font-size:19px;line-height:1.6;min-height:115px;padding:10px;color:#35566a}.story-progress{height:9px;border-radius:10px;background:#dcebef;overflow:hidden;margin:12px}.story-progress span{display:block;height:100%;background:linear-gradient(90deg,#54cdbd,#ffbd69);border-radius:10px;transition:width .2s}.story-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}.story-choice{border:2px solid white;border-radius:20px;padding:13px 8px;background:linear-gradient(145deg,#fff,#e9f7ff);box-shadow:0 5px 0 #9dc6d8;font-weight:800;color:var(--ink);font-size:16px;cursor:pointer}.story-choice span{display:block;font-size:42px;margin-bottom:6px}
-body{padding-bottom:76px}.panel{touch-action:pan-y}.tile,.animal,.letter,.number,.shape,.game-card,.story-choice,.choice{touch-action:manipulation}
+body{padding-bottom:76px}.panel{touch-action:pan-y}.tile,.animal,.letter,.number,.shape,.game-card,.story-choice,.choice{touch-action:manipulation}.story-filters{display:flex;gap:7px;overflow-x:auto;padding:5px 2px 12px;scrollbar-width:thin}.story-filter{border:2px solid #fff;border-radius:18px;padding:9px 12px;background:#e8f4fa;color:#35566a;font-weight:800;white-space:nowrap}.story-filter.active{background:linear-gradient(145deg,#36c9b8,#8ce5d8);color:#123d4c;box-shadow:0 3px 0 #269d96}.story-count{font-weight:800;color:var(--ink);margin:2px 0 10px}.story-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.story-choice{min-height:130px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}.story-choice small{font-size:12px;color:#527487;font-weight:700}.story-choice strong{font-size:14px;line-height:1.25}.story-cover{background:radial-gradient(circle at 50% 15%,#fff9d8,#ffe0ed 48%,#d9f3ff)}.story-art{display:flex;align-items:center;justify-content:center;min-height:140px;border-radius:20px;background:linear-gradient(145deg,#fff8d8,#d9f3ff);font-size:clamp(72px,20vw,112px);text-shadow:0 5px 12px #aac8d5}
 
 @media(min-width:650px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}.tile{min-height:166px;padding-top:18px}.tile .emoji{font-size:56px}.wrap{padding-top:22px}.animal-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.letter-grid{grid-template-columns:repeat(7,minmax(0,1fr))}.number-grid{grid-template-columns:repeat(5,minmax(0,1fr))}.shape-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.canvas-wrap canvas{height:410px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
@@ -42,7 +42,7 @@ body{padding-bottom:76px}.panel{touch-action:pan-y}.tile,.animal,.letter,.number
 <section class="panel" id="numbers"><h2>🔢 Les nombres jusqu’à 10</h2><p>Touche un nombre pour compter les objets ensemble.</p><div class="number-grid" id="numberGrid"></div><div class="result" id="numberResult">Choisis un nombre !</div><div class="quiz"><h3>🎯 Petit jeu de comptage</h3><p id="countQuestion">Combien vois-tu de pommes ?</p><div class="choices" id="countChoices"></div><div class="feedback" id="countFeedback"></div><button class="action" id="newCount">Nouvelle question</button></div><button class="back" data-home>← Retour aux univers</button></section>
 <section class="panel" id="shapes"><h2>🔺 Formes et couleurs</h2><p>Découvre les formes et les couleurs !</p><div class="shape-grid" id="shapeGrid"></div><h3>🌈 Touche une couleur</h3><div class="color-dots" id="colorDots"></div><div class="result" id="shapeResult">Choisis une forme ou une couleur.</div><button class="back" data-home>← Retour aux univers</button></section>
 <section class="panel" id="games"><h2>🧩 Les petites aventures</h2><p>Retourne les cartes et retrouve les deux images identiques !</p><div class="result" id="memoryScore">Trouve les 4 paires !</div><div class="game-grid" id="memoryGrid"></div><button class="action" id="restartMemory">Recommencer</button><button class="back" data-home>← Retour aux univers</button></section>
-<section class="panel" id="stories"><h2>📖 Le coin des histoires</h2><p>Choisis une histoire, puis fais glisser les pages ou utilise les flèches.</p><div id="storyLibrary" class="story-list"></div><div id="storyReader" style="display:none"><div class="story-cover"><div class="story-art" id="storyArt">🌙</div><h2 id="storyTitle">Une histoire</h2><div class="story-text" id="storyText"></div></div><div class="story-progress"><span id="storyProgress" style="width:0%"></span></div><p id="storyPage"></p><div class="draw-tools"><button id="storyPrev">⬅️ Avant</button><button class="action" id="storyListen">🔊 Écouter</button><button id="storyNext">Suivant ➡️</button></div><button class="back" id="storyListBack">Toutes les histoires</button></div><button class="back" data-home>← Retour aux univers</button></section>
+<section class="panel" id="stories"><h2>📖 Le coin des histoires</h2><p>Choisis une histoire, puis fais glisser les pages ou utilise les flèches.</p><div id="storyLibrary" class="story-list"></div><div id="storyReader" style="display:none"><div class="story-cover"><div class="story-art" id="storyArt">🌙</div><h2 id="storyTitle">Une histoire</h2><div class="story-text" id="storyText"></div></div><div class="story-progress"><span id="storyProgress" style="width:0%"></span></div><p id="storyPage"></p><div class="draw-tools"><button id="storyPrev">⬅️ Avant</button><button class="action" id="storyListen">🔊 Écouter la page</button><button class="action" id="storyListenAll">📖 Lire toute l’histoire</button><button id="storyNext">Suivant ➡️</button></div><button class="back" id="storyListBack">Toutes les histoires</button></div><button class="back" data-home>← Retour aux univers</button></section>
 <section class="panel" id="drawing"><h2>🖍️ Mon atelier de dessin</h2><p>Dessine avec ton doigt, choisis tes couleurs et garde tes chefs-d’œuvre !</p><div class="draw-tools"><button class="selected" id="brush">🖌️ Pinceau</button><button id="eraser">🧽 Gomme</button><button id="undo">↶ Annuler</button><button id="clear">🗑️ Effacer</button></div><div class="palette" id="palette"></div><div class="draw-tools"><label for="brushSize">Taille du trait</label><input id="brushSize" type="range" min="3" max="30" value="9"></div><div class="canvas-wrap"><canvas id="canvas" aria-label="Zone de dessin"></canvas></div><div class="draw-tools"><button class="action" id="saveDrawing">💾 Enregistrer</button><button class="action" id="downloadDrawing">⬇️ Garder l’image</button></div><h3>⭐ Mes dessins enregistrés</h3><div class="saved-list" id="savedList"></div><p id="drawMessage" aria-live="polite"></p><button class="back" data-home>← Retour aux univers</button></section>
 </main><nav class="dock" id="dock" aria-label="Navigation rapide"><button id="dockHome">🏠 Accueil</button><button id="dockStories">📖 Histoires</button><button id="dockBack">↩️ Retour</button></nav><footer>Un petit monde rien qu’à toi ✨</footer></div>
 <script>
@@ -73,36 +73,137 @@ openPanel=function(id){oldOpenPanel(id);refreshDock();if(id==='stories')showStor
 const oldGoHome=goHome;
 goHome=function(){oldGoHome();refreshDock()};
 $('#homeTop').onclick=goHome;$('#dockHome').onclick=goHome;$('#dockBack').onclick=goHome;$('#dockStories').onclick=()=>openPanel('stories');
-/* Histoires courtes à lire et écouter */
+/* Bibliothèque de 20 histoires originales, classées par thème */
 const stories=[
-{title:'Léo le petit lion',cover:'🦁🌳',pages:[
-['🌞🦁','Dans la grande savane, Léo le petit lion se réveille. Le soleil brille et les oiseaux chantent.'],
-['🦋🌼','Léo rencontre un joli papillon. « Bonjour ! Où vas-tu ? » demande-t-il.'],
-['🐘💦','Son ami l’éléphant l’invite à jouer près de la rivière. Ils s’éclaboussent en riant.'],
-['🌅❤️','Le soir arrive. Léo rentre retrouver sa famille. Quelle belle journée ! Bonne nuit, Léo.']]},
-{title:'Mila et la lune',cover:'🐰🌙',pages:[
-['🐰🌌','Mila la petite lapine regarde le ciel. La lune est ronde et lumineuse.'],
-['⭐🦉','« Bonsoir les étoiles ! » dit Mila. Une chouette lui répond doucement.'],
-['☁️🌙','Un petit nuage passe devant la lune. Mila attend tranquillement : la voilà de nouveau !'],
-['😴💤','Mila bâille et se blottit dans son lit. Elle rêve de voler parmi les étoiles.']]},
-{title:'La grande aventure de Pipo',cover:'🐧❄️',pages:[
-['🐧❄️','Pipo le petit pingouin veut découvrir ce qui se cache derrière la colline de neige.'],
-['🐟🌊','En chemin, il rencontre un poisson qui saute hors de l’eau. Plouf ! Pipo éclate de rire.'],
-['🦭🤝','Un bébé phoque lui montre le chemin. « Viens, je vais t’accompagner ! »'],
-['🏔️🎉','En haut de la colline, Pipo découvre un magnifique paysage. Quelle aventure !']]},
-{title:'Le jardin des couleurs',cover:'🐞🌷',pages:[
-['🌱☀️','Dans un petit jardin, une graine se réveille sous les rayons du soleil.'],
-['🌈🌼','Une fleur jaune pousse, puis une fleur rouge et une fleur bleue. Le jardin devient magique.'],
+{title:'Léo le petit lion',cover:'🦁🌳',category:'Animaux',pages:[
+['🌞🦁','Dans la grande savane, Léo le petit lion se réveille. Le soleil réchauffe doucement sa crinière.'],
+['🦋🌼','Un papillon jaune se pose sur son nez. Léo rit et le suit à travers les hautes herbes.'],
+['🐘💦','Près de la rivière, son ami l’éléphant l’attend. Ensemble, ils jouent à faire de petites vagues.'],
+['🦒🌿','Une girafe leur montre les feuilles les plus tendres. Léo partage son goûter avec ses amis.'],
+['🌅❤️','Le soleil se couche. Léo retrouve sa famille et raconte sa belle journée avant de s’endormir.']]},
+{title:'Mila et la lune',cover:'🐰🌙',category:'Douce nuit',pages:[
+['🐰🌌','Mila la petite lapine regarde le ciel. La lune est ronde et lumineuse au-dessus de son jardin.'],
+['⭐🦉','« Bonsoir les étoiles ! » dit Mila. Une chouette lui répond doucement depuis un grand arbre.'],
+['☁️🌙','Un petit nuage passe devant la lune. Mila attend tranquillement et observe les étoiles qui brillent.'],
+['🧸🛏️','Mila serre son doudou tout doux et se glisse sous sa couverture bien chaude.'],
+['😴💤','Ses yeux se ferment. Dans son rêve, elle vole parmi les étoiles. Bonne nuit, petite Mila !']]},
+{title:'La grande aventure de Pipo',cover:'🐧❄️',category:'Aventures',pages:[
+['🐧❄️','Pipo le petit pingouin veut découvrir ce qui se cache derrière la grande colline de neige.'],
+['🐟🌊','En chemin, un poisson saute hors de l’eau. Plouf ! Pipo éclate de rire et applaudit.'],
+['🦭🤝','Un bébé phoque lui propose de l’accompagner. Les deux amis avancent ensemble sur la neige.'],
+['🏔️🔭','En haut de la colline, ils découvrent une vallée brillante et un lac bleu magnifique.'],
+['🎉💙','Pipo est heureux. Il a découvert un endroit merveilleux et surtout un nouvel ami.']]},
+{title:'Le jardin des couleurs',cover:'🐞🌷',category:'Animaux',pages:[
+['🌱☀️','Dans un petit jardin, une graine se réveille sous les rayons chauds du soleil.'],
+['🌈🌼','Une fleur jaune pousse, puis une rouge et une bleue. Le jardin devient un arc-en-ciel.'],
 ['🐝🍯','Une abeille vient dire bonjour aux fleurs. Elle vole doucement de l’une à l’autre.'],
-['🦋💚','Un papillon coloré se pose sur une feuille. Le jardin est plein de vie !']]}
+['🦋💚','Un papillon coloré se pose sur une feuille verte. Il ouvre et ferme ses grandes ailes.'],
+['🌻🌞','La graine est devenue une grande fleur. Tout le jardin danse doucement dans le vent.']]},
+{title:'Titou le petit dinosaure',cover:'🦕🌴',category:'Dinosaures',pages:[
+['🦕🌴','Titou est un petit dinosaure vert. Il adore explorer la forêt de grandes fougères.'],
+['🦋🍃','Il rencontre un papillon bleu qui vole tout doucement devant lui. Titou le suit sans faire de bruit.'],
+['🥚🐣','Près d’un rocher, un petit œuf bouge. Cric, crac ! Un bébé dinosaure vient de naître.'],
+['🤗🦕','Titou aide le bébé à retrouver sa maman. Elle les remercie avec un grand sourire.'],
+['🌳💚','Titou rentre chez lui, fier de sa journée. Demain, une nouvelle aventure l’attend !']]},
+{title:'Dino et le grand volcan',cover:'🌋🦖',category:'Dinosaures',pages:[
+['🦖🌋','Dino observe une montagne qui fume un tout petit peu. C’est un volcan endormi.'],
+['🦜🌿','Un oiseau coloré lui explique que les volcans sont des montagnes particulières.'],
+['🌧️🌈','Une pluie légère tombe et un arc-en-ciel apparaît au-dessus de la vallée.'],
+['🦕👀','Dino retrouve ses amis. Tous regardent les belles couleurs dans le ciel.'],
+['🏡❤️','Ils rentrent ensemble, bien contents de leur promenade et de cette belle découverte.']]},
+{title:'La fête des dinosaures',cover:'🦖🎈',category:'Dinosaures',pages:[
+['🎉🦕','Aujourd’hui, c’est la fête dans la vallée des dinosaures. Tout le monde prépare des décorations.'],
+['🎨🌺','Dina peint de grandes fleurs et Toto accroche des guirlandes entre les arbres.'],
+['🍓🧁','Les amis préparent une salade de fruits et de petits gâteaux pour le goûter.'],
+['🎵🦖','La musique commence. Les dinosaures dansent en remuant leurs petites pattes.'],
+['🤩🎈','Quelle belle fête ! Chacun repart avec un ballon et un grand sourire.']]},
+{title:'Milo dans les étoiles',cover:'🚀🌟',category:'Espace',pages:[
+['🚀👨‍🚀','Milo enfile son casque et monte dans sa fusée. Trois, deux, un… décollage !'],
+['🌍💙','Par le hublot, il voit la Terre toute ronde et bleue. Elle est magnifique.'],
+['🌙🐰','Sur la Lune, Milo découvre de petits cratères et fait de grands bonds tout légers.'],
+['⭐🪐','Il salue Saturne et ses jolis anneaux qui brillent dans le noir.'],
+['🚀🏠','Il rentre à la maison avec des étoiles plein les yeux et raconte son voyage.']]},
+{title:'Le petit robot curieux',cover:'🤖🔧',category:'Espace',pages:[
+['🤖🔴','Romi est un petit robot qui aime poser des questions. Aujourd’hui, il veut découvrir les planètes.'],
+['🪐💫','Il rencontre une planète entourée de beaux anneaux. « Comme ils sont jolis ! » dit Romi.'],
+['🌕🔭','Avec son télescope, il observe la Lune et ses montagnes toutes rondes.'],
+['🛰️👋','Un satellite lui fait un petit signe lumineux. Romi répond en clignotant.'],
+['🤖💡','Romi a appris plein de choses. Il note tout dans son carnet avant de rentrer.']]},
+{title:'La planète des bonbons',cover:'🍭🪐',category:'Espace',pages:[
+['🚀🍬','Lina voyage dans une fusée et découvre une planète aux arbres en sucre coloré.'],
+['🍭🌳','Les sucettes poussent comme des fleurs. Lina admire toutes les couleurs sans rien arracher.'],
+['🐻🍓','Un petit ours lui propose des fraises et lui montre un joli ruisseau pétillant.'],
+['🌈🍡','Ensemble, ils construisent un arc-en-ciel de bonbons pour décorer la place.'],
+['👋🚀','Lina dit au revoir à son nouvel ami et promet de revenir lui rendre visite.']]},
+{title:'Le trésor des pirates',cover:'🏴‍☠️🏝️',category:'Aventures',pages:[
+['⛵🌊','Capitaine Lila navigue sur une mer calme à la recherche d’un trésor mystérieux.'],
+['🗺️🦜','Son perroquet trouve une carte cachée dans une vieille bouteille.'],
+['🌴👣','Sur une île, Lila suit des empreintes qui traversent une plage de sable doré.'],
+['🧰✨','Sous un palmier, elle découvre un coffre rempli de coquillages brillants et de dessins.'],
+['🐚💛','Le vrai trésor est le souvenir de cette aventure partagée avec son perroquet.']]},
+{title:'Le train des animaux',cover:'🚂🐻',category:'Aventures',pages:[
+['🚂🐻','Le petit train de Nino siffle. Aujourd’hui, il emmène les animaux visiter la campagne.'],
+['🐰🌻','Le lapin monte avec un bouquet de fleurs. Il s’assoit près de la fenêtre.'],
+['🦊🍎','Le renard apporte des pommes à partager avec tous les voyageurs.'],
+['🐼🎶','Le panda chante une chanson pendant que le train traverse un joli pont.'],
+['🏡👋','Tout le monde arrive à la gare. Les amis se disent au revoir et se promettent un autre voyage.']]},
+{title:'La cabane dans les arbres',cover:'🌳🏡',category:'Aventures',pages:[
+['🪜🌳','Zoé découvre une petite cabane cachée dans un grand chêne du jardin.'],
+['🧸🔍','Avec son ours en peluche, elle explore les coussins et les livres rangés sur une étagère.'],
+['🐿️🌰','Un écureuil apparaît à la fenêtre avec une noisette entre les pattes.'],
+['🍎🧺','Zoé partage une pomme avec son nouvel ami, puis écoute les oiseaux chanter.'],
+['🌇💚','Le soleil descend. Zoé promet de revenir jouer demain dans sa cabane secrète.']]},
+{title:'Oscar et le doudou perdu',cover:'🐻🧸',category:'Douce nuit',pages:[
+['🧸😮','Oscar cherche son doudou préféré. Il regarde sous le lit et derrière le fauteuil.'],
+['🐱🔎','Son chat l’aide à chercher. Ils regardent près des jouets et dans le panier.'],
+['🛋️👀','Un petit bout d’oreille dépasse du coussin du canapé. Le voilà !'],
+['🤗💛','Oscar serre son doudou très fort et remercie son chat pour son aide.'],
+['🌙😴','Rassuré, Oscar se couche avec son compagnon tout doux. Bonne nuit !']]},
+{title:'La petite étoile timide',cover:'⭐☁️',category:'Douce nuit',pages:[
+['⭐🌌','Tout là-haut, une petite étoile n’ose pas briller. Elle se cache derrière un nuage.'],
+['🌙😊','La Lune lui sourit et lui dit que chaque petite lumière est précieuse.'],
+['🦉✨','Une chouette lève les yeux et admire le ciel rempli de petites étoiles.'],
+['⭐💫','Alors l’étoile prend confiance et fait scintiller sa jolie lumière.'],
+['😴🌠','La nuit est douce. La petite étoile veille sur les rêves des enfants.']]},
+{title:'Le nuage qui voulait dormir',cover:'☁️🌙',category:'Douce nuit',pages:[
+['☁️😴','Un petit nuage blanc a beaucoup voyagé. Il cherche un endroit calme pour dormir.'],
+['🏔️🌲','Il passe au-dessus des montagnes, puis des forêts silencieuses.'],
+['🐑💤','Il entend les moutons qui se reposent dans un pré tout tranquille.'],
+['🌙⭐','La Lune lui prépare un petit coin de ciel près des étoiles.'],
+['☁️💤','Le nuage ferme ses yeux. Le vent le berce doucement jusqu’au matin.']]},
+{title:'Nina et le grand arc-en-ciel',cover:'🦄🌈',category:'Aventures',pages:[
+['🌧️🌤️','Après la pluie, Nina aperçoit un immense arc-en-ciel au-dessus de la prairie.'],
+['🦄💜','Une petite licorne apparaît et lui propose de découvrir ses sept couleurs.'],
+['❤️🧡','Elles trouvent le rouge des coquelicots et l’orange des jolies carottes.'],
+['💛💚','Puis elles admirent le jaune du soleil et le vert des feuilles.'],
+['💙💜','Le bleu et le violet brillent dans le ciel. Nina remercie son amie pour cette promenade.']]},
+{title:'Le petit hérisson courageux',cover:'🦔🍂',category:'Animaux',pages:[
+['🦔🍂','Hugo le hérisson veut traverser le jardin pour rejoindre son amie la tortue.'],
+['🐌🌿','Un escargot lui montre un chemin doux entre les feuilles.'],
+['🌧️☂️','Quelques gouttes tombent. Hugo se met à l’abri sous une grande feuille.'],
+['🐢🤝','La tortue vient le retrouver. Ils avancent ensemble à petits pas.'],
+['🏡❤️','Les deux amis arrivent à la maison et partagent un goûter bien mérité.']]},
+{title:'L’ours et le miel',cover:'🐻🍯',category:'Animaux',pages:[
+['🐻🌲','Basile l’ours se promène dans la forêt et sent une délicieuse odeur de fleurs.'],
+['🐝🌼','Une abeille lui montre les fleurs où elle récolte du nectar.'],
+['🍯🫙','Basile découvre un pot de miel préparé par ses amis, les abeilles.'],
+['🍓🥣','Il ajoute quelques fruits dans son bol et remercie gentiment ses voisines.'],
+['🌳😌','Le ventre heureux, Basile s’allonge sous un arbre et écoute la forêt.']]},
+{title:'Le chaton et le papillon',cover:'🐱🦋',category:'Animaux',pages:[
+['🐱🌞','Minou le chaton aperçoit un papillon qui danse dans le jardin ensoleillé.'],
+['🌸🦋','Le papillon se pose sur une fleur. Minou le regarde avec de grands yeux curieux.'],
+['🐞🍃','Une coccinelle arrive et lui montre les petites feuilles du potager.'],
+['💧🌱','Minou boit un peu d’eau dans sa gamelle et laisse les petites bêtes tranquilles.'],
+['😻🌼','Fatigué, il s’endort au soleil en rêvant de fleurs et de papillons.']]}
 ];
 let currentStory=-1,currentPage=0;
-function showStoryLibrary(){if(!$('#storyLibrary'))return;$('#storyLibrary').style.display='grid';$('#storyReader').style.display='none';$('#storyLibrary').innerHTML=stories.map((s,i)=>'<button class="story-choice" data-story="'+i+'"><span>'+s.cover+'</span>'+s.title+'</button>').join('');document.querySelectorAll('[data-story]').forEach(b=>b.onclick=()=>openStory(+b.dataset.story))}
+let storyCategory='Toutes';
+function showStoryLibrary(){if(!$('#storyLibrary'))return;$('#storyLibrary').style.display='grid';$('#storyReader').style.display='none';const cats=['Toutes','Animaux','Dinosaures','Espace','Aventures','Douce nuit'];const visible=stories.map((s,i)=>({...s,index:i})).filter(s=>storyCategory==='Toutes'||s.category===storyCategory);$('#storyLibrary').innerHTML='<div class="story-filters">'+cats.map(c=>'<button class="story-filter '+(c===storyCategory?'active':'')+'" data-filter="'+c+'">'+c+'</button>').join('')+'</div><div class="story-count">📚 '+visible.length+' histoire'+(visible.length>1?'s':'')+'</div><div class="story-grid">'+visible.map(s=>'<button class="story-choice" data-story="'+s.index+'"><span>'+s.cover+'</span><strong>'+s.title+'</strong><small>'+s.category+'</small></button>').join('')+'</div>';document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{storyCategory=b.dataset.filter;showStoryLibrary()});document.querySelectorAll('[data-story]').forEach(b=>b.onclick=()=>openStory(+b.dataset.story))}
 function openStory(i){currentStory=i;currentPage=0;$('#storyLibrary').style.display='none';$('#storyReader').style.display='block';renderStory()}
 function renderStory(){const s=stories[currentStory],p=s.pages[currentPage];$('#storyTitle').textContent=s.title;$('#storyArt').textContent=p[0];$('#storyText').textContent=p[1];$('#storyPage').textContent='Page '+(currentPage+1)+' sur '+s.pages.length;$('#storyProgress').style.width=((currentPage+1)/s.pages.length*100)+'%';$('#storyPrev').disabled=currentPage===0;$('#storyNext').textContent=currentPage===s.pages.length-1?'Recommencer ↻':'Suivant ➡️'}
 function storyNext(){if(currentPage<stories[currentStory].pages.length-1)currentPage++;else currentPage=0;renderStory()}
 function storyPrev(){if(currentPage>0)currentPage--;renderStory()}
-$('#storyNext').onclick=storyNext;$('#storyPrev').onclick=storyPrev;$('#storyListen').onclick=()=>{const p=stories[currentStory].pages[currentPage];speak(stories[currentStory].title+'. '+p[1])};$('#storyListBack').onclick=showStoryLibrary;
+$('#storyNext').onclick=storyNext;$('#storyPrev').onclick=storyPrev;$('#storyListen').onclick=()=>{const p=stories[currentStory].pages[currentPage];speak(stories[currentStory].title+'. '+p[1])};$('#storyListBack').onclick=showStoryLibrary;$('#storyListenAll').onclick=()=>{const s=stories[currentStory];speak(s.title+'. '+s.pages.map(p=>p[1]).join(' '))};
 /* Balayage horizontal pour tourner les pages et changer d'univers depuis l'accueil */
 let touchStart=null;
 document.addEventListener('touchstart',e=>{if(e.touches.length!==1)return;touchStart={x:e.touches[0].clientX,y:e.touches[0].clientY};},{passive:true});
