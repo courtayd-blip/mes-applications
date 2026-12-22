@@ -1,6 +1,6 @@
-const CACHE='mon-petit-monde-v27';
+const CACHE='mon-petit-monde-v28';
 const CACHE_PREFIX='mon-petit-monde-';
-const FILES=['./','./index.html','./manifest.webmanifest','./icon.svg'];
+const FILES=['./','./index.html','./games.js','./manifest.webmanifest','./icon.svg'];
 
 self.addEventListener('install',event=>{
  event.waitUntil(
