@@ -1,0 +1,46 @@
+/* 10 mini-jeux autonomes : progression locale, sans ressource externe */
+(()=>{
+const root=document.getElementById('play');if(!root)return;
+const $g=id=>root.querySelector('#'+id);
+const titles={memory:'Memory des animaux',shapes:'Tri des formes',shadows:'Ombres mystérieuses',count:'Compte les objets',puzzle:'Puzzle magique',sound:'Qui fait ce bruit ?',colors:'Chasse aux couleurs',logic:'Suite logique',diff:'Les différences',maze:'Petit labyrinthe'};
+const animals=[['🦁','lion'],['🐘','éléphant'],['🐵','singe'],['🐸','grenouille'],['🐰','lapin'],['🐼','panda'],['🦊','renard'],['🐧','pingouin']];
+const shapes=[['🔺','triangle'],['🟦','carré'],['⚪','rond'],['⭐','étoile']];
+const colors=[['🔴','rouge'],['🔵','bleu'],['🟡','jaune'],['🟢','vert'],['🟣','violet'],['🟠','orange']];
+const logicSets=[['🍎','🍌','🍎','🍌','🍎','🍌'],['⭐','🌙','⭐','🌙','⭐','🌙'],['🐶','🐱','🐶','🐱','🐶','🐱'],['🔴','🔵','🟢','🔴','🔵','🟢']];
+let game='',round=0,score=0,locked=false,answer=null,deck=[],flipped=[],matched=0,mazeStep=0;
+let stars=0;try{stars=Number(localStorage.getItem('mpmGamesStars')||0)||0}catch(e){}
+function showStars(){$g('gameProgress').textContent='⭐ '+stars+' étoile'+(stars>1?'s':'')+' gagnée'+(stars>1?'s':'');$g('gameStars').textContent='⭐ '+stars}
+function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function options(correct,all,format=x=>x){let rest=shuffle(all.filter(x=>x!==correct)).slice(0,3);return shuffle([correct,...rest]).map(x=>({value:x,label:format(x)}))}
+function start(id){game=id;round=0;score=0;locked=false;matched=0;mazeStep=0;$g('gameHome').style.display='none';$g('gameStage').style.display='block';$g('gameTitle').textContent=titles[id];showStars();if(id==='memory')memory();else next()}
+function finish(ok,msg){locked=true;if(ok){score++;stars++;if('speechSynthesis'in window){try{speechSynthesis.cancel();const cheer=new SpeechSynthesisUtterance('Bravo !');cheer.lang='fr-FR';cheer.rate=1.05;speechSynthesis.speak(cheer)}catch(e){}}try{localStorage.setItem('mpmGamesStars',String(stars))}catch(e){}showStars();$g('gameFeedback').textContent='Bravo ! ⭐ '+(msg||'Bonne réponse !')}else{$g('gameFeedback').textContent='Pas tout à fait ! Réessaie au prochain défi 😊'}$g('gameChoices').querySelectorAll('button').forEach(b=>b.disabled=true);$g('gameNext').style.display='inline-block';$g('gameNext').textContent=round>=4?'Terminer 🎉':'Défi suivant ➜'}
+function next(){locked=false;$g('gameNext').style.display='none';$g('gameFeedback').textContent='';$g('gameRound').textContent='Défi '+(round+1)+' sur 5';let q='',choices=[];
+if(game==='shapes'){let a=pick(shapes);answer=a[1];q='Trouve '+a[1]+' !';choices=options(a,shapes,x=>x[0]+' '+x[1])}
+if(game==='shadows'){let a=pick(animals);answer=a[0];q='<span class="game-big" style="filter:brightness(0) opacity(.8)">'+a[0]+'</span><span>Qui se cache dans cette ombre ?</span>';choices=options(a,animals,x=>x[0]+' '+x[1])}
+if(game==='count'){let a=pick(['🍎','⭐','🐟','🌼']),maxCount=level==='facile'?5:level==='difficile'?10:8,n=1+Math.floor(Math.random()*maxCount);answer=String(n);q='<span class="game-big">'+a.repeat(n)+'</span><span>Combien y en a-t-il ?</span>';choices=options(answer,Array.from({length:maxCount},(_,i)=>String(i+1)),x=>x)}
+if(game==='puzzle'){let nums=shuffle(['1','2','3','4']);answer='1';q='Remets les nombres dans l’ordre : touche le numéro 1 pour commencer.';choices=nums.map(x=>({value:x,label:x}))}
+if(game==='sound'){let a=pick(animals);answer=a[1];q='<span class="game-big">🔊</span><span>Écoute l’indice puis devine !</span><button class="action" id="soundHint" type="button">🔉 Réécouter l’indice</button>';choices=options(a[1],animals.map(x=>x[1]),x=>x)}
+if(game==='colors'){let a=pick(colors);answer=a[1];q='Touche la couleur '+a[1]+' !';choices=colors.map(x=>({value:x[1],label:x[0]}))}
+if(game==='logic'){let set=pick(logicSets);answer=set[5];q='<span class="game-big">'+set.slice(0,5).join(' ')+' ❓</span><span>Quel élément vient après ?</span>';choices=options(answer,[...new Set(logicSets.flat())],x=>x)}
+if(game==='diff'){let a=pick(animals),b=pick(animals.filter(x=>x[0]!==a[0]));answer=b[0];q='<span>Quelle image est différente ?</span><span class="game-big">'+a[0]+' '+a[0]+' '+b[0]+'</span>';choices=options(answer,[a,b,...shuffle(animals.filter(x=>x[0]!==a[0]&&x[0]!==b[0])).slice(0,2)].map(x=>Array.isArray(x)?x[0]:x),x=>x)}
+if(game==='maze'){const path=['🐰','🌳','🌼','🧺','🥕'];answer=path[Math.min(mazeStep+1,4)];q='<span class="game-big">'+path.slice(0,mazeStep+1).join(' ➜ ')+' ❓</span><span>Aide le lapin à suivre le chemin !</span>';choices=options(answer,['🌳','🌼','🧺','🥕','🐸'],x=>x)}
+$g('gameQuestion').innerHTML=q;$g('gameChoices').innerHTML=choices.map(x=>'<button class="game-choice" type="button" data-answer="'+String(x.value).replace(/"/g,'&quot;')+'">'+x.label+'</button>').join('');
+$g('gameChoices').querySelectorAll('[data-answer]').forEach(btn=>btn.addEventListener('click',()=>check(btn.dataset.answer)));
+const hint=$g('soundHint');if(hint)hint.addEventListener('click',()=>{let animal=animals.find(x=>x[1]===answer);if('speechSynthesis'in window){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance('Écoute : '+animal[1]))}else{$g('gameFeedback').textContent='Indice : '+animal[1]}});
+}
+function check(value){if(locked)return;
+if(game==='puzzle'){if(value===String(round+1)){round++;$g('gameFeedback').textContent='Bien joué ! Le '+value+' est à sa place.';if(round===4){finish(true,'Puzzle terminé !');return}locked=true;$g('gameNext').style.display='inline-block';$g('gameNext').textContent='Placer le suivant ➜';}else{$g('gameFeedback').textContent='Cherche le numéro '+(round+1)+' 😊'}return}
+if(game==='maze'){const expected=['🌳','🌼','🧺','🥕'][mazeStep];if(value===expected){mazeStep++;if(mazeStep===4){finish(true,'Le lapin a trouvé sa carotte !');return}answer=['🌼','🧺','🥕'][mazeStep-1];$g('gameFeedback').textContent='Super chemin ! Continue !';locked=true;$g('gameNext').style.display='inline-block';$g('gameNext').textContent='Avancer ➜';return}else{$g('gameFeedback').textContent='Essaie une autre case !';return}}
+const ok=value===answer;finish(ok,game==='sound'?'Tu as reconnu l’animal !':'Tu as trouvé !');}
+function memory(){round=0;matched=0;flipped=[];const pairCount=level==='facile'?4:level==='difficile'?8:6;deck=shuffle(animals.slice(0,pairCount).flatMap((a,i)=>[{id:i,face:a[0]},{id:i,face:a[0]}]));$g('gameRound').textContent='Trouve les '+pairCount+' paires';$g('gameQuestion').textContent='Retourne deux cartes et retrouve les animaux identiques !';$g('gameFeedback').textContent='';$g('gameNext').style.display='none';$g('gameChoices').innerHTML=deck.map((x,i)=>'<button class="game-choice" data-card="'+i+'" style="min-height:78px">❔</button>').join('');$g('gameChoices').querySelectorAll('[data-card]').forEach(btn=>btn.addEventListener('click',()=>flip(+btn.dataset.card,btn)));}
+function flip(i,btn){if(locked||btn.disabled||flipped.some(x=>x.i===i))return;btn.textContent=deck[i].face;btn.disabled=true;flipped.push({i,btn});if(flipped.length===2){locked=true;if(deck[flipped[0].i].id===deck[flipped[1].i].id){flipped.forEach(x=>{x.btn.textContent=deck[x.i].face+' ✓';x.btn.style.background='#d9f7df'});matched++;flipped=[];locked=false;if(matched===(level==='facile'?4:level==='difficile'?8:6)){stars++;try{localStorage.setItem('mpmGamesStars',String(stars))}catch(e){}showStars();$g('gameFeedback').textContent='Magnifique ! Toutes les paires sont trouvées ! ⭐';$g('gameNext').style.display='inline-block';$g('gameNext').textContent='Rejouer';}}else{setTimeout(()=>{flipped.forEach(x=>{x.btn.textContent='❔';x.btn.disabled=false});flipped=[];locked=false},850)}}}
+let level='facile';
+/* Lancement direct sur chaque tuile : évite les soucis de délégation tactile sur mobile. */
+window.mpmStartGame=id=>{if(!titles[id])return;start(id)};
+root.querySelectorAll('[data-game]').forEach(card=>{card.type='button';card.addEventListener('pointerup',event=>{event.preventDefault();event.stopPropagation();start(card.dataset.game)},{passive:false});card.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();if(game!==card.dataset.game||$g('gameStage').style.display==='none')start(card.dataset.game)})});
+root.querySelectorAll('[data-level]').forEach(b=>b.addEventListener('click',()=>{level=b.dataset.level;root.querySelectorAll('[data-level]').forEach(x=>x.classList.toggle('active',x===b));}));
+$g('gameMenu').addEventListener('click',()=>{$g('gameStage').style.display='none';$g('gameHome').style.display='block';showStars()});
+$g('gameNext').addEventListener('click',()=>{if(game==='memory'){memory();return}if(game==='puzzle'&&round<4){locked=false;$g('gameNext').style.display='none';$g('gameFeedback').textContent='';$g('gameRound').textContent='Étape '+(round+1)+' sur 4';$g('gameQuestion').textContent='Trouve le numéro '+(round+1);$g('gameChoices').querySelectorAll('button').forEach(b=>b.disabled=false);return}if(game==='maze'&&mazeStep<4){locked=false;round++;next();return}round++;if(round>=5){$g('gameFeedback').textContent='🎉 Bravo ! Tu as terminé cette série. Tu peux rejouer pour gagner encore des étoiles.';$g('gameNext').textContent='Rejouer';$g('gameNext').onclick=()=>{round=0;score=0;$g('gameNext').onclick=null;next()};return}next()});
+showStars();
+})();
