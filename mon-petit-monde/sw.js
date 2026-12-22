@@ -1,4 +1,4 @@
-const CACHE='mon-petit-monde-v35';
+const CACHE='mon-petit-monde-v36';
 const CACHE_PREFIX='mon-petit-monde-';
 const FILES=['./','./index.html','./games.js','./manifest.webmanifest','./icon.svg'];
 
