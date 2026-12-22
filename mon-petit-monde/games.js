@@ -53,16 +53,66 @@ function jigsaw(){
  }));
 }
 function music(){
- const q=$g('gameQuestion'),c=$g('gameChoices');c.style.display='none';$g('gameNext').style.display='none';$g('gameFeedback').textContent='';
- let audio=null,step=0,playing=false;
+ if(window.mpmArcadeCleanup)window.mpmArcadeCleanup();
+ const q=$g('gameQuestion'),c=$g('gameChoices');
+ c.style.display='none';$g('gameNext').style.display='none';$g('gameFeedback').textContent='';
+ let audio=null,step=0,playing=false,cancelled=false,playbackToken=0;
  const notes=[['Do',261.63],['Ré',293.66],['Mi',329.63],['Fa',349.23],['Sol',392],['La',440],['Si',493.88],['Do aigu',523.25]];
- const sound=(freq,duration=.24,type='sine')=>{try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();const o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(.0001,audio.currentTime);g.gain.exponentialRampToValueAtTime(.2,audio.currentTime+.02);g.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+duration);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+duration+.03)}catch(e){$g('gameFeedback').textContent='Le son n’est pas disponible sur cet appareil.'}};
- const melody=[0,2,4,2,0],playMelody=async()=>{if(playing)return;playing=true;$g('gameFeedback').textContent='🎵 Écoute bien la mélodie…';for(const n of melody){sound(notes[n][1],.32);await new Promise(r=>setTimeout(r,430))}playing=false;$g('gameFeedback').textContent='À toi ! Reproduis la mélodie en touchant les notes.'};
+ const melody=[0,2,4,2,0];
+ const ensureAudio=async()=>{
+  const Audio=window.AudioContext||window.webkitAudioContext;
+  if(!Audio)throw new Error('Audio indisponible');
+  if(!audio)audio=new Audio();
+  if(audio.state==='suspended')await audio.resume();
+  if(audio.state!=='running')throw new Error('Son indisponible');
+  return audio;
+ };
+ const sound=async(freq,duration=.24,type='sine')=>{
+  try{
+   const ctx=await ensureAudio();
+   if(cancelled)return;
+   const o=ctx.createOscillator(),g=ctx.createGain();
+   o.type=type;o.frequency.value=freq;
+   g.gain.setValueAtTime(.0001,ctx.currentTime);
+   g.gain.exponentialRampToValueAtTime(.18,ctx.currentTime+.02);
+   g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+duration);
+   o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+duration+.03);
+  }catch(e){$g('gameFeedback').textContent='Le son n’est pas disponible sur cet appareil.'}
+ };
+ const cleanup=()=>{
+  cancelled=true;playbackToken++;playing=false;
+  if(audio&&audio.state!=='closed')audio.close().catch(()=>{});
+  audio=null;
+  if(window.mpmArcadeCleanup===cleanup)window.mpmArcadeCleanup=null;
+ };
+ window.mpmArcadeCleanup=cleanup;
+ const playMelody=async()=>{
+  if(playing)return;
+  const token=++playbackToken;playing=true;
+  $g('gameFeedback').textContent='🎵 Écoute bien la mélodie…';
+  try{
+   await ensureAudio();
+   for(const n of melody){
+    if(cancelled||token!==playbackToken)return;
+    await sound(notes[n][1],.32);
+    await new Promise(resolve=>setTimeout(resolve,430));
+   }
+   if(!cancelled&&token===playbackToken)$g('gameFeedback').textContent='À toi ! Reproduis la mélodie en touchant les notes.';
+  }catch(e){$g('gameFeedback').textContent='Appuie sur une touche pour activer le son.'}
+  finally{if(token===playbackToken)playing=false}
+ };
  $g('gameRound').textContent='Un petit orchestre rien que pour toi !';
  q.innerHTML='<div class="music-box"><p class="music-intro">🎹 Touche les touches pour jouer du piano !</p><div class="music-keys">'+notes.map((n,i)=>'<button type="button" class="music-key" data-note="'+i+'"><b>🎵</b><small>'+n[0]+'</small></button>').join('')+'</div><h4>🥁 La batterie rigolote</h4><div class="music-drums"><button type="button" data-drum="110">🥁<small>Tambour</small></button><button type="button" data-drum="180">🪘<small>Gros tambour</small></button><button type="button" data-drum="620">🔔<small>Cloche</small></button><button type="button" data-drum="900">✨<small>Cymbale</small></button></div><h4>🎶 Le défi musical</h4><p>Écoute la petite mélodie, puis essaie de la refaire !</p><button type="button" class="action" id="musicListen">▶️ Écouter la mélodie</button><button type="button" class="action" id="musicAgain">🔁 Recommencer le défi</button><div class="music-progress" id="musicProgress">Notes trouvées : 0 / 5</div></div>';
- q.querySelectorAll('[data-note]').forEach(b=>b.addEventListener('click',()=>{const n=Number(b.dataset.note);sound(notes[n][1]);if(step<melody.length){if(n===melody[step]){step++;$g('musicProgress').textContent='Notes trouvées : '+step+' / 5';if(step===5){$g('gameFeedback').textContent='🎉 Bravo ! Tu as refait la mélodie !';stars++;try{localStorage.setItem('mpmGamesStars',String(stars))}catch(e){}showStars();$g('gameNext').style.display='inline-block';$g('gameNext').textContent='Rejouer la mélodie 🎵'}}else if(step>0){step=0;$g('musicProgress').textContent='On recommence : 0 / 5';$g('gameFeedback').textContent='😊 Pas grave, écoute encore et réessaie !'}}}));
+ q.querySelectorAll('[data-note]').forEach(b=>b.addEventListener('click',async()=>{
+  const n=Number(b.dataset.note);await sound(notes[n][1]);
+  if(step<melody.length){
+   if(n===melody[step]){step++;$g('musicProgress').textContent='Notes trouvées : '+step+' / 5';if(step===5){$g('gameFeedback').textContent='🎉 Bravo ! Tu as refait la mélodie !';stars++;try{localStorage.setItem('mpmGamesStars',String(stars))}catch(e){}showStars();$g('gameNext').style.display='inline-block';$g('gameNext').textContent='Rejouer la mélodie 🎵'}}
+   else{$g('gameFeedback').textContent='😊 Essaie encore la bonne note !'}
+  }
+ }));
  q.querySelectorAll('[data-drum]').forEach(b=>b.addEventListener('click',()=>{const f=Number(b.dataset.drum);sound(f,.18,f<200?'triangle':'sine')}));
- q.querySelector('#musicListen').addEventListener('click',playMelody);q.querySelector('#musicAgain').addEventListener('click',()=>{step=0;$g('musicProgress').textContent='Notes trouvées : 0 / 5';playMelody()});
+ q.querySelector('#musicListen').addEventListener('click',playMelody);
+ q.querySelector('#musicAgain').addEventListener('click',()=>{playbackToken++;playing=false;step=0;$g('musicProgress').textContent='Notes trouvées : 0 / 5';playMelody()});
 }
 function arcade(id){
  let hits=0,steps=0,timer=null,ended=false;
