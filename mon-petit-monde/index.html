@@ -132,6 +132,23 @@ body{padding-bottom:76px}.panel{touch-action:pan-y}.tile,.animal,.letter,.number
  #stories.panel.show .story-choice span{width:76px;height:76px;flex-basis:76px;font-size:43px}
 }
 
+
+/* Correction ferme : bibliothèque histoires réellement agrandie sur téléphone */
+@media(max-width:649px){
+  #stories.panel.show{position:fixed!important;inset:0!important;z-index:35!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none!important;margin:0!important;overflow-y:auto!important;box-sizing:border-box!important;padding:calc(env(safe-area-inset-top) + 12px) 12px calc(88px + env(safe-area-inset-bottom))!important;border-radius:0!important}
+  #stories.panel.show #storyLibrary{display:grid!important;width:100%!important;max-width:none!important;margin:8px auto!important}
+  #stories.panel.show #storyLibrary .story-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:minmax(0,1fr)!important;gap:12px!important;width:100%!important;margin:12px 0!important}
+  #stories.panel.show .story-choice{display:flex!important;width:100%!important;min-width:0!important;min-height:clamp(220px,32dvh,290px)!important;height:100%!important;padding:16px 8px!important;gap:12px!important;justify-content:center!important;border-radius:24px!important;box-sizing:border-box!important}
+  #stories.panel.show .story-choice span{display:flex!important;align-items:center!important;justify-content:center!important;width:clamp(88px,24vw,118px)!important;height:clamp(88px,24vw,118px)!important;flex:0 0 clamp(88px,24vw,118px)!important;font-size:clamp(52px,14vw,72px)!important;border-radius:26px!important}
+  #stories.panel.show .story-choice strong{font-size:clamp(15px,4.2vw,19px)!important;line-height:1.25!important;text-align:center!important}
+  #stories.panel.show .story-choice small{font-size:12px!important;padding:6px 10px!important}
+}
+@media(min-width:650px){
+  #stories.panel.show #storyLibrary .story-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:18px!important}
+  #stories.panel.show .story-choice{min-height:230px!important}
+  #stories.panel.show .story-choice span{width:108px!important;height:108px!important;flex-basis:108px!important;font-size:64px!important}
+}
+
 </style></head>
 <body><div class="wrap">
 <header><div class="logo" aria-hidden="true">🌈</div><h1>Mon petit monde</h1><p class="subtitle">Je découvre, je joue et je crée !</p></header>
