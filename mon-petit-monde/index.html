@@ -179,6 +179,11 @@ body{padding-bottom:76px}.panel{touch-action:pan-y}.tile,.animal,.letter,.number
   }
 }
 
+
+/* Les boutons d'histoires doivent toujours recevoir les clics tactiles */
+#stories #storyLibrary .story-grid{position:relative;z-index:2;pointer-events:auto}
+#stories #storyLibrary .story-choice{position:relative;z-index:3;pointer-events:auto;cursor:pointer;touch-action:manipulation}
+
 </style></head>
 <body><div class="wrap">
 <header><div class="logo" aria-hidden="true">🌈</div><h1>Mon petit monde</h1><p class="subtitle">Je découvre, je joue et je crée !</p></header>
@@ -357,7 +362,14 @@ const stories=[
 ];
 let currentStory=-1,currentPage=0;
 let storyCategory='Toutes';
-function showStoryLibrary(){if(!$('#storyLibrary'))return;$('#storyLibrary').style.display='grid';$('#storyReader').style.display='none';const cats=['Toutes','Animaux','Dinosaures','Espace','Aventures','Douce nuit'];const visible=stories.map((s,i)=>({...s,index:i})).filter(s=>storyCategory==='Toutes'||s.category===storyCategory);$('#storyLibrary').innerHTML='<div class="story-filters">'+cats.map(c=>'<button class="story-filter '+(c===storyCategory?'active':'')+'" data-filter="'+c+'">'+c+'</button>').join('')+'</div><div class="story-count">📚 '+visible.length+' histoire'+(visible.length>1?'s':'')+'</div><div class="story-grid">'+visible.map(s=>'<button class="story-choice" data-story="'+s.index+'"><span>'+s.cover+'</span><strong>'+s.title+'</strong><small>'+s.category+'</small></button>').join('')+'</div>';document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{storyCategory=b.dataset.filter;showStoryLibrary()});document.querySelectorAll('[data-story]').forEach(b=>b.onclick=()=>openStory(+b.dataset.story))}
+function showStoryLibrary(){if(!$('#storyLibrary'))return;$('#storyLibrary').style.display='grid';$('#storyReader').style.display='none';const cats=['Toutes','Animaux','Dinosaures','Espace','Aventures','Douce nuit'];const visible=stories.map((s,i)=>({...s,index:i})).filter(s=>storyCategory==='Toutes'||s.category===storyCategory);$('#storyLibrary').innerHTML='<div class="story-filters">'+cats.map(c=>'<button class="story-filter '+(c===storyCategory?'active':'')+'" data-filter="'+c+'">'+c+'</button>').join('')+'</div><div class="story-count">📚 '+visible.length+' histoire'+(visible.length>1?'s':'')+'</div><div class="story-grid">'+visible.map(s=>'<button class="story-choice" data-story="'+s.index+'"><span>'+s.cover+'</span><strong>'+s.title+'</strong><small>'+s.category+'</small></button>').join('')+'</div>';document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{storyCategory=b.dataset.filter;showStoryLibrary()});/* Ouverture des histoires gérée par délégation sur le conteneur */}
+/* Gestionnaire unique : les tuiles restent ouvrables après chaque filtre/rendu */
+$('#storyLibrary').addEventListener('click',e=>{
+  const tile=e.target.closest('[data-story]');
+  if(!tile||!$('#storyLibrary').contains(tile))return;
+  e.preventDefault();
+  openStory(Number(tile.dataset.story));
+});
 function openStory(i){currentStory=i;currentPage=0;$('#storyLibrary').style.display='none';$('#storyReader').style.display='block';renderStory()}
 function renderStory(){const s=stories[currentStory],p=s.pages[currentPage];$('#storyTitle').textContent=s.title;$('#storyArt').textContent=p[0];$('#storyText').textContent=p[1];$('#storyPage').textContent='Page '+(currentPage+1)+' sur '+s.pages.length;$('#storyProgress').style.width=((currentPage+1)/s.pages.length*100)+'%';$('#storyPrev').disabled=currentPage===0;$('#storyNext').textContent=currentPage===s.pages.length-1?'Recommencer ↻':'Suivant ➡️'}
 function storyNext(){if(currentPage<stories[currentStory].pages.length-1)currentPage++;else currentPage=0;renderStory()}
