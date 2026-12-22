@@ -217,6 +217,20 @@ body{padding-bottom:76px}.panel{touch-action:pan-y}.tile,.animal,.letter,.number
  #drawing.panel.show .draw-tools{margin:4px 0}
  #drawing.panel.show .palette{margin:4px 0}
 }
+
+/* Atelier dessin : priorité maximale à la feuille sur téléphone et tablette */
+#drawing.panel.show{padding:calc(env(safe-area-inset-top) + 5px) 8px calc(72px + env(safe-area-inset-bottom))!important;}
+#drawing.panel.show>h2{font-size:20px;margin:0 0 2px}
+#drawing.panel.show>p{font-size:11px;line-height:1.2;margin:1px 0 3px}
+#drawing.panel.show .draw-tools{gap:5px;margin:3px 0}
+#drawing.panel.show .draw-tools button{padding:6px 9px;font-size:12px;border-radius:11px}
+#drawing.panel.show .palette{gap:6px;margin:3px 0;padding:2px}
+#drawing.panel.show .swatch{width:29px;height:29px}
+#drawing.panel.show .draw-tools:has(#brushSize){margin:2px 0}
+#drawing.panel.show .canvas-wrap{height:clamp(400px,calc(100dvh - 205px),900px);min-height:400px;border-radius:14px}
+#drawing.panel.show .canvas-wrap canvas{height:100%;width:100%}
+#drawing.panel.show .saved-list{max-height:80px}
+@media(max-height:650px){#drawing.panel.show .canvas-wrap{height:clamp(300px,calc(100dvh - 175px),520px);min-height:300px}}
 </style></head>
 <body><div class="wrap">
 <header><div class="logo" aria-hidden="true">🌈</div><h1>Mon petit monde</h1><p class="subtitle">Je découvre, je joue et je crée !</p></header>
@@ -260,15 +274,19 @@ function openPanel(id){
  if(id==='stories')showStoryLibrary();
  if(typeof refreshDock==='function')refreshDock();
 }
+function showHome(){
+ panels.forEach(p=>p.classList.remove('show'));
+ home.style.display='grid';welcome.style.display='block';
+ window.scrollTo({top:0,behavior:'auto'});
+ if(typeof refreshDock==='function')refreshDock();
+}
 function goHome(){
  if(history.state&&history.state.mpm===true&&history.state.panel){
   history.back();
   return;
  }
- panels.forEach(p=>p.classList.remove('show'));
- home.style.display='grid';welcome.style.display='block';
- window.scrollTo({top:0,behavior:'auto'});
- if(typeof refreshDock==='function')refreshDock();
+ showHome();
+ try{history.replaceState({mpm:true,panel:null},'',location.href)}catch(error){}
 }
 /* Gestion centralisée des tuiles : fonctionne aussi si l'utilisateur touche une icône ou un texte. */
 document.addEventListener('click',event=>{
@@ -471,25 +489,35 @@ storySwipeArea.addEventListener('touchcancel',()=>{storyTouchStart=null;},{passi
 history.replaceState({mpm:true,panel:null},'',location.href);
 window.addEventListener('popstate',event=>{
  const state=event.state;
- if(state&&state.mpm===true&&state.panel){
+ const target=state&&state.mpm===true&&state.panel?document.getElementById(state.panel):null;
+ if(target&&target.classList.contains('panel')){
   home.style.display='none';welcome.style.display='none';
   panels.forEach(panel=>panel.classList.remove('show'));
-  const target=document.getElementById(state.panel);
-  if(target){
-   target.classList.add('show');
-   if(state.panel==='drawing')resizeCanvas();
-   if(state.panel==='stories')showStoryLibrary();
-   refreshDock();
-  }else{
-   panels.forEach(panel=>panel.classList.remove('show'));
-   home.style.display='grid';welcome.style.display='block';refreshDock();
-  }
+  target.classList.add('show');
+  if(state.panel==='drawing')requestAnimationFrame(resizeCanvas);
+  if(state.panel==='stories')showStoryLibrary();
+  refreshDock();
  }else{
-  panels.forEach(panel=>panel.classList.remove('show'));
-  home.style.display='grid';welcome.style.display='block';
-  window.scrollTo({top:0,behavior:'smooth'});refreshDock();
+  showHome();
+  try{if(!history.state||history.state.mpm!==true||history.state.panel!==null)history.replaceState({mpm:true,panel:null},'',location.href)}catch(error){}
  }
 });
+/* Geste retour depuis le bord gauche : revenir à l'accueil depuis n'importe quel panneau. */
+let appEdgeStart=null;
+document.addEventListener('touchstart',event=>{
+ if(event.touches.length!==1||!panels.some(panel=>panel.classList.contains('show'))){appEdgeStart=null;return;}
+ const t=event.touches[0];
+ if(t.clientX>32||event.target.closest('canvas,button,a,input,textarea,select,[data-no-swipe]')){appEdgeStart=null;return;}
+ appEdgeStart={x:t.clientX,y:t.clientY,time:Date.now()};
+},{passive:true});
+document.addEventListener('touchend',event=>{
+ if(!appEdgeStart||!event.changedTouches.length){appEdgeStart=null;return;}
+ const start=appEdgeStart;appEdgeStart=null;const t=event.changedTouches[0];
+ const dx=t.clientX-start.x,dy=t.clientY-start.y;
+ if(Date.now()-start.time<800&&dx>85&&Math.abs(dx)>Math.abs(dy)*1.35)goHome();
+},{passive:true});
+document.addEventListener('touchcancel',()=>{appEdgeStart=null},{passive:true});
+
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&panels.some(p=>p.classList.contains('show')))goHome();});
 
 if('serviceWorker'in navigator)window.addEventListener('load',async()=>{try{const registration=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});await registration.update();}catch(error){console.warn('Mise à jour hors ligne indisponible',error);}});
