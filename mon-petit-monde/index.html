@@ -149,6 +149,36 @@ body{padding-bottom:76px}.panel{touch-action:pan-y}.tile,.animal,.letter,.number
   #stories.panel.show .story-choice span{width:108px!important;height:108px!important;flex-basis:108px!important;font-size:64px!important}
 }
 
+
+/* V19 : le conteneur bibliothèque reste en bloc, seule la grille des histoires est en 2 colonnes */
+@media(max-width:649px){
+  #stories.panel.show{
+    position:fixed!important;inset:0!important;z-index:35!important;
+    display:block!important;width:100vw!important;max-width:none!important;
+    height:100vh!important;height:100dvh!important;box-sizing:border-box!important;
+    margin:0!important;padding:calc(env(safe-area-inset-top) + 12px) 8px calc(88px + env(safe-area-inset-bottom))!important;
+    overflow-y:auto!important;border-radius:0!important;
+  }
+  #stories.panel.show #storyLibrary{
+    display:block!important;width:100%!important;max-width:none!important;
+    margin:8px 0!important;padding:0!important;box-sizing:border-box!important;
+  }
+  #stories.panel.show #storyLibrary .story-filters,
+  #stories.panel.show #storyLibrary .story-count{width:100%!important;box-sizing:border-box!important}
+  #stories.panel.show #storyLibrary .story-grid{
+    display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    grid-auto-flow:row!important;gap:10px!important;
+    width:100%!important;max-width:none!important;margin:12px 0!important;
+    padding:0!important;box-sizing:border-box!important;
+  }
+  #stories.panel.show #storyLibrary .story-choice{
+    display:flex!important;width:100%!important;max-width:none!important;min-width:0!important;
+    box-sizing:border-box!important;min-height:clamp(210px,30dvh,270px)!important;
+    height:100%!important;margin:0!important;padding:14px 5px!important;
+    align-items:center!important;justify-content:center!important;flex-direction:column!important;
+  }
+}
+
 </style></head>
 <body><div class="wrap">
 <header><div class="logo" aria-hidden="true">🌈</div><h1>Mon petit monde</h1><p class="subtitle">Je découvre, je joue et je crée !</p></header>
