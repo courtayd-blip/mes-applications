@@ -379,18 +379,14 @@ function showStoryLibrary(){
   library.innerHTML='<div class="story-filters">'+cats.map(category=>
     '<button type="button" class="story-filter '+(category===storyCategory?'active':'')+'" data-filter="'+category+'">'+category+'</button>'
   ).join('')+'</div><div class="story-count">📚 '+visible.length+' histoire'+(visible.length>1?'s':'')+'</div><div class="story-grid">'+visible.map(story=>
-    '<button type="button" class="story-choice" data-story="'+story.index+'"><span>'+story.cover+'</span><strong>'+story.title+'</strong><small>'+story.category+'</small></button>'
+    '<button type="button" class="story-choice" data-story="'+story.index+'" onclick="openStory('+story.index+')" onpointerup="if(event.pointerType===\'touch\')openStory('+story.index+')"><span>'+story.cover+'</span><strong>'+story.title+'</strong><small>'+story.category+'</small></button>'
   ).join('')+'</div>';
   library.querySelectorAll('[data-filter]').forEach(button=>button.addEventListener('click',()=>{
     storyCategory=button.dataset.filter;showStoryLibrary();
   }));
-  library.querySelectorAll('[data-story]').forEach(button=>button.addEventListener('click',event=>{
-    event.preventDefault();event.stopPropagation();
-    const index=Number(button.dataset.story);
-    if(Number.isInteger(index)&&stories[index])openStory(index);
-  }));
+  /* L'ouverture est directement déclarée sur chaque bouton pour fiabiliser le tactile Android. */
 }
-function openStory(i){currentStory=i;currentPage=0;$('#storyLibrary').style.display='none';$('#storyReader').style.display='block';renderStory()}
+function openStory(i){if(!Number.isInteger(Number(i))||!stories[Number(i)])return;currentStory=Number(i);currentPage=0;$('#storyLibrary').style.display='none';$('#storyReader').style.display='block';renderStory();$('#storyReader').scrollIntoView({behavior:'smooth',block:'start'})}
 function renderStory(){const s=stories[currentStory],p=s.pages[currentPage];$('#storyTitle').textContent=s.title;$('#storyArt').textContent=p[0];$('#storyText').textContent=p[1];$('#storyPage').textContent='Page '+(currentPage+1)+' sur '+s.pages.length;$('#storyProgress').style.width=((currentPage+1)/s.pages.length*100)+'%';$('#storyPrev').disabled=currentPage===0;$('#storyNext').textContent=currentPage===s.pages.length-1?'Recommencer ↻':'Suivant ➡️'}
 function storyNext(){if(currentPage<stories[currentStory].pages.length-1)currentPage++;else currentPage=0;renderStory()}
 function storyPrev(){if(currentPage>0)currentPage--;renderStory()}
