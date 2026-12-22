@@ -42,6 +42,32 @@ body{padding-bottom:76px}.panel{touch-action:pan-y}.tile,.animal,.letter,.number
 @media(min-width:650px){.grid{gap:19px}.tile{min-height:178px;padding:19px 13px 17px}.tile .emoji{width:76px;height:76px;font-size:49px}.tile strong{font-size:19px}.tile small{font-size:13px}}
 @media(max-width:370px){.grid{gap:11px}.tile{min-height:146px;padding:13px 7px}.tile .emoji{width:60px;height:60px;font-size:38px}.tile strong{font-size:16px}.tile small{font-size:11px}}
 
+
+/* Bibliothèque d'histoires : grandes cartes illustrées et faciles à choisir */
+.story-list{display:block;margin:16px 0}
+.story-filters{gap:9px;padding:7px 2px 14px;scrollbar-width:none}
+.story-filters::-webkit-scrollbar{display:none}
+.story-filter{font-size:14px;padding:10px 15px;border-radius:18px;background:linear-gradient(145deg,#fff,#eaf5ff);box-shadow:0 3px 0 #bdd7e2;transition:transform .16s ease,box-shadow .16s ease}
+.story-filter.active{background:linear-gradient(145deg,#8de8d9,#42c5b8);color:#164c58;box-shadow:0 4px 0 #299b93,0 7px 12px #399f9630}
+.story-filter:active{transform:translateY(3px);box-shadow:0 1px 0 #299b93}
+.story-count{display:inline-flex;align-items:center;justify-content:center;padding:8px 14px;margin:0 0 12px;border-radius:16px;background:#fff;border:2px solid #e4f5f4;color:#376477;font-size:14px;box-shadow:0 3px 0 #c6e4e3}
+.story-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.story-choice{position:relative;isolation:isolate;overflow:hidden;min-height:166px;padding:15px 9px 13px;border:2px solid rgba(255,255,255,.98);border-radius:24px;gap:7px;box-shadow:0 6px 0 rgba(53,91,117,.15),0 10px 18px rgba(53,91,117,.10),inset 0 2px 0 #ffffffb8;transition:transform .17s ease,box-shadow .17s ease,filter .17s ease}
+.story-choice:before{content:"";position:absolute;z-index:-1;inset:0 0 auto;height:62%;background:linear-gradient(180deg,#ffffff85,transparent)}
+.story-choice:after{content:"";position:absolute;z-index:-1;width:90px;height:90px;right:-34px;top:-35px;border-radius:50%;background:#ffffff35}
+.story-choice:nth-child(4n+1){background:linear-gradient(145deg,#fff0bd,#ffd4a7)}
+.story-choice:nth-child(4n+2){background:linear-gradient(145deg,#d9f5ff,#b9dafa)}
+.story-choice:nth-child(4n+3){background:linear-gradient(145deg,#e4f8d1,#bce9c7)}
+.story-choice:nth-child(4n){background:linear-gradient(145deg,#f8def4,#e8c9f0)}
+.story-choice span{display:grid;place-items:center;width:78px;height:78px;margin:0 0 2px;border-radius:25px;background:#ffffffa8;border:1px solid #ffffffd9;box-shadow:0 5px 0 #547b8420,inset 0 2px 5px #fff9;font-size:43px;line-height:1.15;text-shadow:0 3px 5px #53758a25}
+.story-choice strong{font-size:15px;line-height:1.22;color:#294c61;text-shadow:0 1px #fff9}
+.story-choice small{display:inline-block;margin-top:1px;padding:5px 10px;border-radius:12px;background:#ffffffa8;color:#456779;font-size:11px;font-weight:850}
+.story-choice:active{transform:translateY(4px) scale(.98);box-shadow:0 2px 0 rgba(53,91,117,.14),0 4px 8px #355b7518;filter:saturate(1.08)}
+.story-choice:focus-visible,.story-filter:focus-visible{outline:4px solid #267889;outline-offset:3px}
+@media(min-width:650px){.story-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.story-choice{min-height:180px;padding:18px 12px}.story-choice span{width:88px;height:88px;font-size:49px}.story-choice strong{font-size:16px}}
+@media(max-width:370px){.story-grid{gap:9px}.story-choice{min-height:151px;padding:12px 6px;border-radius:20px}.story-choice span{width:65px;height:65px;font-size:37px;border-radius:21px}.story-choice strong{font-size:13px}.story-choice small{font-size:10px;padding:4px 8px}}
+@media(prefers-reduced-motion:reduce){.story-choice,.story-filter{transition:none}}
+
 </style></head>
 <body><div class="wrap">
 <header><div class="logo" aria-hidden="true">🌈</div><h1>Mon petit monde</h1><p class="subtitle">Je découvre, je joue et je crée !</p></header>
