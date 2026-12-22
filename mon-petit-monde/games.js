@@ -2,7 +2,7 @@
 (()=>{
 const root=document.getElementById('play');if(!root)return;
 const $g=id=>root.querySelector('#'+id);
-const titles={memory:'Memory des animaux',shapes:'Tri des formes',shadows:'Ombres mystérieuses',count:'Compte les objets',puzzle:'Puzzle magique',sound:'Qui fait ce bruit ?',colors:'Chasse aux couleurs',logic:'Suite logique',diff:'Les différences',maze:'Petit labyrinthe',jigsaw:'Mes puzzles'};
+const titles={memory:'Memory des animaux',shapes:'Tri des formes',shadows:'Ombres mystérieuses',count:'Compte les objets',puzzle:'Puzzle magique',sound:'Qui fait ce bruit ?',colors:'Chasse aux couleurs',logic:'Suite logique',diff:'Les différences',maze:'Petit labyrinthe',jigsaw:'Mes puzzles',letters:'La chasse aux lettres',bunny:'Nourris le lapin',bigger:'Plus grand ou plus petit',intruder:'Le jeu des intrus',fishing:'La pêche aux poissons'};
 const animals=[['🦁','lion'],['🐘','éléphant'],['🐵','singe'],['🐸','grenouille'],['🐰','lapin'],['🐼','panda'],['🦊','renard'],['🐧','pingouin']];
 const shapes=[['🔺','triangle'],['🟦','carré'],['⚪','rond'],['⭐','étoile']];
 const colors=[['🔴','rouge'],['🔵','bleu'],['🟡','jaune'],['🟢','vert'],['🟣','violet'],['🟠','orange']];
@@ -54,6 +54,12 @@ function jigsaw(){
 }
 function next(){locked=false;$g('gameNext').style.display='none';$g('gameFeedback').textContent='';$g('gameRound').textContent='Défi '+(round+1)+' sur 5';let q='',choices=[];
 if(game==='shapes'){let a=pick(shapes);answer=a[1];q='<span>👀 Regarde la forme. Touche la même !</span><span class="game-big">'+a[0]+'</span>';choices=options(a,shapes,x=>x[0]+'<small>'+x[1]+'</small>')}
+if(game==='letters'){const letters=['A','B','C','D','E','F','M','O','S','T'];answer=pick(letters);q='<span>🔤 Retrouve cette lettre !</span><span class="game-big">'+answer+'</span><span>Touche la même lettre en bas.</span>';choices=options(answer,letters,x=>x)}
+if(game==='bunny'){const foods=[['🥕','carotte'],['🥬','salade'],['🍎','pomme'],['🍌','banane'],['🍓','fraise'],['🌽','maïs']];const food=pick(foods);answer=food[1];q='<span>🐰 Le lapin a faim !</span><span class="game-big">'+food[0]+'</span><span>Choisis le nom de ce qu’il veut manger.</span>';choices=options(answer,foods.map(x=>x[1]),x=>x)}
+if(game==='bigger'){let a=1+Math.floor(Math.random()*9),b=1+Math.floor(Math.random()*9);while(a===b)b=1+Math.floor(Math.random()*9);answer=String(Math.max(a,b));q='<span>🔢 Quel nombre est le plus grand ?</span><span class="game-big">'+a+'  ou  '+b+'</span><span>Touche le plus grand nombre.</span>';choices=options(answer,Array.from({length:10},(_,i)=>String(i+1)),x=>x)}
+if(game==='intruder'){const sets=[{items:['🐮','🐷','🐔','🚗'],odd:'🚗',name:'animaux de la ferme'},{items:['🍎','🍐','🍌','⚽'],odd:'⚽',name:'fruits'},{items:['🚗','🚌','🚲','🐠'],odd:'🐠',name:'moyens de transport'},{items:['🌞','⭐','🌙','🥕'],odd:'🥕',name:'éléments du ciel'}];const set=pick(sets);answer=set.odd;q='<span>🕵️ Trouve l’intrus !</span><span class="game-big">'+set.items.join(' ')+'</span><span>Quel élément ne fait pas partie des '+set.name+' ?</span>';choices=options(answer,set.items,x=>x)}
+if(game==='fishing'){const fish=[['🐠','poisson tropical'],['🐟','poisson bleu'],['🐡','poisson rond'],['🦀','crabe']];const target=pick(fish);answer=target[0];q='<span>🎣 À la pêche !</span><span>Attrape le '+target[1]+' :</span><span class="game-big">'+target[0]+'</span><span>Touche le bon animal marin.</span>';choices=options(answer,fish.map(x=>x[0]),x=>x)}
+
 if(game==='shadows'){let a=pick(animals);answer=a[0];q='<span>🐾 Quel animal vois-tu dans l’ombre ?</span><span class="game-big" style="filter:brightness(0) opacity(.8)">'+a[0]+'</span><span>Choisis son image en bas.</span>';choices=options(a,animals,x=>x[0]+'<small>'+x[1]+'</small>')}
 if(game==='count'){let a=pick(['🍎','⭐','🐟','🌼']),maxCount=level==='facile'?5:level==='difficile'?10:8,n=1+Math.floor(Math.random()*maxCount);answer=String(n);q='<span>☝️ Compte les images une par une.</span><span class="game-big">'+a.repeat(n)+'</span><span>Combien en vois-tu ? Touche le bon chiffre.</span>';choices=options(answer,Array.from({length:maxCount},(_,i)=>String(i+1)),x=>x)}
 if(game==='puzzle'){let nums=shuffle(['1','2','3','4']);answer='1';q='<span>🔢 Range les chiffres dans l’ordre.</span><span>Commence par toucher le chiffre <b>1</b>, puis 2, 3 et 4.</span>';choices=nums.map(x=>({value:x,label:x}))}
