@@ -69,7 +69,7 @@ body{padding-bottom:76px}.panel{touch-action:pan-y}.tile,.animal,.letter,.number
 @media(prefers-reduced-motion:reduce){.story-choice,.story-filter{transition:none}}
 
 
-/* Bibliothèque d'histoires : affichage mobile repensé */
+/* Bibliothèque d'histoires : grille compacte sur téléphone */
 @media(max-width:649px){
  #stories{padding:16px 11px 20px}
  #stories>p{font-size:14px;line-height:1.5;margin:7px 2px 15px}
@@ -78,22 +78,23 @@ body{padding-bottom:76px}.panel{touch-action:pan-y}.tile,.animal,.letter,.number
  .story-filters::-webkit-scrollbar{display:none}
  .story-filter{flex:0 0 auto;padding:10px 14px;font-size:13px;border-radius:17px}
  .story-count{display:inline-flex;margin:0 0 12px;padding:8px 13px;font-size:13px}
- .story-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:15px;width:100%;margin:10px 0}
- .story-choice{position:relative;display:flex;width:100%;min-width:0;height:auto;min-height:188px;padding:16px 13px 15px;flex-direction:column;align-items:center;justify-content:center;gap:8px;overflow:hidden;border:2px solid #fff;border-radius:25px;text-align:center;box-shadow:0 7px 0 rgba(53,91,117,.16),0 12px 20px rgba(53,91,117,.12),inset 0 2px 0 #ffffffc9}
+ .story-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;width:100%;margin:10px 0}
+ .story-choice{position:relative;display:flex;width:100%;min-width:0;height:auto;min-height:164px;padding:12px 7px 11px;flex-direction:column;align-items:center;justify-content:center;gap:7px;overflow:hidden;border:2px solid #fff;border-radius:21px;text-align:center;box-shadow:0 6px 0 rgba(53,91,117,.16),0 10px 16px rgba(53,91,117,.11),inset 0 2px 0 #ffffffc9}
  .story-choice:before{content:"";position:absolute;inset:0 0 auto;height:65%;background:linear-gradient(180deg,#ffffffa6,transparent);z-index:-1}
- .story-choice:after{content:"";position:absolute;width:125px;height:125px;right:-46px;top:-53px;border-radius:50%;background:#ffffff35;z-index:-1}
- .story-choice span{display:grid;place-items:center;flex:0 0 94px;width:94px;height:94px;margin:0;border:2px solid #ffffffd9;border-radius:29px;background:#ffffffb8;box-shadow:0 6px 0 rgba(53,91,117,.12),inset 0 2px 7px #fff9;font-size:53px;line-height:1.1}
- .story-choice strong{display:block;width:100%;font-size:18px;line-height:1.22;color:#294c61;overflow-wrap:anywhere;text-shadow:0 1px #fff9}
- .story-choice small{display:inline-block;margin:0;padding:6px 12px;border-radius:14px;background:#ffffffbd;color:#456779;font-size:12px;font-weight:850}
- .story-choice:active{transform:translateY(4px) scale(.985);box-shadow:0 2px 0 rgba(53,91,117,.14),0 5px 9px #355b7518}
+ .story-choice:after{content:"";position:absolute;width:95px;height:95px;right:-38px;top:-43px;border-radius:50%;background:#ffffff35;z-index:-1}
+ .story-choice span{display:grid;place-items:center;flex:0 0 70px;width:70px;height:70px;margin:0;border:2px solid #ffffffd9;border-radius:23px;background:#ffffffb8;box-shadow:0 5px 0 rgba(53,91,117,.12),inset 0 2px 7px #fff9;font-size:40px;line-height:1.1}
+ .story-choice strong{display:block;width:100%;font-size:14px;line-height:1.2;color:#294c61;overflow-wrap:anywhere;text-shadow:0 1px #fff9}
+ .story-choice small{display:inline-block;margin:0;padding:5px 8px;border-radius:12px;background:#ffffffbd;color:#456779;font-size:10px;font-weight:850}
+ .story-choice:active{transform:translateY(3px) scale(.985);box-shadow:0 2px 0 rgba(53,91,117,.14),0 5px 9px #355b7518}
  .story-choice:focus-visible,.story-filter:focus-visible{outline:4px solid #267889;outline-offset:3px}
 }
 @media(max-width:370px){
  #stories{padding-left:9px;padding-right:9px}
- .story-grid{gap:12px}
- .story-choice{min-height:176px;padding:13px 10px;border-radius:22px}
- .story-choice span{flex-basis:86px;width:86px;height:86px;font-size:48px}
- .story-choice strong{font-size:17px}
+ .story-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .story-choice{min-height:153px;padding:10px 5px;border-radius:19px}
+ .story-choice span{flex-basis:62px;width:62px;height:62px;font-size:36px;border-radius:20px}
+ .story-choice strong{font-size:13px}
+ .story-choice small{font-size:9px;padding:4px 7px}
 }
 </style></head>
 <body><div class="wrap">
