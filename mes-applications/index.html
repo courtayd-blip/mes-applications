@@ -1215,6 +1215,9 @@ body{background:radial-gradient(ellipse at 12% 0%,rgba(28,143,153,.18),transpare
   <iframe id="moduleFrame" title="Module de l’application" allow="clipboard-read; clipboard-write; notifications"></iframe>
 </section>
 </div>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://wimxwebgokzqmnsdukkm.supabase.co" crossorigin>
+<link rel="preconnect" href="https://aacrwltzzibdastszjex.supabase.co" crossorigin>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://accounts.google.com/gsi/client" defer onload="initGoogleCalendar()"></script>
 <script>
@@ -1613,6 +1616,7 @@ function openNasControl(){
  home.style.display='none';vaultView.style.display='none';notificationView.style.display='none';calendarView.style.display='none';dailySummaryView.style.display='none';
  nasView.style.display='flex';homeButton.hidden=false;barTitle.textContent='Mon NAS';
  history.pushState({nas:true},'','#mon-nas');
+ loadNasSchedule();
  document.getElementById('infraRefresh')?.click();
  loadNasIncidents();
 }
@@ -2028,7 +2032,8 @@ async function refreshDailySummaryFromGoogle(){
 document.getElementById('dailySummaryRefresh').addEventListener('click',refreshDailySummaryFromGoogle);
 window.addEventListener('storage',event=>{if(event.key==='monQuotidien_v1'){renderDailySummary();renderDailyHomeTeaser();renderNotifications()}});
 renderDailySummary();renderDailyHomeTeaser();renderNotifications();
-syncNotificationsFromCloud().then(ok=>{if(ok)renderNotifications()});
+// La synchronisation cloud des notifications passe après l’affichage initial.
+setTimeout(()=>{if(!document.hidden)syncNotificationsFromCloud().then(ok=>{if(ok)renderNotifications()})},3500);
 // La synchronisation de démarrage est déclenchée une seule fois lorsque l’iframe Mon Quotidien a fini de charger.
 
 
@@ -2119,7 +2124,9 @@ if('serviceWorker' in navigator){
    appVersionsEl.textContent='📱 Versions GitHub · '+results.filter(x=>x.remoteVersion).length+'/'+managedApps.length+' contrôlées\n'+lines.join('\n');
   }catch(error){appVersionsEl.textContent='📱 Vérification des versions indisponible.';}
  }
- checkManagedAppVersions();
+ // Les six vérifications GitHub ne doivent pas retarder l’ouverture du tableau de bord.
+ const scheduleVersionCheck=()=>{if(!document.hidden)checkManagedAppVersions()};
+ if('requestIdleCallback' in window)requestIdleCallback(scheduleVersionCheck,{timeout:12000});else setTimeout(scheduleVersionCheck,9000);
  let optimisticNasPower=null;
  const dot=(state)=>'<i class="infra-dot '+state+'"></i>';
  const stateChip=(name,state,label)=>'<span class="infra-chip">'+dot(state)+name+' : '+label+'</span>';
@@ -2457,7 +2464,8 @@ if('serviceWorker' in navigator){
  pushButton?.addEventListener('click',()=>enableInfrastructurePush(false));
  // À chaque ouverture, réenregistrer silencieusement l'abonnement Push déjà autorisé.
  if('Notification'in window&&Notification.permission==='granted'&&'serviceWorker'in navigator){
-  navigator.serviceWorker.ready.then(()=>enableInfrastructurePush(true)).catch(error=>console.warn('Restauration automatique des notifications impossible',error));
+  const restorePush=()=>navigator.serviceWorker.ready.then(()=>enableInfrastructurePush(true)).catch(error=>console.warn('Restauration automatique des notifications impossible',error));
+  if('requestIdleCallback' in window)requestIdleCallback(restorePush,{timeout:15000});else setTimeout(restorePush,10000);
  }
  const shutdownButton=document.getElementById('nasShutdownButton');
  const wakeButton=document.getElementById('nasWakeButton');
@@ -2631,8 +2639,9 @@ if('serviceWorker' in navigator){
  }
  scheduleSave?.addEventListener('click',()=>saveNasSchedule(true));
  scheduleDisable?.addEventListener('click',()=>saveNasSchedule(false));
- syncTimeLabels();scheduleFields();loadNasSchedule();
-  check();
+ syncTimeLabels();scheduleFields();
+  // Les contrôles réseau démarrent après le premier affichage du tableau de bord.
+  setTimeout(()=>{if(!document.hidden)check()},2200);
   // Le contrôle complet reste périodique, mais le NAS n'est interrogé
   // toutes les 5 secondes que lorsque son écran est réellement ouvert.
   setInterval(()=>{if(!document.hidden)check()},30000);
