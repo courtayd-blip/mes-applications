@@ -231,6 +231,25 @@ body{padding-bottom:76px}.panel{touch-action:pan-y}.tile,.animal,.letter,.number
 #drawing.panel.show .canvas-wrap canvas{height:100%;width:100%}
 #drawing.panel.show .saved-list{max-height:80px}
 @media(max-height:650px){#drawing.panel.show .canvas-wrap{height:clamp(300px,calc(100dvh - 175px),520px);min-height:300px}}
+
+/* Espace de jeux : cartes et défis tactiles */
+.play-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin:16px 0}
+.play-card{min-height:145px;border:2px solid #fff;border-radius:22px;padding:12px 7px;background:linear-gradient(145deg,#fff,#e4f7ff);box-shadow:0 6px 0 #91bbc955,0 9px 16px #416e8018;color:#294c61;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;touch-action:manipulation}
+.play-card:nth-child(4n+2){background:linear-gradient(145deg,#fff0cf,#ffe0e8)}.play-card:nth-child(4n+3){background:linear-gradient(145deg,#e5f8d7,#c9efd8)}.play-card:nth-child(4n){background:linear-gradient(145deg,#eee4ff,#d9d4ff)}
+.play-card span{font-size:42px}.play-card strong{font-size:14px;line-height:1.2}.play-card small{font-size:11px;color:#527487}
+.play-card:active,.game-choice:active{transform:translateY(3px) scale(.98)}
+.game-progress{display:inline-block;padding:8px 13px;border-radius:15px;background:#fff2c9;color:#72551c;font-weight:850;margin:8px auto;box-shadow:0 3px 0 #e7d59b}
+.game-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.game-top .back{margin:4px 0}
+.game-question{min-height:115px;margin:12px 0;padding:16px 10px;border:2px solid white;border-radius:22px;background:linear-gradient(145deg,#f1fbff,#fff6df);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;font-size:19px;font-weight:800}
+.game-big{font-size:clamp(54px,16vw,86px);line-height:1.2}
+.game-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.game-choice{min-height:83px;border:2px solid white;border-radius:18px;background:linear-gradient(145deg,#fff,#e5f5ff);box-shadow:0 5px 0 #a6cbd455;color:#294c61;font-size:clamp(23px,6vw,34px);font-weight:850;cursor:pointer;touch-action:manipulation;padding:9px}
+.game-choice:disabled{opacity:.7}
+.game-feedback{min-height:34px;font-weight:900;color:#287e6c;margin:8px}
+#play.panel.show{padding-bottom:95px}
+@media(min-width:650px){.play-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}.play-card{min-height:165px}.play-card span{font-size:49px}.play-card strong{font-size:16px}.game-choices{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
 </style></head>
 <body><div class="wrap">
 <header><div class="logo" aria-hidden="true">🌈</div><h1>Mon petit monde</h1><p class="subtitle">Je découvre, je joue et je crée !</p></header>
@@ -245,6 +264,7 @@ body{padding-bottom:76px}.panel{touch-action:pan-y}.tile,.animal,.letter,.number
 <button class="tile aventures" data-open="games"><span class="emoji">🧩</span><strong>Aventures</strong><small>Des petits défis amusants</small></button>
 <button class="tile histoires" data-open="stories"><span class="emoji">📖</span><strong>Histoires</strong><small>Des aventures à écouter</small></button>
 <button class="tile dessin" data-open="drawing"><span class="emoji">🖍️</span><strong>Dessin</strong><small>Place à l’imagination !</small></button>
+<button class="tile" style="background:linear-gradient(145deg,#ffe5a8,#ffbdc9)" data-open="play"><span class="emoji">🎮</span><strong>Mes jeux</strong><small>10 jeux pour apprendre en s’amusant</small></button>
 </section>
 <section class="panel" id="animals"><h2>🦁 Le monde des animaux</h2><p>Touche un animal pour le découvrir et écouter son nom !</p><div class="animal-grid" id="animalGrid">
 <button class="animal" data-animal="lion"><span class="face">🦁</span><strong>Le lion</strong><small>Le roi des animaux</small></button><button class="animal" data-animal="elephant"><span class="face">🐘</span><strong>L’éléphant</strong><small>Un grand géant</small></button><button class="animal" data-animal="monkey"><span class="face">🐵</span><strong>Le singe</strong><small>Il aime grimper</small></button><button class="animal" data-animal="cow"><span class="face">🐮</span><strong>La vache</strong><small>Elle vit à la ferme</small></button><button class="animal" data-animal="dog"><span class="face">🐶</span><strong>Le chien</strong><small>Un ami fidèle</small></button><button class="animal" data-animal="cat"><span class="face">🐱</span><strong>Le chat</strong><small>Il aime ronronner</small></button><button class="animal" data-animal="duck"><span class="face">🦆</span><strong>Le canard</strong><small>Il barbote dans l’eau</small></button><button class="animal" data-animal="frog"><span class="face">🐸</span><strong>La grenouille</strong><small>Elle saute très haut</small></button><button class="animal" data-animal="horse"><span class="face">🐴</span><strong>Le cheval</strong><small>Il galope dans les prés</small></button><button class="animal" data-animal="sheep"><span class="face">🐑</span><strong>Le mouton</strong><small>Il a une laine douce</small></button><button class="animal" data-animal="pig"><span class="face">🐷</span><strong>Le cochon</strong><small>Il aime fouiller le sol</small></button><button class="animal" data-animal="rabbit"><span class="face">🐰</span><strong>Le lapin</strong><small>Il adore les carottes</small></button></div>
@@ -253,6 +273,34 @@ body{padding-bottom:76px}.panel{touch-action:pan-y}.tile,.animal,.letter,.number
 <section class="panel" id="numbers"><h2>🔢 Les nombres jusqu’à 10</h2><p>Touche un nombre, observe les objets et compte à voix haute jusqu’à 10.</p><div class="number-grid" id="numberGrid"></div><div class="result" id="numberResult">Choisis un nombre !</div><div class="quiz"><h3>🎯 Petit jeu de comptage</h3><p id="countQuestion">Combien vois-tu de pommes ?</p><div class="choices" id="countChoices"></div><div class="feedback" id="countFeedback"></div><button class="action" id="newCount">Nouvelle question</button></div><button class="back" data-home>← Retour aux univers</button></section>
 <section class="panel" id="shapes"><h2>🔺 Formes et couleurs</h2><p>Découvre les formes et les couleurs !</p><div class="shape-grid" id="shapeGrid"></div><h3>🌈 Touche une couleur</h3><div class="color-dots" id="colorDots"></div><div class="result" id="shapeResult">Choisis une forme ou une couleur.</div><button class="back" data-home>← Retour aux univers</button></section>
 <section class="panel" id="games"><h2>🧩 Les petites aventures</h2><p>Retourne les cartes, mémorise les images et retrouve les 6 paires !</p><div class="result" id="memoryScore">Trouve les 4 paires !</div><div class="game-grid" id="memoryGrid"></div><button class="action" id="restartMemory">Recommencer</button><button class="back" data-home>← Retour aux univers</button></section>
+<section class="panel" id="play">
+<h2>🎮 Mon espace de jeux</h2>
+<p>Choisis un jeu et amuse-toi ! Chaque défi réussi te fait gagner une étoile ⭐</p>
+<div id="gameHome">
+ <div class="game-progress" id="gameProgress">⭐ 0 étoile gagnée</div>
+ <div class="play-grid">
+  <button class="play-card" data-game="memory"><span>🧠</span><strong>Memory des animaux</strong><small>Retrouve les paires</small></button>
+  <button class="play-card" data-game="shapes"><span>🔷</span><strong>Tri des formes</strong><small>Choisis la bonne forme</small></button>
+  <button class="play-card" data-game="shadows"><span>🌑</span><strong>Ombres mystérieuses</strong><small>Devine l’animal caché</small></button>
+  <button class="play-card" data-game="count"><span>🍎</span><strong>Compte les objets</strong><small>Combien en vois-tu ?</small></button>
+  <button class="play-card" data-game="puzzle"><span>🧩</span><strong>Puzzle magique</strong><small>Remets les nombres en ordre</small></button>
+  <button class="play-card" data-game="sound"><span>🔊</span><strong>Qui fait ce bruit ?</strong><small>Écoute et devine</small></button>
+  <button class="play-card" data-game="colors"><span>🌈</span><strong>Chasse aux couleurs</strong><small>Retrouve la bonne couleur</small></button>
+  <button class="play-card" data-game="logic"><span>🪄</span><strong>Suite logique</strong><small>Quel élément vient après ?</small></button>
+  <button class="play-card" data-game="diff"><span>🔍</span><strong>Les différences</strong><small>Ouvre bien les yeux</small></button>
+  <button class="play-card" data-game="maze"><span>🗺️</span><strong>Petit labyrinthe</strong><small>Aide le héros à avancer</small></button>
+ </div>
+</div>
+<div id="gameStage" style="display:none">
+ <div class="game-top"><button class="back" id="gameMenu">← Tous les jeux</button><span id="gameStars">⭐ 0</span></div>
+ <h3 id="gameTitle"></h3><div class="game-progress" id="gameRound">Défi 1</div>
+ <div id="gameQuestion" class="game-question"></div>
+ <div id="gameChoices" class="game-choices"></div>
+ <div id="gameFeedback" class="game-feedback" aria-live="polite"></div>
+ <button class="action" id="gameNext" style="display:none">Continuer ➜</button>
+</div>
+<button class="back" data-home>← Retour aux univers</button>
+</section>
 <section class="panel" id="stories"><h2>📖 Le coin des histoires</h2><p>Choisis une histoire, puis fais glisser les pages ou utilise les flèches.</p><div id="storyLibrary" class="story-list"></div><div id="storyReader" style="display:none"><div class="story-cover"><div class="story-art" id="storyArt">🌙</div><h2 id="storyTitle">Une histoire</h2><div class="story-text" id="storyText"></div></div><div class="story-progress"><span id="storyProgress" style="width:0%"></span></div><p id="storyPage"></p><div class="draw-tools"><button id="storyPrev">⬅️ Avant</button><button class="action" id="storyListen">🔊 Écouter la page</button><button class="action" id="storyListenAll">📖 Lire toute l’histoire</button><button id="storyNext">Suivant ➡️</button></div><button class="back" id="storyListBack">Toutes les histoires</button></div><button class="back" data-home>← Retour aux univers</button></section>
 <section class="panel" id="drawing"><h2>🖍️ Mon atelier de dessin</h2><p>Dessine avec ton doigt, choisis tes couleurs et garde tes chefs-d’œuvre !</p><div class="draw-tools"><button class="selected" id="brush">🖌️ Pinceau</button><button id="eraser">🧽 Gomme</button><button id="undo">↶ Annuler</button><button id="clear">🗑️ Effacer</button></div><div class="palette" id="palette"></div><div class="draw-tools"><label for="brushSize">Taille du trait</label><input id="brushSize" type="range" min="3" max="30" value="9"></div><div class="canvas-wrap"><canvas id="canvas" aria-label="Zone de dessin"></canvas></div><div class="draw-tools"><button class="action" id="saveDrawing">💾 Enregistrer</button><button class="action" id="downloadDrawing">⬇️ Garder l’image</button></div><h3>⭐ Mes dessins enregistrés</h3><div class="saved-list" id="savedList"></div><p id="drawMessage" aria-live="polite"></p><button class="back" data-home>← Retour aux univers</button></section>
 </main><nav class="dock" id="dock" aria-label="Navigation rapide"><button id="dockHome">🏠 Accueil</button><button id="dockStories">📖 Histoires</button><button id="dockBack">↩️ Retour</button></nav><footer>Un petit monde rien qu’à toi ✨</footer></div>
@@ -521,4 +569,48 @@ document.addEventListener('touchcancel',()=>{appEdgeStart=null},{passive:true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&panels.some(p=>p.classList.contains('show')))goHome();});
 
 if('serviceWorker'in navigator)window.addEventListener('load',async()=>{try{const registration=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});await registration.update();}catch(error){console.warn('Mise à jour hors ligne indisponible',error);}});
+
+/* 10 mini-jeux autonomes : progression locale, sans ressource externe */
+(()=>{
+const root=document.getElementById('play');if(!root)return;
+const $g=id=>root.querySelector('#'+id);
+const titles={memory:'Memory des animaux',shapes:'Tri des formes',shadows:'Ombres mystérieuses',count:'Compte les objets',puzzle:'Puzzle magique',sound:'Qui fait ce bruit ?',colors:'Chasse aux couleurs',logic:'Suite logique',diff:'Les différences',maze:'Petit labyrinthe'};
+const animals=[['🦁','lion'],['🐘','éléphant'],['🐵','singe'],['🐸','grenouille'],['🐰','lapin'],['🐼','panda'],['🦊','renard'],['🐧','pingouin']];
+const shapes=[['🔺','triangle'],['🟦','carré'],['⚪','rond'],['⭐','étoile']];
+const colors=[['🔴','rouge'],['🔵','bleu'],['🟡','jaune'],['🟢','vert'],['🟣','violet'],['🟠','orange']];
+const logicSets=[['🍎','🍌','🍎','🍌','🍎','🍌'],['⭐','🌙','⭐','🌙','⭐','🌙'],['🐶','🐱','🐶','🐱','🐶','🐱'],['🔴','🔵','🟢','🔴','🔵','🟢']];
+let game='',round=0,score=0,locked=false,answer=null,deck=[],flipped=[],matched=0,mazeStep=0;
+let stars=0;try{stars=Number(localStorage.getItem('mpmGamesStars')||0)||0}catch(e){}
+function showStars(){$g('gameProgress').textContent='⭐ '+stars+' étoile'+(stars>1?'s':'')+' gagnée'+(stars>1?'s':'');$g('gameStars').textContent='⭐ '+stars}
+function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function options(correct,all,format=x=>x){let rest=shuffle(all.filter(x=>x!==correct)).slice(0,3);return shuffle([correct,...rest]).map(x=>({value:x,label:format(x)}))}
+function start(id){game=id;round=0;score=0;locked=false;matched=0;mazeStep=0;$g('gameHome').style.display='none';$g('gameStage').style.display='block';$g('gameTitle').textContent=titles[id];showStars();if(id==='memory')memory();else next()}
+function finish(ok,msg){locked=true;if(ok){score++;stars++;try{localStorage.setItem('mpmGamesStars',String(stars))}catch(e){}showStars();$g('gameFeedback').textContent='Bravo ! ⭐ '+(msg||'Bonne réponse !')}else{$g('gameFeedback').textContent='Pas tout à fait ! Réessaie au prochain défi 😊'}$g('gameChoices').querySelectorAll('button').forEach(b=>b.disabled=true);$g('gameNext').style.display='inline-block';$g('gameNext').textContent=round>=4?'Terminer 🎉':'Défi suivant ➜'}
+function next(){locked=false;$g('gameNext').style.display='none';$g('gameFeedback').textContent='';$g('gameRound').textContent='Défi '+(round+1)+' sur 5';let q='',choices=[];
+if(game==='shapes'){let a=pick(shapes);answer=a[1];q='Trouve '+a[1]+' !';choices=options(a,shapes,x=>x[0]+' '+x[1])}
+if(game==='shadows'){let a=pick(animals);answer=a[0];q='<span class="game-big" style="filter:brightness(0) opacity(.8)">'+a[0]+'</span><span>Qui se cache dans cette ombre ?</span>';choices=options(a,animals,x=>x[0]+' '+x[1])}
+if(game==='count'){let a=pick(['🍎','⭐','🐟','🌼']),n=1+Math.floor(Math.random()*8);answer=String(n);q='<span class="game-big">'+a.repeat(n)+'</span><span>Combien y en a-t-il ?</span>';choices=options(answer,Array.from({length:8},(_,i)=>String(i+1)),x=>x)}
+if(game==='puzzle'){let nums=shuffle(['1','2','3','4']);answer='1';q='Remets les nombres dans l’ordre : touche le numéro 1 pour commencer.';choices=nums.map(x=>({value:x,label:x}))}
+if(game==='sound'){let a=pick(animals);answer=a[1];q='<span class="game-big">🔊</span><span>Écoute l’indice puis devine !</span><button class="action" id="soundHint" type="button">🔉 Réécouter l’indice</button>';choices=options(a[1],animals.map(x=>x[1]),x=>x)}
+if(game==='colors'){let a=pick(colors);answer=a[1];q='Touche la couleur '+a[1]+' !';choices=colors.map(x=>({value:x[1],label:x[0]}))}
+if(game==='logic'){let set=pick(logicSets);answer=set[5];q='<span class="game-big">'+set.slice(0,5).join(' ')+' ❓</span><span>Quel élément vient après ?</span>';choices=options(answer,[...new Set(logicSets.flat())],x=>x)}
+if(game==='diff'){let a=pick(animals),b=pick(animals.filter(x=>x[0]!==a[0]));answer=b[0];q='<span>Quelle image est différente ?</span><span class="game-big">'+a[0]+' '+a[0]+' '+b[0]+'</span>';choices=options(answer,[a,b,...shuffle(animals.filter(x=>x[0]!==a[0]&&x[0]!==b[0])).slice(0,2)].map(x=>Array.isArray(x)?x[0]:x),x=>x)}
+if(game==='maze'){const path=['🐰','🌳','🌼','🧺','🥕'];answer=path[Math.min(mazeStep+1,4)];q='<span class="game-big">'+path.slice(0,mazeStep+1).join(' ➜ ')+' ❓</span><span>Aide le lapin à suivre le chemin !</span>';choices=options(answer,['🌳','🌼','🧺','🥕','🐸'],x=>x)}
+$g('gameQuestion').innerHTML=q;$g('gameChoices').innerHTML=choices.map(x=>'<button class="game-choice" type="button" data-answer="'+String(x.value).replace(/"/g,'&quot;')+'">'+x.label+'</button>').join('');
+$g('gameChoices').querySelectorAll('[data-answer]').forEach(btn=>btn.addEventListener('click',()=>check(btn.dataset.answer)));
+const hint=$g('soundHint');if(hint)hint.addEventListener('click',()=>{let animal=animals.find(x=>x[1]===answer);if('speechSynthesis'in window){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance('Écoute : '+animal[1]))}else{$g('gameFeedback').textContent='Indice : '+animal[1]}});
+}
+function check(value){if(locked)return;
+if(game==='puzzle'){if(value===String(round+1)){round++;$g('gameFeedback').textContent='Bien joué ! Le '+value+' est à sa place.';if(round===4){finish(true,'Puzzle terminé !');return}locked=true;$g('gameNext').style.display='inline-block';$g('gameNext').textContent='Placer le suivant ➜';}else{$g('gameFeedback').textContent='Cherche le numéro '+(round+1)+' 😊'}return}
+if(game==='maze'){const expected=['🌳','🌼','🧺','🥕'][mazeStep];if(value===expected){mazeStep++;if(mazeStep===4){finish(true,'Le lapin a trouvé sa carotte !');return}answer=['🌼','🧺','🥕'][mazeStep-1];$g('gameFeedback').textContent='Super chemin ! Continue !';locked=true;$g('gameNext').style.display='inline-block';$g('gameNext').textContent='Avancer ➜';return}else{$g('gameFeedback').textContent='Essaie une autre case !';return}}
+const ok=value===answer;finish(ok,game==='sound'?'Tu as reconnu l’animal !':'Tu as trouvé !');}
+function memory(){round=0;matched=0;flipped=[];deck=shuffle(animals.slice(0,6).flatMap((a,i)=>[{id:i,face:a[0]},{id:i,face:a[0]}]));$g('gameRound').textContent='Trouve les 6 paires';$g('gameQuestion').textContent='Retourne deux cartes et retrouve les animaux identiques !';$g('gameFeedback').textContent='';$g('gameNext').style.display='none';$g('gameChoices').innerHTML=deck.map((x,i)=>'<button class="game-choice" data-card="'+i+'" style="min-height:78px">❔</button>').join('');$g('gameChoices').querySelectorAll('[data-card]').forEach(btn=>btn.addEventListener('click',()=>flip(+btn.dataset.card,btn)));}
+function flip(i,btn){if(locked||btn.disabled||flipped.some(x=>x.i===i))return;btn.textContent=deck[i].face;btn.disabled=true;flipped.push({i,btn});if(flipped.length===2){locked=true;if(deck[flipped[0].i].id===deck[flipped[1].i].id){flipped.forEach(x=>{x.btn.textContent=deck[x.i].face+' ✓';x.btn.style.background='#d9f7df'});matched++;flipped=[];locked=false;if(matched===6){stars++;try{localStorage.setItem('mpmGamesStars',String(stars))}catch(e){}showStars();$g('gameFeedback').textContent='Magnifique ! Toutes les paires sont trouvées ! ⭐';$g('gameNext').style.display='inline-block';$g('gameNext').textContent='Rejouer';}}else{setTimeout(()=>{flipped.forEach(x=>{x.btn.textContent='❔';x.btn.disabled=false});flipped=[];locked=false},850)}}}
+root.querySelectorAll('[data-game]').forEach(b=>b.addEventListener('click',()=>start(b.dataset.game)));
+$g('gameMenu').addEventListener('click',()=>{$g('gameStage').style.display='none';$g('gameHome').style.display='block';showStars()});
+$g('gameNext').addEventListener('click',()=>{if(game==='memory'){memory();return}if(game==='puzzle'&&round<4){locked=false;$g('gameNext').style.display='none';$g('gameFeedback').textContent='';$g('gameRound').textContent='Étape '+(round+1)+' sur 4';$g('gameQuestion').textContent='Trouve le numéro '+(round+1);$g('gameChoices').querySelectorAll('button').forEach(b=>b.disabled=false);return}if(game==='maze'&&mazeStep<4){locked=false;round++;next();return}round++;if(round>=5){$g('gameFeedback').textContent='🎉 Bravo ! Tu as terminé cette série. Tu peux rejouer pour gagner encore des étoiles.';$g('gameNext').textContent='Rejouer';$g('gameNext').onclick=()=>{round=0;score=0;$g('gameNext').onclick=null;next()};return}next()});
+showStars();
+})();
+
 </script></body></html>
