@@ -113,6 +113,25 @@ body{padding-bottom:76px}.panel{touch-action:pan-y}.tile,.animal,.letter,.number
 #stories.panel.show>#storyReader{max-width:900px;margin:0 auto}
 #stories.panel.show>.back[data-home]{margin-bottom:20px}
 .dock.visible{z-index:40}
+
+/* Cartes histoires agrandies pour exploiter l'écran */
+#stories.panel.show #storyLibrary{max-width:1180px;margin:12px auto}
+#stories.panel.show .story-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;width:100%;align-items:stretch}
+#stories.panel.show .story-choice{min-height:clamp(188px,27dvh,250px);padding:17px 10px;gap:10px;border-radius:25px}
+#stories.panel.show .story-choice span{width:clamp(82px,16vw,112px);height:clamp(82px,16vw,112px);flex-basis:clamp(82px,16vw,112px);font-size:clamp(46px,9vw,66px);border-radius:28px}
+#stories.panel.show .story-choice strong{font-size:clamp(15px,3.8vw,19px);line-height:1.25}
+#stories.panel.show .story-choice small{font-size:12px;padding:6px 11px}
+@media(min-width:650px){
+ #stories.panel.show .story-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+ #stories.panel.show .story-choice{min-height:220px}
+ #stories.panel.show .story-choice span{width:105px;height:105px;flex-basis:105px;font-size:62px}
+}
+@media(max-width:370px){
+ #stories.panel.show .story-grid{gap:9px}
+ #stories.panel.show .story-choice{min-height:176px;padding:13px 6px}
+ #stories.panel.show .story-choice span{width:76px;height:76px;flex-basis:76px;font-size:43px}
+}
+
 </style></head>
 <body><div class="wrap">
 <header><div class="logo" aria-hidden="true">🌈</div><h1>Mon petit monde</h1><p class="subtitle">Je découvre, je joue et je crée !</p></header>
