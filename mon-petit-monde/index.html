@@ -262,6 +262,13 @@ body{padding-bottom:76px}.panel{touch-action:pan-y}.tile,.animal,.letter,.number
 .play-card{touch-action:pan-y;cursor:pointer;-webkit-user-select:none;user-select:none;pointer-events:auto}
 .play-card:focus-visible{outline:4px solid #269cba;outline-offset:3px}
 #gameHome,#gameHome .play-grid{position:relative;z-index:2}
+
+/* Jeux : consignes plus visibles et choix faciles à lire pour les petits */
+#play .game-question{font-size:clamp(17px,4.5vw,21px);line-height:1.45;gap:10px;padding:18px 13px}
+#play .game-question small,#play .game-choice small{display:block;font-size:13px;font-weight:800;line-height:1.2;margin-top:4px;color:#527487}
+#play .game-choice{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:88px;padding:10px 5px;font-size:clamp(23px,6vw,34px);line-height:1.1}
+#play .game-choice small{font-size:12px}
+#play .game-feedback{font-size:16px;line-height:1.4;padding:12px;min-height:44px}
 </style></head>
 <body><div class="wrap">
 <header><div class="logo" aria-hidden="true">🌈</div><h1>Mon petit monde</h1><p class="subtitle">Je découvre, je joue et je crée !</p></header>
