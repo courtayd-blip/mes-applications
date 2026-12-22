@@ -1,79 +1,78 @@
 <!doctype html>
 <html lang="fr">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#65d9ce">
-<meta name="description" content="Mon petit monde : un espace ludique pour apprendre, explorer et dessiner.">
-<link rel="manifest" href="./manifest.webmanifest">
-<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#65d9ce"><meta name="description" content="Mon petit monde : apprendre, jouer et dessiner.">
+<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg" type="image/svg+xml">
 <title>Mon petit monde</title>
 <style>
-:root{color-scheme:light;--ink:#25435a;--muted:#678092;--shadow:0 12px 0 rgba(34,90,110,.12),0 18px 30px rgba(32,93,112,.14)}
-*{box-sizing:border-box}
-body{margin:0;min-height:100vh;font-family:ui-rounded,"Arial Rounded MT Bold",system-ui,sans-serif;color:var(--ink);background:radial-gradient(circle at 8% 8%,#fff5b9 0 7%,transparent 27%),radial-gradient(circle at 95% 16%,#c9f5ff 0 8%,transparent 28%),linear-gradient(155deg,#e9fff7,#e9f4ff 58%,#fff1f4);overflow-x:hidden}
-.wrap{width:min(980px,100%);margin:auto;padding:20px 17px 38px}
-header{text-align:center;padding:15px 8px 18px}
-.logo{display:inline-grid;place-items:center;width:76px;height:76px;border-radius:26px;background:linear-gradient(145deg,#fff,#d7fff4);box-shadow:0 8px 0 #9adbd0,0 13px 22px #367f7b30;font-size:42px;transform:rotate(-5deg)}
-h1{font-size:clamp(30px,7vw,48px);letter-spacing:-1.6px;margin:15px 0 4px;color:#226c79;text-shadow:0 2px #fff}
-.subtitle{margin:0;color:#55788a;font-size:16px}
-.welcome{margin:8px auto 23px;max-width:620px;padding:13px 17px;border-radius:20px;background:#ffffffb8;border:1px solid #fff;box-shadow:0 7px 20px #538c8b13;font-size:15px}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
-.tile{position:relative;min-height:151px;border:2px solid #ffffffd9;border-radius:25px;padding:16px 13px 13px;text-align:center;box-shadow:var(--shadow);overflow:hidden;cursor:pointer;transition:transform .16s ease,filter .16s ease;isolation:isolate}
-.tile:before{content:"";position:absolute;inset:0 0 auto;height:48%;background:linear-gradient(#ffffff70,transparent);z-index:-1}
-.tile:active{transform:translateY(5px);box-shadow:0 5px 0 rgba(34,90,110,.12),0 9px 16px #205d701c}
-.tile .emoji{display:block;font-size:49px;line-height:1.2;filter:drop-shadow(0 4px 1px #31566b20);margin-bottom:6px}
-.tile strong{display:block;font-size:18px;color:#28485a}
-.tile small{display:block;margin-top:3px;color:#486b7a;font-size:12px}
-.animaux{background:linear-gradient(145deg,#c9f3b7,#8fe0bc)}
-.lettres{background:linear-gradient(145deg,#ffe6a9,#ffc9a9)}
-.nombres{background:linear-gradient(145deg,#cce5ff,#a9c7ff)}
-.formes{background:linear-gradient(145deg,#ffd5e9,#f4b9df)}
-.aventures{background:linear-gradient(145deg,#e4d7ff,#c5c5ff)}
-.dessin{background:linear-gradient(145deg,#fff0a8,#ffe18b)}
-footer{text-align:center;color:#648193;font-size:12px;margin:24px 0 0}
-.panel{display:none;margin-top:20px;padding:20px;border-radius:25px;background:#ffffffdf;border:2px solid white;box-shadow:var(--shadow);text-align:center}
-.panel.show{display:block;animation:pop .2s ease-out}
-@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
-.panel .big{font-size:56px}.panel h2{margin:5px 0 8px}.panel p{color:var(--muted);line-height:1.5}
-.back{border:0;border-radius:16px;padding:12px 19px;background:#277f88;color:white;font:700 15px system-ui,sans-serif;box-shadow:0 4px 0 #1b626a;cursor:pointer}
-@media(min-width:650px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:19px}.tile{min-height:175px;padding-top:20px}.tile .emoji{font-size:58px}.wrap{padding-top:27px}}
+:root{color-scheme:light;--ink:#25435a;--muted:#678092;--shadow:0 10px 0 #225a6e1f,0 16px 27px #205d7022}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:ui-rounded,"Arial Rounded MT Bold",system-ui,sans-serif;color:var(--ink);background:radial-gradient(circle at 8% 8%,#fff5b9 0 7%,transparent 27%),radial-gradient(circle at 95% 16%,#c9f5ff 0 8%,transparent 28%),linear-gradient(155deg,#e9fff7,#e9f4ff 58%,#fff1f4);overflow-x:hidden}
+.wrap{width:min(980px,100%);margin:auto;padding:17px 15px 35px}header{text-align:center;padding:12px 8px 17px}.logo{display:inline-grid;place-items:center;width:68px;height:68px;border-radius:23px;background:linear-gradient(145deg,#fff,#d7fff4);box-shadow:0 7px 0 #9adbd0,0 12px 20px #367f7b30;font-size:38px;transform:rotate(-5deg)}
+h1{font-size:clamp(29px,7vw,46px);letter-spacing:-1.5px;margin:12px 0 3px;color:#226c79;text-shadow:0 2px #fff}.subtitle{margin:0;color:#55788a;font-size:15px}
+.welcome{margin:7px auto 20px;max-width:620px;padding:12px 15px;border-radius:19px;background:#ffffffbd;border:1px solid white;box-shadow:0 7px 20px #538c8b13;text-align:center;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.tile{position:relative;min-height:145px;border:2px solid #ffffffdf;border-radius:24px;padding:14px 10px;text-align:center;box-shadow:var(--shadow);overflow:hidden;cursor:pointer;transition:transform .16s ease;isolation:isolate}
+.tile:before{content:"";position:absolute;inset:0 0 auto;height:48%;background:linear-gradient(#ffffff70,transparent);z-index:-1}.tile:active{transform:translateY(4px);box-shadow:0 5px 0 #225a6e1f,0 8px 15px #205d701c}
+.tile .emoji{display:block;font-size:47px;line-height:1.2;filter:drop-shadow(0 4px 1px #31566b20);margin-bottom:5px}.tile strong{display:block;font-size:18px}.tile small{display:block;margin-top:3px;color:#486b7a;font-size:12px}
+.animaux{background:linear-gradient(145deg,#c9f3b7,#8fe0bc)}.lettres{background:linear-gradient(145deg,#ffe6a9,#ffc9a9)}.nombres{background:linear-gradient(145deg,#cce5ff,#a9c7ff)}.formes{background:linear-gradient(145deg,#ffd5e9,#f4b9df)}.aventures{background:linear-gradient(145deg,#e4d7ff,#c5c5ff)}.dessin{background:linear-gradient(145deg,#fff0a8,#ffe18b)}
+footer{text-align:center;color:#648193;font-size:12px;margin:22px 0 0}
+.panel{display:none;margin-top:17px;padding:17px 14px;border-radius:25px;background:#ffffffdf;border:2px solid white;box-shadow:var(--shadow);text-align:center}.panel.show{display:block;animation:pop .2s ease-out}@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+.panel h2{margin:5px 0 8px;font-size:25px}.panel p{color:var(--muted);line-height:1.45}.back,.action{border:0;border-radius:16px;padding:12px 17px;background:#277f88;color:white;font:700 15px system-ui,sans-serif;box-shadow:0 4px 0 #1b626a;cursor:pointer}.back{margin-top:15px;background:#648596;box-shadow:0 4px 0 #496778}
+.animal-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin:16px 0}.animal{border:2px solid white;border-radius:21px;padding:12px 7px;background:linear-gradient(145deg,#fff,#e8fbf2);box-shadow:0 5px 0 #7cb7a633;cursor:pointer;min-height:122px;color:var(--ink)}.animal:active,.choice:active{transform:scale(.97)}.animal .face{font-size:48px;display:block}.animal strong{font-size:16px}.animal small{display:block;color:#658090;margin-top:3px}
+.animal-info{min-height:83px;padding:12px;border-radius:18px;background:#f0fbff;margin:12px 0}.animal-info .face{font-size:39px}.animal-info p{margin:5px 0}.quiz{padding:14px 10px;background:#fff8df;border:2px solid white;border-radius:20px;margin-top:15px}.quiz h3{margin:3px 0 10px}.choices{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}.choice{border:2px solid white;border-radius:16px;background:#dff3ff;padding:10px 16px;font-size:30px;min-width:75px;cursor:pointer;box-shadow:0 4px 0 #9dc6d8}.feedback{font-weight:750;min-height:26px;margin:10px 0 0;color:#287c61}
+@media(min-width:650px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.tile{min-height:170px;padding-top:19px}.tile .emoji{font-size:57px}.wrap{padding-top:25px}.animal-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
-</style>
-</head>
-<body>
-<div class="wrap">
-<header>
-<div class="logo" aria-hidden="true">🌈</div>
-<h1>Mon petit monde</h1>
-<p class="subtitle">Je découvre, je joue et je crée !</p>
-</header>
-<div class="welcome">👋 Coucou ! Choisis un univers et partons à la découverte.</div>
+</style></head>
+<body><div class="wrap">
+<header><div class="logo" aria-hidden="true">🌈</div><h1>Mon petit monde</h1><p class="subtitle">Je découvre, je joue et je crée !</p></header>
+<div class="welcome" id="welcome">👋 Coucou ! Choisis un univers et partons à la découverte.</div>
 <main>
-<section class="grid" aria-label="Les univers">
-<button class="tile animaux" data-name="Les animaux" data-emoji="🦁" data-description="Rencontre les animaux, découvre leurs noms et écoute bientôt leurs cris."><span class="emoji">🦁</span><strong>Animaux</strong><small>Qui se cache ici ?</small></button>
-<button class="tile lettres" data-name="Les lettres" data-emoji="🔤" data-description="Découvre les lettres de l’alphabet et amuse-toi avec leurs sons."><span class="emoji">🔤</span><strong>Lettres</strong><small>À toi l’alphabet !</small></button>
-<button class="tile nombres" data-name="Les nombres" data-emoji="🔢" data-description="Compte les objets et apprends à reconnaître les nombres."><span class="emoji">🔢</span><strong>Nombres</strong><small>On compte ensemble !</small></button>
-<button class="tile formes" data-name="Les formes et couleurs" data-emoji="🎨" data-description="Explore les couleurs, les formes et les petits jeux d’association."><span class="emoji">🔺</span><strong>Formes</strong><small>Formes et couleurs</small></button>
-<button class="tile aventures" data-name="Les aventures" data-emoji="🧩" data-description="Des petits défis pour observer, mémoriser et assembler."><span class="emoji">🧩</span><strong>Aventures</strong><small>À toi de jouer !</small></button>
-<button class="tile dessin" data-name="Le dessin" data-emoji="🖍️" data-description="Un atelier pour dessiner et colorier avec le doigt."><span class="emoji">🖍️</span><strong>Dessin</strong><small>Place à l’imagination !</small></button>
+<section class="grid" id="home" aria-label="Les univers">
+<button class="tile animaux" data-section="animals"><span class="emoji">🦁</span><strong>Animaux</strong><small>Qui se cache ici ?</small></button>
+<button class="tile lettres" data-section="lettres"><span class="emoji">🔤</span><strong>Lettres</strong><small>À toi l’alphabet !</small></button>
+<button class="tile nombres" data-section="nombres"><span class="emoji">🔢</span><strong>Nombres</strong><small>On compte ensemble !</small></button>
+<button class="tile formes" data-section="formes"><span class="emoji">🔺</span><strong>Formes</strong><small>Formes et couleurs</small></button>
+<button class="tile aventures" data-section="aventures"><span class="emoji">🧩</span><strong>Aventures</strong><small>À toi de jouer !</small></button>
+<button class="tile dessin" data-section="dessin"><span class="emoji">🖍️</span><strong>Dessin</strong><small>Place à l’imagination !</small></button>
 </section>
-<section class="panel" id="panel" aria-live="polite">
-<div class="big" id="panelEmoji">🌟</div><h2 id="panelTitle">Bienvenue !</h2>
-<p id="panelText"></p><button class="back" id="back">← Retour aux univers</button>
-</section>
-</main>
-<footer>Un petit monde rien qu’à toi ✨</footer>
+<section class="panel" id="animals" aria-labelledby="animalsTitle">
+<h2 id="animalsTitle">🦁 Le monde des animaux</h2><p>Touche un animal pour le découvrir et écouter son nom !</p>
+<div class="animal-grid" id="animalGrid">
+<button class="animal" data-animal="lion"><span class="face">🦁</span><strong>Le lion</strong><small>Le roi des animaux</small></button>
+<button class="animal" data-animal="elephant"><span class="face">🐘</span><strong>L’éléphant</strong><small>Un grand géant</small></button>
+<button class="animal" data-animal="monkey"><span class="face">🐵</span><strong>Le singe</strong><small>Il aime grimper</small></button>
+<button class="animal" data-animal="cow"><span class="face">🐮</span><strong>La vache</strong><small>Elle vit à la ferme</small></button>
+<button class="animal" data-animal="dog"><span class="face">🐶</span><strong>Le chien</strong><small>Un ami fidèle</small></button>
+<button class="animal" data-animal="cat"><span class="face">🐱</span><strong>Le chat</strong><small>Il aime ronronner</small></button>
+<button class="animal" data-animal="duck"><span class="face">🦆</span><strong>Le canard</strong><small>Il barbote dans l’eau</small></button>
+<button class="animal" data-animal="frog"><span class="face">🐸</span><strong>La grenouille</strong><small>Elle saute très haut</small></button>
 </div>
+<div class="animal-info" id="animalInfo" aria-live="polite"><div class="face">🐾</div><p>Choisis ton animal préféré !</p></div>
+<div class="quiz"><h3>🎯 Petit jeu : retrouve le bon animal</h3><p id="quizQuestion">Où est le lion ?</p><div class="choices" id="choices"></div><div class="feedback" id="feedback" aria-live="polite"></div><button class="action" id="nextQuiz">Nouvelle question</button></div>
+<button class="back" id="back">← Retour aux univers</button>
+</section>
+<section class="panel" id="coming"><div style="font-size:54px" id="comingEmoji">🌟</div><h2 id="comingTitle">Bientôt !</h2><p id="comingText">Cette aventure arrive bientôt.</p><button class="back" id="backHome">← Retour aux univers</button></section>
+</main><footer>Un petit monde rien qu’à toi ✨</footer></div>
 <script>
-const grid=document.querySelector('.grid'),panel=document.querySelector('#panel');
-document.querySelectorAll('.tile').forEach(tile=>tile.addEventListener('click',()=>{
- document.querySelector('#panelEmoji').textContent=tile.dataset.emoji;
- document.querySelector('#panelTitle').textContent=tile.dataset.name;
- document.querySelector('#panelText').textContent=tile.dataset.description+' Cet univers arrive progressivement.';
- grid.style.display='none';panel.classList.add('show');panel.scrollIntoView({behavior:'smooth',block:'center'});
-}));
-document.querySelector('#back').addEventListener('click',()=>{panel.classList.remove('show');grid.style.display='grid';});
+const home=document.querySelector('#home'),animals=document.querySelector('#animals'),coming=document.querySelector('#coming'),welcome=document.querySelector('#welcome');
+function show(section){home.style.display='none';animals.classList.remove('show');coming.classList.remove('show');welcome.style.display='none';section.classList.add('show');section.scrollIntoView({behavior:'smooth',block:'start'});}
+function goHome(){animals.classList.remove('show');coming.classList.remove('show');home.style.display='grid';welcome.style.display='block';window.scrollTo({top:0,behavior:'smooth'});}
+const animalData={
+lion:{emoji:'🦁',name:'Le lion',fact:'Le lion est un grand félin. On l’appelle le roi des animaux.',sound:'Le lion rugit : roaar !'},
+elephant:{emoji:'🐘',name:'L’éléphant',fact:'L’éléphant a une très longue trompe. Il aime prendre des bains.',sound:'L’éléphant barrit : prrrr !'},
+monkey:{emoji:'🐵',name:'Le singe',fact:'Le singe grimpe aux arbres et adore jouer.',sound:'Le singe fait : ouh ouh ah ah !'},
+cow:{emoji:'🐮',name:'La vache',fact:'La vache vit à la ferme et donne du lait.',sound:'La vache fait : meuh !'},
+dog:{emoji:'🐶',name:'Le chien',fact:'Le chien est un compagnon qui aime jouer.',sound:'Le chien fait : ouaf ouaf !'},
+cat:{emoji:'🐱',name:'Le chat',fact:'Le chat aime dormir, jouer et ronronner.',sound:'Le chat fait : miaou !'},
+duck:{emoji:'🦆',name:'Le canard',fact:'Le canard nage sur l’eau avec ses pattes palmées.',sound:'Le canard fait : coin coin !'},
+frog:{emoji:'🐸',name:'La grenouille',fact:'La grenouille saute et aime vivre près de l’eau.',sound:'La grenouille fait : coa coa !'}
+};
+function speak(text){if(!('speechSynthesis' in window))return;window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='fr-FR';u.rate=.88;u.pitch=1.12;window.speechSynthesis.speak(u);}
+document.querySelectorAll('[data-section]').forEach(btn=>btn.addEventListener('click',()=>{if(btn.dataset.section==='animals'){show(animals);newQuiz();}else{const labels={lettres:['🔤','Les lettres','Bientôt, nous apprendrons les lettres et leurs sons !'],nombres:['🔢','Les nombres','Bientôt, nous compterons ensemble jusqu’à 10 !'],formes:['🔺','Les formes et les couleurs','Bientôt, nous jouerons avec les formes et les couleurs !'],aventures:['🧩','Les aventures','Bientôt, de petits jeux de mémoire et des puzzles !'],dessin:['🖍️','Le dessin','Bientôt, un atelier pour dessiner et colorier avec le doigt !']};const v=labels[btn.dataset.section];document.querySelector('#comingEmoji').textContent=v[0];document.querySelector('#comingTitle').textContent=v[1];document.querySelector('#comingText').textContent=v[2];show(coming);}}));
+document.querySelectorAll('[data-animal]').forEach(btn=>btn.addEventListener('click',()=>{const a=animalData[btn.dataset.animal];document.querySelector('#animalInfo').innerHTML='<div class="face">'+a.emoji+'</div><strong>'+a.name+'</strong><p>'+a.fact+'</p><p>'+a.sound+'</p><button class="action" id="sayAnimal">🔊 Écouter</button>';document.querySelector('#sayAnimal').addEventListener('click',()=>speak(a.name+'. '+a.fact+' '+a.sound));speak(a.name+'. '+a.fact);}));
+let answer='lion';
+function newQuiz(){const keys=Object.keys(animalData);answer=keys[Math.floor(Math.random()*keys.length)];document.querySelector('#quizQuestion').textContent='Où est '+animalData[answer].name.toLowerCase()+' ?';document.querySelector('#feedback').textContent='';const others=keys.filter(k=>k!==answer).sort(()=>Math.random()-.5).slice(0,2);const picks=[answer,...others].sort(()=>Math.random()-.5);document.querySelector('#choices').innerHTML=picks.map(k=>'<button class="choice" data-choice="'+k+'" aria-label="'+animalData[k].name+'">'+animalData[k].emoji+'</button>').join('');document.querySelectorAll('[data-choice]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.choice===answer){document.querySelector('#feedback').textContent='Bravo ! 🎉 C’est le bon animal !';speak('Bravo ! C’est bien '+animalData[answer].name.toLowerCase()+' !');}else{document.querySelector('#feedback').textContent='Essaie encore, tu vas y arriver ! 💪';speak('Essaie encore !');}}));}
+document.querySelector('#nextQuiz').addEventListener('click',newQuiz);
+document.querySelector('#back').addEventListener('click',goHome);document.querySelector('#backHome').addEventListener('click',goHome);
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
-</script>
-</body></html>
+</script></body></html>
