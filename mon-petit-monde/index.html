@@ -363,14 +363,40 @@ function renderStory(){const s=stories[currentStory],p=s.pages[currentPage];$('#
 function storyNext(){if(currentPage<stories[currentStory].pages.length-1)currentPage++;else currentPage=0;renderStory()}
 function storyPrev(){if(currentPage>0)currentPage--;renderStory()}
 $('#storyNext').onclick=storyNext;$('#storyPrev').onclick=storyPrev;$('#storyListen').onclick=()=>{const p=stories[currentStory].pages[currentPage];speak(stories[currentStory].title+'. '+p[1])};$('#storyListBack').onclick=showStoryLibrary;$('#storyListenAll').onclick=()=>{const s=stories[currentStory];speak(s.title+'. '+s.pages.map(p=>p[1]).join(' '))};
-/* Balayage horizontal pour tourner les pages et changer d'univers depuis l'accueil */
-let touchStart=null;
-document.addEventListener('touchstart',e=>{if(e.touches.length!==1)return;touchStart={x:e.touches[0].clientX,y:e.touches[0].clientY};},{passive:true});
-document.addEventListener('touchend',e=>{if(!touchStart||!e.changedTouches.length)return;const dx=e.changedTouches[0].clientX-touchStart.x,dy=e.changedTouches[0].clientY-touchStart.y;touchStart=null;if(Math.abs(dx)<65||Math.abs(dx)<Math.abs(dy)*1.25)return;
-if($('#stories').classList.contains('show')&&currentStory>=0&&$('#storyReader').style.display!=='none'){if(dx<0)storyNext();else storyPrev();return;}
-if($('#drawing').classList.contains('show'))return;
-if(home.style.display==='none'){const order=['animals','letters','numbers','shapes','games','stories','drawing'];const active=panels.findIndex(p=>p.classList.contains('show'));const id=order.indexOf(panels[active]?.id);const next=order[Math.max(0,Math.min(order.length-1,id+(dx<0?1:-1)))];if(next&&next!==panels[active]?.id)openPanel(next);}
+/* Gestes tactiles robustes : navigation entre univers et pages d'histoires */
+let swipeStart=null;
+const swipeIgnore='button,a,input,textarea,select,label,[contenteditable="true"],.story-filters,.saved-list,.canvas-wrap,canvas,[data-no-swipe]';
+document.addEventListener('touchstart',e=>{
+  if(e.touches.length!==1){swipeStart=null;return;}
+  const target=e.target;
+  if(target&&target.closest&&target.closest(swipeIgnore)){swipeStart=null;return;}
+  const t=e.touches[0];
+  swipeStart={x:t.clientX,y:t.clientY,time:Date.now(),target};
 },{passive:true});
+document.addEventListener('touchend',e=>{
+  if(!swipeStart||!e.changedTouches.length){swipeStart=null;return;}
+  const origin=swipeStart;swipeStart=null;
+  const t=e.changedTouches[0],dx=t.clientX-origin.x,dy=t.clientY-origin.y;
+  if(Date.now()-origin.time>800)return;
+  if(Math.abs(dx)<75||Math.abs(dx)<Math.abs(dy)*1.5)return;
+  if(origin.target&&origin.target.closest&&origin.target.closest(swipeIgnore))return;
+  const storiesPanel=$('#stories');
+  if(storiesPanel.classList.contains('show')&&currentStory>=0&&$('#storyReader').style.display!=='none'){
+    if(dx<0)storyNext();else storyPrev();
+    return;
+  }
+  if($('#drawing').classList.contains('show'))return;
+  if(home.style.display==='none'){
+    const order=['animals','letters','numbers','shapes','games','stories','drawing'];
+    const active=panels.find(p=>p.classList.contains('show'));
+    const id=active?order.indexOf(active.id):-1;
+    if(id<0)return;
+    const nextIndex=Math.max(0,Math.min(order.length-1,id+(dx<0?1:-1)));
+    if(nextIndex!==id)openPanel(order[nextIndex]);
+  }
+},{passive:true});
+document.addEventListener('touchcancel',()=>{swipeStart=null;},{passive:true});
+window.addEventListener('blur',()=>{swipeStart=null;});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&panels.some(p=>p.classList.contains('show')))goHome();});
 
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
