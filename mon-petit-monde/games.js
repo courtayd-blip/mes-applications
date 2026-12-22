@@ -2,7 +2,7 @@
 (()=>{
 const root=document.getElementById('play');if(!root)return;
 const $g=id=>root.querySelector('#'+id);
-const titles={memory:'Memory des animaux',shapes:'Tri des formes',shadows:'Ombres mystérieuses',count:'Compte les objets',puzzle:'Puzzle magique',sound:'Qui fait ce bruit ?',colors:'Chasse aux couleurs',logic:'Suite logique',diff:'Les différences',maze:'Petit labyrinthe'};
+const titles={memory:'Memory des animaux',shapes:'Tri des formes',shadows:'Ombres mystérieuses',count:'Compte les objets',puzzle:'Puzzle magique',sound:'Qui fait ce bruit ?',colors:'Chasse aux couleurs',logic:'Suite logique',diff:'Les différences',maze:'Petit labyrinthe',jigsaw:'Mes puzzles'};
 const animals=[['🦁','lion'],['🐘','éléphant'],['🐵','singe'],['🐸','grenouille'],['🐰','lapin'],['🐼','panda'],['🦊','renard'],['🐧','pingouin']];
 const shapes=[['🔺','triangle'],['🟦','carré'],['⚪','rond'],['⭐','étoile']];
 const colors=[['🔴','rouge'],['🔵','bleu'],['🟡','jaune'],['🟢','vert'],['🟣','violet'],['🟠','orange']];
@@ -13,8 +13,32 @@ function showStars(){$g('gameProgress').textContent='⭐ '+stars+' étoile'+(sta
 function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
 function pick(a){return a[Math.floor(Math.random()*a.length)]}
 function options(correct,all,format=x=>x){let rest=shuffle(all.filter(x=>x!==correct)).slice(0,3);return shuffle([correct,...rest]).map(x=>({value:x,label:format(x)}))}
-function start(id){game=id;round=0;score=0;locked=false;matched=0;mazeStep=0;$g('gameHome').style.display='none';$g('gameStage').style.display='block';$g('gameTitle').textContent=titles[id];showStars();if(id==='memory')memory();else next()}
+function start(id){game=id;round=0;score=0;locked=false;matched=0;mazeStep=0;$g('gameHome').style.display='none';$g('gameStage').style.display='block';$g('gameTitle').textContent=titles[id];showStars();if(id==='memory')memory();else if(id==='jigsaw')jigsaw();else next()}
 function finish(ok,msg){if(ok){locked=true;score++;stars++;try{localStorage.setItem('mpmGamesStars',String(stars))}catch(e){}showStars();$g('gameFeedback').textContent='🎉 Bravo ! '+(msg||'Tu as trouvé !');$g('gameChoices').querySelectorAll('button').forEach(b=>b.disabled=true);$g('gameNext').style.display='inline-block';$g('gameNext').textContent=round>=4?'Terminer 🎉':'Défi suivant ➜'}else{locked=false;$g('gameFeedback').textContent='😊 Pas encore ! Regarde bien et essaie encore.'}}
+let jigsawSize=2,jigsawPlaced=[],jigsawSelected=null,jigsawImage='';
+function jigsaw(){
+ jigsawSize=level==='facile'?2:level==='difficile'?4:3;
+ const n=jigsawSize,total=n*n;
+ jigsawPlaced=Array(total).fill(false);jigsawSelected=null;
+ const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#8bdcff"/><stop offset="1" stop-color="#e9fbff"/></linearGradient></defs><rect width="400" height="400" fill="url(#sky)"/><circle cx="320" cy="75" r="42" fill="#ffe36e"/><path d="M0 260 Q100 160 205 260 T400 240 V400 H0Z" fill="#8bd58b"/><path d="M0 315 Q120 235 240 315 T400 290 V400 H0Z" fill="#4ebc83"/><rect x="135" y="185" width="145" height="145" rx="8" fill="#ffbd78"/><path d="M115 195 L207 110 L300 195Z" fill="#e87568"/><rect x="190" y="250" width="38" height="80" fill="#9b6549"/><rect x="150" y="220" width="30" height="30" fill="#b9edff"/><rect x="238" y="220" width="28" height="30" fill="#b9edff"/><rect x="45" y="215" width="22" height="105" fill="#98623f"/><circle cx="56" cy="185" r="52" fill="#43ad69"/><circle cx="90" cy="160" r="35" fill="#55c779"/><path d="M0 355 Q200 325 400 355 V400 H0Z" fill="#ffe59a"/><text x="200" y="385" font-size="24" text-anchor="middle">🏡</text></svg>';
+ jigsawImage='url("data:image/svg+xml,'+encodeURIComponent(svg)+'")';
+ $g('gameRound').textContent=n+' × '+n+' pièces';
+ $g('gameFeedback').textContent='';
+ $g('gameNext').style.display='none';
+ $g('gameChoices').style.display='none';
+ let slots='',pieces='';
+ const order=shuffle(Array.from({length:total},(_,i)=>i));
+ for(let i=0;i<total;i++){slots+='<button type="button" class="jigsaw-slot" data-slot="'+i+'" aria-label="Emplacement '+(i+1)+'">＋</button>'}
+ for(const piece of order){const row=Math.floor(piece/n),col=piece%n;pieces+='<button type="button" class="jigsaw-piece" data-piece="'+piece+'" aria-label="Pièce '+(piece+1)+'" style="background-image:'+jigsawImage+';background-size:'+(n*100)+'% '+(n*100)+'%;background-position:'+(n===1?0:col/(n-1)*100)+'% '+(n===1?0:row/(n-1)*100)+'%"></button>'}
+ $g('gameQuestion').innerHTML='<div class="jigsaw-instructions">🧩 Reconstitue la petite maison !<br><b>1. Touche une pièce, puis 2. touche sa place.</b></div><div class="jigsaw-board" style="--jigsaw-n:'+n+'">'+slots+'</div><div class="jigsaw-tray" style="--jigsaw-n:'+n+'">'+pieces+'</div>';
+ const board=$g('gameQuestion');
+ board.querySelectorAll('[data-piece]').forEach(btn=>btn.addEventListener('click',()=>{if(locked||btn.disabled)return;board.querySelectorAll('.jigsaw-piece').forEach(x=>x.classList.remove('selected'));btn.classList.add('selected');jigsawSelected=Number(btn.dataset.piece);$g('gameFeedback').textContent='Maintenant, touche la case où va cette pièce.'}));
+ board.querySelectorAll('[data-slot]').forEach(slot=>slot.addEventListener('click',()=>{if(locked||jigsawSelected===null||slot.dataset.filled==='1')return;const target=Number(slot.dataset.slot);if(target!==jigsawSelected){$g('gameFeedback').textContent='😊 Essaie une autre case. Regarde la forme et les couleurs !';return}
+ const piece=board.querySelector('[data-piece="'+jigsawSelected+'"]');slot.style.backgroundImage=piece.style.backgroundImage;slot.style.backgroundSize=piece.style.backgroundSize;slot.style.backgroundPosition=piece.style.backgroundPosition;slot.classList.add('filled');slot.textContent='';slot.dataset.filled='1';piece.disabled=true;piece.classList.remove('selected');piece.classList.add('used');jigsawPlaced[target]=true;jigsawSelected=null;
+ if(jigsawPlaced.every(Boolean)){locked=true;stars++;try{localStorage.setItem('mpmGamesStars',String(stars))}catch(e){}showStars();$g('gameFeedback').textContent='🎉 Bravo ! Tu as reconstitué toute l’image !';$g('gameNext').style.display='inline-block';$g('gameNext').textContent='Faire un autre puzzle ➜'}
+ else{$g('gameFeedback').textContent='⭐ Bravo ! Cette pièce est à sa place.'}
+ }));
+}
 function next(){locked=false;$g('gameNext').style.display='none';$g('gameFeedback').textContent='';$g('gameRound').textContent='Défi '+(round+1)+' sur 5';let q='',choices=[];
 if(game==='shapes'){let a=pick(shapes);answer=a[1];q='<span>👀 Regarde la forme. Touche la même !</span><span class="game-big">'+a[0]+'</span>';choices=options(a,shapes,x=>x[0]+'<small>'+x[1]+'</small>')}
 if(game==='shadows'){let a=pick(animals);answer=a[0];q='<span>🐾 Quel animal vois-tu dans l’ombre ?</span><span class="game-big" style="filter:brightness(0) opacity(.8)">'+a[0]+'</span><span>Choisis son image en bas.</span>';choices=options(a,animals,x=>x[0]+'<small>'+x[1]+'</small>')}
@@ -41,6 +65,6 @@ window.mpmStartGame=id=>{if(!titles[id])return;start(id)};
 root.querySelectorAll('[data-game]').forEach(card=>{card.type='button';card.addEventListener('pointerup',event=>{event.preventDefault();event.stopPropagation();start(card.dataset.game)},{passive:false});card.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();if(game!==card.dataset.game||$g('gameStage').style.display==='none')start(card.dataset.game)})});
 root.querySelectorAll('[data-level]').forEach(b=>b.addEventListener('click',()=>{level=b.dataset.level;root.querySelectorAll('[data-level]').forEach(x=>x.classList.toggle('active',x===b));}));
 $g('gameMenu').addEventListener('click',()=>{$g('gameStage').style.display='none';$g('gameHome').style.display='block';showStars()});
-$g('gameNext').addEventListener('click',()=>{if(game==='memory'){memory();return}if(game==='puzzle'&&round<4){locked=false;$g('gameNext').style.display='none';$g('gameFeedback').textContent='';$g('gameRound').textContent='Étape '+(round+1)+' sur 4';$g('gameQuestion').textContent='Trouve le numéro '+(round+1);$g('gameChoices').querySelectorAll('button').forEach(b=>b.disabled=false);return}if(game==='maze'&&mazeStep<4){locked=false;round++;next();return}round++;if(round>=5){$g('gameFeedback').textContent='🎉 Bravo ! Tu as terminé cette série. Tu peux rejouer pour gagner encore des étoiles.';$g('gameNext').textContent='Rejouer';$g('gameNext').onclick=()=>{round=0;score=0;$g('gameNext').onclick=null;next()};return}next()});
+$g('gameNext').addEventListener('click',()=>{if(game==='memory'){memory();return}if(game==='jigsaw'){locked=false;jigsaw();return}if(game==='puzzle'&&round<4){locked=false;$g('gameNext').style.display='none';$g('gameFeedback').textContent='';$g('gameRound').textContent='Étape '+(round+1)+' sur 4';$g('gameQuestion').textContent='Trouve le numéro '+(round+1);$g('gameChoices').querySelectorAll('button').forEach(b=>b.disabled=false);return}if(game==='maze'&&mazeStep<4){locked=false;round++;next();return}round++;if(round>=5){$g('gameFeedback').textContent='🎉 Bravo ! Tu as terminé cette série. Tu peux rejouer pour gagner encore des étoiles.';$g('gameNext').textContent='Rejouer';$g('gameNext').onclick=()=>{round=0;score=0;$g('gameNext').onclick=null;next()};return}next()});
 showStars();
 })();
