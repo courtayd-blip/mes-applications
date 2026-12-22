@@ -13,7 +13,7 @@ function showStars(){$g('gameProgress').textContent='⭐ '+stars+' étoile'+(sta
 function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
 function pick(a){return a[Math.floor(Math.random()*a.length)]}
 function options(correct,all,format=x=>x){let rest=shuffle(all.filter(x=>x!==correct)).slice(0,3);return shuffle([correct,...rest]).map(x=>({value:x,label:format(x)}))}
-function start(id){game=id;round=0;score=0;locked=false;matched=0;mazeStep=0;$g('gameHome').style.display='none';$g('gameStage').style.display='block';$g('gameTitle').textContent=titles[id];showStars();if(id==='memory')memory();else if(id==='jigsaw')jigsaw();else next()}
+function start(id){game=id;round=0;score=0;locked=false;matched=0;mazeStep=0;$g('gameChoices').style.display='grid';$g('gameHome').style.display='none';$g('gameStage').style.display='block';$g('gameTitle').textContent=titles[id];showStars();if(id==='memory')memory();else if(id==='jigsaw')jigsaw();else next()}
 function finish(ok,msg){if(ok){locked=true;score++;stars++;try{localStorage.setItem('mpmGamesStars',String(stars))}catch(e){}showStars();$g('gameFeedback').textContent='🎉 Bravo ! '+(msg||'Tu as trouvé !');$g('gameChoices').querySelectorAll('button').forEach(b=>b.disabled=true);$g('gameNext').style.display='inline-block';$g('gameNext').textContent=round>=4?'Terminer 🎉':'Défi suivant ➜'}else{locked=false;$g('gameFeedback').textContent='😊 Pas encore ! Regarde bien et essaie encore.'}}
 let jigsawSize=2,jigsawPlaced=[],jigsawSelected=null,jigsawImage='';
 function jigsaw(){
