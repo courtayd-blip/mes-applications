@@ -136,7 +136,7 @@ body{padding-bottom:76px}.panel{touch-action:pan-y}.tile,.animal,.letter,.number
 /* Correction ferme : bibliothèque histoires réellement agrandie sur téléphone */
 @media(max-width:649px){
   #stories.panel.show{position:fixed!important;inset:0!important;z-index:35!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none!important;margin:0!important;overflow-y:auto!important;box-sizing:border-box!important;padding:calc(env(safe-area-inset-top) + 12px) 12px calc(88px + env(safe-area-inset-bottom))!important;border-radius:0!important}
-  #stories.panel.show #storyLibrary{display:grid!important;width:100%!important;max-width:none!important;margin:8px auto!important}
+  #stories.panel.show #storyLibrary{display:block!important;width:100%!important;max-width:none!important;margin:8px auto!important}
   #stories.panel.show #storyLibrary .story-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:minmax(0,1fr)!important;gap:12px!important;width:100%!important;margin:12px 0!important}
   #stories.panel.show .story-choice{display:flex!important;width:100%!important;min-width:0!important;min-height:clamp(220px,32dvh,290px)!important;height:100%!important;padding:16px 8px!important;gap:12px!important;justify-content:center!important;border-radius:24px!important;box-sizing:border-box!important}
   #stories.panel.show .story-choice span{display:flex!important;align-items:center!important;justify-content:center!important;width:clamp(88px,24vw,118px)!important;height:clamp(88px,24vw,118px)!important;flex:0 0 clamp(88px,24vw,118px)!important;font-size:clamp(52px,14vw,72px)!important;border-radius:26px!important}
@@ -386,7 +386,7 @@ function showStoryLibrary(){
   }));
   /* L'ouverture est directement déclarée sur chaque bouton pour fiabiliser le tactile Android. */
 }
-function openStory(i){if(!Number.isInteger(Number(i))||!stories[Number(i)])return;currentStory=Number(i);currentPage=0;$('#storyLibrary').style.display='none';$('#storyReader').style.display='block';renderStory();$('#storyReader').scrollIntoView({behavior:'smooth',block:'start'})}
+function openStory(i){if(!Number.isInteger(Number(i))||!stories[Number(i)])return;currentStory=Number(i);currentPage=0;$('#storyLibrary').style.display='none';$('#storyReader').style.display='block';renderStory();$('#stories').scrollTop=0;window.scrollTo(0,0)}
 function renderStory(){const s=stories[currentStory],p=s.pages[currentPage];$('#storyTitle').textContent=s.title;$('#storyArt').textContent=p[0];$('#storyText').textContent=p[1];$('#storyPage').textContent='Page '+(currentPage+1)+' sur '+s.pages.length;$('#storyProgress').style.width=((currentPage+1)/s.pages.length*100)+'%';$('#storyPrev').disabled=currentPage===0;$('#storyNext').textContent=currentPage===s.pages.length-1?'Recommencer ↻':'Suivant ➡️'}
 function storyNext(){if(currentPage<stories[currentStory].pages.length-1)currentPage++;else currentPage=0;renderStory()}
 function storyPrev(){if(currentPage>0)currentPage--;renderStory()}
