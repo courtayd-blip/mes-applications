@@ -2,7 +2,7 @@
 (()=>{
 const root=document.getElementById('play');if(!root)return;
 const $g=id=>root.querySelector('#'+id);
-const titles={memory:'Memory des animaux',shapes:'Tri des formes',shadows:'Ombres mystérieuses',count:'Compte les objets',puzzle:'Puzzle magique',sound:'Qui fait ce bruit ?',colors:'Chasse aux couleurs',logic:'Suite logique',diff:'Les différences',maze:'Petit labyrinthe',jigsaw:'Mes puzzles',letters:'La chasse aux lettres',bunny:'Nourris le lapin',bigger:'Plus grand ou plus petit',intruder:'Le jeu des intrus',fishing:'La pêche aux poissons'};
+const titles={memory:'Memory des animaux',shapes:'Tri des formes',shadows:'Ombres mystérieuses',count:'Compte les objets',puzzle:'Puzzle magique',sound:'Qui fait ce bruit ?',colors:'Chasse aux couleurs',logic:'Suite logique',diff:'Les différences',maze:'Petit labyrinthe',jigsaw:'Mes puzzles',letters:'La chasse aux lettres',bunny:'Nourris le lapin',bigger:'Plus grand ou plus petit',intruder:'Le jeu des intrus',fishing:'La pêche aux poissons',balloons:'Éclate les ballons',bubbles:'Bulles magiques',frogjump:'Le saut de la grenouille',carrace:'Course de voitures'};
 const animals=[['🦁','lion'],['🐘','éléphant'],['🐵','singe'],['🐸','grenouille'],['🐰','lapin'],['🐼','panda'],['🦊','renard'],['🐧','pingouin']];
 const shapes=[['🔺','triangle'],['🟦','carré'],['⚪','rond'],['⭐','étoile']];
 const colors=[['🔴','rouge'],['🔵','bleu'],['🟡','jaune'],['🟢','vert'],['🟣','violet'],['🟠','orange']];
@@ -13,7 +13,7 @@ function showStars(){$g('gameProgress').textContent='⭐ '+stars+' étoile'+(sta
 function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
 function pick(a){return a[Math.floor(Math.random()*a.length)]}
 function options(correct,all,format=x=>x){let rest=shuffle(all.filter(x=>x!==correct)).slice(0,3);return shuffle([correct,...rest]).map(x=>({value:x,label:format(x)}))}
-function start(id){game=id;round=0;score=0;locked=false;matched=0;mazeStep=0;$g('gameChoices').style.display='grid';$g('gameHome').style.display='none';$g('gameStage').style.display='block';$g('gameTitle').textContent=titles[id];showStars();if(id==='memory')memory();else if(id==='jigsaw')jigsaw();else next()}
+function start(id){game=id;round=0;score=0;locked=false;matched=0;mazeStep=0;if(window.mpmArcadeCleanup)window.mpmArcadeCleanup();$g('gameChoices').style.display='grid';$g('gameHome').style.display='none';$g('gameStage').style.display='block';$g('gameTitle').textContent=titles[id];showStars();if(id==='memory')memory();else if(id==='jigsaw')jigsaw();else if(['balloons','bubbles','frogjump','carrace'].includes(id))arcade(id);else next()}
 function finish(ok,msg){if(ok){locked=true;score++;stars++;try{localStorage.setItem('mpmGamesStars',String(stars))}catch(e){}showStars();$g('gameFeedback').textContent='🎉 Bravo ! '+(msg||'Tu as trouvé !');$g('gameChoices').querySelectorAll('button').forEach(b=>b.disabled=true);$g('gameNext').style.display='inline-block';$g('gameNext').textContent=round>=4?'Terminer 🎉':'Défi suivant ➜'}else{locked=false;$g('gameFeedback').textContent='😊 Pas encore ! Regarde bien et essaie encore.'}}
 let jigsawSize=2,jigsawPlaced=[],jigsawSelected=null,jigsawImage='',jigsawTheme='dog';
 const jigsawThemes=[
@@ -51,6 +51,33 @@ function jigsaw(){
  if(jigsawPlaced.every(Boolean)){locked=true;stars++;try{localStorage.setItem('mpmGamesStars',String(stars))}catch(e){}showStars();$g('gameFeedback').textContent='🎉 Bravo ! Tu as reconstitué toute l’image !';$g('gameNext').style.display='inline-block';$g('gameNext').textContent='Faire un autre puzzle ➜'}
  else{$g('gameFeedback').textContent='⭐ Bravo ! Cette pièce est à sa place.'}
  }));
+}
+function arcade(id){
+ let hits=0,steps=0,timer=null,ended=false;
+ const q=$g('gameQuestion'),c=$g('gameChoices');
+ c.style.display='none';$g('gameNext').style.display='none';$g('gameFeedback').textContent='';
+ const stop=()=>{ended=true;if(timer)clearInterval(timer);window.mpmArcadeCleanup=null};
+ window.mpmArcadeCleanup=stop;
+ const finishArcade=msg=>{if(ended)return;stop();stars++;try{localStorage.setItem('mpmGamesStars',String(stars))}catch(e){}showStars();$g('gameFeedback').textContent='🎉 '+msg+' ⭐';$g('gameNext').style.display='inline-block';$g('gameNext').textContent='Rejouer !'};
+ const progress=(label)=>{$g('gameRound').textContent=label};
+ if(id==='balloons'){
+  progress('Éclate 12 ballons !');q.innerHTML='<div class="arcade-intro">🎈 Touche les ballons pour les faire éclater !</div><div class="arcade-field" id="arcadeField"></div>';
+  const field=q.querySelector('#arcadeField');const emojis=['🎈','🎈','🎈','🎈','🎈','🎈','🎈','🎈','🎈','🎈','🎈','🎈'];
+  field.innerHTML=emojis.map((e,i)=>'<button type="button" class="arcade-target balloon" data-hit="'+i+'" style="left:'+((i%4)*24+3)+'%;top:'+(Math.floor(i/4)*30+3)+'%">'+e+'</button>').join('');
+  field.querySelectorAll('[data-hit]').forEach(b=>b.addEventListener('click',()=>{if(ended||b.disabled)return;b.disabled=true;b.textContent='✨';hits++;progress('Ballons éclatés : '+hits+' / 12');if(hits===12)finishArcade('Super ! Tous les ballons ont éclaté !')}));
+ }else if(id==='bubbles'){
+  progress('Éclate 15 bulles !');q.innerHTML='<div class="arcade-intro">🫧 Touche les bulles qui flottent !</div><div class="bubble-field" id="arcadeField"></div>';
+  const field=q.querySelector('#arcadeField');
+  for(let i=0;i<15;i++){const b=document.createElement('button');b.type='button';b.className='arcade-target bubble';b.textContent='🫧';b.style.left=(4+Math.random()*82)+'%';b.style.top=(8+Math.random()*75)+'%';b.style.animationDelay=(-Math.random()*3)+'s';b.addEventListener('click',()=>{if(ended||b.disabled)return;b.disabled=true;b.textContent='✨';hits++;progress('Bulles éclatées : '+hits+' / 15');if(hits===15)finishArcade('Quelle belle pluie de bulles !')});field.appendChild(b)}
+ }else if(id==='frogjump'){
+  const pads=['🪷','🪷','🪷','🪷','🏝️'];progress('5 sauts pour traverser !');q.innerHTML='<div class="arcade-intro">🐸 Aide la grenouille à traverser la mare !</div><div class="frog-track" id="frogTrack"><span class="frog">🐸</span>'+pads.map((p,i)=>'<button class="frog-pad" data-pad="'+i+'">'+p+'</button>').join('')+'</div><p class="arcade-help">Touche le nénuphar suivant.</p>';
+  const track=q.querySelector('#frogTrack'),frog=track.querySelector('.frog');
+  track.querySelectorAll('[data-pad]').forEach((b,i)=>b.addEventListener('click',()=>{if(ended||b.disabled)return;if(i!==steps){$g('gameFeedback').textContent='😊 Essaie le nénuphar juste après la grenouille !';return}b.disabled=true;b.textContent='🐸';steps++;frog.textContent='';progress('Sauts : '+steps+' / 5');if(steps===5)finishArcade('La grenouille est arrivée sur la berge !');else $g('gameFeedback').textContent='Hop ! Encore un saut !'}));
+ }else if(id==='carrace'){
+  progress('Évite 5 obstacles !');q.innerHTML='<div class="arcade-intro">🏎️ Choisis la voie libre pour éviter les obstacles !</div><div class="race-road" id="raceRoad"></div>';
+  const road=q.querySelector('#raceRoad');
+  const draw=()=>{if(ended)return;const safe=Math.floor(Math.random()*3);const obs=Array.from({length:3},(_,i)=>i===safe?'🟢':'🪨');road.innerHTML='<div class="race-obstacles">'+obs.map(x=>'<span>'+x+'</span>').join('')+'</div><div class="race-lanes">'+[0,1,2].map(i=>'<button class="race-lane" data-lane="'+i+'">'+(i===safe?'🏎️':'🛣️')+'</button>').join('')+'</div><p>Choisis une voie !</p>';road.querySelectorAll('[data-lane]').forEach(b=>b.addEventListener('click',()=>{if(ended)return;if(Number(b.dataset.lane)===safe){steps++;progress('Obstacles évités : '+steps+' / 5');$g('gameFeedback').textContent='💨 Bien piloté !';if(steps===5)finishArcade('Tu as gagné la course !');else draw()}else{$g('gameFeedback').textContent='Oups ! Essaie une autre voie au prochain virage.';draw()}}))};draw();
+ }
 }
 function next(){locked=false;$g('gameNext').style.display='none';$g('gameFeedback').textContent='';$g('gameRound').textContent='Défi '+(round+1)+' sur 5';let q='',choices=[];
 if(game==='shapes'){let a=pick(shapes);answer=a[1];q='<span>👀 Regarde la forme. Touche la même !</span><span class="game-big">'+a[0]+'</span>';choices=options(a,shapes,x=>x[0]+'<small>'+x[1]+'</small>')}
