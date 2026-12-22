@@ -1,4 +1,4 @@
-const CACHE='mon-petit-monde-v32';
+const CACHE='mon-petit-monde-v33';
 const CACHE_PREFIX='mon-petit-monde-';
 const FILES=['./','./index.html','./games.js','./manifest.webmanifest','./icon.svg'];
 
@@ -44,16 +44,19 @@ self.addEventListener('fetch',event=>{
   return;
  }
 
+ const isAppCode=/\\.(js|css)(\\?|$)/i.test(url.pathname+url.search);
  event.respondWith(
-  caches.match(request).then(cached=>{
-   if(cached)return cached;
-   return fetch(request).then(response=>{
-    if(response.ok){
-     const copy=response.clone();
-     caches.open(CACHE).then(cache=>cache.put(request,copy));
-    }
+  (isAppCode?fetch(request,{cache:'no-store'}).then(response=>{
+    if(response.ok){const copy=response.clone();caches.open(CACHE).then(cache=>cache.put(request,copy));}
     return response;
-   }).catch(()=>caches.match('./index.html'));
-  })
+   }).catch(()=>caches.match(request))
+   :caches.match(request).then(cached=>{
+    if(cached)return cached;
+    return fetch(request).then(response=>{
+     if(response.ok){const copy=response.clone();caches.open(CACHE).then(cache=>cache.put(request,copy));}
+     return response;
+    });
+   })
+  ).then(response=>response||caches.match('./index.html'))
  );
 });
