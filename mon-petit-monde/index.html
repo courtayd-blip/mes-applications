@@ -598,7 +598,26 @@ document.addEventListener('touchcancel',()=>{appEdgeStart=null},{passive:true});
 
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&panels.some(p=>p.classList.contains('show')))goHome();});
 
-if('serviceWorker'in navigator)window.addEventListener('load',async()=>{try{const registration=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});await registration.update();}catch(error){console.warn('Mise à jour hors ligne indisponible',error);}});
+if('serviceWorker'in navigator){
+ let refreshing=false;
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{
+  if(refreshing)return;
+  refreshing=true;
+  window.location.reload();
+ });
+ window.addEventListener('load',async()=>{
+  try{
+   const registration=await navigator.serviceWorker.register('./sw.js?v=33',{updateViaCache:'none'});
+   await registration.update();
+   if(registration.waiting)registration.waiting.postMessage({type:'SKIP_WAITING'});
+  }catch(error){console.warn('Mise à jour hors ligne indisponible',error);}
+ });
+ document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='visible'&&navigator.serviceWorker.controller){
+   navigator.serviceWorker.getRegistration().then(registration=>registration&&registration.update()).catch(()=>{});
+  }
+ });
+}
 
 
 
