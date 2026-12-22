@@ -269,6 +269,8 @@ body{padding-bottom:76px}.panel{touch-action:pan-y}.tile,.animal,.letter,.number
 #play .game-choice{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:88px;padding:10px 5px;font-size:clamp(23px,6vw,34px);line-height:1.1}
 #play .game-choice small{font-size:12px}
 #play .game-feedback{font-size:16px;line-height:1.4;padding:12px;min-height:44px}
+/* Puzzles à reconstituer : pièces tactiles adaptées aux petits */
+.jigsaw-instructions{font-size:17px;line-height:1.45;margin:2px 0 12px;color:#31596b}.jigsaw-board,.jigsaw-tray{display:grid;grid-template-columns:repeat(var(--jigsaw-n),minmax(0,1fr));gap:5px;width:min(100%,390px);margin:10px auto}.jigsaw-slot,.jigsaw-piece{aspect-ratio:1/1;min-width:0;border:2px solid #fff;border-radius:12px;box-shadow:0 3px 0 #83b8bd;background-color:#eaf7f7;background-repeat:no-repeat;overflow:hidden}.jigsaw-slot{font-size:clamp(20px,6vw,34px);color:#83a9b0;background-color:#edf6f6}.jigsaw-slot.filled{background-repeat:no-repeat;border-color:#fff;box-shadow:0 2px 0 #76bba1}.jigsaw-piece{background-repeat:no-repeat;cursor:pointer;touch-action:manipulation}.jigsaw-piece.selected{outline:4px solid #ffb84d;outline-offset:1px;transform:scale(.96)}.jigsaw-piece.used{opacity:.22;filter:grayscale(1)}.jigsaw-piece:disabled{cursor:default}
 </style></head>
 <body><div class="wrap">
 <header><div class="logo" aria-hidden="true">🌈</div><h1>Mon petit monde</h1><p class="subtitle">Je découvre, je joue et je crée !</p></header>
@@ -309,6 +311,7 @@ body{padding-bottom:76px}.panel{touch-action:pan-y}.tile,.animal,.letter,.number
   <button class="play-card" data-game="logic"><span>🪄</span><strong>Suite logique</strong><small>Quel élément vient après ?</small></button>
   <button class="play-card" data-game="diff"><span>🔍</span><strong>Les différences</strong><small>Ouvre bien les yeux</small></button>
   <button class="play-card" data-game="maze"><span>🗺️</span><strong>Petit labyrinthe</strong><small>Aide le héros à avancer</small></button>
+  <button class="play-card" data-game="jigsaw"><span>🧩</span><strong>Mes puzzles</strong><small>Reconstitue une image</small></button>
  </div>
 </div>
 <div id="gameStage" style="display:none">
