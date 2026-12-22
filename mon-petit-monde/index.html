@@ -184,6 +184,12 @@ body{padding-bottom:76px}.panel{touch-action:pan-y}.tile,.animal,.letter,.number
 #stories #storyLibrary .story-grid{position:relative;z-index:2;pointer-events:auto}
 #stories #storyLibrary .story-choice{position:relative;z-index:3;pointer-events:auto;cursor:pointer;touch-action:manipulation}
 
+
+/* V22 : zones de clic explicites et gestes réservés à la lecture des histoires */
+#stories #storyLibrary{position:relative;z-index:5;pointer-events:auto}
+#stories #storyLibrary .story-grid{position:relative;z-index:1;pointer-events:auto}
+#stories #storyLibrary .story-choice{position:relative;z-index:2;display:flex;pointer-events:auto;cursor:pointer;touch-action:manipulation}
+#stories #storyReader .story-cover{touch-action:pan-y}
 </style></head>
 <body><div class="wrap">
 <header><div class="logo" aria-hidden="true">🌈</div><h1>Mon petit monde</h1><p class="subtitle">Je découvre, je joue et je crée !</p></header>
@@ -362,53 +368,51 @@ const stories=[
 ];
 let currentStory=-1,currentPage=0;
 let storyCategory='Toutes';
-function showStoryLibrary(){if(!$('#storyLibrary'))return;$('#storyLibrary').style.display='grid';$('#storyReader').style.display='none';const cats=['Toutes','Animaux','Dinosaures','Espace','Aventures','Douce nuit'];const visible=stories.map((s,i)=>({...s,index:i})).filter(s=>storyCategory==='Toutes'||s.category===storyCategory);$('#storyLibrary').innerHTML='<div class="story-filters">'+cats.map(c=>'<button class="story-filter '+(c===storyCategory?'active':'')+'" data-filter="'+c+'">'+c+'</button>').join('')+'</div><div class="story-count">📚 '+visible.length+' histoire'+(visible.length>1?'s':'')+'</div><div class="story-grid">'+visible.map(s=>'<button class="story-choice" data-story="'+s.index+'"><span>'+s.cover+'</span><strong>'+s.title+'</strong><small>'+s.category+'</small></button>').join('')+'</div>';document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{storyCategory=b.dataset.filter;showStoryLibrary()});/* Ouverture des histoires gérée par délégation sur le conteneur */}
-/* Gestionnaire unique : les tuiles restent ouvrables après chaque filtre/rendu */
-$('#storyLibrary').addEventListener('click',e=>{
-  const tile=e.target.closest('[data-story]');
-  if(!tile||!$('#storyLibrary').contains(tile))return;
-  e.preventDefault();
-  openStory(Number(tile.dataset.story));
-});
+function showStoryLibrary(){
+  const library=$('#storyLibrary');
+  if(!library)return;
+  library.style.display='block';
+  $('#storyReader').style.display='none';
+  const cats=['Toutes','Animaux','Dinosaures','Espace','Aventures','Douce nuit'];
+  const visible=stories.map((story,index)=>({...story,index}))
+    .filter(story=>storyCategory==='Toutes'||story.category===storyCategory);
+  library.innerHTML='<div class="story-filters">'+cats.map(category=>
+    '<button type="button" class="story-filter '+(category===storyCategory?'active':'')+'" data-filter="'+category+'">'+category+'</button>'
+  ).join('')+'</div><div class="story-count">📚 '+visible.length+' histoire'+(visible.length>1?'s':'')+'</div><div class="story-grid">'+visible.map(story=>
+    '<button type="button" class="story-choice" data-story="'+story.index+'"><span>'+story.cover+'</span><strong>'+story.title+'</strong><small>'+story.category+'</small></button>'
+  ).join('')+'</div>';
+  library.querySelectorAll('[data-filter]').forEach(button=>button.addEventListener('click',()=>{
+    storyCategory=button.dataset.filter;showStoryLibrary();
+  }));
+  library.querySelectorAll('[data-story]').forEach(button=>button.addEventListener('click',event=>{
+    event.preventDefault();event.stopPropagation();
+    const index=Number(button.dataset.story);
+    if(Number.isInteger(index)&&stories[index])openStory(index);
+  }));
+}
 function openStory(i){currentStory=i;currentPage=0;$('#storyLibrary').style.display='none';$('#storyReader').style.display='block';renderStory()}
 function renderStory(){const s=stories[currentStory],p=s.pages[currentPage];$('#storyTitle').textContent=s.title;$('#storyArt').textContent=p[0];$('#storyText').textContent=p[1];$('#storyPage').textContent='Page '+(currentPage+1)+' sur '+s.pages.length;$('#storyProgress').style.width=((currentPage+1)/s.pages.length*100)+'%';$('#storyPrev').disabled=currentPage===0;$('#storyNext').textContent=currentPage===s.pages.length-1?'Recommencer ↻':'Suivant ➡️'}
 function storyNext(){if(currentPage<stories[currentStory].pages.length-1)currentPage++;else currentPage=0;renderStory()}
 function storyPrev(){if(currentPage>0)currentPage--;renderStory()}
 $('#storyNext').onclick=storyNext;$('#storyPrev').onclick=storyPrev;$('#storyListen').onclick=()=>{const p=stories[currentStory].pages[currentPage];speak(stories[currentStory].title+'. '+p[1])};$('#storyListBack').onclick=showStoryLibrary;$('#storyListenAll').onclick=()=>{const s=stories[currentStory];speak(s.title+'. '+s.pages.map(p=>p[1]).join(' '))};
-/* Gestes tactiles robustes : navigation entre univers et pages d'histoires */
-let swipeStart=null;
-const swipeIgnore='button,a,input,textarea,select,label,[contenteditable="true"],.story-filters,.saved-list,.canvas-wrap,canvas,[data-no-swipe]';
-document.addEventListener('touchstart',e=>{
-  if(e.touches.length!==1){swipeStart=null;return;}
-  const target=e.target;
-  if(target&&target.closest&&target.closest(swipeIgnore)){swipeStart=null;return;}
-  const t=e.touches[0];
-  swipeStart={x:t.clientX,y:t.clientY,time:Date.now(),target};
+/* Geste horizontal limité à la lecture : aucun balayage global ne change d'univers. */
+const storySwipeArea=$('#storyReader');
+let storyTouchStart=null;
+storySwipeArea.addEventListener('touchstart',event=>{
+  if(!$('#stories').classList.contains('show')||$('#storyReader').style.display==='none')return;
+  if(event.touches.length!==1){storyTouchStart=null;return;}
+  if(event.target.closest('button,a,input,textarea,select,label,[data-no-swipe]')){storyTouchStart=null;return;}
+  const touch=event.touches[0];
+  storyTouchStart={x:touch.clientX,y:touch.clientY,time:Date.now()};
 },{passive:true});
-document.addEventListener('touchend',e=>{
-  if(!swipeStart||!e.changedTouches.length){swipeStart=null;return;}
-  const origin=swipeStart;swipeStart=null;
-  const t=e.changedTouches[0],dx=t.clientX-origin.x,dy=t.clientY-origin.y;
-  if(Date.now()-origin.time>800)return;
-  if(Math.abs(dx)<75||Math.abs(dx)<Math.abs(dy)*1.5)return;
-  if(origin.target&&origin.target.closest&&origin.target.closest(swipeIgnore))return;
-  const storiesPanel=$('#stories');
-  if(storiesPanel.classList.contains('show')&&currentStory>=0&&$('#storyReader').style.display!=='none'){
-    if(dx<0)storyNext();else storyPrev();
-    return;
-  }
-  if($('#drawing').classList.contains('show'))return;
-  if(home.style.display==='none'){
-    const order=['animals','letters','numbers','shapes','games','stories','drawing'];
-    const active=panels.find(p=>p.classList.contains('show'));
-    const id=active?order.indexOf(active.id):-1;
-    if(id<0)return;
-    const nextIndex=Math.max(0,Math.min(order.length-1,id+(dx<0?1:-1)));
-    if(nextIndex!==id)openPanel(order[nextIndex]);
-  }
+storySwipeArea.addEventListener('touchend',event=>{
+  if(!storyTouchStart||!event.changedTouches.length){storyTouchStart=null;return;}
+  const start=storyTouchStart;storyTouchStart=null;
+  const touch=event.changedTouches[0],dx=touch.clientX-start.x,dy=touch.clientY-start.y;
+  if(Date.now()-start.time>900||Math.abs(dx)<65||Math.abs(dx)<Math.abs(dy)*1.4)return;
+  if(dx<0)storyNext();else storyPrev();
 },{passive:true});
-document.addEventListener('touchcancel',()=>{swipeStart=null;},{passive:true});
-window.addEventListener('blur',()=>{swipeStart=null;});
+storySwipeArea.addEventListener('touchcancel',()=>{storyTouchStart=null;},{passive:true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&panels.some(p=>p.classList.contains('show')))goHome();});
 
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
