@@ -190,6 +190,33 @@ body{padding-bottom:76px}.panel{touch-action:pan-y}.tile,.animal,.letter,.number
 #stories #storyLibrary .story-grid{position:relative;z-index:1;pointer-events:auto}
 #stories #storyLibrary .story-choice{position:relative;z-index:2;display:flex;pointer-events:auto;cursor:pointer;touch-action:manipulation}
 #stories #storyReader .story-cover{touch-action:pan-y}
+
+/* Atelier de dessin : grand espace de création sur tout l'écran */
+#drawing.panel.show{
+ position:fixed!important;inset:0!important;z-index:35!important;
+ width:100vw!important;height:100vh!important;height:100dvh!important;
+ max-width:none!important;margin:0!important;overflow-y:auto!important;
+ box-sizing:border-box!important;border:0!important;border-radius:0!important;
+ padding:calc(env(safe-area-inset-top) + 10px) 10px calc(88px + env(safe-area-inset-bottom))!important;
+ overscroll-behavior:contain;background:linear-gradient(155deg,#e9fff7,#e9f4ff 58%,#fff1f4)!important;
+}
+#drawing.panel.show>h2{font-size:clamp(22px,5vw,29px);margin:3px 0 5px}
+#drawing.panel.show>p{font-size:13px;line-height:1.35;margin:4px 0 8px}
+#drawing.panel.show .draw-tools{gap:6px;margin:7px 0;align-items:center}
+#drawing.panel.show .draw-tools button{padding:8px 10px;font-size:13px}
+#drawing.panel.show .palette{gap:7px;margin:7px 0;padding:3px}
+#drawing.panel.show .swatch{width:32px;height:32px}
+#drawing.panel.show .canvas-wrap{width:100%;height:clamp(340px,calc(100dvh - 300px),650px);min-height:340px}
+#drawing.panel.show .canvas-wrap canvas{width:100%;height:100%}
+#drawing.panel.show .draw-tools:has(#brushSize){margin:5px 0}
+#drawing.panel.show #brushSize{max-width:145px}
+#drawing.panel.show .saved-list{max-height:105px}
+@media(max-height:700px){
+ #drawing.panel.show .canvas-wrap{height:clamp(300px,calc(100dvh - 255px),480px);min-height:300px}
+ #drawing.panel.show>p{margin:2px 0 5px}
+ #drawing.panel.show .draw-tools{margin:4px 0}
+ #drawing.panel.show .palette{margin:4px 0}
+}
 </style></head>
 <body><div class="wrap">
 <header><div class="logo" aria-hidden="true">🌈</div><h1>Mon petit monde</h1><p class="subtitle">Je découvre, je joue et je crée !</p></header>
