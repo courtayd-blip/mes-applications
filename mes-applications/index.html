@@ -1285,10 +1285,21 @@ frame.addEventListener('load',()=>{
     });
   }catch(e){}
 });
-// Précharge Mon Quotidien en arrière-plan dès l'ouverture de « Mes applications ».
-if(!window.__dailyModulePreloaded){
- window.__dailyModulePreloaded=true;
- frame.src=new URL('../?apprefresh=20261218-google-delete-check',location.href).href;
+// Précharge Mon Quotidien uniquement lorsque le navigateur a du temps libre.
+// Cela évite de concurrencer les premiers clics sur les tuiles du tableau de bord.
+if(!window.__dailyModulePreloadScheduled&&!window.__dailyModulePreloaded){
+ window.__dailyModulePreloadScheduled=true;
+ const preloadDailyModule=()=>{
+  // Ne jamais remplacer un module que l'utilisateur vient de demander.
+  if(window.__dailyModulePreloaded||moduleView.style.display==='flex')return;
+  window.__dailyModulePreloaded=true;
+  frame.src=new URL('../?apprefresh=20261218-google-delete-check',location.href).href;
+ };
+ if('requestIdleCallback' in window){
+  requestIdleCallback(preloadDailyModule,{timeout:8000});
+ }else{
+  setTimeout(preloadDailyModule,5000);
+ }
 }
 function openModule(name,url){
   setSubview(true);
@@ -2621,7 +2632,11 @@ if('serviceWorker' in navigator){
  scheduleSave?.addEventListener('click',()=>saveNasSchedule(true));
  scheduleDisable?.addEventListener('click',()=>saveNasSchedule(false));
  syncTimeLabels();scheduleFields();loadNasSchedule();
-  check();setInterval(check,30000);setInterval(checkNasOnly,5000);
+  check();
+  // Le contrôle complet reste périodique, mais le NAS n'est interrogé
+  // toutes les 5 secondes que lorsque son écran est réellement ouvert.
+  setInterval(()=>{if(!document.hidden)check()},30000);
+  setInterval(()=>{if(!document.hidden&&nasView.style.display==='flex')checkNasOnly()},5000);
 })();
 
 /* Menu compact des paramètres de l'accueil. */
