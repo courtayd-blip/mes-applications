@@ -259,6 +259,9 @@ body{padding-bottom:76px}.panel{touch-action:pan-y}.tile,.animal,.letter,.number
 .game-choice{user-select:none;-webkit-tap-highlight-color:transparent}
 .game-feedback{padding:9px;border-radius:15px;background:#f0fbf4}
 @media(max-width:380px){.play-grid{gap:9px}.play-card{min-height:132px;padding:10px 5px}.play-card span{font-size:37px}.play-card strong{font-size:13px}}
+.play-card{touch-action:pan-y;cursor:pointer;-webkit-user-select:none;user-select:none;pointer-events:auto}
+.play-card:focus-visible{outline:4px solid #269cba;outline-offset:3px}
+#gameHome,#gameHome .play-grid{position:relative;z-index:2}
 </style></head>
 <body><div class="wrap">
 <header><div class="logo" aria-hidden="true">🌈</div><h1>Mon petit monde</h1><p class="subtitle">Je découvre, je joue et je crée !</p></header>
@@ -618,8 +621,9 @@ const ok=value===answer;finish(ok,game==='sound'?'Tu as reconnu l’animal !':'T
 function memory(){round=0;matched=0;flipped=[];const pairCount=level==='facile'?4:level==='difficile'?8:6;deck=shuffle(animals.slice(0,pairCount).flatMap((a,i)=>[{id:i,face:a[0]},{id:i,face:a[0]}]));$g('gameRound').textContent='Trouve les '+pairCount+' paires';$g('gameQuestion').textContent='Retourne deux cartes et retrouve les animaux identiques !';$g('gameFeedback').textContent='';$g('gameNext').style.display='none';$g('gameChoices').innerHTML=deck.map((x,i)=>'<button class="game-choice" data-card="'+i+'" style="min-height:78px">❔</button>').join('');$g('gameChoices').querySelectorAll('[data-card]').forEach(btn=>btn.addEventListener('click',()=>flip(+btn.dataset.card,btn)));}
 function flip(i,btn){if(locked||btn.disabled||flipped.some(x=>x.i===i))return;btn.textContent=deck[i].face;btn.disabled=true;flipped.push({i,btn});if(flipped.length===2){locked=true;if(deck[flipped[0].i].id===deck[flipped[1].i].id){flipped.forEach(x=>{x.btn.textContent=deck[x.i].face+' ✓';x.btn.style.background='#d9f7df'});matched++;flipped=[];locked=false;if(matched===(level==='facile'?4:level==='difficile'?8:6)){stars++;try{localStorage.setItem('mpmGamesStars',String(stars))}catch(e){}showStars();$g('gameFeedback').textContent='Magnifique ! Toutes les paires sont trouvées ! ⭐';$g('gameNext').style.display='inline-block';$g('gameNext').textContent='Rejouer';}}else{setTimeout(()=>{flipped.forEach(x=>{x.btn.textContent='❔';x.btn.disabled=false});flipped=[];locked=false},850)}}}
 let level='facile';
-/* Délégation en capture : les cartes restent cliquables même après les changements d'écran tactiles. */
-root.addEventListener('click',event=>{const card=event.target.closest('[data-game]');if(card&&root.contains(card)){event.preventDefault();event.stopPropagation();start(card.dataset.game);}},true);
+/* Lancement direct sur chaque tuile : évite les soucis de délégation tactile sur mobile. */
+window.mpmStartGame=id=>{if(!titles[id])return;start(id)};
+root.querySelectorAll('[data-game]').forEach(card=>{card.type='button';card.addEventListener('pointerup',event=>{event.preventDefault();event.stopPropagation();start(card.dataset.game)},{passive:false});card.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();if(game!==card.dataset.game||$g('gameStage').style.display==='none')start(card.dataset.game)})});
 root.querySelectorAll('[data-level]').forEach(b=>b.addEventListener('click',()=>{level=b.dataset.level;root.querySelectorAll('[data-level]').forEach(x=>x.classList.toggle('active',x===b));}));
 $g('gameMenu').addEventListener('click',()=>{$g('gameStage').style.display='none';$g('gameHome').style.display='block';showStars()});
 $g('gameNext').addEventListener('click',()=>{if(game==='memory'){memory();return}if(game==='puzzle'&&round<4){locked=false;$g('gameNext').style.display='none';$g('gameFeedback').textContent='';$g('gameRound').textContent='Étape '+(round+1)+' sur 4';$g('gameQuestion').textContent='Trouve le numéro '+(round+1);$g('gameChoices').querySelectorAll('button').forEach(b=>b.disabled=false);return}if(game==='maze'&&mazeStep<4){locked=false;round++;next();return}round++;if(round>=5){$g('gameFeedback').textContent='🎉 Bravo ! Tu as terminé cette série. Tu peux rejouer pour gagner encore des étoiles.';$g('gameNext').textContent='Rejouer';$g('gameNext').onclick=()=>{round=0;score=0;$g('gameNext').onclick=null;next()};return}next()});
