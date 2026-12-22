@@ -84,6 +84,29 @@ body{padding-bottom:76px}.panel{touch-action:pan-y}.tile,.animal,.letter,.number
  .story-choice strong{font-size:16px}
 }
 
+
+/* Refonte mobile de la bibliothèque : grandes cartes verticales */
+@media(max-width:649px){
+ #stories{padding:15px 10px}
+ #stories>p{font-size:14px;line-height:1.45;margin:7px 2px 14px}
+ .story-list{width:100%;margin:12px 0}
+ .story-grid{display:grid;grid-template-columns:minmax(0,1fr)!important;gap:13px;width:100%;margin:12px 0}
+ .story-choice{width:100%;min-width:0;min-height:0;height:158px;padding:13px 12px 12px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;text-align:center;border-radius:22px}
+ .story-choice span{display:grid;place-items:center;flex:0 0 82px;width:82px;height:82px;margin:0 0 2px;border-radius:24px;font-size:48px}
+ .story-choice strong{display:block;width:100%;font-size:17px;line-height:1.2;overflow-wrap:anywhere}
+ .story-choice small{display:inline-block;margin:1px 0 0;padding:4px 11px;font-size:11px}
+ .story-filters{margin:0 -1px;gap:7px}
+ .story-filter{padding:9px 12px;font-size:13px}
+ .story-count{margin-bottom:8px;font-size:13px}
+}
+@media(max-width:350px){
+ #stories{padding-left:8px;padding-right:8px}
+ .story-grid{gap:11px}
+ .story-choice{height:150px;padding:10px}
+ .story-choice span{flex-basis:76px;width:76px;height:76px;font-size:44px}
+ .story-choice strong{font-size:16px}
+}
+
 </style></head>
 <body><div class="wrap">
 <header><div class="logo" aria-hidden="true">🌈</div><h1>Mon petit monde</h1><p class="subtitle">Je découvre, je joue et je crée !</p></header>
