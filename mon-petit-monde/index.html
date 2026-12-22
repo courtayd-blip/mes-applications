@@ -21,6 +21,27 @@ body{padding-bottom:76px}.panel{touch-action:pan-y}.tile,.animal,.letter,.number
 
 @media(min-width:650px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}.tile{min-height:166px;padding-top:18px}.tile .emoji{font-size:56px}.wrap{padding-top:22px}.animal-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.letter-grid{grid-template-columns:repeat(7,minmax(0,1fr))}.number-grid{grid-template-columns:repeat(5,minmax(0,1fr))}.shape-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.canvas-wrap canvas{height:410px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+
+/* Tuiles d'accueil : cartes 3D plus lisibles et plus ludiques */
+.grid{gap:15px;align-items:stretch}
+.tile{min-height:158px;padding:17px 11px 15px;border:2px solid rgba(255,255,255,.94);border-radius:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;box-shadow:0 7px 0 rgba(37,75,99,.16),0 13px 22px rgba(37,75,99,.13),inset 0 2px 0 rgba(255,255,255,.8);transform:translateY(0);transition:transform .18s ease,box-shadow .18s ease,filter .18s ease}
+.tile:before{inset:0 0 auto;height:58%;background:linear-gradient(180deg,rgba(255,255,255,.58),rgba(255,255,255,0));z-index:-1}
+.tile:after{content:"";position:absolute;width:105px;height:105px;right:-34px;top:-39px;border-radius:50%;background:rgba(255,255,255,.2);z-index:-1}
+.tile .emoji{width:68px;height:68px;display:grid;place-items:center;margin:0 0 3px;border-radius:22px;background:rgba(255,255,255,.52);border:1px solid rgba(255,255,255,.72);box-shadow:0 5px 0 rgba(43,83,104,.09),inset 0 2px 5px rgba(255,255,255,.55);font-size:43px;line-height:1;filter:drop-shadow(0 3px 2px rgba(36,67,90,.16))}
+.tile strong{font-size:18px;line-height:1.15;letter-spacing:-.25px;text-shadow:0 1px rgba(255,255,255,.55)}
+.tile small{font-size:12px;line-height:1.25;font-weight:650;color:#35566a;margin-top:1px}
+.tile:active{transform:translateY(4px) scale(.985);box-shadow:0 3px 0 rgba(37,75,99,.15),0 6px 12px rgba(37,75,99,.1);filter:saturate(1.08)}
+.tile:focus-visible{outline:4px solid #236f83;outline-offset:3px}
+.animaux{background:linear-gradient(145deg,#d9f8b9,#8eddb7)}
+.lettres{background:linear-gradient(145deg,#fff0b5,#ffc49e)}
+.nombres{background:linear-gradient(145deg,#d9efff,#a9c5ff)}
+.formes{background:linear-gradient(145deg,#ffe0f0,#eeb8e5)}
+.aventures{background:linear-gradient(145deg,#eee4ff,#bcbaff)}
+.histoires{background:linear-gradient(145deg,#d5f5ff,#9fd6ed)}
+.dessin{background:linear-gradient(145deg,#fff4bd,#ffd77d)}
+@media(min-width:650px){.grid{gap:19px}.tile{min-height:178px;padding:19px 13px 17px}.tile .emoji{width:76px;height:76px;font-size:49px}.tile strong{font-size:19px}.tile small{font-size:13px}}
+@media(max-width:370px){.grid{gap:11px}.tile{min-height:146px;padding:13px 7px}.tile .emoji{width:60px;height:60px;font-size:38px}.tile strong{font-size:16px}.tile small{font-size:11px}}
+
 </style></head>
 <body><div class="wrap">
 <header><div class="logo" aria-hidden="true">🌈</div><h1>Mon petit monde</h1><p class="subtitle">Je découvre, je joue et je crée !</p></header>
@@ -33,7 +54,7 @@ body{padding-bottom:76px}.panel{touch-action:pan-y}.tile,.animal,.letter,.number
 <button class="tile nombres" data-open="numbers"><span class="emoji">🔢</span><strong>Nombres</strong><small>On compte ensemble !</small></button>
 <button class="tile formes" data-open="shapes"><span class="emoji">🔺</span><strong>Formes et couleurs</strong><small>Observe et découvre</small></button>
 <button class="tile aventures" data-open="games"><span class="emoji">🧩</span><strong>Aventures</strong><small>Des petits défis amusants</small></button>
-<button class="tile" style="background:linear-gradient(145deg,#c9efff,#a8d7ee)" data-open="stories"><span class="emoji">📖</span><strong>Histoires</strong><small>Des aventures à écouter</small></button>
+<button class="tile histoires" data-open="stories"><span class="emoji">📖</span><strong>Histoires</strong><small>Des aventures à écouter</small></button>
 <button class="tile dessin" data-open="drawing"><span class="emoji">🖍️</span><strong>Dessin</strong><small>Place à l’imagination !</small></button>
 </section>
 <section class="panel" id="animals"><h2>🦁 Le monde des animaux</h2><p>Touche un animal pour le découvrir et écouter son nom !</p><div class="animal-grid" id="animalGrid">
