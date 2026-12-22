@@ -330,7 +330,7 @@ body{padding-bottom:76px}.panel{touch-action:pan-y}.tile,.animal,.letter,.number
   <button class="play-card" data-game="shadows"><span>🌑</span><strong>Ombres mystérieuses</strong><small>Devine l’animal caché</small></button>
   <button class="play-card" data-game="count"><span>🍎</span><strong>Compte les objets</strong><small>Combien en vois-tu ?</small></button>
   <button class="play-card" data-game="puzzle"><span>🧩</span><strong>Puzzle magique</strong><small>Remets les nombres en ordre</small></button>
-  <button class="play-card" data-game="sound"><span>🔊</span><strong>Devine l’animal</strong><small>Écoute et devine</small></button>
+  <button class="play-card" data-game="sound"><span>🔊</span><strong>Devine l’animal au bruit</strong><small>Écoute et devine</small></button>
   <button class="play-card" data-game="colors"><span>🌈</span><strong>Chasse aux couleurs</strong><small>Retrouve la bonne couleur</small></button>
   <button class="play-card" data-game="logic"><span>🪄</span><strong>Suite logique</strong><small>Quel élément vient après ?</small></button>
   <button class="play-card" data-game="diff"><span>🔍</span><strong>Les différences</strong><small>Ouvre bien les yeux</small></button>
@@ -637,7 +637,7 @@ if('serviceWorker'in navigator){
  });
  window.addEventListener('load',async()=>{
   try{
-   const registration=await navigator.serviceWorker.register('./sw.js?v=37',{updateViaCache:'none'});
+   const registration=await navigator.serviceWorker.register('./sw.js?v=38',{updateViaCache:'none'});
    await registration.update();
    if(registration.waiting)registration.waiting.postMessage({type:'SKIP_WAITING'});
   }catch(error){console.warn('Mise à jour hors ligne indisponible',error);}
