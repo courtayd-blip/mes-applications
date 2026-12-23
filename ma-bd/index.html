@@ -376,6 +376,43 @@ html,body{background:#080f19}body{background:radial-gradient(ellipse at 82% 0%,#
  .collections-panel .collection-grid .cover{height:clamp(140px,40vw,175px)!important}
  .collections-panel .current-reading .cover.cover-art{width:min(100%,180px)!important}
 }
+
+/* v42 — titres complets et cartes mieux équilibrées */
+.bookname{
+ display:block!important;
+ width:100%!important;
+ min-width:0!important;
+ min-height:0!important;
+ height:auto!important;
+ max-height:none!important;
+ white-space:normal!important;
+ overflow:visible!important;
+ text-overflow:clip!important;
+ overflow-wrap:anywhere!important;
+ word-break:normal!important;
+ -webkit-line-clamp:unset!important;
+ line-clamp:unset!important;
+ line-height:1.32!important;
+}
+.collections-panel .collection-grid .bookname{
+ display:block!important;
+ min-height:0!important;
+ height:auto!important;
+ max-height:none!important;
+ font-size:11px!important;
+ line-height:1.3!important;
+ margin:7px 2px 4px!important;
+ overflow:visible!important;
+ white-space:normal!important;
+ text-overflow:clip!important;
+ -webkit-line-clamp:unset!important;
+}
+#library .bookname{font-size:12px!important;line-height:1.35!important;margin:8px 2px 5px!important}
+.book{height:auto!important;min-height:0!important;align-self:start!important}
+@media(max-width:700px){
+ #library .bookname{font-size:11px!important;line-height:1.35!important}
+ .collections-panel .collection-grid .bookname{font-size:10px!important;line-height:1.35!important}
+}
 </style></head><body>
 <header class="app-header"><div class="brand"><div class="brand-mark">▤</div><div class="brand-copy"><h1>Ma <span>BD</span></h1><small>LECTEUR PERSONNEL</small></div></div><div class="head-actions"><button id="nasOpen" class="header-nas">☁ <span>NAS</span></button><button id="addFolder" class="header-folder">▤ <span>Dossier</span></button><button class="primary" id="add">＋ <span>Importer</span></button></div></header>
 <main class="app-main"><section class="home-intro"><div class="home-intro-copy"><div class="eyebrow">TON ESPACE DE LECTURE</div><h2>Plonge dans tes<br><em>histoires préférées.</em></h2><p>Tous tes albums, réunis dans une seule bibliothèque.</p><div class="home-shortcuts"><button class="primary" id="add2">＋ Ajouter une BD</button><button id="addFolder2">▤ Importer un dossier</button><button id="nasOpen2">☁ Ouvrir le NAS</button></div></div><div class="intro-art" aria-hidden="true"><div class="art-book art-book-back"></div><div class="art-book art-book-mid"></div><div class="art-book art-book-front"><span>BD</span><i>✦</i></div><div class="art-orbit"></div></div></section>
