@@ -638,28 +638,28 @@ async function exportLibraryBackup(){
 }
 async function importLibraryBackup(files){
  const selected=[...files].filter(Boolean);if(!selected.length)return;
+ if(!confirm('Restaurer les sauvegardes sélectionnées ('+selected.length+' fichier(s)) ? Les albums existants seront conservés et les doublons ignorés.'))return;
+ let added=0,skipped=0;
  try{
-  const dataSets=[];
-  for(const file of selected){
+  for(let f=0;f<selected.length;f++){
+   const file=selected[f];
+   $('backupImport').textContent='Restauration '+(f+1)+'/'+selected.length;
    const data=JSON.parse(await file.text());
    if(data.app!=='Ma BD')throw Error('Le fichier « '+file.name+' » ne semble pas être une sauvegarde Ma BD valide.');
-   if(data.format===2&&data.book)dataSets.push([data.book]);
-   else if(Array.isArray(data.books))dataSets.push(data.books);
-   else throw Error('Format de sauvegarde non reconnu : '+file.name);
-  }
-  const total=dataSets.reduce((n,a)=>n+a.length,0);
-  if(!confirm('Restaurer '+total+' album(s) ? Les albums existants seront conservés et les doublons ignorés.'))return;
-  let added=0,skipped=0;
-  for(const list of dataSets)for(const item of list){
-   if(!item.pdf||books.some(b=>b.id===item.id||(b.name===item.name&&b.size===item.size))){skipped++;continue}
-   const blob=new Blob([base64ToBytes(item.pdf)],{type:'application/pdf'});
-   const restored={...item,blob,size:item.size||blob.size};
-   delete restored.pdf;
-   if(item.coverBlob)restored.coverBlob=new Blob([base64ToBytes(item.coverBlob)],{type:'image/jpeg'});else delete restored.coverBlob;
-   await save(restored);books.push(restored);added++;
+   const list=data.format===2&&data.book?[data.book]:Array.isArray(data.books)?data.books:null;
+   if(!list)throw Error('Format de sauvegarde non reconnu : '+file.name);
+   for(const item of list){
+    if(!item.pdf||books.some(b=>b.id===item.id||(b.name===item.name&&b.size===item.size))){skipped++;continue}
+    const blob=new Blob([base64ToBytes(item.pdf)],{type:'application/pdf'});
+    const restored={...item,blob,size:item.size||blob.size};
+    delete restored.pdf;
+    if(item.coverBlob)restored.coverBlob=new Blob([base64ToBytes(item.coverBlob)],{type:'image/jpeg'});else delete restored.coverBlob;
+    await save(restored);books.push(restored);added++;
+   }
   }
   await refresh();alert('Restauration terminée : '+added+' album(s) ajouté(s), '+skipped+' doublon(s) ignoré(s).');
- }catch(e){alert('Restauration impossible : '+e.message)}
+ }catch(e){await refresh();alert('Restauration interrompue : '+e.message+'. Les albums déjà restaurés sont conservés.')}
+ finally{$('backupImport').innerHTML='↥ <span>Restaurer</span>'}
 }
 $('backupExport').onclick=exportLibraryBackup;
 $('backupImport').onclick=()=>$('backupFile').click();
