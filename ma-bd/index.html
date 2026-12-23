@@ -616,7 +616,7 @@ function base64ToBytes(value){const raw=atob(value),out=new Uint8Array(raw.lengt
 const CLOUD_URL='https://wimxwebgokzqmnsdukkm.supabase.co';
 const CLOUD_KEY='sb_publishable__OBYbGkI-M5tjjjZ8zP6fA_IYORHKmV';
 const cloudClient=window.supabase?.createClient(CLOUD_URL,CLOUD_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-let cloudUser=null,cloudBusy=false,cloudTimer=null,cloudQueue=new Map(),cloudApplying=false;
+let cloudUser=null,cloudBusy=false,cloudTimer=null,cloudQueue=new Map(),cloudApplying=false,cloudStoredBytes=null;
 function cloudStatus(message){const b=$('cloudSync');if(b){b.title=message;b.querySelector('span').textContent=cloudUser?(cloudBusy?'Synchronisation…':'Sauvegardé'):'Cloud'} }
 function cloudSchedule(book){if(!cloudClient||!cloudUser||!book?.blob)return;cloudQueue.set(String(book.id),book);clearTimeout(cloudTimer);cloudTimer=setTimeout(()=>cloudFlush(),1800)}
 async function cloudFlush(){if(cloudBusy||!cloudUser||!cloudQueue.size)return;cloudBusy=true;cloudStatus('Envoi des modifications vers Supabase…');const batch=[...cloudQueue.values()];cloudQueue.clear();try{for(const b of batch)await cloudSyncBook(b);cloudStatus('Sauvegarde cloud à jour')}catch(e){console.warn('Ma BD cloud sync',e);for(const b of batch)cloudQueue.set(String(b.id),b);cloudStatus('Erreur cloud : '+e.message)}finally{cloudBusy=false;if(cloudQueue.size)cloudTimer=setTimeout(()=>cloudFlush(),2500)}}
@@ -628,8 +628,12 @@ async function cloudSyncBook(b){
  const fileSig=String(b.size||b.blob.size)+'-'+String(b.added||0),coverSig=b.coverBlob?String(b.coverBlob.size)+'-'+String(b.added||0):'';
  let storedPdf=existing?.pdf_path||pdfPath,storedCover=existing?.cover_path||null;
  if(!existing||existing.metadata?._cloudFileSig!==fileSig){
+  if(b.blob.size>50*1024*1024)throw Error('« '+b.name+' » dépasse la limite de 50 Mo par fichier du forfait Supabase gratuit.');
+  if(cloudStoredBytes===null){const {data:rows,error}=await cloudClient.from('ma_bd_library').select('metadata');if(error)throw error;cloudStoredBytes=(rows||[]).reduce((n,x)=>n+Number(x.metadata?.size||0),0)}
+  const previousSize=Number(existing?.metadata?.size||0);
+  if(cloudStoredBytes-previousSize+b.blob.size>900*1024*1024)throw Error('La sauvegarde dépasserait la limite de sécurité de 900 Mo sur le stockage gratuit Supabase. Aucun nouveau PDF ne sera envoyé.');
   const {error}=await cloudClient.storage.from('ma-bd-pdfs').upload(pdfPath,b.blob,{upsert:true,contentType:'application/pdf',cacheControl:'3600'});
-  if(error)throw error;storedPdf=pdfPath;
+  if(error)throw error;storedPdf=pdfPath;cloudStoredBytes=cloudStoredBytes-previousSize+b.blob.size;
  }
  if(b.coverBlob&&(!existing||existing.metadata?._cloudCoverSig!==coverSig)){
   const {error}=await cloudClient.storage.from('ma-bd-pdfs').upload(coverPath,b.coverBlob,{upsert:true,contentType:'image/jpeg',cacheControl:'3600'});
@@ -664,6 +668,13 @@ async function cloudSyncAll(){
   const {data:remote,error}=await cloudClient.from('ma_bd_library').select('book_id,metadata,pdf_path,cover_path,updated_at');
   if(error)throw error;
   const local=await all(),localIds=new Set(local.map(b=>String(b.id)));
+  cloudStoredBytes=(remote||[]).reduce((n,x)=>n+Number(x.metadata?.size||0),0);
+  if(!(remote||[]).length){
+   const tooLarge=local.find(x=>(x.blob?.size||0)>50*1024*1024);
+   if(tooLarge)throw Error('« '+tooLarge.name+' » dépasse 50 Mo. Le forfait gratuit ne permet pas de sauvegarder ce PDF.');
+   const total=local.reduce((n,x)=>n+(x.blob?.size||0),0);
+   if(total>900*1024*1024)throw Error('Ta bibliothèque dépasse 900 Mo. Pour éviter une sauvegarde incomplète, aucun album n’a été envoyé.');
+  }
   for(const row of remote||[]){
    const b=local.find(x=>String(x.id)===String(row.book_id));
    if(!b||(Number(row.metadata?.cloudModifiedAt||0)>Number(b.cloudModifiedAt||0))){
