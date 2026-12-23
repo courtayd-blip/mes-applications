@@ -538,6 +538,7 @@ html,body{background:#080f19}body{background:radial-gradient(ellipse at 82% 0%,#
 }
 \n/* Plein écran : page centrée et entièrement visible */
 .reader:fullscreen .pages.single canvas,.reader.immersive .pages.single canvas{width:auto!important;height:auto!important;max-width:100vw!important;max-height:100dvh!important;object-fit:contain!important}
+.reader:fullscreen .stage.zoomed .pages.single canvas,.reader.immersive .stage.zoomed .pages.single canvas{max-width:none!important;max-height:none!important}
 .reader:fullscreen .pages.single,.reader.immersive .pages.single{align-items:center!important;justify-content:center!important;min-height:100dvh;width:100%;margin:auto}
 .reader:fullscreen .stage:not(.zoomed),.reader.immersive .stage:not(.zoomed){align-items:center!important;justify-content:center!important}
 .reader:fullscreen .pages.double canvas,.reader.immersive .pages.double canvas{max-width:50vw!important;max-height:100dvh!important;width:auto!important;height:auto!important}
@@ -648,7 +649,7 @@ $('jump').onclick=()=>{if(!doc)return;let p=Number(prompt('Aller à quelle page 
 $('bookmark').onclick=async()=>{if(!doc)return;let marks=getMarks();if(marks.includes(page))marks=marks.filter(n=>n!==page);else marks.push(page);marks.sort((a,b)=>a-b);await saveMarks(marks)};
 $('marks').onclick=()=>{if(!doc)return;let marks=getMarks();if(!marks.length){alert('Aucun marque-page pour cet album.');return}let answer=prompt('Marque-pages : '+marks.join(', ')+'\nIndique le numéro de page à ouvrir :',String(marks[0]));let p=Number(answer);if(marks.includes(p)){page=p;drawPage()}};
 function showReaderControls(){if(!$('reader').classList.contains('immersive'))return;$('reader').classList.remove('controls-hidden');clearTimeout(controlsTimer);controlsTimer=setTimeout(()=>$('reader').classList.add('controls-hidden'),2800)}
-document.addEventListener('fullscreenchange',()=>{let active=document.fullscreenElement===$('reader');$('reader').classList.toggle('immersive',active);if(active){showReaderControls();screen.orientation?.unlock?.()}else{screen.orientation?.unlock?.();$('reader').classList.remove('controls-hidden');clearTimeout(controlsTimer)}if(doc)setTimeout(()=>drawPage(),80)});
+document.addEventListener('fullscreenchange',()=>{let active=document.fullscreenElement===$('reader');$('reader').classList.toggle('immersive',active);if(active){if(zoom===1)zoom=1.08;showReaderControls();screen.orientation?.unlock?.()}else{if(zoom===1.08)zoom=1;screen.orientation?.unlock?.();$('reader').classList.remove('controls-hidden');clearTimeout(controlsTimer)}if(doc)setTimeout(()=>drawPage(),80)});
 $('full').onclick=async()=>{try{if(document.fullscreenElement){await document.exitFullscreen()}else if($('reader').classList.contains('immersive')){$('reader').classList.remove('immersive','controls-hidden');clearTimeout(controlsTimer);if(doc)drawPage()}else{if($('reader').requestFullscreen){await $('reader').requestFullscreen()}else{$('reader').classList.add('immersive');showReaderControls();if(doc)drawPage()}}}catch(e){$('reader').classList.add('immersive');showReaderControls();if(doc)drawPage()}};
 $('reader').addEventListener('pointerdown',e=>{if(e.target.closest('.bar,.foot'))showReaderControls()},{passive:true});
 
