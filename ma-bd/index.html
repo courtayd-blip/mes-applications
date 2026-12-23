@@ -549,7 +549,7 @@ html,body{background:#080f19}body{background:radial-gradient(ellipse at 82% 0%,#
 <p id="nasStatus" class="muted">Connecte-toi pour afficher tes BD.</p><div id="nasList" class="grid"></div>
 </div></section>
 <section class="reader" id="reader"><div class="bar"><button id="close">← Bibliothèque</button><b class="name" id="title"></b><select id="mode" aria-label="Mode de lecture"><option value="auto">Automatique</option><option value="single">Page simple</option><option value="double">Double page</option><option value="vertical">Défilement</option></select><button id="night" title="Mode nuit">☾</button><button id="minus" aria-label="Dézoomer">−</button><button id="plus" aria-label="Zoomer">＋</button><button id="fit">Ajuster</button><button id="jump" title="Aller à une page">№</button><button id="bookmark" title="Marquer cette page">☆</button><button id="marks" title="Mes marque-pages">▤</button><button id="full" title="Plein écran">⛶</button></div><div class="stage" id="stage"><div class="pages single" id="pages"><canvas id="canvas"></canvas><canvas id="canvas2" class="hidden"></canvas></div></div><div class="foot" id="foot"><button id="prev">‹ Précédente</button><span id="info">Page 1</span><button id="next">Suivante ›</button><input id="progress" type="range" min="1" max="1" value="1" aria-label="Progression de lecture"></div></section>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0"></script>
 <script>
 (()=>{const $=id=>document.getElementById(id);if(!window.pdfjsLib){alert('Le lecteur PDF n’a pas pu être chargé. Vérifie ta connexion puis actualise la page.');return}pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';let db,books=[],doc=null,current=null,page=1,zoom=1,task=[],recent=false,renderToken=0,startX=0,startY=0,pinchStart=0,pinchZoom=1,pinchActive=false,verticalEnd=0,verticalLoading=false,nasToken='',nasFolder='',nasRoot='',controlsTimer=null,turnDirection=0,readerHistoryActive=false,nasHistoryActive=false;
 const openDB=()=>new Promise((ok,no)=>{let r=indexedDB.open('ma-bd',1);r.onupgradeneeded=()=>r.result.createObjectStore('books',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
@@ -674,8 +674,8 @@ async function cloudSyncAll(){
     await cloudSyncBook(b);
    }
   }
-  const refreshed=await all();
-  for(const b of refreshed)if(!localIds.has(String(b.id))&&!(remote||[]).some(x=>String(x.book_id)===String(b.id)))await cloudSyncBook(b);
+  const refreshed=await all(),remoteIds=new Set((remote||[]).map(x=>String(x.book_id)));
+  for(const b of refreshed)if(!remoteIds.has(String(b.id)))await cloudSyncBook(b);
   await refresh();cloudStatus('Synchronisation terminée · '+refreshed.length+' BD');
  }catch(e){console.error('Ma BD cloud sync',e);cloudStatus('Erreur cloud : '+e.message);alert('La synchronisation Supabase a échoué : '+e.message+'\\nTes BD locales restent intactes.')}
  finally{cloudBusy=false;if(cloudQueue.size)cloudTimer=setTimeout(()=>cloudFlush(),1200)}
