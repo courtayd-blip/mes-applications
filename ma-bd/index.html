@@ -225,6 +225,75 @@ html,body{background:#080f19}body{background:radial-gradient(ellipse at 82% 0%,#
  .collections-panel .current-reading .meta{font-size:9px!important}
  .collections-panel .current-reading .actions .action-open{min-height:38px!important;font-size:11px!important}
 }
+
+/* v44 — cartes d’albums plus grandes et titres faciles à lire */
+#library.grid{
+  grid-template-columns:repeat(auto-fill,minmax(190px,1fr))!important;
+  gap:15px!important;
+  align-items:start!important;
+}
+#library.grid>.book{
+  padding:10px!important;
+  border-radius:15px!important;
+  min-width:0!important;
+}
+#library .cover.cover-art{
+  height:clamp(205px,27vw,270px)!important;
+  aspect-ratio:.705!important;
+  border-radius:10px!important;
+}
+#library .bookname{
+  font-size:15px!important;
+  line-height:1.45!important;
+  padding:10px!important;
+  margin:9px 0 7px!important;
+  min-height:54px!important;
+  overflow-wrap:break-word!important;
+}
+.collections-panel .collection-grid{
+  grid-template-columns:repeat(auto-fill,minmax(165px,1fr))!important;
+  gap:12px!important;
+}
+.collections-panel .collection-grid .book{
+  padding:8px!important;
+  border-radius:13px!important;
+}
+.collections-panel .collection-grid .cover{
+  height:clamp(175px,23vw,225px)!important;
+  aspect-ratio:.705!important;
+  border-radius:9px!important;
+}
+.collections-panel .collection-grid .bookname{
+  font-size:14px!important;
+  line-height:1.45!important;
+  padding:9px!important;
+  min-height:52px!important;
+  margin:8px 0 6px!important;
+  overflow-wrap:break-word!important;
+}
+@media(max-width:700px){
+  #library.grid{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:11px!important;
+  }
+  #library.grid>.book{padding:8px!important}
+  #library .cover.cover-art{height:clamp(185px,55vw,235px)!important}
+  #library .bookname{font-size:14px!important;line-height:1.42!important;padding:8px!important;min-height:50px!important}
+  .collections-panel .collection-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:10px!important;
+    padding:10px!important;
+  }
+  .collections-panel .collection-grid .cover{height:clamp(165px,48vw,215px)!important}
+  .collections-panel .collection-grid .bookname{font-size:13px!important;line-height:1.42!important;padding:8px!important;min-height:48px!important}
+}
+@media(max-width:370px){
+  #library.grid{grid-template-columns:1fr!important}
+  #library .cover.cover-art{height:clamp(230px,75vw,290px)!important}
+  .collections-panel .collection-grid{grid-template-columns:1fr!important}
+  .collections-panel .collection-grid .cover{height:270px!important}
+}
+
 </style><style>
 /* v30 — BDs sous la recherche, présentation simplifiée */
 .library-tools{display:block;margin:0 0 4px}
