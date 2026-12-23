@@ -317,6 +317,12 @@ html,body{background:#080f19}body{background:radial-gradient(ellipse at 82% 0%,#
 .reader .stage.zoomed{align-items:flex-start!important;justify-content:flex-start!important;overflow:auto!important;touch-action:pan-x pan-y!important;-webkit-overflow-scrolling:touch;}
 .reader .stage.zoomed .pages.single{width:max-content!important;max-width:none!important;min-width:0!important;margin:0!important;align-items:flex-start!important;justify-content:flex-start!important;}
 .reader .stage.zoomed .pages.single canvas{width:auto!important;max-width:none!important;max-height:none!important;flex:0 0 auto!important;}
+
+/* v49 — corriger le centrage et la largeur en lecture normale */
+.reader .stage:not(.zoomed){width:100%!important;min-width:0!important;align-items:center!important;justify-content:center!important;padding:12px!important;}
+.reader .stage:not(.zoomed) .pages.single{display:flex!important;flex:0 1 100%!important;width:100%!important;max-width:100%!important;min-width:0!important;align-items:center!important;justify-content:center!important;margin:0 auto!important;}
+.reader .stage:not(.zoomed) .pages.single canvas{display:block!important;flex:0 1 auto!important;width:auto!important;height:auto!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;margin:0 auto!important;}
+.reader .stage.zoomed{width:100%!important;min-width:0!important;}
 </style><style>
 /* v30 — BDs sous la recherche, présentation simplifiée */
 .library-tools{display:block;margin:0 0 4px}
