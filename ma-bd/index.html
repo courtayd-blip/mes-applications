@@ -413,6 +413,50 @@ html,body{background:#080f19}body{background:radial-gradient(ellipse at 82% 0%,#
  #library .bookname{font-size:11px!important;line-height:1.35!important}
  .collections-panel .collection-grid .bookname{font-size:10px!important;line-height:1.35!important}
 }
+
+/* v43 — titres d’albums très lisibles */
+.book{contain:none!important;content-visibility:visible!important}
+.bookname{
+ display:block!important;
+ position:relative!important;
+ width:100%!important;
+ min-height:0!important;
+ max-height:none!important;
+ height:auto!important;
+ padding:8px 8px 9px!important;
+ margin:7px 0 6px!important;
+ border-radius:9px!important;
+ background:#183449!important;
+ border:1px solid #31566b!important;
+ color:#ffffff!important;
+ font-size:14px!important;
+ font-weight:850!important;
+ line-height:1.4!important;
+ letter-spacing:.1px!important;
+ text-align:left!important;
+ white-space:normal!important;
+ overflow:visible!important;
+ text-overflow:clip!important;
+ overflow-wrap:anywhere!important;
+ word-break:normal!important;
+ -webkit-line-clamp:unset!important;
+ -webkit-box-orient:initial!important;
+ line-clamp:unset!important;
+ text-shadow:0 1px 2px #0008!important;
+}
+.collections-panel .collection-grid .bookname{
+ font-size:13px!important;
+ padding:7px!important;
+ margin:7px 0 5px!important;
+ line-height:1.38!important;
+ color:#fff!important;
+ background:#183449!important;
+ border:1px solid #31566b!important;
+}
+@media(max-width:700px){
+ #library .bookname{font-size:13px!important;padding:7px!important;line-height:1.38!important}
+ .collections-panel .collection-grid .bookname{font-size:12px!important;padding:6px!important}
+}
 </style></head><body>
 <header class="app-header"><div class="brand"><div class="brand-mark">▤</div><div class="brand-copy"><h1>Ma <span>BD</span></h1><small>LECTEUR PERSONNEL</small></div></div><div class="head-actions"><button id="nasOpen" class="header-nas">☁ <span>NAS</span></button><button id="addFolder" class="header-folder">▤ <span>Dossier</span></button><button class="primary" id="add">＋ <span>Importer</span></button></div></header>
 <main class="app-main"><section class="home-intro"><div class="home-intro-copy"><div class="eyebrow">TON ESPACE DE LECTURE</div><h2>Plonge dans tes<br><em>histoires préférées.</em></h2><p>Tous tes albums, réunis dans une seule bibliothèque.</p><div class="home-shortcuts"><button class="primary" id="add2">＋ Ajouter une BD</button><button id="addFolder2">▤ Importer un dossier</button><button id="nasOpen2">☁ Ouvrir le NAS</button></div></div><div class="intro-art" aria-hidden="true"><div class="art-book art-book-back"></div><div class="art-book art-book-mid"></div><div class="art-book art-book-front"><span>BD</span><i>✦</i></div><div class="art-orbit"></div></div></section>
