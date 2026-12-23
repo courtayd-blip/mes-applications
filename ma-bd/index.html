@@ -159,5 +159,5 @@ window.addEventListener('keydown',e=>{if(!$('reader').classList.contains('show')
 loadNasProfile();
 openDB().then(async d=>{db=d;await refresh()}).catch(()=>alert('Le stockage local est indisponible sur ce navigateur.'));
 $('sort').textContent='🔢 Ordre des tomes';
-if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{}));
 })();</script></body></html>
