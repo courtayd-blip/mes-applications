@@ -537,7 +537,7 @@ html,body{background:#080f19}body{background:radial-gradient(ellipse at 82% 0%,#
  .collections-panel .collection-grid .bookname{font-size:12px!important;padding:6px!important}
 }
 </style></head><body>
-<header class="app-header"><div class="brand"><div class="brand-mark">▤</div><div class="brand-copy"><h1>Ma <span>BD</span></h1><small>LECTEUR PERSONNEL</small></div></div><div class="head-actions"><button id="backupExport" title="Sauvegarder ma bibliothèque">💾 <span>Sauvegarde</span></button><button id="cloudSync" title="Sauvegarde cloud Supabase">☁ <span>Cloud</span></button><button id="backupImport" title="Restaurer une sauvegarde">↥ <span>Restaurer</span></button><input id="backupFile" class="hidden" type="file" accept="application/json,.json" multiple><button id="nasOpen" class="header-nas">☁ <span>NAS</span></button><button id="addFolder" class="header-folder">▤ <span>Dossier</span></button><button class="primary" id="add">＋ <span>Importer</span></button></div></header>
+<header class="app-header"><div class="brand"><div class="brand-mark">▤</div><div class="brand-copy"><h1>Ma <span>BD</span></h1><small>LECTEUR PERSONNEL</small></div></div><div class="head-actions"><button id="backupExport" title="Sauvegarder ma bibliothèque">💾 <span>Sauvegarde</span></button><button id="backupImport" title="Restaurer une sauvegarde">↥ <span>Restaurer</span></button><input id="backupFile" class="hidden" type="file" accept="application/json,.json" multiple><button id="nasOpen" class="header-nas">☁ <span>NAS</span></button><button id="addFolder" class="header-folder">▤ <span>Dossier</span></button><button class="primary" id="add">＋ <span>Importer</span></button></div></header>
 <main class="app-main"><section class="home-intro"><div class="home-intro-copy"><div class="eyebrow">TON ESPACE DE LECTURE</div><h2>Plonge dans tes<br><em>histoires préférées.</em></h2><p>Tous tes albums, réunis dans une seule bibliothèque.</p><div class="home-shortcuts"><button class="primary" id="add2">＋ Ajouter une BD</button><button id="addFolder2">▤ Importer un dossier</button><button id="nasOpen2">☁ Ouvrir le NAS</button></div></div><div class="intro-art" aria-hidden="true"><div class="art-book art-book-back"></div><div class="art-book art-book-mid"></div><div class="art-book art-book-front"><span>BD</span><i>✦</i></div><div class="art-orbit"></div></div></section>
 <section class="library-area"><div class="library-topline"><div><div class="section-kicker">MA COLLECTION</div><h2>Bibliothèque</h2></div><p id="count"></p></div><div class="library-tools"><div class="library-search-row"><span class="search-icon">⌕</span><input class="search" id="search" placeholder="Rechercher un album, une série…"></div><section id="collectionsPanel" class="collections-panel" style="display:none"></section><div class="tools library-controls"><button id="sort">🔢 Ordre des tomes</button><select id="filter" aria-label="Filtrer la bibliothèque"><option value="all">Toutes les BD</option><option value="favorites">♥ Favoris</option><option value="recent">◷ Récemment lues</option><option value="series">▤ Classer par série</option><option value="unread">À lire</option><option value="read">Déjà lues</option></select><input id="files" class="hidden" type="file" accept="application/pdf,.pdf" multiple><input id="folderFiles" class="hidden" type="file" accept="application/pdf,.pdf" webkitdirectory directory multiple></div></div><div class="library-head"><div><h3>Tous les albums</h3><p>Choisis un album pour reprendre ta lecture.</p></div></div><section class="grid" id="library"></section></section><p class="notice">Les PDF importés restent sur cet appareil. Les albums lus depuis le NAS restent stockés sur ton NAS.</p></main>
 <section id="nasPanel" style="display:none;position:fixed;inset:0;z-index:8;background:#071522;overflow:auto;padding:18px">
@@ -549,12 +549,12 @@ html,body{background:#080f19}body{background:radial-gradient(ellipse at 82% 0%,#
 <p id="nasStatus" class="muted">Connecte-toi pour afficher tes BD.</p><div id="nasList" class="grid"></div>
 </div></section>
 <section class="reader" id="reader"><div class="bar"><button id="close">← Bibliothèque</button><b class="name" id="title"></b><select id="mode" aria-label="Mode de lecture"><option value="auto">Automatique</option><option value="single">Page simple</option><option value="double">Double page</option><option value="vertical">Défilement</option></select><button id="night" title="Mode nuit">☾</button><button id="minus" aria-label="Dézoomer">−</button><button id="plus" aria-label="Zoomer">＋</button><button id="fit">Ajuster</button><button id="jump" title="Aller à une page">№</button><button id="bookmark" title="Marquer cette page">☆</button><button id="marks" title="Mes marque-pages">▤</button><button id="full" title="Plein écran">⛶</button></div><div class="stage" id="stage"><div class="pages single" id="pages"><canvas id="canvas"></canvas><canvas id="canvas2" class="hidden"></canvas></div></div><div class="foot" id="foot"><button id="prev">‹ Précédente</button><span id="info">Page 1</span><button id="next">Suivante ›</button><input id="progress" type="range" min="1" max="1" value="1" aria-label="Progression de lecture"></div></section>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script>
 (()=>{const $=id=>document.getElementById(id);if(!window.pdfjsLib){alert('Le lecteur PDF n’a pas pu être chargé. Vérifie ta connexion puis actualise la page.');return}pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';let db,books=[],doc=null,current=null,page=1,zoom=1,task=[],recent=false,renderToken=0,startX=0,startY=0,pinchStart=0,pinchZoom=1,pinchActive=false,verticalEnd=0,verticalLoading=false,nasToken='',nasFolder='',nasRoot='',controlsTimer=null,turnDirection=0,readerHistoryActive=false,nasHistoryActive=false;
 const openDB=()=>new Promise((ok,no)=>{let r=indexedDB.open('ma-bd',1);r.onupgradeneeded=()=>r.result.createObjectStore('books',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
-const save=b=>new Promise((ok,no)=>{if(!cloudApplying)b.cloudModifiedAt=Date.now();let t=db.transaction('books','readwrite');t.objectStore('books').put(b);t.oncomplete=()=>{ok();if(!cloudApplying)cloudSchedule(b)};t.onerror=()=>no(t.error)});
-const remove=id=>new Promise(ok=>{let t=db.transaction('books','readwrite');t.objectStore('books').delete(id);t.oncomplete=()=>{ok();cloudDelete(id)};t.onerror=()=>ok()});
+const save=b=>new Promise((ok,no)=>{let t=db.transaction('books','readwrite');t.objectStore('books').put(b);t.oncomplete=()=>ok();t.onerror=()=>no(t.error)});
+const remove=id=>new Promise(ok=>{let t=db.transaction('books','readwrite');t.objectStore('books').delete(id);t.oncomplete=()=>ok();t.onerror=()=>ok()});
 const all=()=>new Promise((ok,no)=>{let r=db.transaction('books').objectStore('books').getAll();r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
 const coverCache=new Map();
 function render(){let q=$('search').value.toLowerCase(),filter=$('filter').value,a=books.filter(b=>(b.name+' '+(b.series||'')).toLowerCase().includes(q));if(filter==='favorites')a=a.filter(b=>b.favorite);if(filter==='unread')a=a.filter(b=>!b.read);if(filter==='read')a=a.filter(b=>b.read);if(filter==='recent')a=a.filter(b=>b.lastRead).sort((x,y)=>(y.lastRead||0)-(x.lastRead||0));else if(filter==='series')a.sort((x,y)=>(x.series||'Sans série').localeCompare(y.series||'Sans série','fr',{numeric:true})||x.name.localeCompare(y.name,'fr',{numeric:true}));else if(filter!=='recent')a.sort((x,y)=>recent?y.added-x.added:x.name.localeCompare(y.name,'fr',{numeric:true,sensitivity:'base'}));$('count').textContent=books.length+' BD · '+books.filter(x=>x.read).length+' lue(s) · '+books.filter(x=>!x.read&&x.lastPage>1).length+' en cours · '+books.filter(x=>!x.read&&(!x.lastPage||x.lastPage<=1)).length+' non lue(s)';$('library').innerHTML='';$('collectionsPanel').innerHTML='';$('collectionsPanel').style.display='none';if(!a.length){$('library').innerHTML='<div class="empty" style="grid-column:1/-1">📖<br><b>'+(books.length?'Aucun album dans cette sélection':'Ta bibliothèque est vide')+'</b><br>Importe un PDF pour commencer.</div>';return}let targets=new Map(),activeId=null,defaultView=filter==='all'&&!q;if(defaultView){$('collectionsPanel').style.display='block';let panelTitle=document.createElement('div');panelTitle.className='collections-title';panelTitle.innerHTML='<span>📚 BDs</span><span>Dossiers importés</span>';$('collectionsPanel').append(panelTitle);let progressing=a.filter(x=>!x.read&&((x.lastPage||1)>1||x.lastRead));progressing.sort((x,y)=>(y.lastRead||0)-(x.lastRead||0)||(y.lastPage||1)-(x.lastPage||1));activeId=progressing.length?progressing[0].id:null;if(activeId){let section=document.createElement('section');section.className='current-reading';let heading=document.createElement('div');heading.className='collection-heading';heading.textContent='▶ Reprendre la lecture';section.append(heading);let holder=document.createElement('div');holder.className='grid';section.append(holder);$('collectionsPanel').append(section);targets.set('__active',holder)}let groups=new Map();a.filter(x=>x.id!==activeId).forEach(x=>{let key=x.series||((x.folderPath||'').includes('/')?(x.folderPath||'').split('/')[0]:'Autres albums');if(!groups.has(key))groups.set(key,[]);groups.get(key).push(x)});let list=document.createElement('div');list.className='collection-list';$('collectionsPanel').append(list);panelTitle.innerHTML='<span>Mes collections</span><span>'+groups.size+' dossier(s)</span>';for(let [key,items] of groups){let details=document.createElement('details');details.className='collection-folder';let summary=document.createElement('summary');summary.innerHTML='<span class="folder-icon">📚</span><span class="folder-copy"><span class="folder-name"></span><span class="folder-sub">Collection de bandes dessinées</span></span><span class="folder-count"></span><span class="folder-chevron">›</span>';summary.querySelector('.folder-name').textContent=key;summary.querySelector('.folder-count').textContent=items.length+' BD';let holder=document.createElement('div');holder.className='grid collection-grid';details.append(summary,holder);list.append(details);targets.set(key,holder)}}else{let holder=document.createElement('div');holder.className='grid';$('library').append(holder);targets.set('__all',holder)}a.forEach(b=>{let target=defaultView?(b.id===activeId?targets.get('__active'):targets.get(b.series||((b.folderPath||'').includes('/')?(b.folderPath||'').split('/')[0]:'Autres albums'))):targets.get('__all');let e=document.createElement('article');e.className='book';let c=document.createElement('div');c.className='cover cover-art';c.textContent='📘';let coverTop=document.createElement('div');coverTop.className='cover-topline';if(b.favorite){let star=document.createElement('span');star.className='cover-favorite';star.textContent='★';coverTop.append(star)}c.append(coverTop);let n=document.createElement('div');n.className='bookname';n.textContent=b.name;n.title=b.name;let m=document.createElement('div');m.className='meta';m.textContent=(b.series?(b.series+' · '):'')+'Page '+(b.lastPage||1)+(b.totalPages?' / '+b.totalPages:'')+' · '+(b.size/1048576).toFixed(1)+' Mo';let track=document.createElement('div');track.className='reading-track';let fill=document.createElement('span');fill.style.width=(b.totalPages?Math.min(100,Math.round((b.lastPage||1)/b.totalPages*100)):0)+'%';track.append(fill);let status=document.createElement('span');status.className='tag cover-status '+(b.read?'status-read':(b.lastPage>1?'status-progress':'status-unread'));status.textContent=b.read?'✓ Terminée':(b.lastPage>1?'◷ En cours':'○ Non lue');let ac=document.createElement('div');ac.className='actions';e.setAttribute('role','button');e.setAttribute('tabindex','0');e.setAttribute('aria-label','Ouvrir '+b.name);e.style.cursor='pointer';e.addEventListener('click',ev=>{if(ev.target.closest('button'))return;openBook(b.id)});e.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();openBook(b.id)}});let openBtn=document.createElement('button');openBtn.className='primary action-open';openBtn.textContent='▶ Lire';openBtn.onclick=()=>openBook(b.id);let menuWrap=document.createElement('div');menuWrap.className='book-menu-wrap';let menuBtn=document.createElement('button');menuBtn.className='menu-toggle';menuBtn.textContent='⋯';menuBtn.title='Autres actions';menuBtn.setAttribute('aria-label','Autres actions pour '+b.name);menuBtn.setAttribute('aria-expanded','false');let menu=document.createElement('div');menu.className='book-menu';menu.hidden=true;const addMenuAction=(label,fn,extra='')=>{let btn=document.createElement('button');btn.className='menu-item '+extra;btn.textContent=label;btn.onclick=async ev=>{ev.stopPropagation();menu.hidden=true;menuBtn.setAttribute('aria-expanded','false');await fn()};menu.append(btn)};addMenuAction(b.favorite?'♥ Retirer des favoris':'♡ Ajouter aux favoris',async()=>{b.favorite=!b.favorite;await save(b);render()});addMenuAction(b.read?'↶ Marquer non lue':'✓ Marquer comme lue',async()=>{b.read=!b.read;await save(b);render()});addMenuAction('▤ Définir la série',async()=>{let s=prompt('Nom de la série (laisser vide pour retirer)',b.series||'');if(s!==null){b.series=s.trim();await save(b);await refresh()}});addMenuAction('✎ Renommer',async()=>{let v=prompt('Nouveau titre',b.name);if(v&&v.trim()){b.name=v.trim();await save(b);await refresh()}});addMenuAction('🗑 Supprimer',async()=>{if(!confirm('Retirer cet album de Ma BD ?'))return;await remove(b.id);coverCache.delete(b.id);await refresh()},'danger');let menuBackdrop=null;const closeBookMenu=()=>{menu.hidden=true;menuBtn.setAttribute('aria-expanded','false');if(menuBackdrop){menuBackdrop.remove();menuBackdrop=null}if(menu.parentNode===document.body)menuWrap.append(menu)};menu.addEventListener('click',ev=>ev.stopPropagation());menuBtn.onclick=ev=>{ev.stopPropagation();if(!menu.hidden){closeBookMenu();return}document.querySelectorAll('.menu-toggle').forEach(x=>x.setAttribute('aria-expanded','false'));document.querySelectorAll('.book-menu').forEach(x=>x.hidden=true);menuBackdrop=document.createElement('div');menuBackdrop.className='book-menu-backdrop';menuBackdrop.onclick=closeBookMenu;document.body.append(menuBackdrop);document.body.append(menu);menu.hidden=false;menuBtn.setAttribute('aria-expanded','true')};menuWrap.append(menuBtn,menu);ac.append(openBtn,menuWrap);e.append(c,status,n,m,track,ac);target.append(e);makeCover(b,c)})}
@@ -613,100 +613,6 @@ function makeCover(b,c){
 function bytesToBase64(bytes){let binary='';const chunk=0x8000;for(let i=0;i<bytes.length;i+=chunk)binary+=String.fromCharCode(...bytes.subarray(i,i+chunk));return btoa(binary)}
 function base64ToBytes(value){const raw=atob(value),out=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)out[i]=raw.charCodeAt(i);return out}
 
-const CLOUD_URL='https://wimxwebgokzqmnsdukkm.supabase.co';
-const CLOUD_KEY='sb_publishable__OBYbGkI-M5tjjjZ8zP6fA_IYORHKmV';
-const cloudClient=window.supabase?.createClient(CLOUD_URL,CLOUD_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-let cloudUser=null,cloudBusy=false,cloudTimer=null,cloudQueue=new Map(),cloudApplying=false,cloudStoredBytes=null;
-function cloudStatus(message){const b=$('cloudSync');if(b){b.title=message;b.querySelector('span').textContent=cloudUser?(cloudBusy?'Synchronisation…':'Sauvegardé'):'Cloud'} }
-function cloudSchedule(book){if(!cloudClient||!cloudUser||!book?.blob)return;cloudQueue.set(String(book.id),book);clearTimeout(cloudTimer);cloudTimer=setTimeout(()=>cloudFlush(),1800)}
-async function cloudFlush(){if(cloudBusy||!cloudUser||!cloudQueue.size)return;cloudBusy=true;cloudStatus('Envoi des modifications vers Supabase…');const batch=[...cloudQueue.values()];cloudQueue.clear();try{for(const b of batch)await cloudSyncBook(b);cloudStatus('Sauvegarde cloud à jour')}catch(e){console.warn('Ma BD cloud sync',e);for(const b of batch)cloudQueue.set(String(b.id),b);cloudStatus('Erreur cloud : '+e.message)}finally{cloudBusy=false;if(cloudQueue.size)cloudTimer=setTimeout(()=>cloudFlush(),2500)}}
-async function cloudSyncBook(b){
- if(!cloudUser||!b?.blob)return;
- const uid=cloudUser.id,id=String(b.id),pdfPath=uid+'/'+id+'.pdf',coverPath=uid+'/'+id+'.jpg';
- const {data:existing,error:readError}=await cloudClient.from('ma_bd_library').select('metadata,pdf_path,cover_path').eq('user_id',uid).eq('book_id',id).maybeSingle();
- if(readError)throw readError;
- const fileSig=String(b.size||b.blob.size)+'-'+String(b.added||0),coverSig=b.coverBlob?String(b.coverBlob.size)+'-'+String(b.added||0):'';
- let storedPdf=existing?.pdf_path||pdfPath,storedCover=existing?.cover_path||null;
- if(!existing||existing.metadata?._cloudFileSig!==fileSig){
-  if(b.blob.size>50*1024*1024)throw Error('« '+b.name+' » dépasse la limite de 50 Mo par fichier du forfait Supabase gratuit.');
-  if(cloudStoredBytes===null){const {data:rows,error}=await cloudClient.from('ma_bd_library').select('metadata');if(error)throw error;cloudStoredBytes=(rows||[]).reduce((n,x)=>n+Number(x.metadata?.size||0),0)}
-  const previousSize=Number(existing?.metadata?.size||0);
-  if(cloudStoredBytes-previousSize+b.blob.size>900*1024*1024)throw Error('La sauvegarde dépasserait la limite de sécurité de 900 Mo sur le stockage gratuit Supabase. Aucun nouveau PDF ne sera envoyé.');
-  const {error}=await cloudClient.storage.from('ma-bd-pdfs').upload(pdfPath,b.blob,{upsert:true,contentType:'application/pdf',cacheControl:'3600'});
-  if(error)throw error;storedPdf=pdfPath;cloudStoredBytes=cloudStoredBytes-previousSize+b.blob.size;
- }
- if(b.coverBlob&&(!existing||existing.metadata?._cloudCoverSig!==coverSig)){
-  const {error}=await cloudClient.storage.from('ma-bd-pdfs').upload(coverPath,b.coverBlob,{upsert:true,contentType:'image/jpeg',cacheControl:'3600'});
-  if(error)throw error;storedCover=coverPath;
- }
- b.cloudModifiedAt=Date.now();cloudApplying=true;try{await save(b)}finally{cloudApplying=false}
- const metadata={...b};delete metadata.blob;delete metadata.coverBlob;
- metadata._cloudFileSig=fileSig;metadata._cloudCoverSig=coverSig;metadata.cloudModifiedAt=b.cloudModifiedAt;
- const {error:writeError}=await cloudClient.from('ma_bd_library').upsert({user_id:uid,book_id:id,metadata,pdf_path:storedPdf,cover_path:storedCover,updated_at:new Date().toISOString()},{onConflict:'user_id,book_id'});
- if(writeError)throw writeError;
-}
-async function cloudDelete(id){
- const key='ma-bd-cloud-deleted';let pending=[];try{pending=JSON.parse(localStorage.getItem(key)||'[]')}catch(e){}
- if(!pending.includes(String(id)))pending.push(String(id));localStorage.setItem(key,JSON.stringify(pending));
- if(!cloudClient||!cloudUser)return;
- try{await cloudDeleteRemote(String(id));localStorage.setItem(key,JSON.stringify(pending.filter(x=>x!==String(id))))}catch(e){console.warn('Ma BD cloud delete',e);cloudStatus('Suppression cloud en attente')}
-}
-async function cloudDeleteRemote(id){
- const uid=cloudUser.id,{data:row,error}=await cloudClient.from('ma_bd_library').select('pdf_path,cover_path').eq('user_id',uid).eq('book_id',id).maybeSingle();
- if(error)throw error;
- const paths=[row?.pdf_path,row?.cover_path].filter(Boolean);
- if(paths.length){const {error:e}=await cloudClient.storage.from('ma-bd-pdfs').remove(paths);if(e)throw e}
- const {error:delError}=await cloudClient.from('ma_bd_library').delete().eq('user_id',uid).eq('book_id',id);if(delError)throw delError;
-}
-async function cloudSyncAll(){
- if(!cloudClient||!cloudUser||cloudBusy)return;
- cloudBusy=true;cloudStatus('Synchronisation de la bibliothèque…');
- try{
-  let pending=[];try{pending=JSON.parse(localStorage.getItem('ma-bd-cloud-deleted')||'[]')}catch(e){}
-  for(const id of pending)await cloudDeleteRemote(id);
-  localStorage.setItem('ma-bd-cloud-deleted','[]');
-  const {data:remote,error}=await cloudClient.from('ma_bd_library').select('book_id,metadata,pdf_path,cover_path,updated_at');
-  if(error)throw error;
-  const local=await all(),localIds=new Set(local.map(b=>String(b.id)));
-  cloudStoredBytes=(remote||[]).reduce((n,x)=>n+Number(x.metadata?.size||0),0);
-  if(!(remote||[]).length){
-   const tooLarge=local.find(x=>(x.blob?.size||0)>50*1024*1024);
-   if(tooLarge)throw Error('« '+tooLarge.name+' » dépasse 50 Mo. Le forfait gratuit ne permet pas de sauvegarder ce PDF.');
-   const total=local.reduce((n,x)=>n+(x.blob?.size||0),0);
-   if(total>900*1024*1024)throw Error('Ta bibliothèque dépasse 900 Mo. Pour éviter une sauvegarde incomplète, aucun album n’a été envoyé.');
-  }
-  for(const row of remote||[]){
-   const b=local.find(x=>String(x.id)===String(row.book_id));
-   if(!b||(Number(row.metadata?.cloudModifiedAt||0)>Number(b.cloudModifiedAt||0))){
-    const {data:pdf,error:pdfError}=await cloudClient.storage.from('ma-bd-pdfs').download(row.pdf_path);if(pdfError)throw pdfError;
-    let coverBlob=null;if(row.cover_path){const {data:cover,error:coverError}=await cloudClient.storage.from('ma-bd-pdfs').download(row.cover_path);if(coverError)throw coverError;coverBlob=cover}
-    const restored={...(row.metadata||{}),id:row.book_id,blob:pdf,coverBlob,cloudModifiedAt:Number(row.metadata?.cloudModifiedAt||Date.now()),size:row.metadata?.size||pdf.size};
-    cloudApplying=true;try{await save(restored)}finally{cloudApplying=false}
-   }else if(Number(b.cloudModifiedAt||0)>Number(row.metadata?.cloudModifiedAt||0)||row.metadata?._cloudFileSig!==String(b.size||b.blob?.size)+'-'+String(b.added||0)){
-    await cloudSyncBook(b);
-   }
-  }
-  const refreshed=await all(),remoteIds=new Set((remote||[]).map(x=>String(x.book_id)));
-  for(const b of refreshed)if(!remoteIds.has(String(b.id)))await cloudSyncBook(b);
-  await refresh();cloudStatus('Synchronisation terminée · '+refreshed.length+' BD');
- }catch(e){console.error('Ma BD cloud sync',e);cloudStatus('Erreur cloud : '+e.message);alert('La synchronisation Supabase a échoué : '+e.message+'\\nTes BD locales restent intactes.')}
- finally{cloudBusy=false;if(cloudQueue.size)cloudTimer=setTimeout(()=>cloudFlush(),1200)}
-}
-async function cloudConnect(){
- if(!cloudClient){alert('Le service cloud ne peut pas être chargé. Vérifie ta connexion internet.');return}
- const {data:{session}}=await cloudClient.auth.getSession();
- if(session?.user){cloudUser=session.user;await cloudSyncAll();return}
- const email=prompt('Adresse e-mail utilisée pour tes applications Ma Budget / Ma Maison / Ma Quotidien. Supabase t’enverra un lien de connexion sécurisé :');
- if(!email||!email.includes('@'))return;
- const {error}=await cloudClient.auth.signInWithOtp({email:email.trim(),options:{emailRedirectTo:'https://courtayd-blip.github.io/mes-applications/ma-bd/'}});
- if(error){alert('Impossible d’envoyer le lien de connexion : '+error.message);return}
- alert('Lien de connexion envoyé à '+email.trim()+'. Ouvre le mail sur cet appareil, puis reviens dans Ma BD : la synchronisation démarrera automatiquement.');
-}
-if(cloudClient){
- cloudClient.auth.onAuthStateChange((event,session)=>{cloudUser=session?.user||null;if(cloudUser){cloudStatus('Compte connecté · synchronisation…');setTimeout(()=>cloudSyncAll(),400)}else cloudStatus('Connecte-toi pour activer la sauvegarde cloud')});
- cloudClient.auth.getSession().then(({data})=>{cloudUser=data.session?.user||null;if(cloudUser)setTimeout(()=>cloudSyncAll(),500);else cloudStatus('Connecte-toi pour activer la sauvegarde cloud')}).catch(e=>cloudStatus('Connexion cloud indisponible'));
-}
-$('cloudSync').onclick=cloudConnect;
 async function exportLibraryBackup(){
  if(!books.length){alert('Ta bibliothèque est vide.');return}
  const btn=$('backupExport');btn.disabled=true;
