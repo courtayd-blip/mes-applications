@@ -698,7 +698,7 @@ async function cloudConnect(){
  if(session?.user){cloudUser=session.user;await cloudSyncAll();return}
  const email=prompt('Adresse e-mail utilisée pour tes applications Ma Budget / Ma Maison / Ma Quotidien. Supabase t’enverra un lien de connexion sécurisé :');
  if(!email||!email.includes('@'))return;
- const {error}=await cloudClient.auth.signInWithOtp({email:email.trim()});
+ const {error}=await cloudClient.auth.signInWithOtp({email:email.trim(),options:{emailRedirectTo:'https://courtayd-blip.github.io/mes-applications/ma-bd/'}});
  if(error){alert('Impossible d’envoyer le lien de connexion : '+error.message);return}
  alert('Lien de connexion envoyé à '+email.trim()+'. Ouvre le mail sur cet appareil, puis reviens dans Ma BD : la synchronisation démarrera automatiquement.');
 }
