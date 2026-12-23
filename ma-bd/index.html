@@ -537,7 +537,7 @@ html,body{background:#080f19}body{background:radial-gradient(ellipse at 82% 0%,#
  .collections-panel .collection-grid .bookname{font-size:12px!important;padding:6px!important}
 }
 </style></head><body>
-<header class="app-header"><div class="brand"><div class="brand-mark">▤</div><div class="brand-copy"><h1>Ma <span>BD</span></h1><small>LECTEUR PERSONNEL</small></div></div><div class="head-actions"><button id="backupExport" title="Sauvegarder ma bibliothèque">💾 <span>Sauvegarde</span></button><button id="backupImport" title="Restaurer une sauvegarde">↥ <span>Restaurer</span></button><input id="backupFile" class="hidden" type="file" accept="application/json,.json" multiple><button id="nasOpen" class="header-nas">☁ <span>NAS</span></button><button id="addFolder" class="header-folder">▤ <span>Dossier</span></button><button class="primary" id="add">＋ <span>Importer</span></button></div></header>
+<header class="app-header"><div class="brand"><div class="brand-mark">▤</div><div class="brand-copy"><h1>Ma <span>BD</span></h1><small>LECTEUR PERSONNEL</small></div></div><div class="head-actions"><button id="nasOpen" class="header-nas">☁ <span>NAS</span></button><button id="addFolder" class="header-folder">▤ <span>Dossier</span></button><button class="primary" id="add">＋ <span>Importer</span></button></div></header>
 <main class="app-main"><section class="home-intro"><div class="home-intro-copy"><div class="eyebrow">TON ESPACE DE LECTURE</div><h2>Plonge dans tes<br><em>histoires préférées.</em></h2><p>Tous tes albums, réunis dans une seule bibliothèque.</p><div class="home-shortcuts"><button class="primary" id="add2">＋ Ajouter une BD</button><button id="addFolder2">▤ Importer un dossier</button><button id="nasOpen2">☁ Ouvrir le NAS</button></div></div><div class="intro-art" aria-hidden="true"><div class="art-book art-book-back"></div><div class="art-book art-book-mid"></div><div class="art-book art-book-front"><span>BD</span><i>✦</i></div><div class="art-orbit"></div></div></section>
 <section class="library-area"><div class="library-topline"><div><div class="section-kicker">MA COLLECTION</div><h2>Bibliothèque</h2></div><p id="count"></p></div><div class="library-tools"><div class="library-search-row"><span class="search-icon">⌕</span><input class="search" id="search" placeholder="Rechercher un album, une série…"></div><section id="collectionsPanel" class="collections-panel" style="display:none"></section><div class="tools library-controls"><button id="sort">🔢 Ordre des tomes</button><select id="filter" aria-label="Filtrer la bibliothèque"><option value="all">Toutes les BD</option><option value="favorites">♥ Favoris</option><option value="recent">◷ Récemment lues</option><option value="series">▤ Classer par série</option><option value="unread">À lire</option><option value="read">Déjà lues</option></select><input id="files" class="hidden" type="file" accept="application/pdf,.pdf" multiple><input id="folderFiles" class="hidden" type="file" accept="application/pdf,.pdf" webkitdirectory directory multiple></div></div><div class="library-head"><div><h3>Tous les albums</h3><p>Choisis un album pour reprendre ta lecture.</p></div></div><section class="grid" id="library"></section></section><p class="notice">Les PDF importés restent sur cet appareil. Les albums lus depuis le NAS restent stockés sur ton NAS.</p></main>
 <section id="nasPanel" style="display:none;position:fixed;inset:0;z-index:8;background:#071522;overflow:auto;padding:18px">
@@ -609,63 +609,6 @@ function makeCover(b,c){
  if(cached&&cached.scale>=wanted-.05){c.append(cached.canvas.cloneNode(true));return}
  if(coverObserver)coverObserver.observe(c);else queueCover(b,c)
 }
-
-function bytesToBase64(bytes){let binary='';const chunk=0x8000;for(let i=0;i<bytes.length;i+=chunk)binary+=String.fromCharCode(...bytes.subarray(i,i+chunk));return btoa(binary)}
-function base64ToBytes(value){const raw=atob(value),out=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)out[i]=raw.charCodeAt(i);return out}
-
-async function exportLibraryBackup(){
- if(!books.length){alert('Ta bibliothèque est vide.');return}
- const btn=$('backupExport');btn.disabled=true;
- const stamp=new Date().toISOString().slice(0,10);
- const safeName=s=>String(s||'album').replace(/[\\/:*?"<>|]+/g,'-').replace(/\\s+/g,' ').trim().slice(0,90)||'album';
- try{
-  for(let i=0;i<books.length;i++){
-   const b=books[i];
-   if(!b.blob)throw Error('Le fichier PDF de « '+(b.name||'cet album')+' » est introuvable dans le stockage local.');
-   btn.textContent='Sauvegarde '+(i+1)+'/'+books.length;
-   const pdf=bytesToBase64(new Uint8Array(await b.blob.arrayBuffer()));
-   const cover=b.coverBlob?bytesToBase64(new Uint8Array(await b.coverBlob.arrayBuffer())):null;
-   const meta={...b,blob:undefined,coverBlob:cover,pdf};
-   const payload={app:'Ma BD',format:2,createdAt:new Date().toISOString(),book:meta};
-   const file=new Blob([JSON.stringify(payload)],{type:'application/json'});
-   const url=URL.createObjectURL(file),a=document.createElement('a');
-   a.href=url;a.download='ma-bd-'+safeName(b.name)+'-'+stamp+'.json';
-   document.body.append(a);a.click();a.remove();
-   setTimeout(()=>URL.revokeObjectURL(url),60000);
-   await new Promise(resolve=>setTimeout(resolve,450));
-  }
-  alert('Export terminé : '+books.length+' fichier(s) de sauvegarde. Chaque album est enregistré séparément pour éviter de saturer la mémoire du navigateur. Conserve tous les fichiers.');
- }catch(e){alert('Export interrompu : '+e.message+'. Les fichiers déjà téléchargés restent utilisables.')}
- finally{btn.disabled=false;btn.innerHTML='💾 <span>Sauvegarde</span>'}
-}
-async function importLibraryBackup(files){
- const selected=[...files].filter(Boolean);if(!selected.length)return;
- if(!confirm('Restaurer les sauvegardes sélectionnées ('+selected.length+' fichier(s)) ? Les albums existants seront conservés et les doublons ignorés.'))return;
- let added=0,skipped=0;
- try{
-  for(let f=0;f<selected.length;f++){
-   const file=selected[f];
-   $('backupImport').textContent='Restauration '+(f+1)+'/'+selected.length;
-   const data=JSON.parse(await file.text());
-   if(data.app!=='Ma BD')throw Error('Le fichier « '+file.name+' » ne semble pas être une sauvegarde Ma BD valide.');
-   const list=data.format===2&&data.book?[data.book]:Array.isArray(data.books)?data.books:null;
-   if(!list)throw Error('Format de sauvegarde non reconnu : '+file.name);
-   for(const item of list){
-    if(!item.pdf||books.some(b=>b.id===item.id||(b.name===item.name&&b.size===item.size))){skipped++;continue}
-    const blob=new Blob([base64ToBytes(item.pdf)],{type:'application/pdf'});
-    const restored={...item,blob,size:item.size||blob.size};
-    delete restored.pdf;
-    if(item.coverBlob)restored.coverBlob=new Blob([base64ToBytes(item.coverBlob)],{type:'image/jpeg'});else delete restored.coverBlob;
-    await save(restored);books.push(restored);added++;
-   }
-  }
-  await refresh();alert('Restauration terminée : '+added+' album(s) ajouté(s), '+skipped+' doublon(s) ignoré(s).');
- }catch(e){await refresh();alert('Restauration interrompue : '+e.message+'. Les albums déjà restaurés sont conservés.')}
- finally{$('backupImport').innerHTML='↥ <span>Restaurer</span>'}
-}
-$('backupExport').onclick=exportLibraryBackup;
-$('backupImport').onclick=()=>$('backupFile').click();
-$('backupFile').onchange=e=>{const file=e.target.files[0];if(file)importLibraryBackup(file);e.target.value=''};
 
 async function refresh(){books=await all();render()}
 async function importFiles(fs){let files=[...fs].filter(f=>f.type==='application/pdf'||f.name.toLowerCase().endsWith('.pdf'));files.sort((a,b)=>(a.webkitRelativePath||a.name).localeCompare(b.webkitRelativePath||b.name,'fr',{numeric:true,sensitivity:'base'}));if(!files.length){alert('Aucun fichier PDF trouvé dans cette sélection.');return}let imported=0,skipped=0;for(let f of files){let name=f.name.replace(/\.pdf$/i,'');let rel=f.webkitRelativePath||f.name;let parts=rel.split('/').filter(Boolean);let series=parts.length>1?parts.slice(0,-1).join(' / '):'';if(books.some(b=>b.name.toLowerCase()===name.toLowerCase()&&b.size===f.size)){skipped++;continue}try{await save({id:crypto.randomUUID(),name,series,blob:f,added:Date.now(),size:f.size,lastPage:1,folderPath:rel}) ;imported++}catch(e){alert('Stockage insuffisant ou accès refusé à partir de « '+f.name+' ». '+imported+' album(s) importé(s).');break}}await refresh();alert(imported+' BD importée(s) dans l’ordre des tomes.'+(skipped?' '+skipped+' doublon(s) ignoré(s).':''))}
