@@ -6,6 +6,8 @@ on:
       - "index.html"
       - "mes-applications/**/*.html"
       - "mon-entretien-auto/**/*.html"
+      - "ma-bd/**/*.html"
+      - "mon-petit-monde/**/*.html"
       - "**/sw.js"
       - ".github/workflows/validate-pwa.yml"
       - "nas-backup/**/*.py"
@@ -19,6 +21,8 @@ on:
       - "index.html"
       - "mes-applications/**/*.html"
       - "mon-entretien-auto/**/*.html"
+      - "ma-bd/**/*.html"
+      - "mon-petit-monde/**/*.html"
       - "**/sw.js"
       - ".github/workflows/validate-pwa.yml"
 
@@ -75,6 +79,8 @@ jobs:
               "mes-applications/index.html",
               "mes-applications/mes-factures/index.html",
               "mon-entretien-auto/index.html",
+              "ma-bd/index.html",
+              "mon-petit-monde/index.html",
           ]
           checked = 0
           with tempfile.TemporaryDirectory() as temp:
