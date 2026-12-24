@@ -40,6 +40,7 @@ jobs:
           }
           check_page "$BASE/" "Mon Quotidien"
           check_page "$BASE/mes-applications/" "Mes applications"
+          check_page "$BASE/mes-applications/jarvis/" "JARVIS"
           check_page "$BASE/mes-applications/sw.js" "mes-applications-hub-"
           check_page "$BASE/mon-entretien-auto/" "Mon Entretien Auto"
           check_page "$BASE/mon-entretien-auto/sw.js" "entretien-auto-"
