@@ -37,6 +37,74 @@ main{max-width:1120px;margin:auto;padding:8px 22px 110px}.page{display:none}.pag
 #backupModal .field input{display:block;position:relative;z-index:22;min-height:48px;touch-action:manipulation;user-select:text;-webkit-user-select:text;-webkit-appearance:none;appearance:none}
 #backupModal .field label{cursor:text}
 #backupModal .modalactions button{position:relative;z-index:22;touch-action:manipulation}
+
+/* TABLET SUPPORT — portrait, landscape and touch */
+html{min-width:320px;-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior-y:contain}
+body{overflow-x:hidden}
+img,video,canvas,svg{max-width:100%}
+button,input,textarea,select{touch-action:manipulation}
+button,.navitem{min-height:42px}
+main,.topbar{width:100%}
+#discover,#library,#chat{min-width:0}
+.storycard,.character,.chat-row{min-width:0}
+.storycard h3,.character-info h3{overflow-wrap:anywhere}
+.modal{overflow-y:auto;align-items:center}
+.modalbox{width:min(100%,560px);max-height:calc(100dvh - 32px);overscroll-behavior:contain}
+@media (min-width:600px) and (max-width:1100px){
+  .topbar{max-width:100%;padding:18px 26px}
+  main{max-width:100%;padding:12px 26px 112px}
+  .hero{min-height:235px;padding:34px}
+  .hero h1{font-size:clamp(36px,4.4vw,48px)}
+  .hero p{font-size:15px;max-width:620px}
+  .section-head{margin-top:30px}
+  .section-head h2{font-size:25px}
+  .storygrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  .storycard{min-height:230px;padding:18px}
+  .storycard h3{font-size:22px}
+  .storycard p{font-size:13px}
+  .cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+  .portrait{height:170px}
+  .character-info{padding:14px}
+  .character-info h3{font-size:19px}
+  .character-info p{font-size:12px}
+  .card-actions button{min-height:44px;font-size:12px}
+  .chatpage{height:calc(100dvh - 154px);min-height:420px;max-width:100%;border-radius:20px}
+  .chathead{padding:14px 18px}
+  .chatperson .mini{width:48px;height:48px}
+  .messages{padding:20px;gap:15px}
+  .bubble{font-size:16px;max-width:78%;padding:14px 17px}
+  .composer{padding:14px 16px}
+  .composer textarea{font-size:16px;min-height:52px}
+  .send{width:52px;height:52px}
+  .bottomnav{padding:10px 20px calc(10px + env(safe-area-inset-bottom));gap:clamp(45px,10vw,110px)}
+  .navitem{font-size:12px;min-width:68px}
+  .navitem span{font-size:23px}
+}
+@media (min-width:900px) and (max-width:1100px){
+  .storygrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .cards{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media (min-width:600px) and (max-width:899px){
+  .chatpage{height:calc(100dvh - 150px)}
+  .chattools button{min-width:44px;min-height:44px}
+}
+@media (max-width:599px){
+  .chatpage{height:calc(100dvh - 145px);min-height:360px}
+  .modal{align-items:flex-end;padding:8px}
+  .modalbox{width:100%;max-height:calc(100dvh - 16px);border-radius:20px 20px 14px 14px;padding:18px}
+}
+@media (orientation:landscape) and (max-height:600px){
+  .topbar{padding-top:8px;padding-bottom:8px}
+  main{padding-top:4px;padding-bottom:82px}
+  .chatpage{height:calc(100dvh - 112px);min-height:250px}
+  .chathead{padding:7px 12px}
+  .chatperson .mini{width:36px;height:36px}
+  .messages{padding:9px;gap:8px}
+  .composer{padding:7px}
+  .bottomnav{padding-top:5px;padding-bottom:calc(5px + env(safe-area-inset-bottom))}
+  .modal{align-items:flex-start}
+}
+
 </style>
 </head>
 <body>
