@@ -4,6 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#080d1b"><meta name="description" content="Mon IA Univers — discussions libres et aventures immersives">
 <title>Mon IA · Univers</title>
+<script src="https://js.puter.com/v2/"></script>
 <style>
 :root{color-scheme:dark;--bg:#080d1b;--panel:#111a2d;--panel2:#17243b;--line:#263752;--txt:#edf4ff;--muted:#9aabc3;--cyan:#54d9ed;--violet:#a88bff;--red:#ff7587;--gold:#e9c477}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#17294b 0,transparent 42%),radial-gradient(ellipse at 95% 25%,#241c48 0,transparent 38%),var(--bg);color:var(--txt);font:15px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
@@ -48,12 +49,14 @@ main{max-width:1180px;margin:auto;padding:8px 16px 40px}.screen{display:none}.sc
  </div>
 </section>
 </main>
-<div class="modal" id="settingsModal"><div class="modal-box"><h2>⚙ Connexion à l'IA</h2><p class="hint">Ajoute ta clé Gemini pour activer les réponses. Elle est enregistrée uniquement dans le stockage local de ce navigateur et n'est pas écrite dans le dépôt GitHub. Ne partage pas cette clé et n'active pas la facturation si tu souhaites rester sur l'offre gratuite.</p><div class="field"><label>Clé API Gemini</label><input id="apiKey" type="password" placeholder="Colle ta clé API ici" autocomplete="off"></div><div class="field"><label>Modèle</label><select id="model"><option value="gemini-2.5-flash">Gemini 2.5 Flash</option><option value="gemini-2.5-flash-lite">Gemini 2.5 Flash-Lite</option></select></div><div class="toolbar"><button class="primary" id="saveSettings">Enregistrer</button><button id="getKey">Obtenir une clé Google ↗</button><button class="ghost" id="closeSettings">Fermer</button></div><p class="hint" id="settingsStatus">La clé est nécessaire pour envoyer des messages à l'IA.</p><hr style="border-color:#263752;margin:17px 0"><p class="hint">L'offre gratuite Gemini dépend de l'éligibilité du projet et de quotas qui peuvent changer. Si Google affiche une demande d'activation de facturation, ne la valide pas pour ce projet.</p></div></div>
+<div class="modal" id="settingsModal"><div class="modal-box"><h2>⚙ Connexion à l’IA</h2><p class="hint">Cette application utilise Puter.js : aucune clé API à créer ou à copier. Au premier message, Puter te demandera de te connecter ou de créer un compte. Un quota gratuit mensuel est inclus.</p><div class="card" style="margin:14px 0"><strong>🔒 Aucun paiement automatique</strong><p class="hint">Si ton quota gratuit est épuisé, les réponses peuvent être bloquées. N’ajoute pas de crédits et ne choisis aucune formule payante : tu peux simplement attendre le renouvellement du quota.</p></div><p class="hint" id="settingsStatus">Connexion automatique au premier message.</p><div class="toolbar"><button class="primary" id="closeSettings">Compris</button><button id="puterInfo" type="button">Informations Puter ↗</button></div></div></div>
 <div class="modal" id="characterModal"><div class="modal-box"><h2>Créer ton personnage</h2><div class="field"><label>Prénom / nom</label><input id="cName" placeholder="Ex. Lyra, gardienne des étoiles"></div><div class="row"><div class="field"><label>Univers</label><select id="cUniverse"><option>Fantasy</option><option>Horreur</option><option>Science-fiction</option><option>Mystère</option><option>Romance</option><option>Aventure</option><option>Autre</option></select></div><div class="field"><label>Emoji</label><input id="cEmoji" maxlength="4" value="✨"></div></div><div class="field"><label>Personnalité et façon de parler</label><textarea id="cPersonality" placeholder="Ex. Courageuse, drôle, mystérieuse, parle avec douceur…"></textarea></div><div class="field"><label>Son histoire / son rôle</label><textarea id="cBio" placeholder="Ex. Une magicienne qui protège un royaume oublié…"></textarea></div><div class="toolbar"><button class="primary" id="saveCharacter">Créer</button><button id="cancelCharacter">Annuler</button></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
 const KEY='monIA_univers_v1';
-let state=JSON.parse(localStorage.getItem(KEY)||'null')||{characters:[],chats:[],apiKey:'',model:'gemini-2.5-flash',activeChat:null};
+let state=JSON.parse(localStorage.getItem(KEY)||'null')||{characters:[],chats:[],apiKey:'',model:'gpt-6-luna',activeChat:null};
+// L’ancienne clé Gemini n’est plus nécessaire : on la retire du stockage local.
+state.apiKey='';state.model='gpt-6-luna';
 const defaults=[
 {name:'Élyndra',emoji:'🧝‍♀️',universe:'Fantasy',personality:'Bienveillante, sage, curieuse et courageuse. Elle parle avec une touche de poésie sans être trop formelle.',bio:'Une elfe magicienne qui veille sur la forêt ancienne et connaît les secrets des royaumes oubliés.'},
 {name:'Morgane',emoji:'🕯️',universe:'Horreur',personality:'Calme, énigmatique, observatrice. Elle entretient le suspense et ne révèle jamais tout immédiatement.',bio:'Une jeune femme qui semble connaître l’histoire d’une vieille demeure hantée.'},
@@ -78,17 +81,24 @@ function renderMessages(){const ch=current();if(!ch)return;$('messages').innerHT
 function systemPrompt(ch){const c=ch.character;let base='Tu incarnes '+c.name+'. Univers : '+c.universe+'. Personnalité : '+c.personality+'. Histoire et rôle : '+c.bio+'. Réponds toujours en français, de manière naturelle, vivante et cohérente. Reste dans ton personnage sans prétendre être une vraie personne. Ne contrôle jamais les paroles, pensées ou décisions du joueur. Évite les réponses répétitives et adapte la longueur au contexte.';if(ch.mode==='roleplay')base+=' Mode histoire interactive : tu es aussi narrateur. Décris les lieux, les sensations, les événements et les dialogues de façon immersive. Termine généralement par une situation ouverte qui laisse au joueur le choix de son action. Ne décide jamais à sa place. Maintiens la continuité des événements.';return base}
 async function sendMessage(text){
  const ch=current();if(!ch||!text.trim())return;
- if(!state.apiKey){$('settingsModal').classList.add('open');$('settingsStatus').textContent='Ajoute d’abord ta clé API Gemini.';return}
+ if(!window.puter?.ai?.chat){$('settingsModal').classList.add('open');$('settingsStatus').textContent='Le service IA ne s’est pas chargé. Vérifie ta connexion internet puis réessaie.';return}
  ch.messages.push({role:'user',text:text.trim()});renderMessages();save();$('messageInput').value='';$('sendBtn').disabled=true;$('sendBtn').textContent='…';
  const pending=document.createElement('div');pending.className='bubble ai';pending.textContent=ch.character.name+' réfléchit…';$('messages').appendChild(pending);$('messages').scrollTop=$('messages').scrollHeight;
  try{
-  const contents=ch.messages.map(m=>({role:m.role==='user'?'user':'model',parts:[{text:m.text}]}));
-  const res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(state.model)+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':state.apiKey},body:JSON.stringify({system_instruction:{parts:[{text:systemPrompt(ch)}]},contents,generationConfig:{temperature:0.9,maxOutputTokens:850}})});
-  const data=await res.json();if(!res.ok)throw new Error(data.error?.message||('Erreur HTTP '+res.status));
-  const answer=data.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('').trim();if(!answer)throw new Error('Réponse vide du modèle.');
+  const messages=[{role:'system',content:systemPrompt(ch)},...ch.messages.map(m=>({role:m.role==='user'?'user':'assistant',content:m.text}))];
+  const response=await puter.ai.chat(messages,{model:'gpt-6-luna',temperature:0.9,max_tokens:850});
+  let raw=response?.message?.content??response?.text??response;
+  const answer=(Array.isArray(raw)?raw.map(p=>p.text||'').join(''):String(raw??'')).trim();
+  if(!answer)throw new Error('Réponse vide du service IA.');
   ch.messages.push({role:'model',text:answer});ch.title=ch.character.name+' · '+text.trim().slice(0,28);save();
- }catch(e){ch.messages.push({role:'model',text:'Je n’ai pas réussi à répondre : '+e.message+'\n\nVérifie ta clé Gemini et les quotas de ton projet.'});save()}
- finally{$('sendBtn').disabled=false;$('sendBtn').textContent='Envoyer ➤';renderMessages()}
+ }catch(e){
+  const msg=String(e?.message||e);
+  const lower=msg.toLowerCase();
+  let friendly=msg;
+  if(lower.includes('insufficient_funds')||lower.includes('402')||lower.includes('credit'))friendly='Ton quota gratuit Puter semble épuisé. Aucune action payante n’est nécessaire : n’ajoute pas de crédits et réessaie lorsque le quota sera renouvelé.';
+  else if(lower.includes('auth')||lower.includes('sign'))friendly='La connexion Puter n’a pas abouti. Réessaie et termine la connexion dans la fenêtre qui s’ouvre.';
+  ch.messages.push({role:'model',text:'Je n’ai pas réussi à répondre : '+friendly});save();
+ }finally{$('sendBtn').disabled=false;$('sendBtn').textContent='Envoyer ➤';renderMessages()}
 }
 document.addEventListener('click',e=>{
  const talk=e.target.closest('[data-talk]'),role=e.target.closest('[data-role]'),open=e.target.closest('[data-open]'),un=e.target.closest('[data-universe]');
@@ -99,10 +109,9 @@ document.addEventListener('click',e=>{
 });
 $('composer').addEventListener('submit',e=>{e.preventDefault();sendMessage($('messageInput').value)});
 $('messageInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('composer').requestSubmit()}});
-$('settingsBtn').onclick=()=>{$('apiKey').value=state.apiKey;$('model').value=state.model;$('settingsModal').classList.add('open')};
+$('settingsBtn').onclick=()=>$('settingsModal').classList.add('open');
 $('closeSettings').onclick=()=>$('settingsModal').classList.remove('open');
-$('saveSettings').onclick=()=>{state.apiKey=$('apiKey').value.trim();state.model=$('model').value;save();$('settingsStatus').textContent='Réglages enregistrés sur cet appareil.';$('settingsModal').classList.remove('open')};
-$('getKey').onclick=()=>window.open('https://aistudio.google.com/apikey','_blank','noopener');
+$('puterInfo').onclick=()=>window.open('https://puter.com','_blank','noopener');
 $('homeBtn').onclick=$('backHome').onclick=()=>{show('home');renderHome()};
 $('newChat').onclick=()=>{const ch=current();if(ch)startChat(ch.character,ch.mode)};
 $('switchMode').onclick=()=>{const ch=current();if(!ch)return;ch.mode=ch.mode==='roleplay'?'libre':'roleplay';save();openChat(ch.id)};
