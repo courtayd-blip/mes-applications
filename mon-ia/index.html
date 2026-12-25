@@ -30,6 +30,13 @@ main{max-width:1120px;margin:auto;padding:8px 22px 110px}.page{display:none}.pag
 .scene-divider{align-self:center;color:#c9a9c5;font:italic 12px Georgia,serif;padding:5px 12px;border:1px solid #55445d;border-radius:99px;background:#ffffff08}
 .journal-content{white-space:pre-wrap;color:#e5d9e8;font-size:13px;line-height:1.6}
 @media(max-width:480px){.relationship{padding:7px 12px}.chattools button{font-size:12px}}
+
+/* backup-input-fix: champs de connexion accessibles sur mobile */
+#backupModal .modalbox{position:relative;z-index:21;pointer-events:auto;touch-action:pan-y}
+#backupModal .field,#backupModal .field label,#backupModal .field input{pointer-events:auto}
+#backupModal .field input{display:block;position:relative;z-index:22;min-height:48px;touch-action:manipulation;user-select:text;-webkit-user-select:text;-webkit-appearance:none;appearance:none}
+#backupModal .field label{cursor:text}
+#backupModal .modalactions button{position:relative;z-index:22;touch-action:manipulation}
 </style>
 </head>
 <body>
@@ -64,7 +71,7 @@ main{max-width:1120px;margin:auto;padding:8px 22px 110px}.page{display:none}.pag
 </main>
 <nav class="bottomnav" id="bottomnav"><button class="navitem active" data-page="discover"><span>✧</span>Découvrir</button><button class="navitem" data-page="library"><span>▤</span>Mes chats</button><button class="navitem" id="navCreate"><span>＋</span>Créer</button></nav>
 <div class="modal" id="settingsModal"><div class="modalbox"><h2>Réglages de Mon IA</h2><p class="hint">Ta clé Gemini reste enregistrée dans le stockage local de ce navigateur. Ne la partage avec personne. N'active pas la facturation si tu souhaites rester sur l'offre gratuite.</p><div class="field"><label>Clé API Gemini</label><input id="apiKey" type="password" placeholder="Colle ta clé API ici" autocomplete="off"></div><div class="field"><label>Modèle Gemini</label><select id="model"><option value="gemini-2.5-flash">Gemini 2.5 Flash</option><option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite</option></select></div><div class="modalactions"><button class="primary" id="saveSettings">Enregistrer</button><button id="getKey">Obtenir une clé ↗</button><button id="closeSettings">Fermer</button></div><p class="hint" id="settingsStatus">La clé est nécessaire pour obtenir des réponses.</p><p class="hint">Les quotas gratuits dépendent de Google et peuvent changer. Si Google demande une activation de facturation, ne la valide pas.</p></div></div>
-<div class="modal" id="backupModal"><div class="modalbox"><h2>☁ Sauvegarde Mon IA</h2><p class="hint">Tes histoires et conversations peuvent être sauvegardées dans ton espace cloud privé. La clé Gemini reste uniquement sur cet appareil.</p><div class="field"><label>Adresse e-mail</label><input id="backupEmail" type="email" autocomplete="email" placeholder="Ton adresse e-mail"></div><div class="field"><label>Mot de passe</label><input id="backupPassword" type="password" autocomplete="current-password" placeholder="Au moins 6 caractères"></div><div class="modalactions"><button class="primary" id="backupSignIn">Connexion</button><button id="backupSignUp">Créer mon compte</button></div><p class="hint" id="backupStatus">Connecte-toi ou crée un compte pour activer la sauvegarde automatique.</p><div class="modalactions" id="backupConnectedActions" style="display:none"><button class="primary" id="backupNow">Sauvegarder maintenant</button><button id="backupRestore">Restaurer</button><button id="backupSignOut">Déconnexion</button></div><div class="modalactions" style="margin-top:12px"><button id="backupClose">Fermer</button></div></div></div>
+<div class="modal" id="backupModal"><div class="modalbox"><h2>☁ Sauvegarde Mon IA</h2><p class="hint">Tes histoires et conversations peuvent être sauvegardées dans ton espace cloud privé. La clé Gemini reste uniquement sur cet appareil.</p><div class="field"><label for="backupEmail">Adresse e-mail</label><input id="backupEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" aria-label="Adresse e-mail" placeholder="Ton adresse e-mail"></div><div class="field"><label for="backupPassword">Mot de passe</label><input id="backupPassword" type="password" autocomplete="current-password" autocapitalize="off" aria-label="Mot de passe" placeholder="Au moins 6 caractères"></div><div class="modalactions"><button class="primary" id="backupSignIn">Connexion</button><button id="backupSignUp">Créer mon compte</button></div><p class="hint" id="backupStatus">Connecte-toi ou crée un compte pour activer la sauvegarde automatique.</p><div class="modalactions" id="backupConnectedActions" style="display:none"><button class="primary" id="backupNow">Sauvegarder maintenant</button><button id="backupRestore">Restaurer</button><button id="backupSignOut">Déconnexion</button></div><div class="modalactions" style="margin-top:12px"><button id="backupClose">Fermer</button></div></div></div>
 <div class="modal" id="characterModal"><div class="modalbox"><h2>Créer un personnage</h2><div class="field"><label>Nom du personnage</label><input id="cName" placeholder="Ex. Lyra, gardienne des étoiles"></div><div class="formrow"><div class="field"><label>Univers</label><select id="cUniverse"><option>Fantasy</option><option>Horreur</option><option>Science-fiction</option><option>Mystère</option><option>Romance</option><option>Aventure</option><option>Autre</option></select></div><div class="field"><label>Emoji</label><input id="cEmoji" maxlength="4" value="✨"></div></div><div class="field"><label>Personnalité</label><textarea id="cPersonality" placeholder="Son caractère, sa façon de parler…"></textarea></div><div class="field"><label>Histoire et rôle</label><textarea id="cBio" placeholder="Son passé, son monde, ce qui le rend unique…"></textarea></div><div class="modalactions"><button class="primary" id="saveCharacter">Créer le personnage</button><button id="cancelCharacter">Annuler</button></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js"></script>
 <script>
@@ -190,6 +197,19 @@ $('backupBtn').onclick=()=>{$('backupModal').classList.add('open');updateCloudUi
   const oldRender=renderMessages;
   renderMessages=function(){oldRender();const ch=current();if(ch&&ch.mode==='roleplay')mountImmersion(ch);else{const b=$('relationshipBar');if(b)b.remove();const j=$('journalBtn');if(j)j.remove();}};
   document.addEventListener('click',e=>{const b=e.target.closest('[data-story]');if(b)setTimeout(()=>{const ch=current();if(ch)mountImmersion(ch)},0);});
+})();
+</script>
+<script>
+/* Sécurise la prise de focus des champs sur les navigateurs mobiles */
+(function(){
+  ['backupEmail','backupPassword'].forEach(function(id){
+    var field=document.getElementById(id);
+    if(!field)return;
+    field.addEventListener('pointerdown',function(){
+      if(!field.disabled) field.focus({preventScroll:true});
+    });
+    field.addEventListener('click',function(e){e.stopPropagation();});
+  });
 })();
 </script>
 </body></html>
