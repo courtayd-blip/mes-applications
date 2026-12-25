@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080d1b"><meta name="description" content="Mon IA Univers — discussions libres et aventures immersives">
+<title>Mon IA · Univers</title>
+<style>
+:root{color-scheme:dark;--bg:#080d1b;--panel:#111a2d;--panel2:#17243b;--line:#263752;--txt:#edf4ff;--muted:#9aabc3;--cyan:#54d9ed;--violet:#a88bff;--red:#ff7587;--gold:#e9c477}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#17294b 0,transparent 42%),radial-gradient(ellipse at 95% 25%,#241c48 0,transparent 38%),var(--bg);color:var(--txt);font:15px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+button,input,textarea,select{font:inherit}button{cursor:pointer;border:1px solid var(--line);border-radius:13px;padding:10px 13px;background:#1a2a43;color:var(--txt);font-weight:700}button:active{transform:scale(.985)}button.primary{background:linear-gradient(135deg,#087e9a,#5c64cf);border-color:#5a9ee4;color:white}button.ghost{background:transparent}button.danger{color:#ff9eaa;border-color:#663747;background:#301c2b}
+input,textarea,select{width:100%;background:#091323;color:var(--txt);border:1px solid var(--line);border-radius:12px;padding:12px;outline:none}input:focus,textarea:focus,select:focus{border-color:var(--cyan);box-shadow:0 0 0 2px #54d9ed22}textarea{resize:vertical;min-height:75px}
+header{max-width:1180px;margin:auto;padding:20px 18px 12px;display:flex;align-items:center;justify-content:space-between;gap:12px} .brand{display:flex;align-items:center;gap:12px}.orb{width:42px;height:42px;border-radius:14px;background:linear-gradient(145deg,#38d7e8,#786cff);display:grid;place-items:center;color:#071321;font-size:21px;box-shadow:0 0 28px #42c8ee55}.brand h1{font-size:21px;margin:0;letter-spacing:.5px}.brand small{display:block;color:var(--muted);font-size:11px;letter-spacing:1.6px}
+main{max-width:1180px;margin:auto;padding:8px 16px 40px}.screen{display:none}.screen.active{display:block}.hero{padding:24px;border:1px solid #375174;border-radius:23px;background:linear-gradient(130deg,#142c48dd,#171b3bdd);box-shadow:0 18px 50px #0005;margin-bottom:18px}.eyebrow{font-size:10px;letter-spacing:2px;color:var(--cyan);font-weight:850}.hero h2{font-size:clamp(25px,5vw,36px);margin:8px 0}.hero p{color:#c0cce0;max-width:700px;line-height:1.55;margin:0}
+.section-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 2px 12px}.section-title h2{font-size:18px;margin:0}.muted{color:var(--muted);font-size:12px}
+.universes{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:11px}.universe{min-height:118px;text-align:left;padding:15px;border-radius:18px;position:relative;overflow:hidden;background:linear-gradient(145deg,#1b2b48,#111b30);border-color:#344967}.universe .emoji{font-size:27px;display:block;margin-bottom:8px}.universe strong{display:block;font-size:15px}.universe small{display:block;color:#aabbd2;font-size:11px;margin-top:4px}.universe:after{content:"";position:absolute;width:90px;height:90px;right:-40px;top:-35px;border-radius:50%;background:#ffffff0b}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.card{background:linear-gradient(150deg,#15243b,#101a2d);border:1px solid var(--line);border-radius:18px;padding:15px}.char{display:flex;gap:12px;align-items:center}.avatar{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;font-size:25px;background:linear-gradient(145deg,#283d62,#20213f);flex-shrink:0}.char h3{margin:0 0 4px;font-size:15px}.char p{margin:0;color:var(--muted);font-size:11px;line-height:1.4}.card-actions{display:flex;gap:7px;margin-top:13px}.card-actions button{flex:1;font-size:12px;padding:9px}
+.chat-layout{display:grid;grid-template-columns:260px minmax(0,1fr);gap:14px;min-height:70vh}.side,.chatbox{border:1px solid var(--line);border-radius:19px;background:#0d1729eF;overflow:hidden}.side{padding:13px}.side h3{font-size:13px;margin:5px 4px 12px}.side button{width:100%;text-align:left;margin-bottom:7px}.chatbox{display:flex;flex-direction:column;min-height:70vh}.chat-head{padding:13px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px}.chat-head h2{font-size:16px;margin:0}.chat-head small{color:var(--muted)}.messages{flex:1;overflow:auto;padding:17px;display:flex;flex-direction:column;gap:13px;max-height:58vh}.bubble{max-width:88%;padding:12px 14px;border-radius:16px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}.bubble.user{align-self:flex-end;background:linear-gradient(135deg,#165d79,#384a9b);border:1px solid #4d86bc}.bubble.ai{align-self:flex-start;background:#17253b;border:1px solid #2c405e}.bubble .who{font-size:10px;color:#a9c8dd;font-weight:800;margin-bottom:5px}.composer{border-top:1px solid var(--line);padding:12px;display:flex;gap:9px;align-items:flex-end}.composer textarea{min-height:48px;max-height:130px;flex:1}.composer button{min-height:48px}.welcome{margin:auto;text-align:center;max-width:440px;padding:30px;color:var(--muted)}.welcome strong{display:block;color:var(--txt);font-size:18px;margin:8px}
+.modal{position:fixed;inset:0;background:#020713d9;z-index:10;display:none;align-items:center;justify-content:center;padding:16px}.modal.open{display:flex}.modal-box{width:min(100%,520px);max-height:90vh;overflow:auto;padding:20px;border-radius:20px;border:1px solid #395476;background:#101b2e;box-shadow:0 25px 80px #0009}.modal-box h2{margin:0 0 12px}.field{margin:11px 0}.field label{display:block;font-size:12px;color:#bdcbe0;margin-bottom:6px}.row{display:flex;gap:8px}.row>*{flex:1}.hint{font-size:11px;line-height:1.5;color:var(--muted)}.toolbar{display:flex;gap:7px;flex-wrap:wrap}.hidden{display:none!important}
+@media(max-width:720px){header{padding-top:14px}.chat-layout{grid-template-columns:1fr}.side{display:flex;gap:7px;overflow:auto;padding:9px}.side h3{display:none}.side button{width:auto;white-space:nowrap;margin:0}.chatbox{min-height:67vh}.messages{max-height:none;min-height:42vh}.chat-head{align-items:flex-start}.bubble{max-width:94%}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="orb">✦</div><div><h1>MON IA · UNIVERS</h1><small>IMAGINE · DISCUTE · EXPLORE</small></div></div><div class="toolbar"><button class="ghost" id="settingsBtn">⚙ Réglages</button><button class="ghost" id="homeBtn">⌂ Accueil</button></div></header>
+<main>
+<section id="home" class="screen active">
+ <div class="hero"><div class="eyebrow">TON ESPACE D'IMAGINATION</div><h2>Et si tout devenait possible ?</h2><p>Rencontre des personnages, parle avec eux comme dans la vraie vie ou plonge dans une aventure dont tu décides de la suite. Fantasy, horreur, science-fiction, mystères et bien plus.</p></div>
+ <div class="section-title"><h2>Choisis ton univers</h2><span class="muted">Une ambiance pour commencer</span></div>
+ <div class="universes">
+  <button class="universe" data-universe="Fantasy"><span class="emoji">🐉</span><strong>Fantasy</strong><small>Magie, dragons, royaumes</small></button>
+  <button class="universe" data-universe="Horreur"><span class="emoji">👻</span><strong>Horreur</strong><small>Fantômes, suspense, frissons</small></button>
+  <button class="universe" data-universe="Science-fiction"><span class="emoji">🚀</span><strong>Science-fiction</strong><small>IA, espace, futurs inconnus</small></button>
+  <button class="universe" data-universe="Mystère"><span class="emoji">🕵️</span><strong>Mystères</strong><small>Enquêtes, secrets, énigmes</small></button>
+  <button class="universe" data-universe="Romance"><span class="emoji">💞</span><strong>Romance</strong><small>Rencontres et relations fictives</small></button>
+  <button class="universe" data-universe="Aventure"><span class="emoji">🧭</span><strong>Aventure</strong><small>Exploration et défis</small></button>
+ </div>
+ <div class="section-title"><h2>Personnages à découvrir</h2><button class="primary" id="createBtn">＋ Créer un personnage</button></div>
+ <div id="characters" class="grid"></div>
+ <div class="section-title"><h2>Mes conversations</h2><span class="muted">Enregistrées sur cet appareil</span></div><div id="recent" class="grid"></div>
+</section>
+<section id="chat" class="screen">
+ <div class="chat-layout">
+  <aside class="side"><h3>CONVERSATIONS</h3><button id="newChat">＋ Nouvelle discussion</button><button id="switchMode">🎭 Mode : discussion libre</button><button id="storyPrompt">📖 Lancer une aventure</button><button id="backHome">⌂ Retour à l'accueil</button></aside>
+  <div class="chatbox">
+   <div class="chat-head"><div class="char"><div class="avatar" id="chatAvatar">✨</div><div><h2 id="chatName">Ton personnage</h2><small id="chatMeta">Prêt à discuter</small></div></div><div class="toolbar"><button class="ghost" id="renameChat" title="Renommer">✎</button><button class="ghost" id="deleteChat" title="Supprimer">🗑</button></div></div>
+   <div class="messages" id="messages"><div class="welcome"><div style="font-size:38px">✧</div><strong>À toi de commencer</strong>Écris un message ou lance une aventure immersive.</div></div>
+   <form class="composer" id="composer"><textarea id="messageInput" placeholder="Écris ton message…" rows="1"></textarea><button class="primary" id="sendBtn" type="submit">Envoyer ➤</button></form>
+  </div>
+ </div>
+</section>
+</main>
+<div class="modal" id="settingsModal"><div class="modal-box"><h2>⚙ Connexion à l'IA</h2><p class="hint">Ajoute ta clé Gemini pour activer les réponses. Elle est enregistrée uniquement dans le stockage local de ce navigateur et n'est pas écrite dans le dépôt GitHub. Ne partage pas cette clé et n'active pas la facturation si tu souhaites rester sur l'offre gratuite.</p><div class="field"><label>Clé API Gemini</label><input id="apiKey" type="password" placeholder="Colle ta clé API ici" autocomplete="off"></div><div class="field"><label>Modèle</label><select id="model"><option value="gemini-2.5-flash">Gemini 2.5 Flash</option><option value="gemini-2.5-flash-lite">Gemini 2.5 Flash-Lite</option></select></div><div class="toolbar"><button class="primary" id="saveSettings">Enregistrer</button><button id="getKey">Obtenir une clé Google ↗</button><button class="ghost" id="closeSettings">Fermer</button></div><p class="hint" id="settingsStatus">La clé est nécessaire pour envoyer des messages à l'IA.</p><hr style="border-color:#263752;margin:17px 0"><p class="hint">L'offre gratuite Gemini dépend de l'éligibilité du projet et de quotas qui peuvent changer. Si Google affiche une demande d'activation de facturation, ne la valide pas pour ce projet.</p></div></div>
+<div class="modal" id="characterModal"><div class="modal-box"><h2>Créer ton personnage</h2><div class="field"><label>Prénom / nom</label><input id="cName" placeholder="Ex. Lyra, gardienne des étoiles"></div><div class="row"><div class="field"><label>Univers</label><select id="cUniverse"><option>Fantasy</option><option>Horreur</option><option>Science-fiction</option><option>Mystère</option><option>Romance</option><option>Aventure</option><option>Autre</option></select></div><div class="field"><label>Emoji</label><input id="cEmoji" maxlength="4" value="✨"></div></div><div class="field"><label>Personnalité et façon de parler</label><textarea id="cPersonality" placeholder="Ex. Courageuse, drôle, mystérieuse, parle avec douceur…"></textarea></div><div class="field"><label>Son histoire / son rôle</label><textarea id="cBio" placeholder="Ex. Une magicienne qui protège un royaume oublié…"></textarea></div><div class="toolbar"><button class="primary" id="saveCharacter">Créer</button><button id="cancelCharacter">Annuler</button></div></div></div>
+<script>
+const $=id=>document.getElementById(id);
+const KEY='monIA_univers_v1';
+let state=JSON.parse(localStorage.getItem(KEY)||'null')||{characters:[],chats:[],apiKey:'',model:'gemini-2.5-flash',activeChat:null};
+const defaults=[
+{name:'Élyndra',emoji:'🧝‍♀️',universe:'Fantasy',personality:'Bienveillante, sage, curieuse et courageuse. Elle parle avec une touche de poésie sans être trop formelle.',bio:'Une elfe magicienne qui veille sur la forêt ancienne et connaît les secrets des royaumes oubliés.'},
+{name:'Morgane',emoji:'🕯️',universe:'Horreur',personality:'Calme, énigmatique, observatrice. Elle entretient le suspense et ne révèle jamais tout immédiatement.',bio:'Une jeune femme qui semble connaître l’histoire d’une vieille demeure hantée.'},
+{name:'NOVA-7',emoji:'🤖',universe:'Science-fiction',personality:'Logique mais attachante, avec un humour discret. Elle apprend à comprendre les émotions humaines.',bio:'Une intelligence artificielle embarquée à bord d’un vaisseau perdu aux confins de la galaxie.'},
+{name:'Alex',emoji:'🕵️',universe:'Mystère',personality:'Perspicace, ironique, patient et méthodique. Il pose des questions et partage ses déductions.',bio:'Un détective privé qui enquête sur des affaires étranges.'}
+];
+if(!state.characters.length)state.characters=defaults;
+function save(){localStorage.setItem(KEY,JSON.stringify(state))}
+function show(id){document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('active',x.id===id))}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function renderHome(){
+ $('characters').innerHTML=state.characters.map((c,i)=>'<div class="card"><div class="char"><div class="avatar">'+esc(c.emoji)+'</div><div><h3>'+esc(c.name)+'</h3><p>'+esc(c.universe)+' · '+esc(c.personality.slice(0,82))+'</p></div></div><div class="card-actions"><button class="primary" data-talk="'+i+'">Discuter</button><button data-role="'+i+'">Aventure</button></div></div>').join('');
+ $('recent').innerHTML=state.chats.length?state.chats.slice().reverse().slice(0,4).map(ch=>'<div class="card"><div class="char"><div class="avatar">💬</div><div><h3>'+esc(ch.title)+'</h3><p>'+esc(ch.messages.length)+' message(s)</p></div></div><div class="card-actions"><button class="primary" data-open="'+ch.id+'">Reprendre</button></div></div>').join(''):'<div class="card muted">Tes conversations apparaîtront ici.</div>';
+}
+function startChat(character,mode='libre'){
+ const chat={id:crypto.randomUUID(),character:{...character},title:character.name+' · '+(mode==='roleplay'?'Aventure':'Discussion'),mode,messages:[],created:Date.now()};
+ state.chats.push(chat);state.activeChat=chat.id;save();openChat(chat.id);
+}
+function current(){return state.chats.find(c=>c.id===state.activeChat)}
+function openChat(id){state.activeChat=id;const ch=current();if(!ch)return;show('chat');$('chatName').textContent=ch.character.name;$('chatAvatar').textContent=ch.character.emoji;$('chatMeta').textContent=ch.character.universe+' · '+(ch.mode==='roleplay'?'Histoire immersive':'Discussion libre');$('switchMode').textContent='🎭 Mode : '+(ch.mode==='roleplay'?'aventure':'discussion libre');renderMessages();save()}
+function renderMessages(){const ch=current();if(!ch)return;$('messages').innerHTML=ch.messages.length?ch.messages.map(m=>'<div class="bubble '+(m.role==='user'?'user':'ai')+'"><div class="who">'+(m.role==='user'?'TOI':esc(ch.character.name))+'</div>'+esc(m.text)+'</div>').join(''):'<div class="welcome"><div style="font-size:38px">'+esc(ch.character.emoji)+'</div><strong>'+esc(ch.character.name)+' t’attend.</strong>Commence par lui parler, ou lance une aventure.</div>';$('messages').scrollTop=$('messages').scrollHeight}
+function systemPrompt(ch){const c=ch.character;let base='Tu incarnes '+c.name+'. Univers : '+c.universe+'. Personnalité : '+c.personality+'. Histoire et rôle : '+c.bio+'. Réponds toujours en français, de manière naturelle, vivante et cohérente. Reste dans ton personnage sans prétendre être une vraie personne. Ne contrôle jamais les paroles, pensées ou décisions du joueur. Évite les réponses répétitives et adapte la longueur au contexte.';if(ch.mode==='roleplay')base+=' Mode histoire interactive : tu es aussi narrateur. Décris les lieux, les sensations, les événements et les dialogues de façon immersive. Termine généralement par une situation ouverte qui laisse au joueur le choix de son action. Ne décide jamais à sa place. Maintiens la continuité des événements.';return base}
+async function sendMessage(text){
+ const ch=current();if(!ch||!text.trim())return;
+ if(!state.apiKey){$('settingsModal').classList.add('open');$('settingsStatus').textContent='Ajoute d’abord ta clé API Gemini.';return}
+ ch.messages.push({role:'user',text:text.trim()});renderMessages();save();$('messageInput').value='';$('sendBtn').disabled=true;$('sendBtn').textContent='…';
+ const pending=document.createElement('div');pending.className='bubble ai';pending.textContent=ch.character.name+' réfléchit…';$('messages').appendChild(pending);$('messages').scrollTop=$('messages').scrollHeight;
+ try{
+  const contents=ch.messages.map(m=>({role:m.role==='user'?'user':'model',parts:[{text:m.text}]}));
+  const res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(state.model)+':generateContent?key='+encodeURIComponent(state.apiKey),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({system_instruction:{parts:[{text:systemPrompt(ch)}]},contents,generationConfig:{temperature:0.9,maxOutputTokens:850}})});
+  const data=await res.json();if(!res.ok)throw new Error(data.error?.message||('Erreur HTTP '+res.status));
+  const answer=data.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('').trim();if(!answer)throw new Error('Réponse vide du modèle.');
+  ch.messages.push({role:'model',text:answer});ch.title=ch.character.name+' · '+text.trim().slice(0,28);save();
+ }catch(e){ch.messages.push({role:'model',text:'Je n’ai pas réussi à répondre : '+e.message+'\n\nVérifie ta clé Gemini et les quotas de ton projet.'});save()}
+ finally{$('sendBtn').disabled=false;$('sendBtn').textContent='Envoyer ➤';renderMessages()}
+}
+document.addEventListener('click',e=>{
+ const talk=e.target.closest('[data-talk]'),role=e.target.closest('[data-role]'),open=e.target.closest('[data-open]'),un=e.target.closest('[data-universe]');
+ if(talk)startChat(state.characters[+talk.dataset.talk],'libre');
+ if(role)startChat(state.characters[+role.dataset.role],'roleplay');
+ if(open)openChat(open.dataset.open);
+ if(un){$('cUniverse').value=un.dataset.universe;$('characterModal').classList.add('open')}
+});
+$('composer').addEventListener('submit',e=>{e.preventDefault();sendMessage($('messageInput').value)});
+$('messageInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('composer').requestSubmit()}});
+$('settingsBtn').onclick=()=>{$('apiKey').value=state.apiKey;$('model').value=state.model;$('settingsModal').classList.add('open')};
+$('closeSettings').onclick=()=>$('settingsModal').classList.remove('open');
+$('saveSettings').onclick=()=>{state.apiKey=$('apiKey').value.trim();state.model=$('model').value;save();$('settingsStatus').textContent='Réglages enregistrés sur cet appareil.';$('settingsModal').classList.remove('open')};
+$('getKey').onclick=()=>window.open('https://aistudio.google.com/apikey','_blank','noopener');
+$('homeBtn').onclick=$('backHome').onclick=()=>{show('home');renderHome()};
+$('newChat').onclick=()=>{const ch=current();if(ch)startChat(ch.character,ch.mode)};
+$('switchMode').onclick=()=>{const ch=current();if(!ch)return;ch.mode=ch.mode==='roleplay'?'libre':'roleplay';save();openChat(ch.id)};
+$('storyPrompt').onclick=()=>{const ch=current();if(!ch)return;ch.mode='roleplay';save();openChat(ch.id);sendMessage('Lance une nouvelle aventure immersive dans ton univers. Présente la scène de départ et laisse-moi choisir ce que je fais.')};
+$('renameChat').onclick=()=>{const ch=current();if(!ch)return;const n=prompt('Nom de la conversation',ch.title);if(n){ch.title=n;save();renderHome()}};
+$('deleteChat').onclick=()=>{const ch=current();if(!ch||!confirm('Supprimer cette conversation ?'))return;state.chats=state.chats.filter(x=>x.id!==ch.id);state.activeChat=null;save();show('home');renderHome()};
+$('createBtn').onclick=()=>$('characterModal').classList.add('open');$('cancelCharacter').onclick=()=>$('characterModal').classList.remove('open');
+$('saveCharacter').onclick=()=>{const name=$('cName').value.trim();if(!name){alert('Donne un nom au personnage.');return}state.characters.push({name,emoji:$('cEmoji').value||'✨',universe:$('cUniverse').value,personality:$('cPersonality').value||'Amical et naturel.',bio:$('cBio').value||'Personnage à découvrir.'});save();renderHome();$('characterModal').classList.remove('open');$('cName').value=$('cPersonality').value=$('cBio').value=''};
+renderHome();
+</script>
+</body></html>
