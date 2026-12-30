@@ -1,4 +1,4 @@
-const CACHE="mon-quotidien-v48-cache-isolation";
+const CACHE="mon-espace-pro-v49-cache-isolation";
 const FILES=["./","./index.html","./manifest.webmanifest","./icon.svg"];
 self.addEventListener("install",event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)).then(()=>self.skipWaiting())));
 self.addEventListener("activate",event=>event.waitUntil(Promise.all([
@@ -8,7 +8,7 @@ self.addEventListener("activate",event=>event.waitUntil(Promise.all([
 self.addEventListener("push",event=>{
  let data={};
  try{data=event.data?event.data.json():{}}catch{data={body:event.data?.text()||""}}
- const title=data.title||"Mon Quotidien";
+ const title=data.title||"Mon Espace Pro";
  event.waitUntil(self.registration.showNotification(title,{body:data.body||"Tu as un rappel dans Mon Quotidien.",icon:"./icon.svg",badge:"./icon.svg",tag:data.tag||"mon-quotidien",data:{url:data.url||"./"}}));
 });
 self.addEventListener("notificationclick",event=>{
