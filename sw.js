@@ -1,4 +1,4 @@
-const CACHE="mon-espace-pro-v51-cache-isolation";
+const CACHE="mon-espace-pro-v52-cache-isolation";
 const FILES=["./","./index.html","./manifest.webmanifest","./icon.svg"];
 self.addEventListener("install",event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)).then(()=>self.skipWaiting())));
 self.addEventListener("activate",event=>event.waitUntil(Promise.all([
