@@ -427,6 +427,93 @@ button:not(.secondary):not(.danger),.btn:not(.secondary):not(.danger){background
 .progress i{background:linear-gradient(90deg,#286fc4,#83cfff)!important}
 .item input[type=checkbox]{accent-color:#83cfff!important}
 </style>
+
+<style id="jarvis-electric-blue-theme">
+/* Mon Espace Pro — thème JARVIS noir et bleu électrique */
+:root{
+ color-scheme:dark;
+ --bg:#030914;--panel:#0b1729;--panel2:#10233d;--line:#244a70;
+ --txt:#edf6ff;--muted:#9bb2cc;--blue:#1677e8;--cyan:#49baff;--green:#49baff;
+ --jarvis-glow:#168cff;--jarvis-edge:#3aaaff;
+}
+html{background:#030914;color-scheme:dark;scroll-behavior:smooth}
+body{
+ color:#edf6ff!important;
+ background:
+ radial-gradient(ellipse at 12% -8%,rgba(0,125,255,.24),transparent 36%),
+ radial-gradient(ellipse at 100% 20%,rgba(0,190,255,.12),transparent 38%),
+ radial-gradient(ellipse at 50% 100%,rgba(16,65,130,.18),transparent 48%),
+ linear-gradient(155deg,#020610 0%,#071326 52%,#030914 100%)!important;
+ background-attachment:fixed!important;
+}
+body:before{background:radial-gradient(circle at 50% 0%,rgba(40,150,255,.08),transparent 58%)!important}
+header{
+ position:relative;overflow:hidden;
+ background:linear-gradient(120deg,#061326 0%,#0a2b50 54%,#075a9c 100%)!important;
+ border:1px solid #287dc0!important;border-bottom-color:#55c7ff!important;
+ box-shadow:0 14px 38px #000b,0 0 28px #087fe52b,inset 0 1px #ffffff22!important;
+}
+header:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,#ffffff18,transparent 34%,transparent 72%,#39baff18);border-radius:inherit}
+h1{letter-spacing:.02em;text-shadow:0 0 18px #42aaff55}
+.sub{color:#b9ddff!important}
+.date{color:#83caff!important}
+#nav,nav{scrollbar-width:none}
+#nav button,nav button{
+ background:linear-gradient(145deg,#101f35,#09172a)!important;
+ border:1px solid #294d70!important;color:#c5ddf6!important;
+ box-shadow:inset 0 1px #ffffff12!important;
+}
+#nav button.active,nav button.active{
+ background:linear-gradient(135deg,#0757a8,#087fce 58%,#12a9ed)!important;
+ border-color:#68caff!important;color:#fff!important;
+ box-shadow:0 0 0 1px #36aaff33,0 5px 20px #007bdb55,inset 0 1px #ffffff55!important;
+}
+.panel,.stat,.card,.meter,.chart-card,.summary-card,.home-shortcut,.home-hours-tile{
+ background:linear-gradient(150deg,#10233b 0%,#0b1a2e 58%,#071326 100%)!important;
+ border:1px solid #294b70!important;border-top-color:#4b91c5!important;
+ color:#edf6ff!important;
+ box-shadow:0 12px 30px #0009,0 0 18px #087de50c,inset 0 1px #ffffff16!important;
+}
+.panel:before,.stat:before{background:linear-gradient(90deg,transparent,#58baff40,transparent)!important;height:1px!important}
+h2,h3{color:#f1f8ff!important;text-shadow:0 0 14px #168cff18}
+p,.muted,.note,label,footer{color:#a9bfd8}
+button,.btn{
+ background:linear-gradient(135deg,#0759a8,#087fce 58%,#119fe0)!important;
+ border:1px solid #48aaff!important;color:#fff!important;
+ box-shadow:0 6px 18px #006fd044,inset 0 1px #ffffff40!important;
+}
+button.secondary,.secondary{
+ background:linear-gradient(145deg,#142c47,#0c2037)!important;
+ border:1px solid #315779!important;color:#d9ecff!important;box-shadow:inset 0 1px #ffffff12!important;
+}
+button.danger,.danger{background:linear-gradient(145deg,#51212e,#351725)!important;border-color:#985064!important;color:#ffe4eb!important}
+input,textarea,select{
+ background:#061326!important;color:#f1f7ff!important;
+ border:1px solid #315779!important;box-shadow:inset 0 2px 7px #0008!important;
+}
+input:focus,textarea:focus,select:focus{outline:2px solid #42b5ff!important;outline-offset:1px;box-shadow:0 0 0 4px #168cff28,inset 0 2px 7px #0008!important}
+.pill{background:#102e4c!important;border-color:#32648c!important;color:#bfe4ff!important}
+.progress{background:#061326!important;box-shadow:inset 0 2px 5px #000a}
+.progress i{background:linear-gradient(90deg,#0872d4,#18b7ff,#8bdcff)!important;box-shadow:0 0 12px #168cff88}
+.home-leave-highlight{background:linear-gradient(135deg,#073b68,#075c91 55%,#0b2947)!important;border-color:#4cbaff!important;box-shadow:0 14px 32px #000a,0 0 22px #087de52b!important}
+.home-leave-highlight .home-action{background:linear-gradient(135deg,#b8e7ff,#52baff)!important;color:#06213b!important;border-color:#9bdcff!important}
+.home-balance-strip{background:#061a30aa!important;border-color:#3986b8!important;color:#d9efff!important}
+.agenda-calendar{background:linear-gradient(155deg,#0d213a,#071426)!important;border-color:#315c82!important}
+.agenda-day{background:#061326!important;border-color:#244767!important;color:#eaf5ff!important}
+.agenda-day.today{border-color:#55c6ff!important;box-shadow:0 0 12px #168cff33!important}
+.agenda-day.selected{outline-color:#65caff!important}
+.agenda-weekdays span,.agenda-cal-legend,.agenda-cal-hint{color:#a9c5df!important}
+@media(hover:hover){
+ .panel:hover,.stat:hover,.home-shortcut:hover,.home-hours-tile:hover{
+  border-color:#4caeff!important;box-shadow:0 16px 34px #000b,0 0 20px #168cff20,inset 0 1px #ffffff20!important;
+ }
+}
+@media(prefers-reduced-motion:no-preference){
+ .panel,.stat,button,.btn,#nav button,nav button{transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease,filter .2s ease}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+
 </head>
 <body>
 <header><div class="topline"><div><h1>Mon Espace Pro</h1><div class="sub">Ton espace professionnel personnel.</div></div><div class="home-head-actions"><div class="date" id="today"></div><div id="backup-indicator" class="backup-indicator local" role="status" aria-live="polite" title="Sauvegarde locale"><i></i><span id="backup-indicator-text">Local</span></div></div></div></header>
