@@ -2,9 +2,9 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#063b49"><meta name="description" content="Mon Quotidien — agenda, tâches, congés et heures supplémentaires">
+<meta name="theme-color" content="#063b49"><meta name="description" content="Mon Espace Pro — organisation personnelle, congés, heures supplémentaires et fractionnement">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml">
-<title>Mon Quotidien</title>
+<title>Mon Espace Pro</title>
 <style>
 :root{--bg:#f1f5fb;--panel:#fff;--panel2:#eaf2ff;--line:#e4eaf3;--txt:#17243a;--muted:#758195;--blue:#17477f;--cyan:#2366ad;--green:#2872bb;--orange:#b7791f;--red:#a52e38;--radius:22px}
 *{box-sizing:border-box}
@@ -429,9 +429,9 @@ button:not(.secondary):not(.danger),.btn:not(.secondary):not(.danger){background
 </style>
 </head>
 <body>
-<header><div class="topline"><div><h1>Mon Quotidien</h1><div class="sub">Ton espace personnel, simplement.</div></div><div class="home-head-actions"><div class="date" id="today"></div><div id="backup-indicator" class="backup-indicator local" role="status" aria-live="polite" title="Sauvegarde locale"><i></i><span id="backup-indicator-text">Local</span></div></div></div></header>
+<header><div class="topline"><div><h1>Mon Espace Pro</h1><div class="sub">Ton espace professionnel personnel.</div></div><div class="home-head-actions"><div class="date" id="today"></div><div id="backup-indicator" class="backup-indicator local" role="status" aria-live="polite" title="Sauvegarde locale"><i></i><span id="backup-indicator-text">Local</span></div></div></div></header>
 <nav id="nav">
-<button type="button" class="active" data-tab="home" onclick="window.__switchTab('home')">Accueil</button><button type="button" data-tab="lists" onclick="window.__switchTab('lists')">Listes</button><button type="button" data-tab="leave" onclick="window.__switchTab('leave')">Mes congés</button><button type="button" data-tab="hours" onclick="window.__switchTab('hours')">Heures sup.</button><button type="button" data-tab="settings" onclick="window.__switchTab('settings')">Réglages</button>
+<button type="button" class="active" data-tab="home" onclick="window.__switchTab('home')">Accueil</button><button type="button" data-tab="lists" onclick="window.__switchTab('lists')">Listes</button><button type="button" data-tab="leave" onclick="window.__switchTab('leave')">Mes congés</button><button type="button" data-tab="hours" onclick="window.__switchTab('hours')">Heures sup.</button><button type="button" data-tab="fractionnement" onclick="window.__switchTab('fractionnement')">Fractionnement</button><button type="button" data-tab="settings" onclick="window.__switchTab('settings')">Réglages</button>
 </nav>
 <main>
 
@@ -504,6 +504,29 @@ button:not(.secondary):not(.danger),.btn:not(.secondary):not(.danger){background
 </div>
 <div class="panel"><div class="section-heading"><span class="section-icon">📋</span><div><h3>Historique des heures</h3><p>Toutes tes opérations, de la plus récente à la plus ancienne.</p></div></div><div id="hourList"></div></div>
 </section>
+<section id="fractionnement" class="section">
+ <div class="hours-hero">
+  <div class="hours-hero-top"><div><span class="section-kicker">CONVENTION IDCC 1090</span><h2>Repos de fractionnement</h2><p>Estime tes jours supplémentaires selon les congés principaux pris.</p></div><span class="section-symbol">⚖️</span></div>
+  <div class="hours-main-balance"><span>Jours supplémentaires estimés</span><strong id="fractionResult">À calculer</strong><small id="fractionSummary">Renseigne ta période principale et tes autres jours de congé.</small></div>
+ </div>
+ <div class="panel hours-form-panel">
+  <div class="section-heading"><span class="section-icon">📅</span><div><h3>Ta tranche principale</h3><p>Indique la période continue la plus longue de ton congé principal (hors 5ᵉ semaine).</p></div></div>
+  <div class="formgrid">
+   <div><label for="fractionStart">Début de la tranche</label><input id="fractionStart" type="date"></div>
+   <div><label for="fractionEnd">Fin de la tranche</label><input id="fractionEnd" type="date"></div>
+   <div class="full"><label for="fractionOutside">Congés principaux pris en dehors de cette tranche (jours ouvrables)</label><input id="fractionOutside" type="number" min="0" step="1" inputmode="numeric" placeholder="Ex. 5"></div>
+  </div>
+  <p class="note leave-rule">La 5ᵉ semaine est à exclure. Pour ce calcul légal, les jours ouvrables sont du lundi au samedi, sauf dimanches et jours fériés légaux : le mercredi compte donc même si c’est ton jour de repos habituel.</p>
+  <label class="checkline" style="margin-top:14px"><input id="fractionWaived" type="checkbox"> J’ai expressément renoncé par écrit aux jours de fractionnement</label>
+  <button class="primary-wide" style="margin-top:14px" type="button" onclick="calculateFractionnement()">Calculer mes jours supplémentaires</button>
+ </div>
+ <div class="panel">
+  <div class="section-heading"><span class="section-icon">ℹ️</span><div><h3>Règle utilisée</h3><p>Convention collective des services de l’automobile · IDCC 1090 · article 1.15.</p></div></div>
+  <p class="note">Le calcul de branche suppose une tranche continue d’au moins 18 jours ouvrables de congé principal et au moins un jour ouvrable de congé principal pris en dehors de cette tranche. Il estime 1 jour supplémentaire si 1 à 4 jours ouvrables sont pris en dehors, et 2 jours si tu en prends au moins 5. La 5ᵉ semaine ne compte pas.</p>
+  <p class="note">Attention : un accord d’entreprise peut prévoir des règles différentes, y compris supprimer ces jours. Le résultat est donc une estimation à partir de la convention de branche, à confirmer si ton entreprise a un accord particulier.</p>
+  <p class="note" id="fractionDetails">Aucun calcul enregistré pour le moment.</p>
+ </div>
+</section>
 <section id="settings" class="section">
 <div class="panel"><h2>Réglages et sauvegarde</h2>
 <div class="panel" style="margin-top:14px"><h3>☁️ Sauvegarde automatique en ligne</h3>
@@ -536,7 +559,7 @@ button:not(.secondary):not(.danger),.btn:not(.secondary):not(.danger){background
 <div class="panel" style="margin-top:14px"><h3>💾 Sauvegarde sur fichier</h3><div class="row wrap"><button onclick="exportData()">Exporter mes données</button><label class="btn secondary" style="margin:0">Importer une sauvegarde<input type="file" id="importFile" accept="application/json" hidden onchange="importData(event)"></label></div></div>
 <button class="danger" style="margin-top:14px" onclick="if(confirm('Effacer toutes les données de cette application sur cet appareil ?')){localStorage.removeItem(KEY);data=blank();save()}">Effacer toutes mes données</button>
 </div></section>
-<footer>Mon Quotidien</footer>
+<footer>Mon Espace Pro</footer>
 </main>
 
 
@@ -794,8 +817,8 @@ function deleteTask(id){
  if(task.googleTaskId)requestGoogleTaskAction('delete',id);else{data.tasks=data.tasks.filter(x=>x.id!==id);save()}
 }
 const KEY='monQuotidien_v1';
-const blank=()=>({tasks:[],events:[],lists:[],leaves:[],balance:25,leavePriorUsed:9,leavePriorYearStart:'2026-06-01',hours:[],settings:{notifications:{events:true}}});
-function normalizeQuotidienData(value){const defaults=blank();return {...defaults,...(value||{}),settings:{...defaults.settings,...(value?.settings||{}),notifications:{...defaults.settings.notifications,...(value?.settings?.notifications||{})}}}}
+const blank=()=>({tasks:[],events:[],lists:[],leaves:[],balance:25,leavePriorUsed:9,leavePriorYearStart:'2026-06-01',hours:[],fractionnement:{start:'',end:'',outside:'',waived:false,result:null},settings:{notifications:{events:true}}});
+function normalizeQuotidienData(value){const defaults=blank();return {...defaults,...(value||{}),fractionnement:{...defaults.fractionnement,...(value?.fractionnement||{})},settings:{...defaults.settings,...(value?.settings||{}),notifications:{...defaults.settings.notifications,...(value?.settings?.notifications||{})}}}}
 let data;try{data=normalizeQuotidienData(JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){data=blank()}
 // Migration : suppression définitive des anciens rappels, remplacés par Google Tasks.
 delete data.reminders;delete data.settings.notifications.reminders;
@@ -900,6 +923,9 @@ function frenchPublicHolidayKeys(year){
  const easter=new Date(year,month-1,day,12),move=offset=>{const x=new Date(easter);x.setDate(x.getDate()+offset);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
  return new Set([...fixed,move(1),move(39),move(50)]);
 }
+function ouvrableCount(a,b){let n=0,d=new Date(a+'T12:00:00'),end=new Date(b+'T12:00:00'),holidays={};while(d<=end){let day=d.getDay(),key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(!holidays[d.getFullYear()])holidays[d.getFullYear()]=frenchPublicHolidayKeys(d.getFullYear());if(day!==0&&!holidays[d.getFullYear()].has(key))n++;d.setDate(d.getDate()+1)}return n}
+function calculateFractionnement(){const start=$('fractionStart').value,end=$('fractionEnd').value,outside=Number($('fractionOutside').value),waived=$('fractionWaived').checked;if(!start||!end||end<start||!Number.isInteger(outside)||outside<0){alert('Vérifie les dates et indique un nombre entier de jours ouvrables hors de la tranche.');return}const consecutive=ouvrableCount(start,end);let result=0,reason='';if(consecutive<18)reason='La tranche saisie ne contient que '+consecutive+' jours ouvrables : il en faut au moins 18 consécutifs.';else if(outside<1)reason='Aucun jour de congé principal n’est indiqué en dehors de la tranche.';else if(waived)reason='Tu as indiqué avoir renoncé par écrit à ces jours supplémentaires.';else{result=outside>=5?2:1;reason=outside>=5?'Au moins 5 jours ouvrables de congé principal sont pris en dehors de la tranche : 2 jours supplémentaires estimés.':'De 1 à 4 jours ouvrables de congé principal sont pris en dehors de la tranche : 1 jour supplémentaire estimé.'}data.fractionnement={start,end,outside:String(outside),waived,result,consecutive,reason,calculatedAt:new Date().toISOString()};save()}
+function renderFractionnement(){const f=data.fractionnement||{};if($('fractionStart'))$('fractionStart').value=f.start||'';if($('fractionEnd'))$('fractionEnd').value=f.end||'';if($('fractionOutside'))$('fractionOutside').value=f.outside??'';if($('fractionWaived'))$('fractionWaived').checked=!!f.waived;if($('fractionResult'))$('fractionResult').textContent=f.result===null||f.result===undefined?'À calculer':f.result+' jour(s)';if($('fractionSummary'))$('fractionSummary').textContent=f.reason||'Renseigne ta période principale et tes autres jours de congé.';if($('fractionDetails'))$('fractionDetails').textContent=f.calculatedAt?'Dernier calcul : '+new Date(f.calculatedAt).toLocaleDateString('fr-FR')+' · Tranche : '+f.consecutive+' jours ouvrables · Hors tranche : '+f.outside+' jour(s).':'Aucun calcul enregistré pour le moment.'}
 function daysCount(a,b){let n=0,d=new Date(a+'T12:00:00'),end=new Date(b+'T12:00:00'),holidays={};while(d<=end){let day=d.getDay(),key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(!holidays[d.getFullYear()])holidays[d.getFullYear()]=frenchPublicHolidayKeys(d.getFullYear());if(day!==0&&day!==3&&!holidays[d.getFullYear()].has(key))n++;d.setDate(d.getDate()+1)}return n}
 function currentLeaveYearStart(date=new Date()){let y=date.getFullYear();if(date<new Date(y,5,1))y--;return y+'-06-01'}
 function daysInLeaveYear(a,b,yearStart){const start=new Date(yearStart+'T12:00:00'),end=new Date(start.getFullYear()+1,4,31,12),from=new Date(a+'T12:00:00'),to=new Date(b+'T12:00:00'),first=from>start?from:start,last=to<end?to:end;return first>last?0:daysCount(first.toISOString().slice(0,10),last.toISOString().slice(0,10))}
@@ -996,7 +1022,8 @@ renderLeaveCalendar();
 let upcomingLeaves=data.leaves.slice().filter(x=>x.end>=today()).sort((a,b)=>a.start.localeCompare(b.start));$('homeLeaveDates').innerHTML=upcomingLeaves.length?upcomingLeaves.map(x=>`<div style="padding:8px 0;border-top:1px solid var(--line,rgba(255,255,255,.15))"><strong>${fmtDate(x.start)} → ${fmtDate(x.end)}</strong></div>`).join(''):'<span class="muted">Aucune date de congé à venir. Ajoute tes périodes dans « Mes congés ».</span>';
 let added=data.hours.filter(x=>x.type==='add').reduce((s,x)=>s+x.amount,0),taken=data.hours.filter(x=>x.type==='take').reduce((s,x)=>s+x.amount,0),bal=added-taken;
 $('hoursDone').textContent=added+' h';$('hoursTaken').textContent=taken+' h';$('hoursBalance').textContent=bal+' h';const nowHours=new Date(),monthStart=nowHours.getFullYear()+'-'+String(nowHours.getMonth()+1).padStart(2,'0'),yearStart=String(nowHours.getFullYear());const sumHours=(items,type)=>items.filter(x=>x.type===type).reduce((n,x)=>n+Number(x.amount||0),0);const monthHours=data.hours.filter(x=>(x.date||'').startsWith(monthStart)),yearHours=data.hours.filter(x=>(x.date||'').startsWith(yearStart));if($('hoursMonthAdded'))$('hoursMonthAdded').textContent=sumHours(monthHours,'add')+' h';if($('hoursMonthTaken'))$('hoursMonthTaken').textContent=sumHours(monthHours,'take')+' h';if($('hoursYearAdded'))$('hoursYearAdded').textContent=sumHours(yearHours,'add')+' h';if($('hoursYearTaken'))$('hoursYearTaken').textContent=sumHours(yearHours,'take')+' h';const chart=$('hoursMiniChart');if(chart){const months=Array.from({length:6},(_,i)=>new Date(nowHours.getFullYear(),nowHours.getMonth()-5+i,1));const rows=months.map(d=>{const key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),items=data.hours.filter(x=>(x.date||'').startsWith(key));return {label:new Intl.DateTimeFormat('fr-FR',{month:'short'}).format(d).replace('.',''),add:sumHours(items,'add'),take:sumHours(items,'take')}});const max=Math.max(1,...rows.flatMap(x=>[x.add,x.take]));chart.innerHTML=rows.map(x=>'<div class="hours-chart-month"><div class="hours-chart-bars"><i class="hours-chart-bar" title="Gagnées : '+x.add+' h" style="height:'+Math.max(3,x.add/max*92)+'px"></i><i class="hours-chart-bar take" title="Récupérées : '+x.take+' h" style="height:'+Math.max(3,x.take/max*92)+'px"></i></div><b>'+(x.add||x.take?x.add+'/'+x.take:'—')+'</b><small>'+x.label+'</small></div>').join('')}
-$('hourList').innerHTML=data.hours.length?data.hours.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<div class="hour-entry ${x.type==='add'?'add':'take'}"><span class="entry-icon">${x.type==='add'?'↗':'↘'}</span><div class="entry-content"><strong>${x.type==='add'?'+':'−'} ${x.amount} h · ${x.type==='add'?'Heures effectuées':'Heures récupérées'}</strong><small>${fmtWeekdayDate(x.date)} ${x.note?'· '+esc(x.note):''}</small><span class="entry-tag">${x.type==='add'?'Ajout au compteur':'Déduit du compteur'}</span></div><button class="danger smallbtn" aria-label="Supprimer cette opération" onclick="del('hours','${x.id}')">✕</button></div>`).join(''):'<div class="empty">Aucune opération enregistrée pour le moment.</div>';
+$('hourList').innerHTML=data.hours.length?data.hours.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<div class="hour-entry ${x.type==='add'?'add':'take'}"><span class="entry-icon">${x.type==='add'?'↗':'↘'}</span><div class="entry-content"><strong>${x.type==='add'?'+':'−'} ${x.amount} h · ${x.type==='add'?'Heures effectuées':'Heures récupérées'}</strong><small>${fmtWeekdayDate(x.date)} ${x.note?'· '+esc(x.note):''}</small><span class="entry-tag">${x.type==='add'?'Ajout au compteur':'Déduit du compteur'}</span></div><button class="danger smallbtn" aria-label="Supprimer cette opération" onclick="del('hours','${x.id}')">✕</button></div>`).join(''):'<div class="empty">Aucune opération enregistrée pour le moment.</div>'; 
+ renderFractionnement();
 }
 function renderOptimizedDashboard(){
  const activeList=data.lists.filter(x=>!x.done);
