@@ -1160,7 +1160,7 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')){
  let dailyRefreshing=false;
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(dailyRefreshing)return;dailyRefreshing=true;location.reload()});
  window.addEventListener('load',async()=>{try{
-  const reg=await navigator.serviceWorker.register('./sw.js?v=50',{updateViaCache:'none'});
+  const reg=await navigator.serviceWorker.register('./sw.js?v=51',{updateViaCache:'none'});
   await reg.update();
   const checkDailyUpdate=()=>reg.update().catch(()=>{});
   window.addEventListener('focus',checkDailyUpdate);
