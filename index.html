@@ -500,15 +500,9 @@ button:not(.secondary):not(.danger),.btn:not(.secondary):not(.danger){background
   <div class="hours-main-balance"><span>Jours supplémentaires estimés</span><strong id="fractionResult">À calculer</strong><small id="fractionSummary">Renseigne ta période principale et tes autres jours de congé.</small></div>
  </div>
  <div class="panel hours-form-panel">
-  <div class="section-heading"><span class="section-icon">📅</span><div><h3>Ta tranche principale</h3><p>Indique la période continue la plus longue de ton congé principal (hors 5ᵉ semaine).</p></div></div>
-  <div class="formgrid">
-   <div><label for="fractionStart">Début de la tranche</label><input id="fractionStart" type="date"></div>
-   <div><label for="fractionEnd">Fin de la tranche</label><input id="fractionEnd" type="date"></div>
-   <div class="full"><label for="fractionOutside">Congés principaux pris en dehors de cette tranche (jours ouvrables)</label><input id="fractionOutside" type="number" min="0" step="1" inputmode="numeric" placeholder="Ex. 5"></div>
-  </div>
-  <p class="note leave-rule">Ce calcul concerne uniquement les congés principaux déjà acquis sur l’ancien compteur, à prendre avant le 31 mai. Les congés du nouveau compteur, encore en cours d’acquisition, sont exclus. La 5ᵉ semaine est également exclue. Pour ce calcul légal, les jours ouvrables sont du lundi au samedi, sauf dimanches et jours fériés légaux : le mercredi compte donc même si c’est ton jour de repos habituel.</p>
-  <label class="checkline" style="margin-top:14px"><input id="fractionWaived" type="checkbox"> J’ai expressément renoncé par écrit aux jours de fractionnement</label>
-  <button class="primary-wide" style="margin-top:14px" type="button" onclick="calculateFractionnement()">Calculer mes jours supplémentaires</button>
+  <div class="section-heading"><span class="section-icon">📅</span><div><h3>Calcul automatique</h3><p>Mon Espace Pro analyse les congés déjà enregistrés dans ton calendrier, sans te demander de recompter les jours.</p></div></div>
+  <p class="note leave-rule">Le calcul porte sur la période du 1er juin au 31 mai. Il compte du lundi au samedi, sauf dimanches et jours fériés légaux : ton mercredi de repos compte donc bien. Les congés enregistrés sont considérés comme congé principal tant que le total ne dépasse pas 24 jours ouvrables. Au-delà, la 5ᵉ semaine doit être identifiée pour éviter une erreur.</p>
+  <label class="checkline" style="margin-top:14px"><input id="fractionWaived" type="checkbox" onchange="data.fractionnement.waived=this.checked;renderFractionnement();save()"> J’ai expressément renoncé par écrit aux jours de fractionnement</label>
  </div>
  <div class="panel">
   <div class="section-heading"><span class="section-icon">ℹ️</span><div><h3>Règle utilisée</h3><p>Convention collective des services de l’automobile · IDCC 1090 · article 1.15.</p></div></div>
@@ -915,7 +909,24 @@ function frenchPublicHolidayKeys(year){
 }
 function ouvrableCount(a,b){let n=0,d=new Date(a+'T12:00:00'),end=new Date(b+'T12:00:00'),holidays={};while(d<=end){let day=d.getDay(),key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(!holidays[d.getFullYear()])holidays[d.getFullYear()]=frenchPublicHolidayKeys(d.getFullYear());if(day!==0&&!holidays[d.getFullYear()].has(key))n++;d.setDate(d.getDate()+1)}return n}
 function calculateFractionnement(){const start=$('fractionStart').value,end=$('fractionEnd').value,outsideRaw=$('fractionOutside').value.trim(),outside=Number(outsideRaw),waived=$('fractionWaived').checked;if(!start||!end||end<start||outsideRaw===''||!Number.isInteger(outside)||outside<0){alert('Vérifie les dates et indique un nombre entier de jours ouvrables hors de la tranche.');return}const consecutive=ouvrableCount(start,end);let result=0,reason='';if(consecutive<18)reason='La tranche saisie ne contient que '+consecutive+' jours ouvrables : il en faut au moins 18 consécutifs.';else if(outside<1)reason='Aucun jour de congé principal n’est indiqué en dehors de la tranche.';else if(waived)reason='Tu as indiqué avoir renoncé par écrit à ces jours supplémentaires.';else{result=outside>=5?2:1;reason=outside>=5?'Au moins 5 jours ouvrables de congé principal sont pris en dehors de la tranche : 2 jours supplémentaires estimés.':'De 1 à 4 jours ouvrables de congé principal sont pris en dehors de la tranche : 1 jour supplémentaire estimé.'}data.fractionnement={start,end,outside:String(outside),waived,result,consecutive,reason,calculatedAt:new Date().toISOString()};save()}
-function renderFractionnement(){const f=data.fractionnement||{};if($('fractionStart'))$('fractionStart').value=f.start||'';if($('fractionEnd'))$('fractionEnd').value=f.end||'';if($('fractionOutside'))$('fractionOutside').value=f.outside??'';if($('fractionWaived'))$('fractionWaived').checked=!!f.waived;if($('fractionResult'))$('fractionResult').textContent=f.result===null||f.result===undefined?'À calculer':f.result+' jour(s)';if($('fractionSummary'))$('fractionSummary').textContent=f.reason||'Renseigne ta période principale et tes autres jours de congé.';if($('fractionDetails'))$('fractionDetails').textContent=f.calculatedAt?'Dernier calcul : '+new Date(f.calculatedAt).toLocaleDateString('fr-FR')+' · Tranche : '+f.consecutive+' jours ouvrables · Hors tranche : '+f.outside+' jour(s).':'Aucun calcul enregistré pour le moment.'}
+function renderFractionnement(){
+ const yearStart=currentLeaveYearStart(),start=new Date(yearStart+'T12:00:00'),end=new Date(start.getFullYear()+1,4,31,12),leaveDays=new Set();
+ (data.leaves||[]).forEach(p=>{if(!p.start||!p.end)return;let d=new Date(p.start+'T12:00:00'),last=new Date(p.end+'T12:00:00');if(last<start||d>end)return;if(d<start)d=new Date(start);if(last>end)last=new Date(end);while(d<=last){const key=leaveDateKey(d);leaveDays.add(key);d.setDate(d.getDate()+1)}});
+ let total=0,longest=0,current=0,from='',to='',runStart='';
+ for(let d=new Date(start);d<=end;d.setDate(d.getDate()+1)){
+  const key=leaveDateKey(d),day=d.getDay(),holiday=frenchPublicHolidayKeys(d.getFullYear()).has(key),ouvrable=day!==0&&!holiday,isLeave=leaveDays.has(key);
+  if(ouvrable){if(isLeave){total++;if(current===0)runStart=key;current++;if(current>longest){longest=current;from=runStart;to=key}}else current=0}
+ }
+ const f=data.fractionnement||{},waived=!!f.waived;let result=0,reason='';
+ if(total>24){result=null;reason='Plus de 24 jours ouvrables sont enregistrés sur cette période. Il faut identifier la 5ᵉ semaine pour ne pas la compter.'}
+ else if(longest<18){result=0;reason='Aucune tranche de 18 jours ouvrables consécutifs n’est détectée dans tes congés enregistrés.'}
+ else {const outside=total-longest;if(outside<1){result=0;reason='Aucun jour de congé principal n’est enregistré en dehors de la tranche de 18 jours.'}else if(waived){result=0;reason='Tu as indiqué avoir renoncé par écrit aux jours de fractionnement.'}else{result=outside>=5?2:1;reason=outside>=5?'Au moins 5 jours ouvrables sont pris hors de la tranche principale.':'De 1 à 4 jours ouvrables sont pris hors de la tranche principale.'}}
+ data.fractionnement={...f,automatic:true,yearStart,total,consecutive:longest,start:from,end:to,outside:Math.max(0,total-longest),result,reason,calculatedAt:new Date().toISOString()};
+ if($('fractionResult'))$('fractionResult').textContent=result===null?'À vérifier':result+' jour(s)';
+ if($('fractionSummary'))$('fractionSummary').textContent=reason;
+ if($('fractionWaived'))$('fractionWaived').checked=waived;
+ if($('fractionDetails'))$('fractionDetails').textContent='Analyse automatique du '+new Date(yearStart+'T12:00:00').toLocaleDateString('fr-FR')+' au '+end.toLocaleDateString('fr-FR')+' · '+total+' jours ouvrables enregistrés · plus longue tranche : '+longest+' jours'+(from?' ('+fmtDate(from)+' au '+fmtDate(to)+')':'')+'. Le mercredi compte, le dimanche et les jours fériés légaux sont exclus.';
+}
 function daysCount(a,b){let n=0,d=new Date(a+'T12:00:00'),end=new Date(b+'T12:00:00'),holidays={};while(d<=end){let day=d.getDay(),key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(!holidays[d.getFullYear()])holidays[d.getFullYear()]=frenchPublicHolidayKeys(d.getFullYear());if(day!==0&&day!==3&&!holidays[d.getFullYear()].has(key))n++;d.setDate(d.getDate()+1)}return n}
 function currentLeaveYearStart(date=new Date()){let y=date.getFullYear();if(date<new Date(y,5,1))y--;return y+'-06-01'}
 function daysInLeaveYear(a,b,yearStart){const start=new Date(yearStart+'T12:00:00'),end=new Date(start.getFullYear()+1,4,31,12),from=new Date(a+'T12:00:00'),to=new Date(b+'T12:00:00'),first=from>start?from:start,last=to<end?to:end;return first>last?0:daysCount(first.toISOString().slice(0,10),last.toISOString().slice(0,10))}
