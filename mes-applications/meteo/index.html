@@ -9,6 +9,7 @@
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <title>Météo — Prévisions locales</title>
 <style>
 :root{color-scheme:dark;--bg:#081321;--panel:#101f32;--panel2:#142840;--line:#253b54;--text:#f2f6fc;--muted:#9aacc1;--blue:#6db7ff;--cyan:#68d7dc;--green:#73d6b0;--orange:#ffc477;--red:#ff8f91}
@@ -62,7 +63,7 @@ footer{text-align:center;color:#71869d;font-size:10px;padding:22px 8px}
 </div></section>
 <div class="section"><div class="section-head"><h2>Dans les prochaines heures</h2><span class="hint">Prévision heure par heure</span></div><div class="rainline" style="margin-bottom:12px"><strong id="rain-next">—</strong><span id="rain-next-detail">—</span></div><div class="status" id="two-hour-outlook" style="margin-bottom:12px">Analyse des 2 prochaines heures…</div><div class="hours" id="hours"></div></div>
 <div class="section"><div class="section-head"><h2>Radar de pluie</h2><span class="hint">Observations récentes</span></div><div id="radar-map" class="radar-map"></div><div class="radar-controls"><button id="radar-prev" aria-label="Image précédente">‹</button><span class="radar-time" id="radar-time">Chargement du radar…</span><button id="radar-play">▶ Animer</button><button id="radar-next" aria-label="Image suivante">›</button></div><p class="notice">Radar observé sur les 2 dernières heures, par pas d’environ 10 minutes. Ce n’est pas une prévision de déplacement. Fond cartographique OpenStreetMap · Radar RainViewer.</p></div>
-<div class="section"><div class="section-head"><h2>Alertes météo</h2><span class="hint">Surveillance locale</span></div><div class="alert-panel"><div class="alert-copy"><strong id="alert-title">Surveillance locale</strong><small id="alert-description">Pluie soutenue, rafales fortes et orages seront signalés selon les prévisions locales.</small></div><button class="alert-button" id="enable-alerts">Activer les alertes</button></div><div class="alert-status" id="alert-status">Les alertes sont vérifiées lorsque l’application est ouverte.</div></div>
+<div class="section"><div class="section-head"><h2>Alertes météo</h2><span class="hint">Surveillance locale</span></div><div class="alert-panel"><div class="alert-copy"><strong id="alert-title">Surveillance locale</strong><small id="alert-description">Vent violent, orages, neige, verglas, fortes pluies, chaleur et grand froid. Alertes anticipées à partir des prévisions.</small></div><button class="alert-button" id="enable-alerts">Activer les alertes 24 h/24</button></div><div class="alert-status" id="alert-status">Les alertes en arrière-plan nécessitent une connexion à ton compte et l’autorisation des notifications.</div></div>
 <div class="forecast-layout">
 <div class="section"><div class="section-head"><h2>Les 7 prochains jours</h2><span class="hint">Tendance</span></div><div class="day-list" id="days"></div></div>
 <div class="section"><div class="section-head"><h2>Fiabilité des prévisions</h2><span class="hint">Comparaison des modèles</span></div><div class="confidence" id="confidence"><div class="confidence-mark">✓</div><div><strong>Analyse en cours</strong><small>Comparaison de plusieurs modèles météorologiques.</small></div></div><div class="model-grid" id="models"></div><p class="notice" id="confidence-note">La confiance mesure l'accord entre les modèles, pas une garantie. Les averses locales et les orages peuvent évoluer rapidement.</p></div>
@@ -72,6 +73,15 @@ footer{text-align:center;color:#71869d;font-size:10px;padding:22px 8px}
 </main>
 <script>
 const $=id=>document.getElementById(id);
+const METEO_SUPABASE_URL='https://wimxwebgokzqmnsdukkm.supabase.co';
+const METEO_SUPABASE_KEY='sb_publishable__OBYbGkI-M5tjjjZ8zP6fA_IYORHKmV';
+const meteoClient=window.supabase?.createClient(METEO_SUPABASE_URL,METEO_SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const METEO_PUSH_PUBLIC_KEY='BFQkwiW3D_NC97nfWx8JQMQPtC3gyOik_zYg8WegU0cZTnzGbf3-mSMhTOlINEhrqVXNbJKSUjfyl0KnWXtACTM';
+let meteoPushEnabled=false;
+function meteoPushKeyBytes(value){const padding='='.repeat((4-value.length%4)%4);const raw=atob((value+padding).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from([...raw].map(c=>c.charCodeAt(0)))}
+async function meteoPushRequest(body){if(!meteoClient)throw new Error('Service Supabase indisponible.');const {data,error}=await meteoClient.functions.invoke('meteo-alerts',{body});if(error)throw error;if(!data?.success)throw new Error(data?.error||'Opération non confirmée.');return data}
+async function syncMeteoPushLocation(){if(!meteoPushEnabled||state.lat==null||state.lon==null)return;try{await meteoPushRequest({action:'update_location',latitude:state.lat,longitude:state.lon,location_label:$('place').textContent||'Ma position'})}catch(e){console.warn('Mise à jour de la position météo impossible',e)}}
+async function restoreMeteoPush(){if(!('Notification'in window)||Notification.permission!=='granted'||!('serviceWorker'in navigator)||!('PushManager'in window)||!meteoClient)return;try{const registration=await navigator.serviceWorker.ready;const subscription=await registration.pushManager.getSubscription();if(!subscription)return;const {data}=await meteoClient.auth.getSession();if(!data?.session?.user)return;meteoPushEnabled=true;$('enable-alerts').textContent='Désactiver les alertes';$('alert-status').textContent='🔔 Alertes en arrière-plan activées.';if(state.lat!=null&&state.lon!=null)await meteoPushRequest({action:'subscribe',subscription:subscription.toJSON(),latitude:state.lat,longitude:state.lon,location_label:$('place').textContent||'Ma position'})}catch(e){console.warn('Restauration des alertes météo impossible',e)}}
 const state={lat:null,lon:null,main:null,models:[],busy:false,radar:null,radarFrames:[],radarIndex:0,radarTimer:null,radarLayer:null};
 const CACHE_KEY='meteo-position-v1';
 const WX={0:['Ciel dégagé','☀️'],1:['Principalement dégagé','🌤️'],2:['Partiellement nuageux','⛅'],3:['Couvert','☁️'],45:['Brouillard','🌫️'],48:['Brouillard givrant','🌫️'],51:['Bruine légère','🌦️'],53:['Bruine modérée','🌦️'],55:['Bruine dense','🌧️'],56:['Bruine verglaçante','🌧️'],57:['Bruine verglaçante forte','🌧️'],61:['Pluie faible','🌦️'],63:['Pluie modérée','🌧️'],65:['Forte pluie','🌧️'],66:['Pluie verglaçante','🌧️'],67:['Forte pluie verglaçante','🌧️'],71:['Neige faible','🌨️'],73:['Neige modérée','🌨️'],75:['Forte neige','❄️'],77:['Grains de neige','🌨️'],80:['Averses faibles','🌦️'],81:['Averses modérées','🌧️'],82:['Fortes averses','⛈️'],85:['Averses de neige','🌨️'],86:['Fortes averses de neige','❄️'],95:['Orage','⛈️'],96:['Orage et grêle','⛈️'],99:['Orage violent et grêle','⛈️']};
@@ -133,6 +143,7 @@ async function load(lat,lon){
   const [main,...others]=await Promise.all([getModel('meteofrance_seamless',lat,lon),getModel('ecmwf_ifs025',lat,lon).then(data=>({model:'ecmwf_ifs025',data})).catch(()=>null),getModel('ncep_gfs_seamless',lat,lon).then(data=>({model:'ncep_gfs_seamless',data})).catch(()=>null)]);
   const models=[{model:'meteofrance_seamless',data:main},...others.filter(Boolean)];render(main,models);
   const name=await reverseName(lat,lon);$('place').textContent=name||('Ma position · '+lat.toFixed(2)+'°, '+lon.toFixed(2)+'°');
+  await syncMeteoPushLocation();
   loadRadar(lat,lon);
  }catch(e){setStatus('Impossible de récupérer les prévisions pour le moment. Vérifie ta connexion puis réessaie. '+e.message,true)}
  finally{state.busy=false;$('refresh').textContent='↻'}
@@ -155,8 +166,25 @@ function evaluateAlerts(data){
  }
 }
 $('enable-alerts').addEventListener('click',async()=>{
- if(!('Notification' in window)){$('alert-status').textContent='Les notifications ne sont pas prises en charge par ce navigateur.';return}
- try{const p=await Notification.requestPermission();$('alert-status').textContent=p==='granted'?'Alertes autorisées. Elles seront vérifiées à chaque actualisation lorsque l’application est ouverte.':'Autorisation non accordée. Tu peux la modifier dans les paramètres du navigateur.';if(p==='granted')$('enable-alerts').textContent='Alertes activées'}catch(e){$('alert-status').textContent='Impossible d’activer les notifications sur cet appareil.'}
+ const button=$('enable-alerts'),status=$('alert-status');button.disabled=true;
+ try{
+  if(meteoPushEnabled){
+   const registration=await navigator.serviceWorker.ready,subscription=await registration.pushManager.getSubscription();
+   await meteoPushRequest({action:'unsubscribe'});if(subscription)await subscription.unsubscribe();
+   meteoPushEnabled=false;button.textContent='Activer les alertes 24 h/24';status.textContent='Alertes météo désactivées.';return;
+  }
+  if(!('Notification'in window)||!('serviceWorker'in navigator)||!('PushManager'in window))throw new Error('Les notifications Push ne sont pas prises en charge par ce navigateur.');
+  if(state.lat==null||state.lon==null)throw new Error('La position GPS doit d’abord être trouvée.');
+  const {data:sessionData,error:sessionError}=await meteoClient.auth.getSession();if(sessionError)throw sessionError;
+  if(!sessionData?.session?.user)throw new Error('Connecte-toi d’abord au tableau de bord Mes applications, puis réessaie.');
+  let permission=Notification.permission;if(permission!=='granted')permission=await Notification.requestPermission();
+  if(permission!=='granted')throw new Error('Autorisation des notifications non accordée.');
+  const registration=await navigator.serviceWorker.ready;let subscription=await registration.pushManager.getSubscription();
+  if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:meteoPushKeyBytes(METEO_PUSH_PUBLIC_KEY)});
+  await meteoPushRequest({action:'subscribe',subscription:subscription.toJSON(),latitude:state.lat,longitude:state.lon,location_label:$('place').textContent||'Ma position'});
+  meteoPushEnabled=true;button.textContent='Désactiver les alertes';status.textContent='✅ Alertes météo en arrière-plan activées. Vérification automatique toutes les 5 minutes.';
+ }catch(e){status.textContent='❌ '+(e.message||'Activation impossible.');}
+ finally{button.disabled=false;}
 });
 async function loadRadar(lat,lon){
  if(!window.L)return;
@@ -190,6 +218,6 @@ function locate(){
 }
 $('refresh').addEventListener('click',()=>{if(state.lat!=null)load(state.lat,state.lon);else locate()});
 locate();setInterval(()=>{if(state.lat!=null)load(state.lat,state.lon)},15*60*1000);
-if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').then(()=>restoreMeteoPush()).catch(()=>{}));
 </script>
 </body></html>
