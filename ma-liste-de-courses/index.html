@@ -772,6 +772,76 @@ body{
 #appView .store-group .item{margin-bottom:7px}
 #appView #doneDetails{margin-top:10px}
 @media(max-width:390px){#appView .home-showcase{padding:12px 13px 10px}#appView .showcase-copy{max-width:79%}#appView .home-stats{margin-top:8px}#appView .list-heading h2{font-size:18px}}
+
+/* Refonte organisation : tableau de bord compact et liste immédiatement lisible */
+#appView.wrap{max-width:680px;padding:13px 14px 36px}
+#appView .top{margin:2px 0 12px}
+#appView .logo{width:42px;height:42px;border-radius:14px;font-size:22px}
+#appView .brand{gap:10px}
+#appView .brand h1{font-size:18px}
+#appView .brand p{font-size:10px}
+#appView .main-tabs{position:sticky;top:0;z-index:5;margin:0 -2px 12px;padding:5px;border:1px solid #3c554d;border-radius:15px;background:#172725ed;backdrop-filter:blur(14px);box-shadow:0 6px 18px #0003}
+#appView .main-tab{min-height:39px;border-radius:11px;font-size:17px}
+#appView .main-tab span{font-size:11px}
+#appView .home-showcase{display:grid;grid-template-columns:1fr;gap:0;min-height:0;margin:0 0 13px;padding:14px 15px 12px;border:1px solid #54766a;border-radius:19px;background:linear-gradient(115deg,#244e48,#315d53 64%,#3b665a);box-shadow:0 9px 22px #0003}
+#appView .showcase-glow,#appView .showcase-art,#appView .showcase-cta{display:none!important}
+#appView .showcase-copy{max-width:100%}
+#appView .showcase-kicker{font-size:8px;letter-spacing:1px}
+#appView .showcase-copy h2{margin:5px 0 3px;font-size:21px;line-height:1.15;letter-spacing:-.4px}
+#appView .showcase-copy p{font-size:10px;line-height:1.35}
+#appView .home-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px 13px;margin-top:11px;padding:9px 10px 8px;border:1px solid #ffffff27;border-radius:13px;background:#102e2a99}
+#appView .home-stat{grid-template-columns:25px auto;column-gap:7px}
+#appView .stat-icon{width:24px;height:24px;border-radius:8px;font-size:12px}
+#appView .home-stat strong{font-size:18px}
+#appView .home-stat small{font-size:9px}
+#appView .stat-divider{display:none}
+#appView .home-progress{margin-top:0}
+#appView .progress-label{font-size:9px;margin-bottom:5px}
+#appView .progress-track{height:5px}
+#appView .home-shortcuts{display:none!important}
+#appView .list-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 1px 9px;padding:0 1px}
+#appView .list-heading h2{margin:0;color:#f5f3e9;font-size:19px;line-height:1.15}
+#appView .list-heading p{margin:3px 0 0;font-size:10px}
+#appView #remainingCount{display:inline-flex;margin-top:4px;padding:3px 8px;border:1px solid #725f43;border-radius:20px;background:#3a3328;color:#f0d2a0;font-size:9px;font-weight:800}
+#appView .list-heading .btn{min-height:35px;padding:8px 10px;border-radius:11px;font-size:10px;white-space:nowrap}
+#appView #items{display:flex;flex-direction:column;gap:9px}
+#appView .store-group{margin:0;padding:9px 9px 5px;border:1px solid #354d46;border-radius:16px;background:linear-gradient(145deg,#1d302e,#182927);box-shadow:0 5px 14px #0002}
+#appView .store-group-title{display:flex;align-items:center;justify-content:flex-start;gap:8px;margin:0 1px 7px;padding:0 1px 7px;border:0;border-bottom:1px solid #40594e;color:#f0d4a7;font-size:12px;letter-spacing:0}
+#appView .store-group-title .group-icon{display:grid;place-items:center;width:25px;height:25px;border:1px solid #526c5d;border-radius:8px;background:#2c443a;font-size:14px}
+#appView .store-group-title strong{flex:1;font-size:12px;font-weight:850}
+#appView .store-group-title small{display:grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border:1px solid #526c5d;border-radius:20px;background:#263d34;color:#dce9d9;font-size:9px;font-weight:800}
+#appView .group-items{display:flex;flex-direction:column;gap:6px}
+#appView .item{min-height:62px;margin:0;padding:9px 8px;gap:9px;border-radius:12px;background:linear-gradient(100deg,#263b36,#20322f);border-color:#40594e;box-shadow:inset 0 1px 0 #ffffff08}
+#appView .item:before{top:10px;bottom:10px;width:2px}
+#appView .check{width:26px;height:26px;flex-basis:26px;border-radius:8px;font-size:15px}
+#appView .item-name{font-size:13px;line-height:1.2}
+#appView .item-meta{gap:5px;margin-top:4px}
+#appView .quantity-chip{min-height:18px;padding:2px 6px;border-radius:6px;font-size:9px}
+#appView .item-category{font-size:9px}
+#appView .item-actions{gap:3px}
+#appView .item .tiny{width:29px;height:29px;border-radius:9px;font-size:16px}
+#appView .item .delete-action{font-size:20px}
+#appView .empty-list{display:flex;flex-direction:column;align-items:center;gap:7px;padding:25px 14px;border:1px dashed #587267;border-radius:17px;background:#1a2c29;text-align:center;color:#e8eee4}
+#appView .empty-list>div{font-size:30px}
+#appView .empty-list strong{font-size:14px}
+#appView .empty-list span{font-size:11px;color:#aabbb0}
+#appView .empty-list .btn{margin-top:5px}
+#appView #doneDetails{margin-top:11px;padding:10px 12px;border-radius:14px}
+#appView #doneDetails summary{font-size:11px}
+#appView #historyPanel{margin-top:10px}
+#appView .actions{margin-top:10px}
+#appView .actions .btn{font-size:10px;padding:8px 10px}
+#appView .footer{margin-top:15px;font-size:9px}
+@media(max-width:390px){
+ #appView.wrap{padding:10px 10px 30px}
+ #appView .home-showcase{padding:12px 12px 10px}
+ #appView .showcase-copy h2{font-size:19px}
+ #appView .store-group{padding:8px 7px 4px}
+ #appView .item{gap:7px;padding:8px 7px}
+ #appView .item .tiny{width:27px;height:27px}
+ #appView .list-heading h2{font-size:18px}
+}
+@media(prefers-reduced-motion:reduce){#appView .item{transition:none}}
 </style>
 </head>
 <body>
@@ -863,6 +933,7 @@ async function loadData(){renderCatalog();const {data:m,error}=await sb.from("sh
 async function loadItems(){const {data,error}=await sb.from("shopping_items").select("*").eq("household_id",household.id).order("checked",{ascending:true}).order("created_at",{ascending:false});if(error)throw error;items=data||[];renderItems()}
 async function loadFavorites(){const {data,error}=await sb.from("shopping_favorites").select("*").eq("household_id",household.id).order("name");if(error)throw error;favorites=data||[];renderFavorites()}
 function categoryOrder(c){const order=["Fruits & légumes","Boulangerie","Frais","Épicerie","Boissons","Surgelés","Hygiène","Entretien","Autres"];const i=order.indexOf(c||"Autres");return i<0?99:i}
+function categoryIcon(c){return {"Fruits & légumes":"🥬","Boulangerie":"🥖","Frais":"🧀","Épicerie":"🥫","Boissons":"🥤","Surgelés":"🧊","Hygiène":"🧴","Entretien":"🧽","Autres":"🛍️"}[c]||"🛍️"}
 function renderItems(){
  const ordered=[...items].sort((a,b)=>{if(!!a.checked!==!!b.checked)return a.checked?1:-1;if(shoppingMode&&categoryOrder(a.category)!==categoryOrder(b.category))return categoryOrder(a.category)-categoryOrder(b.category);return new Date(b.created_at||0)-new Date(a.created_at||0)});
  const open=ordered.filter(x=>!x.checked),done=ordered.filter(x=>x.checked);
@@ -872,7 +943,7 @@ function renderItems(){
  const pct=items.length?Math.round(done.length/items.length*100):0;
  $("homeProgressText").textContent=pct+"%";$("homeProgressFill").style.width=pct+"%";
  const itemHtml=x=>'<article class="item '+(x.checked?'checked':'')+'"><button class="check '+(x.checked?'done':'')+'" data-check="'+x.id+'" aria-label="'+(x.checked?'Marquer à acheter':'Marquer comme pris')+'">'+(x.checked?'✓':'')+'</button><div class="item-main"><div class="item-name">'+esc(x.name)+'</div><div class="item-meta"><span class="quantity-chip">'+esc(x.quantity||"1")+'</span><span class="item-category">'+esc(x.category||"Autres")+'</span></div></div><div class="item-actions"><button class="tiny favorite-action" title="Ajouter aux favoris" aria-label="Ajouter aux favoris" data-fav="'+x.id+'">☆</button><button class="tiny delete-action" title="Supprimer" aria-label="Supprimer" data-del="'+x.id+'">×</button></div></article>';
- const draw=arr=>{if(!arr.length)return '<div class="panel empty">Aucun article ici pour le moment.</div>';const groups=[...new Set(arr.map(x=>x.category||"Autres"))].sort((a,b)=>categoryOrder(a)-categoryOrder(b));return groups.map(c=>{const rows=arr.filter(x=>(x.category||"Autres")===c);return '<section class="store-group"><div class="store-group-title"><span>'+esc(c)+'</span><small>'+rows.length+' article'+(rows.length>1?"s":"")+'</small></div>'+rows.map(itemHtml).join("")+'</section>'}).join("")};
+ const draw=arr=>{if(!arr.length)return '<div class="empty-list"><div>🧺</div><strong>Votre liste est vide</strong><span>Ajoutez vos produits habituels ou explorez les rayons.</span><button class="btn primary" data-home-nav="addScreen">＋ Ajouter un article</button></div>';const groups=[...new Set(arr.map(x=>x.category||"Autres"))].sort((a,b)=>categoryOrder(a)-categoryOrder(b));return groups.map(c=>{const rows=arr.filter(x=>(x.category||"Autres")===c);return '<section class="store-group"><div class="store-group-title"><span class="group-icon">'+categoryIcon(c)+'</span><strong>'+esc(c)+'</strong><small>'+rows.length+'</small></div><div class="group-items">'+rows.map(itemHtml).join("")+'</div></section>'}).join("")};
  $("items").innerHTML=draw(open);$("doneItems").innerHTML=done.length?draw(done):"";
  $("doneSummary").textContent="Articles déjà pris ("+done.length+")";$("doneDetails").classList.toggle("hidden",!done.length);
  $("shoppingModeBtn").classList.toggle("active",shoppingMode);$("shoppingModeBtn").textContent=shoppingMode?"✓ Terminer les courses":"🛒 Mode Courses";
