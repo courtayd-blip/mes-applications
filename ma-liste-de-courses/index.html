@@ -410,6 +410,38 @@ body{
 .footer{color:#81948a}
 ::selection{background:#4f806f;color:#fff}
 
+
+/* Correctif ferme : aucun fond clair sur l'écran principal */
+html,body{
+ background-color:#101b1d !important;
+ color:#f3f1e8 !important;
+}
+body{
+ background-image:
+ radial-gradient(ellipse at 0% 0%,#254b45 0,transparent 37%),
+ radial-gradient(ellipse at 100% 10%,#34454a 0,transparent 35%),
+ linear-gradient(145deg,#111d20,#172323 65%,#1b2928) !important;
+ background-attachment:fixed !important;
+}
+#loginView,#setupView,#appView,.wrap{
+ background:transparent !important;
+ color:#f3f1e8 !important;
+}
+#appView .panel,#setupView .panel,#loginView .panel{
+ background:linear-gradient(155deg,#233534,#1a292a) !important;
+ color:#f3f1e8 !important;
+ border-color:#40554d !important;
+}
+#appView .item{
+ background:linear-gradient(110deg,#263a38,#1d302f) !important;
+ color:#f0f1e8 !important;
+}
+#appView .item-name,#appView .section-title h3,
+#setupView h3,#loginView h2{color:#f3f1e8 !important}
+#appView .field input,#loginView input,#setupView input{
+ background:#142323 !important;color:#f3f1e8 !important;border-color:#49615a !important
+}
+
 </style>
 </head>
 <body>
