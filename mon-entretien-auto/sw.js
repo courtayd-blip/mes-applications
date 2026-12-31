@@ -1,4 +1,4 @@
-const CACHE='entretien-auto-v49-push-notifications';
+const CACHE='entretien-auto-v50-budget-fuel-sync';
 const PREFIX='entretien-auto-';
 const FILES=['./','./index.html','./manifest.webmanifest'];
 self.addEventListener('install',event=>event.waitUntil(
