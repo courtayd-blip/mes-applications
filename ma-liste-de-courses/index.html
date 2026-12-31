@@ -717,6 +717,34 @@ body{
 @keyframes homePulse{0%,100%{opacity:1}50%{opacity:.48;box-shadow:0 0 3px #b9e8a4}}
 @media(prefers-reduced-motion:reduce){#appView .art-basket,#appView .float-food,#appView .live-dot{animation:none}}
 @media(max-width:390px){#appView .home-showcase{padding:18px 15px 14px}#appView .showcase-copy{max-width:79%}#appView .showcase-art{right:-10px;opacity:.86}#appView .art-basket{font-size:65px}#appView .home-shortcuts button{padding:10px 8px;gap:6px}}
+
+/* Cartes articles : lisibilité, hiérarchie et commandes tactiles */
+#appView #items,#appView #doneItems{display:flex;flex-direction:column;gap:10px}
+#appView .item{position:relative;display:flex;align-items:center;gap:12px;min-height:78px;padding:12px 11px;border:1px solid #405d53;border-radius:19px;background:linear-gradient(112deg,#253b36 0%,#1d302e 62%,#1b2b2c 100%);box-shadow:0 7px 17px #0003,inset 0 1px 0 #ffffff0b;overflow:hidden;transition:transform .16s,border-color .2s,background .2s}
+#appView .item:before{content:"";position:absolute;left:0;top:13px;bottom:13px;width:3px;border-radius:0 5px 5px 0;background:linear-gradient(#c9dfbd,#d8bb8b);opacity:.9}
+#appView .item:active{transform:scale(.99)}
+#appView .check{width:30px;height:30px;flex:0 0 30px;border:1.7px solid #92b3a0;border-radius:11px;background:#172b29;color:#f8f3e8;font-size:17px;font-weight:900;box-shadow:inset 0 1px 3px #0004;transition:background .18s,transform .18s}
+#appView .check:active{transform:scale(.9)}
+#appView .check.done{background:linear-gradient(145deg,#c8dfbd,#8ebda8);border-color:#d3e6c6;color:#203b31;box-shadow:0 0 13px #a6d2b344}
+#appView .item-main{min-width:0;flex:1;padding:1px 0}
+#appView .item-name{color:#f7f3e9;font-size:15px;font-weight:760;letter-spacing:-.15px;line-height:1.25;overflow-wrap:anywhere}
+#appView .item-meta{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:7px;color:#b9c9bd;font-size:10px}
+#appView .quantity-chip{display:inline-flex;align-items:center;min-height:21px;padding:3px 8px;border:1px solid #647c65;border-radius:7px;background:#34483b;color:#f0d7a8;font-size:10px;font-weight:800;letter-spacing:.1px}
+#appView .item-category{color:#b6c8bc;font-size:10px}
+#appView .item-actions{display:flex;align-items:center;gap:5px;flex:0 0 auto;margin-left:2px}
+#appView .item .tiny{display:grid;place-items:center;width:34px;height:34px;padding:0;border:1px solid #50685c;border-radius:11px;background:#30423a;color:#e8d2a7;font-size:19px;line-height:1;transition:transform .15s,background .15s}
+#appView .item .tiny:active{transform:scale(.9)}
+#appView .item .delete-action{border-color:#765b53;background:#423331;color:#edaaa0;font-size:22px}
+#appView .item.checked{background:linear-gradient(110deg,#1d302d,#1b2929);border-color:#40564c;opacity:.78}
+#appView .item.checked:before{background:#88b9a1}
+#appView .item.checked .item-name{color:#aebeb2;text-decoration:line-through;text-decoration-color:#8ba99a}
+#appView .item.checked .item-meta{opacity:.75}
+#appView #doneDetails{margin-top:15px;padding:13px 14px;border:1px solid #3c574d;border-radius:17px;background:#1a2a29}
+#appView #doneDetails summary{color:#d8e3d6;font-size:12px;font-weight:750;cursor:pointer;list-style:none}
+#appView #doneDetails summary:before{content:"✓";display:inline-grid;place-items:center;width:22px;height:22px;margin-right:8px;border-radius:7px;background:#344b3e;color:#d9e8cf}
+#appView #doneDetails[open] #doneItems{margin-top:12px}
+@media(max-width:390px){#appView .item{gap:9px;padding:11px 9px;min-height:74px}#appView .item-name{font-size:14px}#appView .item .tiny{width:31px;height:31px}#appView .item-actions{gap:4px}}
+@media(prefers-reduced-motion:reduce){#appView .item,#appView .check,#appView .item .tiny{transition:none}}
 </style>
 </head>
 <body>
@@ -816,7 +844,7 @@ function renderItems(){
  $("homeCount").textContent=open.length;$("homeDoneCount").textContent=done.length;
  const pct=items.length?Math.round(done.length/items.length*100):0;
  $("homeProgressText").textContent=pct+"%";$("homeProgressFill").style.width=pct+"%";
- const itemHtml=x=>'<div class="item '+(x.checked?'checked':'')+'"><button class="check '+(x.checked?'done':'')+'" data-check="'+x.id+'">'+(x.checked?'✓':'')+'</button><div class="item-main"><div class="item-name">'+esc(x.name)+'</div><div class="item-meta">'+esc(x.quantity||"1")+' · '+esc(x.category||"Autres")+'</div></div><span class="category">'+(x.checked?'Pris':'À prendre')+'</span><button class="tiny" title="Ajouter aux favoris" data-fav="'+x.id+'">☆</button><button class="tiny" title="Supprimer" data-del="'+x.id+'">×</button></div>';
+ const itemHtml=x=>'<article class="item '+(x.checked?'checked':'')+'"><button class="check '+(x.checked?'done':'')+'" data-check="'+x.id+'" aria-label="'+(x.checked?'Marquer à acheter':'Marquer comme pris')+'">'+(x.checked?'✓':'')+'</button><div class="item-main"><div class="item-name">'+esc(x.name)+'</div><div class="item-meta"><span class="quantity-chip">'+esc(x.quantity||"1")+'</span><span class="item-category">'+esc(x.category||"Autres")+'</span></div></div><div class="item-actions"><button class="tiny favorite-action" title="Ajouter aux favoris" aria-label="Ajouter aux favoris" data-fav="'+x.id+'">☆</button><button class="tiny delete-action" title="Supprimer" aria-label="Supprimer" data-del="'+x.id+'">×</button></div></article>';
  const draw=arr=>{if(!arr.length)return '<div class="panel empty">Aucun article ici pour le moment.</div>';if(!shoppingMode)return arr.map(itemHtml).join("");const groups=[...new Set(arr.map(x=>x.category||"Autres"))].sort((a,b)=>categoryOrder(a)-categoryOrder(b));return groups.map(c=>'<div class="store-group"><div class="store-group-title">'+esc(c)+'</div>'+arr.filter(x=>(x.category||"Autres")===c).map(itemHtml).join("")+'</div>').join("")};
  $("items").innerHTML=draw(open);$("doneItems").innerHTML=done.length?draw(done):"";
  $("doneSummary").textContent="Articles déjà pris ("+done.length+")";$("doneDetails").classList.toggle("hidden",!done.length);
