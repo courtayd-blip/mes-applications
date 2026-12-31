@@ -717,7 +717,7 @@ async function searchFuelStations(){
  if(!fields){say('Prix officiel non disponible pour ce type de carburant.');return}
  let where='';
  const cp=(cpInput?.value||'').trim();
- if(cp){window.__fuelSearchOrigin=null;if(!/^\\d{5}$/.test(cp)){say('Entre un code postal à 5 chiffres.');return}where='cp="'+cp+'"';}
+ if(cp){window.__fuelSearchOrigin=null;if(!/^\d{5}$/.test(cp)){say('Entre un code postal à 5 chiffres.');return}where='cp="'+cp+'"';}
  else{
   if(!navigator.geolocation){say('La géolocalisation n’est pas disponible sur cet appareil.');return}
   say('Recherche de ta position GPS…');
