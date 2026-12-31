@@ -135,6 +135,111 @@ body{
 .auth .panel{background:linear-gradient(145deg,#263a3beF,#1b2b30F5)}
 ::selection{background:#9bd5c577;color:#102124}
 
+
+/* Nouvelle identité : épicerie contemporaine, chaleureuse et élégante */
+:root{
+ color-scheme:light;
+ --bg:#f2f1e9;--panel:#fffefa;--panel2:#f4f3eb;--line:#e1e2d7;
+ --cyan:#557f70;--blue:#6c8c8d;--txt:#263b34;--muted:#75847b;
+ --gold:#bd9560;--red:#c77d70
+}
+body{
+ background:
+ radial-gradient(ellipse at 4% 0%,#e0e9dd 0,transparent 36%),
+ radial-gradient(ellipse at 100% 12%,#f0e2d4 0,transparent 34%),
+ #f3f2eb;
+ color:#263b34
+}
+.wrap{max-width:720px;padding:20px 17px 48px}
+.top{margin:7px 0 23px}
+.logo{
+ width:52px;height:52px;border-radius:17px;
+ background:linear-gradient(145deg,#668e78,#3f6b5b);
+ color:#fff9ed;box-shadow:0 7px 18px #496e5a2c;
+ font-size:26px
+}
+.brand h1{font-size:21px;font-weight:780;letter-spacing:-.6px;color:#294238}
+.brand p{color:#7b887e}
+.panel{
+ background:#fffefa;border:1px solid #e4e4d9;border-radius:22px;
+ box-shadow:0 8px 24px #354a3810,inset 0 1px 0 #ffffff;
+ padding:19px
+}
+.hero{
+ min-height:128px;padding:23px;
+ background:linear-gradient(112deg,#e1ebdf 0%,#e9eee4 54%,#f2e7d9 100%);
+ border:1px solid #d5e0d2;box-shadow:0 9px 24px #496e5a12;
+}
+.hero h2{color:#29483b;font-size:23px;letter-spacing:-.65px;font-weight:800}
+.hero p{color:#64776a;line-height:1.55}
+.hero:after{
+ content:"🧺";right:18px;bottom:-13px;font-size:88px;opacity:.34;
+ filter:none;transform:rotate(-8deg)
+}
+.hero .pill{
+ color:#426653;background:#f8fbf4;border:1px solid #cbd9c9;
+ font-weight:750
+}
+.section-title h3{color:#344c40;font-size:15px;font-weight:780}
+.muted,.note{color:#7d8b80}
+.field input,.auth input,.join input{
+ background:#fbfbf6;border:1px solid #dfe4d9;color:#2d4037;
+ border-radius:14px;padding:14px;box-shadow:inset 0 1px 3px #344c4008
+}
+.field input::placeholder,.auth input::placeholder,.join input::placeholder{color:#9ba79c}
+.field input:focus,.auth input:focus{
+ border-color:#719783;box-shadow:0 0 0 3px #7ca58a22
+}
+.btn{
+ color:#385044;background:#f6f7f0;border:1px solid #dce3d8;
+ border-radius:13px;box-shadow:0 3px 9px #314c3b0a
+}
+.primary{
+ background:linear-gradient(135deg,#668e75,#4f7964);
+ border:0;color:#fffdf6;font-weight:750;
+ box-shadow:0 6px 15px #547b6328
+}
+.mic{
+ background:linear-gradient(145deg,#e7eee4,#dbe7dc);
+ border:1px solid #cbdacb;color:#416c59;box-shadow:none
+}
+.item{
+ background:#fffefa;border:1px solid #e5e6dc;border-radius:16px;
+ box-shadow:0 3px 12px #334a3809;padding:13px 12px
+}
+.item-name{color:#30463a;font-size:14px}
+.item-meta{color:#879187}
+.check{border:2px solid #a9b9a8;background:#fffefa;border-radius:8px}
+.check.done{background:#668e75;border-color:#668e75;color:white;box-shadow:none}
+.item.checked .item-name{color:#9aa59a}
+.category{
+ color:#53745f;background:#edf3e9;border:1px solid #dce8d9;
+ font-weight:700
+}
+.tiny{background:#f1f3eb;color:#718276;border-radius:9px}
+.fav{
+ background:#f4f6ee;border:1px solid #dfe7d9;color:#405b49;
+ border-radius:13px;box-shadow:none
+}
+.fav b{color:#b18b58}
+#noFav{color:#89968a}
+.pill{background:#fffefa;border:1px solid #e0e4da;color:#65796a}
+.actions .btn{font-size:12px}
+.footer{color:#9aa398;letter-spacing:.2px}
+.auth{padding-top:6vh}
+.auth .panel{background:#fffefa}
+.auth h2{color:#304b3d}
+.toast{
+ background:linear-gradient(135deg,#355f4b,#284b3c);color:#fffdf6;
+ border:1px solid #72917a;box-shadow:0 10px 28px #263d2c30
+}
+.bar{background:#e2e5da}
+::selection{background:#c9ddca;color:#263b34}
+@media(min-width:620px){
+ .hero{padding:27px 28px}
+ .panel{padding:21px}
+}
+
 </style>
 </head>
 <body>
