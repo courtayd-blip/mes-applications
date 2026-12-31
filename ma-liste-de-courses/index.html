@@ -542,7 +542,7 @@ body{
 #shoppingModeBtn{white-space:nowrap;min-height:42px}#shoppingModeBtn.active{background:linear-gradient(135deg,#d5a574,#b77d52);color:#182321}
 #doneDetails,#historyPanel{margin-top:14px;border:1px solid var(--line);border-radius:17px;background:#1a2a2a;overflow:hidden}
 #doneDetails summary{padding:14px 16px;cursor:pointer;font-weight:700;color:var(--muted)}
-#doneItems{padding:0 10px 10px}.history-list{display:grid;gap:7px;padding:12px}
+#doneItems{padding:0 10px 10px}.store-group{margin-bottom:13px}.store-group-title{padding:8px 4px;color:var(--gold);font-size:13px;font-weight:800;letter-spacing:.3px;text-transform:uppercase}.history-list{display:grid;gap:7px;padding:12px}
 .history-row{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;background:#253938;font-size:13px}
 .history-row small{color:var(--muted)}.history-batch{border:1px solid var(--line);border-radius:13px;overflow:hidden}.history-batch-head{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:#243938}.history-batch-items{padding:5px 10px}.history-head{display:flex;justify-content:space-between;align-items:center;padding:14px 16px}
 .history-head h3{margin:0;font-size:14px}#historyToggle{font-size:12px;padding:8px 11px}
@@ -632,7 +632,8 @@ function renderItems(){
  const open=ordered.filter(x=>!x.checked),done=ordered.filter(x=>x.checked);
  $("progressText").textContent=open.length?open.length+" article"+(open.length>1?"s":"")+" à prendre · "+done.length+" déjà pris":"Liste à jour, bravo !";
  $("remainingCount").textContent=open.length+" restant"+(open.length>1?"s":"");
- const draw=arr=>arr.length?arr.map(x=>'<div class="item '+(x.checked?'checked':'')+'"><button class="check '+(x.checked?'done':'')+'" data-check="'+x.id+'">'+(x.checked?'✓':'')+'</button><div class="item-main"><div class="item-name">'+esc(x.name)+'</div><div class="item-meta">'+esc(x.quantity||"1")+' · '+esc(x.category||"Autres")+'</div></div><span class="category">'+(x.checked?'Pris':'À prendre')+'</span><button class="tiny" title="Ajouter aux favoris" data-fav="'+x.id+'">☆</button><button class="tiny" title="Supprimer" data-del="'+x.id+'">×</button></div>').join(""):'<div class="panel empty">Aucun article ici pour le moment.</div>';
+ const itemHtml=x=>'<div class="item '+(x.checked?'checked':'')+'"><button class="check '+(x.checked?'done':'')+'" data-check="'+x.id+'">'+(x.checked?'✓':'')+'</button><div class="item-main"><div class="item-name">'+esc(x.name)+'</div><div class="item-meta">'+esc(x.quantity||"1")+' · '+esc(x.category||"Autres")+'</div></div><span class="category">'+(x.checked?'Pris':'À prendre')+'</span><button class="tiny" title="Ajouter aux favoris" data-fav="'+x.id+'">☆</button><button class="tiny" title="Supprimer" data-del="'+x.id+'">×</button></div>';
+ const draw=arr=>{if(!arr.length)return '<div class="panel empty">Aucun article ici pour le moment.</div>';if(!shoppingMode)return arr.map(itemHtml).join("");const groups=[...new Set(arr.map(x=>x.category||"Autres"))].sort((a,b)=>categoryOrder(a)-categoryOrder(b));return groups.map(c=>'<div class="store-group"><div class="store-group-title">'+esc(c)+'</div>'+arr.filter(x=>(x.category||"Autres")===c).map(itemHtml).join("")+'</div>').join("")};
  $("items").innerHTML=draw(open);$("doneItems").innerHTML=done.length?draw(done):"";
  $("doneSummary").textContent="Articles déjà pris ("+done.length+")";$("doneDetails").classList.toggle("hidden",!done.length);
  $("shoppingModeBtn").classList.toggle("active",shoppingMode);$("shoppingModeBtn").textContent=shoppingMode?"✓ Terminer les courses":"🛒 Mode Courses";
