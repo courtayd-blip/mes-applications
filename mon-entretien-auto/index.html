@@ -617,7 +617,7 @@ let pushSbClient=null;
 async function getPushSb(){if(!pushSbClient){const mod=await import('https://esm.sh/@supabase/supabase-js@2');pushSbClient=mod.createClient(PUSH_SUPABASE_URL,PUSH_SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}})}return pushSbClient}
 
 const BUDGET_SYNC_URL='https://wimxwebgokzqmnsdukkm.supabase.co';
-const BUDGET_SYNC_KEY='sb_publishable__OBYbGkI-M5tjjjZ8P6fA_IYORHKmV';
+const BUDGET_SYNC_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndpbXh3ZWJnb2t6cW1uc2R1a2ttIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwMjA0ODMsImV4cCI6MjExMjU5NjQ4M30.WzuGySjDMPKDaCKbz9n467boXthnY_2zGNSqxsPwoNg';
 let budgetSyncClient=null,budgetSyncUser=null;
 async function getBudgetSyncClient(){if(!budgetSyncClient){const mod=await import('https://esm.sh/@supabase/supabase-js@2');budgetSyncClient=mod.createClient(BUDGET_SYNC_URL,BUDGET_SYNC_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'mon-auto-budget-link-auth'}})}return budgetSyncClient}
 async function restoreBudgetSyncSession(){const c=await getBudgetSyncClient();const {data,error}=await c.auth.getSession();if(error)throw error;budgetSyncUser=data.session?.user||null;return budgetSyncUser}
