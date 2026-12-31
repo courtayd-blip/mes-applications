@@ -1,4 +1,4 @@
-const CACHE='entretien-auto-v51-budget-link-activation';
+const CACHE='entretien-auto-v52-budget-key-compat';
 const PREFIX='entretien-auto-';
 const FILES=['./','./index.html','./manifest.webmanifest'];
 self.addEventListener('install',event=>event.waitUntil(
