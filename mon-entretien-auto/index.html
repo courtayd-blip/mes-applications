@@ -706,9 +706,10 @@ function drawModule(key){
   const monthly=rows.filter(x=>(x.date||'').slice(0,7)===month);
   const spent=monthly.reduce((n,x)=>n+Number(x.price||0),0),litres=monthly.reduce((n,x)=>n+Number(x.liters||0),0);
   const avg=litres?spent/litres:0;
-  const full=[...v.fuel].filter(x=>x.fullTank&&Number(x.km)>0&&Number(x.liters)>0).sort((a,b)=>Number(a.km)-Number(b.km));
+  const ordered=[...v.fuel].filter(x=>Number(x.km)>0&&Number(x.liters)>0).sort((a,b)=>Number(a.km)-Number(b.km));
+  const fullIndexes=ordered.map((x,i)=>x.fullTank?i:-1).filter(i=>i>=0);
   let consumption=null;
-  if(full.length>=2){const first=full[full.length-2],last=full[full.length-1],distance=Number(last.km)-Number(first.km);if(distance>0)consumption=Number(last.liters)/distance*100}
+  if(fullIndexes.length>=2){const start=fullIndexes[fullIndexes.length-2],end=fullIndexes[fullIndexes.length-1],distance=Number(ordered[end].km)-Number(ordered[start].km),used=ordered.slice(start+1,end+1).reduce((n,x)=>n+Number(x.liters||0),0);if(distance>0&&used>0)consumption=used/distance*100}
   const fmtMonth=month.split('-').reverse().join('/');
   p.innerHTML='<div class="eyebrow">⛽ Suivi des dépenses</div><h3>Carburant</h3><p class="muted">Enregistre chaque plein pour suivre ton budget et ta consommation. Pour calculer les L/100 km, indique le kilométrage et coche « Plein complet » à chaque plein complet.</p>'+
    '<div class="module-summary"><div class="stat"><span>Dépensé ce mois · '+fmtMonth+'</span><b>'+euro(spent)+'</b></div><div class="stat"><span>Litres ce mois</span><b>'+litres.toLocaleString('fr-FR',{maximumFractionDigits:2})+' L</b></div><div class="stat"><span>Prix moyen / litre</span><b>'+(avg?euro(avg):'—')+'</b></div><div class="stat"><span>Consommation estimée</span><b>'+(consumption?consumption.toLocaleString('fr-FR',{maximumFractionDigits:1})+' L/100':'—')+'</b></div></div>'+
