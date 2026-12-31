@@ -1075,6 +1075,12 @@ body{background:radial-gradient(ellipse at 12% 0%,rgba(28,143,153,.18),transpare
  }
 }
 </style>
+<style id="weather-tile-style">
+#home.home-modern .tile-weather{background:linear-gradient(145deg,#8bd8f3 0%,#287fae 43%,#163b68 100%)!important;color:#fff!important}
+#home.home-modern .tile-weather .tile-visual{background:linear-gradient(145deg,#d9f6ff,#68bce2)!important;color:#174c72!important;border:1px solid #e1f8ff!important}
+#home.home-modern .tile-weather .tile-echo{color:#e6f8ff!important;font-size:66px;opacity:.34}
+#home.home-modern .tile-weather .desc{color:#e4f4ff!important}
+</style>
 </head>
 <body class="auth-locked">
 <div id="app">
@@ -1114,6 +1120,7 @@ body{background:radial-gradient(ellipse at 12% 0%,rgba(28,143,153,.18),transpare
 </div>
 <button class="tile tile-auto" onclick="openModule('Mon Entretien Auto','../mon-entretien-auto/')" data-name="Mon Entretien Auto" data-url="../mon-entretien-auto/" type="button"><span class="tile-visual visual-auto" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="m9 27 3-9a5 5 0 0 1 4.7-3.3h14.6A5 5 0 0 1 36 18l3 9"/><path d="M6 27h36v9a3 3 0 0 1-3 3h-3v-4H12v4H9a3 3 0 0 1-3-3v-9Z"/><path d="M12 27h24M14 21h20"/><circle cx="13" cy="31" r="2"/><circle cx="35" cy="31" r="2"/></svg></span><span class="tile-copy"><span class="name">Mon Entretien Auto</span><span class="desc">Suivi de ta voiture</span></span><span class="tile-echo echo-wrench" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M39 10a17 17 0 0 0-19 22L9 43a7 7 0 0 0 10 10l11-11a17 17 0 0 0 22-19l-11 11-10-10Z"/><path d="m36 17 11 11"/></svg></span><span class="arrow">↗</span></button>
 <button class="tile tile-auto tile-invoices" onclick="openModule('Mes Factures','./mes-factures/')" data-name="Mes Factures" data-url="./mes-factures/" type="button"><span class="tile-visual visual-auto" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M13 6h16l8 8v28H13z"/><path d="M29 6v9h8M19 23h12M19 29h12M19 35h8"/></svg></span><span class="tile-copy"><span class="name">Mes Factures</span><span class="desc">Factures et garanties de tes achats</span></span><span class="tile-echo echo-wrench" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M15 8h23l12 12v36H15zM38 8v13h12M23 31h19M23 39h19M23 47h13"/></svg></span><span class="arrow">↗</span></button>
+<button class="tile tile-weather" onclick="openModule('Météo','./meteo/')" data-name="Météo" data-url="./meteo/" type="button"><span class="tile-visual visual-weather" aria-hidden="true"><svg viewBox="0 0 48 48"><circle cx="18" cy="17" r="7"/><path d="M18 5v-2M18 31v-2M6 17H4m28 0h-2M9.5 8.5 8 7m20 20-1.5-1.5"/><path d="M15 36h22a7 7 0 0 0 0-14 10 10 0 0 0-19-2 8 8 0 0 0-3 16Z"/></svg></span><span class="tile-copy"><span class="name">Météo</span><span class="desc">Prévisions locales et fiabilité</span></span><span class="tile-echo" aria-hidden="true">☀</span><span class="arrow">↗</span></button>
 <button class="tile tile-nas" onclick="openNasControl()" type="button" aria-label="Ouvrir Mon NAS">
 <span class="tile-visual visual-nas" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="8" y="7" width="32" height="34" rx="6"/><path d="M14 15h20M14 23h20M14 31h12"/><circle cx="33" cy="31" r="2" fill="currentColor" stroke="none"/></svg></span>
 <span class="tile-copy"><span class="name">Mon NAS</span><span class="desc">État, matériel et sauvegardes</span></span><span class="tile-echo" aria-hidden="true">⌁</span><span class="arrow">↗</span></button>
