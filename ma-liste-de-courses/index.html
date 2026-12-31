@@ -460,7 +460,7 @@ body{
 .catalog-cat[data-cat="Hygiène"]{background-image:url('https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?w=420&auto=format&fit=crop&q=80')}
 .catalog-cat[data-cat="Entretien"]{background-image:url('https://images.unsplash.com/photo-1563453392212-326f5e854473?w=420&auto=format&fit=crop&q=80')}
 @media(min-width:520px){.catalog-categories{grid-template-columns:repeat(4,minmax(0,1fr))}.catalog-cat{min-height:102px}}
-.catalog-products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.catalog-back{margin:2px 0 12px;padding:8px 11px;border:1px solid #526c68;border-radius:10px;background:#243b3d;color:#e5eee5;font-size:12px;font-weight:700}.catalog-products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .catalog-product{display:flex;align-items:center;gap:8px;text-align:left;background:linear-gradient(110deg,#263a38,#1d302f);border:1px solid #40564e;border-radius:12px;padding:10px;color:#f0f1e8;font-size:13px;min-width:0}
 .catalog-product span:first-child{font-size:18px}
 .catalog-product strong{font-weight:620;overflow:hidden;text-overflow:ellipsis}
@@ -495,7 +495,8 @@ body{
  <section class="panel catalog-panel">
   <input id="catalogSearch" class="catalog-search" placeholder="Rechercher un produit…" autocomplete="off">
   <div id="catalogCategories" class="catalog-categories"></div>
-  <div id="catalogProducts" class="catalog-products"></div>
+  <button id="catalogBack" class="catalog-back hidden">← Toutes les catégories</button>
+  <div id="catalogProducts" class="catalog-products hidden"></div>
  </section>
  <div class="section-title"><h3>🧺 À acheter</h3><span class="muted" id="remainingCount"></span></div>
  <section class="items" id="items"></section>
@@ -526,7 +527,13 @@ function parseVoice(t){
 async function loadData(){renderCatalog();const {data:m,error}=await sb.from("shopping_members").select("household_id,role").eq("user_id",user.id).limit(1);if(error)throw error;if(!m?.length){household=null;show("setupView");return}const id=m[0].household_id;const {data:h,error:he}=await sb.from("shopping_households").select("*").eq("id",id).single();if(he)throw he;household=h;$("houseName").textContent=h.name;$("syncState").textContent="● Connecté";show("appView");await Promise.all([loadItems(),loadFavorites()]);subscribeRealtime()}
 async function loadItems(){const {data,error}=await sb.from("shopping_items").select("*").eq("household_id",household.id).order("checked",{ascending:true}).order("created_at",{ascending:false});if(error)throw error;items=data||[];renderItems()}
 async function loadFavorites(){const {data,error}=await sb.from("shopping_favorites").select("*").eq("household_id",household.id).order("name");if(error)throw error;favorites=data||[];renderFavorites()}
-function renderItems(){const open=items.filter(x=>!x.checked),done=items.filter(x=>x.checked);$("progressText").textContent=open.length?open.length+" article"+(open.length>1?"s":"")+" à prendre · "+done.length+" terminé"+(done.length>1?"s":""):"Liste à jour, bravo !";$("remainingCount").textContent=open.length+" restant"+(open.length>1?"s":"");const list=[...open,...done];$("items").innerHTML=list.length?list.map(x=>'<div class="item '+(x.checked?'checked':'')+'"><button class="check '+(x.checked?'done':'')+'" data-check="'+x.id+'">'+(x.checked?'✓':'')+'</button><div class="item-main"><div class="item-name">'+esc(x.name)+'</div><div class="item-meta">'+esc(x.quantity||"1")+' · '+esc(x.category)+'</div></div><span class="category">'+(x.checked?'Pris':'À prendre')+'</span><button class="tiny" title="Ajouter aux favoris" data-fav="'+x.id+'">☆</button><button class="tiny" title="Supprimer" data-del="'+x.id+'">×</button></div>').join(""):'<div class="panel empty">La liste est vide pour le moment.<br>Ajoute ton premier article ci-dessus !</div>'}
+function renderItems(){
+ const ordered=[...items].sort((a,b)=>{if(!!a.checked!==!!b.checked)return a.checked?1:-1;return new Date(b.created_at||0)-new Date(a.created_at||0)});
+ const open=ordered.filter(x=>!x.checked),done=ordered.filter(x=>x.checked);
+ $("progressText").textContent=open.length?open.length+" article"+(open.length>1?"s":"")+" à prendre · "+done.length+" terminé"+(done.length>1?"s":""):"Liste à jour, bravo !";
+ $("remainingCount").textContent=open.length+" restant"+(open.length>1?"s":"");
+ $("items").innerHTML=ordered.length?ordered.map(x=>'<div class="item '+(x.checked?'checked':'')+'"><button class="check '+(x.checked?'done':'')+'" data-check="'+x.id+'">'+(x.checked?'✓':'')+'</button><div class="item-main"><div class="item-name">'+esc(x.name)+'</div><div class="item-meta">'+esc(x.quantity||"1")+' · '+esc(x.category)+'</div></div><span class="category">'+(x.checked?'Pris':'À prendre')+'</span><button class="tiny" title="Ajouter aux favoris" data-fav="'+x.id+'">☆</button><button class="tiny" title="Supprimer" data-del="'+x.id+'">×</button></div>').join(""):'<div class="panel empty">La liste est vide pour le moment.<br>Ajoute ton premier article ci-dessus !</div>';
+}
 function renderFavorites(){$("favorites").innerHTML=favorites.map(f=>'<button class="fav" data-addfav="'+f.id+'"><b>＋</b>'+esc(f.name)+'</button>').join("");$("noFav").classList.toggle("hidden",favorites.length>0)}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 async function addOne(name,quantity="1",category=null){name=name.trim().replace(/^[,; ]+|[,; ]+$/g,"");if(!name)return;const {data,error}=await sb.from("shopping_items").insert({household_id:household.id,name,quantity,category:category||categoryFor(name),added_by:user.id}).select().single();if(error){toast("Impossible d'ajouter cet article.");return}await sb.functions.invoke("shopping-list-notifications",{body:{action:"notify",household_id:household.id,item_name:name}}).catch(()=>{});toast(name+" ajouté à la liste")}
@@ -541,16 +548,20 @@ const CATALOG=[
  {category:"Hygiène",items:[["🧻","Papier toilette"],["🧻","Essuie-tout"],["🪥","Dentifrice"],["🧼","Savon"],["🧴","Gel douche"],["🧴","Shampoing"],["🪒","Rasoirs"],["🩹","Mouchoirs"]]},
  {category:"Entretien",items:[["🧺","Lessive"],["🧽","Éponges"],["🫧","Liquide vaisselle"],["🧴","Nettoyant multi-usage"],["🧹","Sacs poubelle"],["🧴","Adoucissant"]]}
 ];
-let catalogCategory="Tous";
+let catalogCategory=null;
 function renderCatalog(){
  const q=($("catalogSearch")?.value||"").trim().toLocaleLowerCase("fr");
- const cats=["Tous",...CATALOG.map(x=>x.category)];
- $("catalogCategories").innerHTML=cats.map(c=>'<button class="catalog-cat '+(catalogCategory===c?'active':'')+'" data-cat="'+esc(c)+'">'+esc(c==='Tous'?'Toutes les catégories':c)+'</button>').join("");
- const groups=CATALOG.filter(g=>catalogCategory==="Tous"||g.category===catalogCategory);
- const products=groups.flatMap(g=>g.items.filter(p=>p[1].toLocaleLowerCase("fr").includes(q)).map(p=>({emoji:p[0],name:p[1],category:g.category})));
+ const searching=!!q, selected=searching?null:catalogCategory;
+ const categories=CATALOG.filter(g=>!searching||g.items.some(p=>p[1].toLocaleLowerCase("fr").includes(q)));
+ $("catalogCategories").innerHTML=selected||searching?"":categories.map(g=>'<button class="catalog-cat" data-cat="'+esc(g.category)+'">'+esc(g.category)+'</button>').join("");
+ $("catalogBack").classList.toggle("hidden",!selected&&!searching);
+ const groups=searching?categories:CATALOG.filter(g=>g.category===selected);
+ const products=groups.flatMap(g=>g.items.filter(p=>!searching||p[1].toLocaleLowerCase("fr").includes(q)).map(p=>({emoji:p[0],name:p[1],category:g.category})));
+ $("catalogProducts").classList.toggle("hidden",!selected&&!searching);
  $("catalogProducts").innerHTML=products.length?products.map(p=>'<button class="catalog-product" data-product="'+esc(p.name)+'" data-product-category="'+esc(p.category)+'"><span>'+p.emoji+'</span><strong>'+esc(p.name)+'</strong><span>＋</span></button>').join(""):'<div class="empty">Aucun produit trouvé.</div>';
 }
-$("catalogCategories").addEventListener("click",e=>{const b=e.target.closest("[data-cat]");if(!b)return;catalogCategory=b.dataset.cat;renderCatalog()});
+$("catalogCategories").addEventListener("click",e=>{const b=e.target.closest("[data-cat]");if(!b)return;catalogCategory=b.dataset.cat;$("catalogSearch").value="";renderCatalog()});
+$("catalogBack").addEventListener("click",()=>{catalogCategory=null;$("catalogSearch").value="";renderCatalog()});
 $("catalogProducts").addEventListener("click",async e=>{const b=e.target.closest("[data-product]");if(!b)return;await addOne(b.dataset.product,"1",b.dataset.productCategory);});
 $("catalogSearch").addEventListener("input",renderCatalog);
 
