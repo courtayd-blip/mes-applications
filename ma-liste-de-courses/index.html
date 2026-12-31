@@ -678,6 +678,45 @@ body{
 #loginView p,#setupView p,#loginView .note,#setupView .note{color:#a5bbb0!important}
 ::selection{background:#77dfc177!important;color:#081719!important}
 
+
+
+/* Accueil vivant : tableau de bord chaleureux et dynamique */
+#appView .home-showcase{position:relative;isolation:isolate;overflow:hidden;margin:2px 0 15px;padding:22px 20px 16px;border:1px solid #527f70;border-radius:26px;background:linear-gradient(118deg,#173e3c 0%,#205653 48%,#3b6b5b 100%);box-shadow:0 16px 34px #0005,inset 0 1px 0 #ffffff25;color:#f8f6eb;}
+#appView .showcase-glow{position:absolute;z-index:-1;width:250px;height:250px;right:-65px;top:-105px;border-radius:50%;background:#c5dba64a;filter:blur(8px)}
+#appView .showcase-copy{position:relative;z-index:2;max-width:76%}
+#appView .showcase-kicker{display:flex;align-items:center;gap:7px;color:#c7e4d3;font-size:9px;font-weight:850;letter-spacing:1.15px}
+#appView .live-dot{width:7px;height:7px;border-radius:50%;background:#b9e8a4;box-shadow:0 0 10px #b9e8a4;animation:homePulse 2.2s infinite}
+#appView .showcase-copy h2{margin:13px 0 5px;color:#fff9ed;font-size:clamp(25px,7vw,34px);line-height:1.02;letter-spacing:-1.1px;font-weight:850}
+#appView .showcase-copy h2 em{font-style:normal;color:#e5c28f}
+#appView .showcase-copy p{margin:0;color:#d4e7d9;font-size:12px;line-height:1.5}
+#appView .showcase-cta{display:inline-flex;align-items:center;gap:17px;margin-top:16px;padding:10px 13px;border:1px solid #e8d2a4;border-radius:12px;background:linear-gradient(135deg,#f0d7a8,#d6b77f);color:#293e35;font-size:12px;font-weight:850;box-shadow:0 6px 16px #091c1840;transition:transform .18s}
+#appView .showcase-cta:active{transform:scale(.96)}#appView .showcase-cta span{font-size:17px;line-height:12px}
+#appView .showcase-art{position:absolute;right:5px;top:18px;width:34%;height:145px;pointer-events:none}
+#appView .art-orbit{position:absolute;border:1px solid #c5dfc44a;border-radius:50%;transform:rotate(-25deg)}
+#appView .orbit-one{width:130px;height:82px;right:-14px;top:24px}#appView .orbit-two{width:104px;height:126px;right:2px;top:0}
+#appView .art-basket{position:absolute;right:16px;top:26px;font-size:76px;filter:drop-shadow(0 10px 12px #071b1b70);transform:rotate(-9deg);animation:basketFloat 4s ease-in-out infinite}
+#appView .float-food{position:absolute;font-size:23px;filter:drop-shadow(0 4px 5px #071b1b66);animation:basketFloat 3.6s ease-in-out infinite}
+#appView .food-one{right:4px;top:4px}#appView .food-two{right:94px;top:82px;animation-delay:.7s}#appView .food-three{right:3px;top:105px;animation-delay:1.2s}
+#appView .home-stats{position:relative;z-index:2;display:grid;grid-template-columns:1fr 1px 1fr;align-items:center;gap:11px;margin-top:18px;padding:12px 13px 10px;border:1px solid #ffffff24;border-radius:17px;background:#102f2d80;backdrop-filter:blur(9px)}
+#appView .home-stat{display:grid;grid-template-columns:28px auto;grid-template-rows:auto auto;align-items:center;column-gap:7px}
+#appView .stat-icon{grid-row:1/3;display:grid;place-items:center;width:27px;height:27px;border-radius:9px;background:#ffffff16;color:#f3d9aa;font-size:14px}
+#appView .home-stat strong{font-size:20px;line-height:1.05;color:#fff8e9;font-weight:850;font-variant-numeric:tabular-nums}
+#appView .home-stat small{font-size:9px;color:#c6ddd0}
+#appView .stat-divider{height:30px;background:#ffffff2c}
+#appView .home-progress{grid-column:1/-1;margin-top:4px}
+#appView .progress-label{display:flex;justify-content:space-between;margin-bottom:6px;color:#d5e5d9;font-size:9px;font-weight:650}
+#appView .progress-label strong{color:#f0d2a0}
+#appView .progress-track{height:5px;overflow:hidden;border-radius:10px;background:#ffffff25}
+#appView .progress-track span{display:block;width:0;height:100%;border-radius:10px;background:linear-gradient(90deg,#d9e7ad,#e7bd7d);box-shadow:0 0 10px #e6c58b80;transition:width .45s ease}
+#appView .home-shortcuts{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:0 0 20px}
+#appView .home-shortcuts button{display:flex;align-items:center;gap:8px;min-width:0;padding:12px 10px;border:1px solid #435f55;border-radius:15px;background:linear-gradient(145deg,#293f3a,#203331);color:#f4f1e7;text-align:left;box-shadow:0 5px 13px #0002;transition:transform .16s,border-color .16s}
+#appView .home-shortcuts button:active{transform:scale(.97);border-color:#b4cda9}
+#appView .home-shortcuts button span{font-size:18px}#appView .home-shortcuts button b{flex:1;font-size:10px;line-height:1.25;font-weight:750}#appView .home-shortcuts button i{font-style:normal;color:#dfbd8b;font-size:20px}
+#appView .list-heading{margin-top:5px}
+@keyframes basketFloat{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-6px) rotate(-4deg)}}
+@keyframes homePulse{0%,100%{opacity:1}50%{opacity:.48;box-shadow:0 0 3px #b9e8a4}}
+@media(prefers-reduced-motion:reduce){#appView .art-basket,#appView .float-food,#appView .live-dot{animation:none}}
+@media(max-width:390px){#appView .home-showcase{padding:18px 15px 14px}#appView .showcase-copy{max-width:79%}#appView .showcase-art{right:-10px;opacity:.86}#appView .art-basket{font-size:65px}#appView .home-shortcuts button{padding:10px 8px;gap:6px}}
 </style>
 </head>
 <body>
@@ -701,6 +740,22 @@ body{
   <button class="main-tab" data-screen="rayonsScreen">▦<span>Rayons</span></button>
  </nav>
  <main id="listScreen" class="app-screen active">
+  <section class="home-showcase" aria-label="Bienvenue">
+   <div class="showcase-glow"></div><div class="showcase-copy">
+    <div class="showcase-kicker"><span class="live-dot"></span> VOTRE PANIER PARTAGÉ <span id="homeDate"></span></div>
+    <h2>Les courses, <em>à deux.</em></h2>
+    <p>Tout ce qu’il vous faut, au même endroit. On s’y met ?</p>
+    <button class="showcase-cta" data-home-nav="addScreen">＋ Ajouter un article <span>→</span></button>
+   </div>
+   <div class="showcase-art" aria-hidden="true"><div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div><div class="art-basket">🧺</div><span class="float-food food-one">🥑</span><span class="float-food food-two">🍋</span><span class="float-food food-three">🥖</span></div>
+   <div class="home-stats">
+    <div class="home-stat"><span class="stat-icon">🛒</span><strong id="homeCount">0</strong><small>à acheter</small></div>
+    <div class="stat-divider"></div>
+    <div class="home-stat"><span class="stat-icon">✓</span><strong id="homeDoneCount">0</strong><small>déjà pris</small></div>
+    <div class="home-progress"><div class="progress-label"><span>Avancement des courses</span><strong id="homeProgressText">0%</strong></div><div class="progress-track"><span id="homeProgressFill"></span></div></div>
+   </div>
+  </section>
+  <div class="home-shortcuts"><button data-home-nav="rayonsScreen"><span>🥬</span><b>Explorer les rayons</b><i>›</i></button><button data-home-nav="addScreen"><span>⭐</span><b>Mes favoris & ajouts</b><i>›</i></button></div>
   <div class="list-heading"><div><h2>À acheter</h2><p id="progressText">Tout est prêt pour commencer.</p><span class="muted" id="remainingCount"></span></div><button class="btn" id="shoppingModeBtn">🛒 Mode Courses</button></div>
   <section class="items" id="items"></section>
   <details id="doneDetails"><summary id="doneSummary">Articles déjà pris (0)</summary><section class="items" id="doneItems"></section></details>
@@ -758,6 +813,9 @@ function renderItems(){
  const open=ordered.filter(x=>!x.checked),done=ordered.filter(x=>x.checked);
  $("progressText").textContent=open.length?open.length+" article"+(open.length>1?"s":"")+" à prendre · "+done.length+" déjà pris":"Liste à jour, bravo !";
  $("remainingCount").textContent=open.length+" restant"+(open.length>1?"s":"");
+ $("homeCount").textContent=open.length;$("homeDoneCount").textContent=done.length;
+ const pct=items.length?Math.round(done.length/items.length*100):0;
+ $("homeProgressText").textContent=pct+"%";$("homeProgressFill").style.width=pct+"%";
  const itemHtml=x=>'<div class="item '+(x.checked?'checked':'')+'"><button class="check '+(x.checked?'done':'')+'" data-check="'+x.id+'">'+(x.checked?'✓':'')+'</button><div class="item-main"><div class="item-name">'+esc(x.name)+'</div><div class="item-meta">'+esc(x.quantity||"1")+' · '+esc(x.category||"Autres")+'</div></div><span class="category">'+(x.checked?'Pris':'À prendre')+'</span><button class="tiny" title="Ajouter aux favoris" data-fav="'+x.id+'">☆</button><button class="tiny" title="Supprimer" data-del="'+x.id+'">×</button></div>';
  const draw=arr=>{if(!arr.length)return '<div class="panel empty">Aucun article ici pour le moment.</div>';if(!shoppingMode)return arr.map(itemHtml).join("");const groups=[...new Set(arr.map(x=>x.category||"Autres"))].sort((a,b)=>categoryOrder(a)-categoryOrder(b));return groups.map(c=>'<div class="store-group"><div class="store-group-title">'+esc(c)+'</div>'+arr.filter(x=>(x.category||"Autres")===c).map(itemHtml).join("")+'</div>').join("")};
  $("items").innerHTML=draw(open);$("doneItems").innerHTML=done.length?draw(done):"";
@@ -816,6 +874,9 @@ function showAppScreen(target,category=null){
  if(target==="rayonsScreen"){if(!category)$("catalogSearch").value="";renderCatalog()}
  if(target==="addScreen")$("newItem").focus({preventScroll:true});
 }
+document.querySelectorAll("[data-home-nav]").forEach(btn=>btn.addEventListener("click",()=>setNavState(btn.dataset.homeNav)));
+const dateLabel=new Intl.DateTimeFormat("fr-FR",{weekday:"long",day:"numeric",month:"long"}).format(new Date());
+$("homeDate").textContent="· "+dateLabel;
 function setNavState(target,category=null,replace=false){
  const state={shoppingListNav:true,screen:target,category:category||null};
  const hash="#"+target+(category?"-"+encodeURIComponent(category):"");
