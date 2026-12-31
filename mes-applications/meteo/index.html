@@ -7,6 +7,8 @@
 <meta name="description" content="Météo locale en direct, prévisions heure par heure et comparaison de plusieurs modèles météorologiques.">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
 <title>Météo — Prévisions locales</title>
 <style>
 :root{color-scheme:dark;--bg:#081321;--panel:#101f32;--panel2:#142840;--line:#253b54;--text:#f2f6fc;--muted:#9aacc1;--blue:#6db7ff;--cyan:#68d7dc;--green:#73d6b0;--orange:#ffc477;--red:#ff8f91}
@@ -29,7 +31,15 @@ main{max-width:980px;margin:auto;padding:0 14px 44px}.locationbar{display:flex;j
 .confidence{display:flex;align-items:center;gap:12px;padding:14px;border-radius:16px;background:#0a1b2b;border:1px solid #29415b}.confidence-mark{width:42px;height:42px;display:grid;place-items:center;border-radius:14px;background:#153b48;color:#7fe0c0;font-size:21px}.confidence strong{display:block;font-size:14px}.confidence small{display:block;color:var(--muted);font-size:11px;margin-top:3px;line-height:1.4}
 .model-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.model{padding:12px 9px;border-radius:14px;background:#0b1b2c;border:1px solid #20374f;text-align:center}.model strong{display:block;font-size:12px}.model span{display:block;font-size:11px;color:#b8c9d9;margin-top:6px}.model small{display:block;color:var(--muted);font-size:9px;margin-top:3px}
 .notice{font-size:11px;line-height:1.5;color:#9fb1c5;margin:12px 2px 0}.status{padding:14px;border-radius:16px;background:#10243a;border:1px solid #2a435e;color:#b9cde0;font-size:13px;line-height:1.5}.status.error{border-color:#74444b;color:#ffd2d4;background:#321c28}
-.rainline{display:flex;align-items:center;justify-content:space-between;gap:10px}.rainline strong{font-size:14px}.rainline span{font-size:11px;color:var(--muted)}
+.rainline{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.radar-map{height:300px;border-radius:16px;overflow:hidden;border:1px solid #29415b;background:#0a1a2b}
+.radar-controls{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:11px}
+.radar-controls button,.alert-button{border:1px solid #365572;background:#17334d;color:#eaf5ff;border-radius:12px;padding:10px 13px;font-weight:700;font-size:12px}
+.radar-time{font-size:11px;color:#b8c9da}
+.alert-panel{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.alert-copy{flex:1;min-width:170px}.alert-copy strong{display:block;font-size:14px}.alert-copy small{display:block;color:var(--muted);font-size:11px;margin-top:4px;line-height:1.4}
+.alert-status{font-size:10px;color:#9eb3c8;margin-top:8px}
+.leaflet-container{font:12px system-ui;background:#0a1a2b}.leaflet-control-attribution{font-size:9px!important}.rainline strong{font-size:14px}.rainline span{font-size:11px;color:var(--muted)}
 footer{text-align:center;color:#71869d;font-size:10px;padding:22px 8px}
 @media(min-width:650px){.hero{padding:27px 30px}.temperature{font-size:90px}.hero-bottom{max-width:620px}.forecast-layout{display:grid;grid-template-columns:1fr 1fr;gap:14px}.forecast-layout .section{margin-top:14px}}
 @media(max-width:420px){header{padding-top:17px}.hero{padding:18px}.temperature{font-size:68px}.hero-bottom{grid-template-columns:repeat(2,1fr)}.day{grid-template-columns:1fr 28px .8fr auto;gap:6px;padding:9px}.day-desc{display:none}.model-grid{grid-template-columns:1fr}.model{text-align:left;display:flex;justify-content:space-between;align-items:center;gap:8px}.model span,.model small{margin:0}}
@@ -50,7 +60,9 @@ footer{text-align:center;color:#71869d;font-size:10px;padding:22px 8px}
 <div class="metric"><small>Rafales</small><strong id="gust">—</strong></div>
 <div class="metric"><small>Pluie maintenant</small><strong id="rain-now">—</strong></div>
 </div></section>
-<div class="section"><div class="section-head"><h2>Dans les prochaines heures</h2><span class="hint">Prévision heure par heure</span></div><div class="rainline" style="margin-bottom:12px"><strong id="rain-next">—</strong><span id="rain-next-detail">—</span></div><div class="hours" id="hours"></div></div>
+<div class="section"><div class="section-head"><h2>Dans les prochaines heures</h2><span class="hint">Prévision heure par heure</span></div><div class="rainline" style="margin-bottom:12px"><strong id="rain-next">—</strong><span id="rain-next-detail">—</span></div><div class="status" id="two-hour-outlook" style="margin-bottom:12px">Analyse des 2 prochaines heures…</div><div class="hours" id="hours"></div></div>
+<div class="section"><div class="section-head"><h2>Radar de pluie</h2><span class="hint">Observations récentes</span></div><div id="radar-map" class="radar-map"></div><div class="radar-controls"><button id="radar-prev" aria-label="Image précédente">‹</button><span class="radar-time" id="radar-time">Chargement du radar…</span><button id="radar-play">▶ Animer</button><button id="radar-next" aria-label="Image suivante">›</button></div><p class="notice">Radar observé sur les 2 dernières heures, par pas d’environ 10 minutes. Ce n’est pas une prévision de déplacement. Fond cartographique OpenStreetMap · Radar RainViewer.</p></div>
+<div class="section"><div class="section-head"><h2>Alertes météo</h2><span class="hint">Surveillance locale</span></div><div class="alert-panel"><div class="alert-copy"><strong id="alert-title">Surveillance locale</strong><small id="alert-description">Pluie soutenue, rafales fortes et orages seront signalés selon les prévisions locales.</small></div><button class="alert-button" id="enable-alerts">Activer les alertes</button></div><div class="alert-status" id="alert-status">Les alertes sont vérifiées lorsque l’application est ouverte.</div></div>
 <div class="forecast-layout">
 <div class="section"><div class="section-head"><h2>Les 7 prochains jours</h2><span class="hint">Tendance</span></div><div class="day-list" id="days"></div></div>
 <div class="section"><div class="section-head"><h2>Fiabilité des prévisions</h2><span class="hint">Comparaison des modèles</span></div><div class="confidence" id="confidence"><div class="confidence-mark">✓</div><div><strong>Analyse en cours</strong><small>Comparaison de plusieurs modèles météorologiques.</small></div></div><div class="model-grid" id="models"></div><p class="notice" id="confidence-note">La confiance mesure l'accord entre les modèles, pas une garantie. Les averses locales et les orages peuvent évoluer rapidement.</p></div>
@@ -60,7 +72,7 @@ footer{text-align:center;color:#71869d;font-size:10px;padding:22px 8px}
 </main>
 <script>
 const $=id=>document.getElementById(id);
-const state={lat:null,lon:null,main:null,models:[],busy:false};
+const state={lat:null,lon:null,main:null,models:[],busy:false,radar:null,radarFrames:[],radarIndex:0,radarTimer:null,radarLayer:null};
 const CACHE_KEY='meteo-position-v1';
 const WX={0:['Ciel dégagé','☀️'],1:['Principalement dégagé','🌤️'],2:['Partiellement nuageux','⛅'],3:['Couvert','☁️'],45:['Brouillard','🌫️'],48:['Brouillard givrant','🌫️'],51:['Bruine légère','🌦️'],53:['Bruine modérée','🌦️'],55:['Bruine dense','🌧️'],56:['Bruine verglaçante','🌧️'],57:['Bruine verglaçante forte','🌧️'],61:['Pluie faible','🌦️'],63:['Pluie modérée','🌧️'],65:['Forte pluie','🌧️'],66:['Pluie verglaçante','🌧️'],67:['Forte pluie verglaçante','🌧️'],71:['Neige faible','🌨️'],73:['Neige modérée','🌨️'],75:['Forte neige','❄️'],77:['Grains de neige','🌨️'],80:['Averses faibles','🌦️'],81:['Averses modérées','🌧️'],82:['Fortes averses','⛈️'],85:['Averses de neige','🌨️'],86:['Fortes averses de neige','❄️'],95:['Orage','⛈️'],96:['Orage et grêle','⛈️'],99:['Orage violent et grêle','⛈️']};
 function weather(code){return WX[code]||['Conditions variables','🌤️']}
@@ -77,6 +89,7 @@ async function reverseName(lat,lon){
 }
 function setStatus(msg,error=false){$('message').hidden=false;$('message').className='status'+(error?' error':'');$('message').textContent=msg}
 function render(main,models){
+ evaluateAlerts(main);
  state.main=main;state.models=models;$('message').hidden=true;$('weather').hidden=false;
  const c=main.current,d=main.daily,h=main.hourly,now=new Date();
  const w=weather(c.weather_code);$('condition').textContent=w[0];$('symbol').textContent=w[1];$('temp').textContent=fmt(c.temperature_2m)+'°';$('feels').textContent='Ressenti '+fmt(c.apparent_temperature)+'°';
@@ -87,6 +100,8 @@ function render(main,models){
  for(let i=start;i<Math.min(start+18,h.time.length);i++){const ww=weather(h.weather_code[i]);const el=document.createElement('div');el.className='hour'+(i===start?' now':'');el.innerHTML='<time>'+hourLabel(h.time[i])+'</time><div class="ico">'+ww[1]+'</div><strong>'+fmt(h.temperature_2m[i])+'°</strong><small>💧 '+(h.precipitation_probability[i]??0)+' %</small>';hours.append(el)}
  const nextRain=[];for(let i=start;i<Math.min(start+24,h.time.length);i++){if((h.precipitation[i]??0)>=0.1||(h.precipitation_probability[i]??0)>=40){nextRain.push(i);break}}
  if(nextRain.length){const i=nextRain[0];$('rain-next').textContent='Pluie possible vers '+hourLabel(h.time[i]);$('rain-next-detail').textContent=(h.precipitation_probability[i]??0)+' % · '+(h.precipitation[i]??0).toFixed(1)+' mm'}else{$('rain-next').textContent='Pas de pluie significative détectée';$('rain-next-detail').textContent='Prochaines 24 heures'}
+ const near=[];for(let i=start;i<Math.min(start+2,h.time.length);i++){if((h.precipitation_probability[i]??0)>=40||(h.precipitation[i]??0)>=0.1)near.push(i)}
+ if(near.length){const p=near[0];$('two-hour-outlook').textContent='⚠ Pluie possible dans les 2 prochaines heures : '+hourLabel(h.time[p])+', probabilité '+(h.precipitation_probability[p]??0)+' %.';$('two-hour-outlook').style.borderColor='#8b6a3e'}else{$('two-hour-outlook').textContent='✓ Aucun signal de pluie significative dans les 2 prochaines heures selon le modèle.';$('two-hour-outlook').style.borderColor='#2a6b59'}
  const days=$('days');days.innerHTML='';const max=Math.max(...d.temperature_2m_max),min=Math.min(...d.temperature_2m_min),span=Math.max(1,max-min);
  for(let i=0;i<d.time.length;i++){const ww=weather(d.weather_code[i]);const left=(d.temperature_2m_min[i]-min)/span*100,width=Math.max(8,(d.temperature_2m_max[i]-d.temperature_2m_min[i])/span*100);const el=document.createElement('div');el.className='day';el.innerHTML='<div><div class="day-name">'+dayLabel(d.time[i],i)+'</div><div class="day-desc">'+ww[0]+' · '+(d.precipitation_probability_max[i]??0)+' % pluie</div></div><div class="day-icon">'+ww[1]+'</div><div class="range"><i style="left:'+left+'%;width:'+width+'%"></i></div><div class="day-temps"><b>'+fmt(d.temperature_2m_max[i])+'°</b><span>'+fmt(d.temperature_2m_min[i])+'°</span></div>';days.append(el)}
  renderConfidence(models);
@@ -113,9 +128,56 @@ async function load(lat,lon){
   const [main,...others]=await Promise.all([getModel('meteofrance_seamless',lat,lon),getModel('ecmwf_ifs025',lat,lon).then(data=>({model:'ecmwf_ifs025',data})).catch(()=>null),getModel('ncep_gfs_seamless',lat,lon).then(data=>({model:'ncep_gfs_seamless',data})).catch(()=>null)]);
   const models=[{model:'meteofrance_seamless',data:main},...others.filter(Boolean)];render(main,models);
   const name=await reverseName(lat,lon);$('place').textContent=name||('Ma position · '+lat.toFixed(2)+'°, '+lon.toFixed(2)+'°');
+  loadRadar(lat,lon);
  }catch(e){setStatus('Impossible de récupérer les prévisions pour le moment. Vérifie ta connexion puis réessaie. '+e.message,true)}
  finally{state.busy=false;$('refresh').textContent='↻'}
 }
+function evaluateAlerts(data){
+ const h=data.hourly,c=data.current,now=new Date();let alert=null;
+ const idx=h.time.findIndex(t=>new Date(t)>=new Date(now.getTime()-30*60*1000));
+ const from=Math.max(0,idx),to=Math.min(from+3,h.time.length);
+ for(let i=from;i<to;i++){
+  const code=h.weather_code[i]||0,prob=h.precipitation_probability[i]||0,mm=h.precipitation[i]||0,wind=h.wind_speed_10m[i]||0;
+  if(code>=95){alert={key:'orage',title:'Orage prévu',body:'Un risque d’orage est détecté dans les prochaines heures.'};break}
+  if(wind>=70||(c.wind_gusts_10m||0)>=85){alert={key:'vent',title:'Vent fort prévu',body:'Des vents forts ou de fortes rafales sont prévus près de ta position.'};break}
+  if(prob>=75&&mm>=2){alert={key:'pluie',title:'Pluie soutenue prévue',body:'Une pluie soutenue est possible dans les prochaines heures.'};break}
+ }
+ $('alert-title').textContent=alert?alert.title:'Aucun phénomène marqué détecté';
+ $('alert-description').textContent=alert?alert.body:'Les prévisions locales ne signalent pas de pluie soutenue, de vent fort ou d’orage à court terme.';
+ if(alert&&'Notification' in window&&Notification.permission==='granted'){
+  const key='meteo-alert-'+alert.key+'-'+new Date().toISOString().slice(0,13);
+  if(localStorage.getItem(key)!=='1'){try{new Notification('Météo · '+alert.title,{body:alert.body,icon:'./icon.svg'});localStorage.setItem(key,'1')}catch(e){}}
+ }
+}
+$('enable-alerts').addEventListener('click',async()=>{
+ if(!('Notification' in window)){$('alert-status').textContent='Les notifications ne sont pas prises en charge par ce navigateur.';return}
+ try{const p=await Notification.requestPermission();$('alert-status').textContent=p==='granted'?'Alertes autorisées. Elles seront vérifiées à chaque actualisation lorsque l’application est ouverte.':'Autorisation non accordée. Tu peux la modifier dans les paramètres du navigateur.';if(p==='granted')$('enable-alerts').textContent='Alertes activées'}catch(e){$('alert-status').textContent='Impossible d’activer les notifications sur cet appareil.'}
+});
+async function loadRadar(lat,lon){
+ if(!window.L)return;
+ try{
+  const res=await fetch('https://api.rainviewer.com/public/weather-maps.json',{cache:'no-store'});if(!res.ok)throw Error('Radar indisponible');
+  const api=await res.json(),frames=api.radar?.past||[];if(!frames.length)throw Error('Aucune image radar disponible');
+  state.radar=api;state.radarFrames=frames;
+  if(!window.radarMap){window.radarMap=L.map('radar-map',{zoomControl:true,scrollWheelZoom:false}).setView([lat,lon],6);
+   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'&copy; <a href="https://openstreetmap.org">OpenStreetMap</a> contributors',maxZoom:19}).addTo(window.radarMap);
+   L.marker([lat,lon]).addTo(window.radarMap).bindPopup('Ta position');
+  }else{window.radarMap.setView([lat,lon],6)}
+  showRadarFrame(frames.length-1);
+ }catch(e){$('radar-time').textContent='Radar temporairement indisponible'}
+}
+function showRadarFrame(i){
+ if(!state.radarFrames.length||!window.radarMap)return;
+ state.radarIndex=(i+state.radarFrames.length)%state.radarFrames.length;
+ const frame=state.radarFrames[state.radarIndex],url=state.radar.host+frame.path+'/512/{z}/{x}/{y}/2/1_1.png';
+ if(state.radarLayer)window.radarMap.removeLayer(state.radarLayer);
+ state.radarLayer=L.tileLayer(url,{tileSize:256,opacity:.78,maxNativeZoom:7,maxZoom:12,attribution:'Radar &copy; RainViewer'}).addTo(window.radarMap);
+ $('radar-time').textContent=new Date(frame.time*1000).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})+' · observation radar';
+}
+function stopRadar(){if(state.radarTimer){clearInterval(state.radarTimer);state.radarTimer=null}$('radar-play').textContent='▶ Animer'}
+$('radar-prev').addEventListener('click',()=>{stopRadar();showRadarFrame(state.radarIndex-1)});
+$('radar-next').addEventListener('click',()=>{stopRadar();showRadarFrame(state.radarIndex+1)});
+$('radar-play').addEventListener('click',()=>{if(state.radarTimer){stopRadar();return}$('radar-play').textContent='Ⅱ Pause';state.radarTimer=setInterval(()=>showRadarFrame(state.radarIndex+1),650)});
 function locate(){
  setStatus('Localisation GPS en cours…');
  if(!navigator.geolocation){setStatus('La géolocalisation n’est pas disponible sur cet appareil.',true);return}
