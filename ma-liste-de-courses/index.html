@@ -535,6 +535,23 @@ body{
 }
 
 /* saisie simple = un seul article */
+
+/* Mode magasin et historique partagé */
+.list-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 2px 15px}
+.list-heading h2{margin:0 0 4px;font-size:23px}.list-heading p{margin:0;color:var(--muted);font-size:13px}
+#shoppingModeBtn{white-space:nowrap;min-height:42px}#shoppingModeBtn.active{background:linear-gradient(135deg,#d5a574,#b77d52);color:#182321}
+#doneDetails,#historyPanel{margin-top:14px;border:1px solid var(--line);border-radius:17px;background:#1a2a2a;overflow:hidden}
+#doneDetails summary{padding:14px 16px;cursor:pointer;font-weight:700;color:var(--muted)}
+#doneItems{padding:0 10px 10px}.history-list{display:grid;gap:7px;padding:12px}
+.history-row{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;background:#253938;font-size:13px}
+.history-row small{color:var(--muted)}.history-head{display:flex;justify-content:space-between;align-items:center;padding:14px 16px}
+.history-head h3{margin:0;font-size:14px}#historyToggle{font-size:12px;padding:8px 11px}
+body.shopping-mode .wrap{max-width:850px}body.shopping-mode .item{padding:18px 14px;min-height:70px}
+body.shopping-mode .item-name{font-size:18px}body.shopping-mode .item-meta{font-size:13px}
+body.shopping-mode .check{width:32px;height:32px}body.shopping-mode .tiny{width:42px!important;min-width:42px!important;height:42px!important;min-height:42px!important;font-size:21px!important}
+body.shopping-mode .top,body.shopping-mode .main-tabs,body.shopping-mode .footer{display:none!important}
+body.shopping-mode .list-heading h2{font-size:28px}body.shopping-mode .actions .btn{min-height:46px;font-size:14px}
+@media(max-width:480px){.list-heading{align-items:flex-start}.list-heading h2{font-size:21px}#shoppingModeBtn{font-size:11px;padding:10px}}
 </style>
 </head>
 <body>
@@ -558,9 +575,11 @@ body{
   <button class="main-tab" data-screen="rayonsScreen">▦<span>Rayons</span></button>
  </nav>
  <main id="listScreen" class="app-screen active">
-  <div class="list-heading"><div><h2>À acheter</h2><p id="progressText">Tout est prêt pour commencer.</p></div><span class="muted" id="remainingCount"></span></div>
+  <div class="list-heading"><div><h2>À acheter</h2><p id="progressText">Tout est prêt pour commencer.</p><span class="muted" id="remainingCount"></span></div><button class="btn" id="shoppingModeBtn">🛒 Mode Courses</button></div>
   <section class="items" id="items"></section>
-  <div class="actions"><button class="btn" id="clearDone">Retirer les articles cochés</button><button class="btn" id="notifyBtn">🔔 Notifications</button></div>
+  <details id="doneDetails"><summary id="doneSummary">Articles déjà pris (0)</summary><section class="items" id="doneItems"></section></details>
+  <section id="historyPanel"><div class="history-head"><h3>🕘 Historique des courses</h3><button class="btn" id="historyToggle">Afficher</button></div><div id="historyList" class="history-list hidden"></div></section>
+  <div class="actions"><button class="btn" id="clearDone">Archiver les articles cochés</button><button class="btn" id="notifyBtn">🔔 Notifications</button></div>
  </main>
  <main id="addScreen" class="app-screen hidden">
   <section class="panel add-panel">
@@ -587,31 +606,43 @@ body{
 const SUPABASE_URL="https://wimxwebgokzqmnsdukkm.supabase.co";
 const SUPABASE_KEY="sb_publishable__OBYbGkI-M5tjjjZ8zP6fA_IYORHKmV";
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-let user=null,household=null,items=[],favorites=[],channel=null,recognition=null;
+let user=null,household=null,items=[],favorites=[],historyRows=[],channel=null,recognition=null,shoppingMode=false;
 const $=id=>document.getElementById(id);
 function show(id){["loginView","setupView","appView"].forEach(x=>$(x).classList.toggle("hidden",x!==id))}
 function toast(s){$("toast").textContent=s;$("toast").classList.remove("hidden");setTimeout(()=>$("toast").classList.add("hidden"),3200)}
 function categoryFor(n){const s=n.toLowerCase();if(/pomme|banane|fruit|legume|salade|tomate|carotte|oignon|pomme de terre|courgette|poire|orange|citron/.test(s))return"Fruits & légumes";if(/lait|yaourt|fromage|beurre|creme|œuf|oeuf|jambon|viande|poisson|poulet|steak/.test(s))return"Frais";if(/eau|jus|cafe|thé|the|soda|sirop/.test(s))return"Boissons";if(/lessive|liquide vaisselle|éponge|eponge|papier toilette|ménage|menage|nettoyant/.test(s))return"Entretien";if(/pain|riz|pâte|pate|farine|sucre|huile|conserve|céréale|cereale|biscuit/.test(s))return"Épicerie";return"Autres"}
 function parseVoice(t){
  const nums={un:"1",une:"1",deux:"2",trois:"3",quatre:"4",cinq:"5",six:"6",sept:"7",huit:"8",neuf:"9",dix:"10"};
- return t.replace(/\\b(ajoute|ajouter|mets|mettre|je veux|il faut|achète|acheter|s'il te plaît|s il te plait)\\b/gi,"")
- .replace(/\\b(et puis|ainsi que|et)\\b/gi,",").split(/[,;\\n]+/).map(x=>x.trim()).filter(Boolean).map(x=>{
-  let m=x.match(/^(\\d+(?:[,.]\\d+)?\\s*(?:kg|g|l|ml|litres?|paquets?|boîtes?|bouteilles?|x|pieces?|pièces?)?)\\s+(?:de |d'|du |des |la |le |les )?(.+)$/i);
-  if(m)return {quantity:m[1].replace(",",".").trim(),name:m[2].trim()};
-  let w=x.match(/^(un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix)(?:\\s+(kg|g|l|ml|litres?|paquets?|boîtes?|bouteilles?|pièces?|pieces?))?\\s+(?:de |d'|du |des |la |le |les )?(.+)$/i);
-  if(w)return {quantity:nums[w[1].toLowerCase()]+(w[2]?" "+w[2]:""),name:w[3].trim()};
-  return {quantity:"1",name:x.replace(/^(?:du|des|de la|de l'|de|d'|la|le|les)\\s+/i,"").trim()};
- });
+ return t.toLocaleLowerCase("fr").replace(/\b(ajoute|ajouter|mets|mettre|je veux|il faut|achète|acheter|s'il te plaît|s il te plait)\b/gi,"")
+ .replace(/\b(et puis|ainsi que|et)\b/gi,",").split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean).map(x=>{
+  x=x.replace(/^(?:du|des|de la|de l'|de|d'|la|le|les)\s+/i,"").trim();
+  let m=x.match(/^(\d+(?:[,.]\d+)?)(?:\s*(kg|g|l|ml|litres?|paquets?|boîtes?|bouteilles?|pièces?|pieces?))?\s+(?:de |d'|du |des |la |le |les )?(.+)$/i);
+  if(m)return {quantity:(m[1].replace(",",".")+(m[2]?" "+m[2]:"")).trim(),name:m[3].trim()};
+  let w=x.match(/^(un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix)(?:\s+(kg|g|l|ml|litres?|paquets?|boîtes?|bouteilles?|pièces?|pieces?))?\s+(?:de |d'|du |des |la |le |les )?(.+)$/i);
+  if(w)return {quantity:nums[w[1]]+(w[2]?" "+w[2]:""),name:w[3].trim()};
+  return {quantity:"1",name:x};
+ }).filter(x=>x.name);
 }
-async function loadData(){renderCatalog();const {data:m,error}=await sb.from("shopping_members").select("household_id,role").eq("user_id",user.id).limit(1);if(error)throw error;if(!m?.length){household=null;show("setupView");return}const id=m[0].household_id;const {data:h,error:he}=await sb.from("shopping_households").select("*").eq("id",id).single();if(he)throw he;household=h;$("houseName").textContent=h.name;show("appView");await Promise.all([loadItems(),loadFavorites()]);subscribeRealtime()}
+async function loadData(){renderCatalog();const {data:m,error}=await sb.from("shopping_members").select("household_id,role").eq("user_id",user.id).limit(1);if(error)throw error;if(!m?.length){household=null;show("setupView");return}const id=m[0].household_id;const {data:h,error:he}=await sb.from("shopping_households").select("*").eq("id",id).single();if(he)throw he;household=h;$("houseName").textContent=h.name;show("appView");await Promise.all([loadItems(),loadFavorites(),loadHistory()]);subscribeRealtime()}
 async function loadItems(){const {data,error}=await sb.from("shopping_items").select("*").eq("household_id",household.id).order("checked",{ascending:true}).order("created_at",{ascending:false});if(error)throw error;items=data||[];renderItems()}
 async function loadFavorites(){const {data,error}=await sb.from("shopping_favorites").select("*").eq("household_id",household.id).order("name");if(error)throw error;favorites=data||[];renderFavorites()}
+function categoryOrder(c){const order=["Fruits & légumes","Boulangerie","Frais","Épicerie","Boissons","Surgelés","Hygiène","Entretien","Autres"];const i=order.indexOf(c||"Autres");return i<0?99:i}
 function renderItems(){
- const ordered=[...items].sort((a,b)=>{if(!!a.checked!==!!b.checked)return a.checked?1:-1;return new Date(b.created_at||0)-new Date(a.created_at||0)});
+ const ordered=[...items].sort((a,b)=>{if(!!a.checked!==!!b.checked)return a.checked?1:-1;if(shoppingMode&&categoryOrder(a.category)!==categoryOrder(b.category))return categoryOrder(a.category)-categoryOrder(b.category);return new Date(b.created_at||0)-new Date(a.created_at||0)});
  const open=ordered.filter(x=>!x.checked),done=ordered.filter(x=>x.checked);
- $("progressText").textContent=open.length?open.length+" article"+(open.length>1?"s":"")+" à prendre · "+done.length+" terminé"+(done.length>1?"s":""):"Liste à jour, bravo !";
+ $("progressText").textContent=open.length?open.length+" article"+(open.length>1?"s":"")+" à prendre · "+done.length+" déjà pris":"Liste à jour, bravo !";
  $("remainingCount").textContent=open.length+" restant"+(open.length>1?"s":"");
- $("items").innerHTML=ordered.length?ordered.map(x=>'<div class="item '+(x.checked?'checked':'')+'"><button class="check '+(x.checked?'done':'')+'" data-check="'+x.id+'">'+(x.checked?'✓':'')+'</button><div class="item-main"><div class="item-name">'+esc(x.name)+'</div><div class="item-meta">'+esc(x.quantity||"1")+' · '+esc(x.category)+'</div></div><span class="category">'+(x.checked?'Pris':'À prendre')+'</span><button class="tiny" title="Ajouter aux favoris" data-fav="'+x.id+'">☆</button><button class="tiny" title="Supprimer" data-del="'+x.id+'">×</button></div>').join(""):'<div class="panel empty">La liste est vide pour le moment.<br>Ajoute ton premier article ci-dessus !</div>';
+ const draw=arr=>arr.length?arr.map(x=>'<div class="item '+(x.checked?'checked':'')+'"><button class="check '+(x.checked?'done':'')+'" data-check="'+x.id+'">'+(x.checked?'✓':'')+'</button><div class="item-main"><div class="item-name">'+esc(x.name)+'</div><div class="item-meta">'+esc(x.quantity||"1")+' · '+esc(x.category||"Autres")+'</div></div><span class="category">'+(x.checked?'Pris':'À prendre')+'</span><button class="tiny" title="Ajouter aux favoris" data-fav="'+x.id+'">☆</button><button class="tiny" title="Supprimer" data-del="'+x.id+'">×</button></div>').join(""):'<div class="panel empty">Aucun article ici pour le moment.</div>';
+ $("items").innerHTML=draw(open);$("doneItems").innerHTML=done.length?draw(done):"";
+ $("doneSummary").textContent="Articles déjà pris ("+done.length+")";$("doneDetails").classList.toggle("hidden",!done.length);
+ $("shoppingModeBtn").classList.toggle("active",shoppingMode);$("shoppingModeBtn").textContent=shoppingMode?"✓ Terminer les courses":"🛒 Mode Courses";
+}
+async function loadHistory(){
+ const {data,error}=await sb.from("shopping_history").select("*").eq("household_id",household.id).order("purchased_at",{ascending:false}).limit(40);
+ if(error){console.warn("Historique indisponible",error);return}historyRows=data||[];renderHistory();
+}
+function renderHistory(){
+ $("historyList").innerHTML=historyRows.length?historyRows.map(x=>'<div class="history-row"><span><strong>'+esc(x.item_name)+'</strong><br><small>'+esc(x.quantity||"1")+' · '+esc(x.category||"Autres")+'</small></span><small>'+new Date(x.purchased_at).toLocaleDateString("fr-FR")+'</small></div>').join(""):'<div class="empty">Les anciennes courses apparaîtront ici après archivage.</div>';
 }
 function renderFavorites(){$("favorites").innerHTML=favorites.map(f=>'<button class="fav" data-addfav="'+f.id+'"><b>＋</b>'+esc(f.name)+'</button>').join("");$("noFav").classList.toggle("hidden",favorites.length>0)}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
@@ -700,8 +731,10 @@ async function addInput(){
 $("addBtn").onclick=addInput;$("newItem").addEventListener("keydown",e=>{if(e.key==="Enter")addInput()});
 $("items").addEventListener("click",async e=>{const c=e.target.closest("[data-check]"),f=e.target.closest("[data-fav]"),d=e.target.closest("[data-del]");if(c){const x=items.find(a=>a.id===c.dataset.check);if(!x)return;const next=!x.checked;x.checked=next;renderItems();const {data:updated,error}=await sb.from("shopping_items").update({checked:next}).eq("id",x.id).select("id").maybeSingle();if(error||!updated){x.checked=!next;renderItems();toast(error?.message||"Modification non autorisée pour cet article.")}}if(f){const x=items.find(a=>a.id===f.dataset.fav);if(!x)return;const {error}=await sb.from("shopping_favorites").upsert({household_id:household.id,name:x.name,quantity:x.quantity,category:x.category},{onConflict:"household_id,name"});if(!error){await loadFavorites();toast("Ajouté aux favoris ⭐")}}if(d){const id=d.dataset.del;const removed=items.find(a=>a.id===id);items=items.filter(a=>a.id!==id);renderItems();const {data:deleted,error}=await sb.from("shopping_items").delete().eq("id",id).select("id");if(error||!deleted?.length){if(removed)items.push(removed);renderItems();toast(error?.message||"Suppression non autorisée pour cet article.")}}});
 $("favorites").addEventListener("click",async e=>{const b=e.target.closest("[data-addfav]");if(!b)return;const f=favorites.find(x=>x.id===b.dataset.addfav);if(f)await addOne(f.name,f.quantity,f.category)});
-$("clearDone").onclick=async()=>{const done=items.filter(x=>x.checked);if(!done.length)return toast("Aucun article coché");const ids=done.map(x=>x.id);items=items.filter(x=>!x.checked);renderItems();const {error}=await sb.from("shopping_items").delete().in("id",ids);if(error){items=[...items,...done];renderItems();toast("Impossible de retirer les articles cochés.");return}toast("Articles cochés retirés")};
-function subscribeRealtime(){if(channel)sb.removeChannel(channel);channel=sb.channel("shopping-"+household.id).on("postgres_changes",{event:"*",schema:"public",table:"shopping_items",filter:"household_id=eq."+household.id},()=>loadItems()).on("postgres_changes",{event:"*",schema:"public",table:"shopping_favorites",filter:"household_id=eq."+household.id},()=>loadFavorites()).subscribe()}
+$("clearDone").onclick=async()=>{const done=items.filter(x=>x.checked);if(!done.length)return toast("Aucun article coché");const archive=done.map(x=>({household_id:household.id,item_name:x.name,quantity:x.quantity||"1",category:x.category||"Autres",purchased_by:user.id}));const {error:he}=await sb.from("shopping_history").insert(archive);if(he){toast("Impossible d'archiver les articles.");return}const ids=done.map(x=>x.id);const {error}=await sb.from("shopping_items").delete().in("id",ids);if(error){toast("Historique enregistré, mais les articles restent dans la liste.");await loadHistory();return}items=items.filter(x=>!x.checked);renderItems();await loadHistory();toast("Courses archivées dans votre historique 🧺")};
+$("shoppingModeBtn").onclick=()=>{shoppingMode=!shoppingMode;document.body.classList.toggle("shopping-mode",shoppingMode);renderItems();if(shoppingMode)toast("Mode Courses activé : articles classés par rayon")};
+$("historyToggle").onclick=()=>{const el=$("historyList");el.classList.toggle("hidden");$("historyToggle").textContent=el.classList.contains("hidden")?"Afficher":"Masquer"};
+function subscribeRealtime(){if(channel)sb.removeChannel(channel);channel=sb.channel("shopping-"+household.id).on("postgres_changes",{event:"*",schema:"public",table:"shopping_items",filter:"household_id=eq."+household.id},()=>loadItems()).on("postgres_changes",{event:"*",schema:"public",table:"shopping_favorites",filter:"household_id=eq."+household.id},()=>loadFavorites()).on("postgres_changes",{event:"*",schema:"public",table:"shopping_history",filter:"household_id=eq."+household.id},()=>loadHistory()).subscribe()}
 $("micBtn").onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){toast("La saisie vocale n'est pas disponible dans ce navigateur.");return}if(recognition){recognition.stop();return}recognition=new SR();recognition.lang="fr-FR";recognition.interimResults=false;recognition.continuous=false;$("micBtn").classList.add("listening");$("voiceHelp").textContent="Je t'écoute…";recognition.onresult=async e=>{const t=e.results[0][0].transcript;const parsed=parseVoice(t);$("voiceHelp").textContent="J'ai compris : "+t;for(const p of parsed)await addOne(p.name,p.quantity)};recognition.onerror=()=>toast("Je n'ai pas réussi à comprendre. Réessaie.");recognition.onend=()=>{$("micBtn").classList.remove("listening");recognition=null;if($("voiceHelp").textContent==="Je t'écoute…")$("voiceHelp").textContent="Tu peux aussi saisir un article au clavier."};recognition.start()};
 function b64ToBytes(base64){const pad="=".repeat((4-base64.length%4)%4);const raw=atob((base64+pad).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from([...raw].map(c=>c.charCodeAt(0)))}
 async function syncPushSubscription(){
