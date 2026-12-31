@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#081523"><meta name="description" content="La liste de courses partagée en famille.">
+<meta name="theme-color" content="#244f53"><meta name="description" content="La liste de courses partagée en famille.">
 <link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg" type="image/svg+xml">
 <title>Ma Liste de Courses</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -239,6 +239,108 @@ body{
  .hero{padding:27px 28px}
  .panel{padding:21px}
 }
+
+
+/* Palette signature : pétrole profond, sable, eucalyptus et cuivre */
+:root{
+ color-scheme:light;
+ --bg:#eeeae1;--panel:#fffdf8;--panel2:#f3f0e8;--line:#dcd8cc;
+ --cyan:#2e7775;--blue:#567b85;--txt:#20383b;--muted:#758487;
+ --gold:#bd8655;--red:#c76f61
+}
+body{
+ background:
+ radial-gradient(ellipse at 0% 0%,#dce6dc 0,transparent 35%),
+ radial-gradient(ellipse at 100% 10%,#eadbca 0,transparent 34%),
+ linear-gradient(145deg,#f1eee6,#e9e7de);
+ color:#20383b
+}
+.wrap{max-width:720px}
+.brand h1{color:#20383b;letter-spacing:-.7px;font-weight:800}
+.brand p{color:#788783}
+.logo{
+ background:linear-gradient(145deg,#3d7771,#24575a);
+ color:#fff9ed;box-shadow:0 8px 20px #24575a35;
+ border:1px solid #6f9a8b
+}
+.panel{
+ background:linear-gradient(155deg,#fffefa,#f9f7f0);
+ border:1px solid #deded3;border-radius:22px;
+ box-shadow:0 9px 24px #263e3812,inset 0 1px 0 #ffffff
+}
+.hero{
+ background:linear-gradient(112deg,#244f53 0%,#326b69 55%,#577d73 100%);
+ border:1px solid #477873;box-shadow:0 13px 28px #244f5325;
+ overflow:hidden
+}
+.hero h2{color:#fffaf0;font-size:23px;font-weight:800;letter-spacing:-.6px}
+.hero p{color:#e0e9dc}
+.hero:after{
+ content:"🧺";right:18px;bottom:-13px;font-size:86px;
+ opacity:.24;filter:none;transform:rotate(-8deg)
+}
+.hero .pill{
+ color:#f6dfbd;background:#173f42aa;
+ border:1px solid #9db9a0;font-weight:750
+}
+.section-title h3{color:#29494a;font-weight:800}
+.muted,.note{color:#778681}
+.field input,.auth input,.join input{
+ background:#f8f7f1;border:1px solid #d6ddd4;color:#20383b;
+ border-radius:14px;padding:14px
+}
+.field input::placeholder,.auth input::placeholder,.join input::placeholder{color:#9aa6a0}
+.field input:focus,.auth input:focus,.join input:focus{
+ border-color:#4d8980;box-shadow:0 0 0 3px #4d89801c
+}
+.btn{
+ color:#315356;background:#f5f4ed;border:1px solid #d6ddd4;
+ border-radius:13px;box-shadow:0 3px 9px #294b420c
+}
+.primary{
+ background:linear-gradient(135deg,#367b73,#245d60);
+ color:#fffdf6;font-weight:760;
+ box-shadow:0 7px 17px #245d6030
+}
+.mic{
+ background:linear-gradient(145deg,#f0e4d3,#e7d4bd);
+ border:1px solid #d9c3a8;color:#805b3d;box-shadow:none
+}
+.item{
+ background:linear-gradient(110deg,#fffefa,#f8f7f0);
+ border:1px solid #e1e2d8;border-radius:16px;
+ box-shadow:0 4px 12px #29483d0b;padding:13px 12px
+}
+.item-name{color:#263f40;font-weight:650}
+.item-meta{color:#84918b}
+.check{border:2px solid #a1b4a8;background:#fffefa;border-radius:8px}
+.check.done{
+ background:linear-gradient(135deg,#4d8977,#32736b);
+ border-color:#4d8977;color:#fff;box-shadow:0 0 0 3px #4d897719
+}
+.item.checked .item-name{color:#9aa59e}
+.category{
+ color:#376e67;background:#e6eee6;border:1px solid #d0e0d2;
+ font-weight:750
+}
+.tiny{background:#f1eadf;color:#936c48;border-radius:9px}
+.fav{
+ background:linear-gradient(145deg,#f6eee1,#f0e5d4);
+ border:1px solid #e4d2b9;color:#5e5141;border-radius:13px;
+ box-shadow:none
+}
+.fav b{color:#b47c3f}
+.pill{background:#f7f5ee;border:1px solid #dfe1d7;color:#627873}
+.bar{background:#e2e4da}
+.toast{
+ background:linear-gradient(135deg,#244f53,#34756b);
+ color:#fffdf6;border:1px solid #70998a;
+ box-shadow:0 10px 28px #20383b30
+}
+.auth .panel{background:#fffdf8}
+.auth h2{color:#244f53}
+.footer{color:#929d94}
+::selection{background:#a9c8b3;color:#20383b}
 
 </style>
 </head>
