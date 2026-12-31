@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#244f53"><meta name="description" content="La liste de courses partagée en famille.">
+<meta name="theme-color" content="#101b1d"><meta name="description" content="La liste de courses partagée en famille.">
 <link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg" type="image/svg+xml">
 <title>Ma Liste de Courses</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -341,6 +341,74 @@ body{
 .auth h2{color:#244f53}
 .footer{color:#929d94}
 ::selection{background:#a9c8b3;color:#20383b}
+
+
+/* Variante sombre élégante : pétrole, ardoise et cuivre */
+:root{
+ color-scheme:dark;
+ --bg:#101b1d;--panel:#1b2929;--panel2:#223433;--line:#3a514b;
+ --cyan:#8fc8b2;--blue:#9abdc0;--txt:#f3f1e8;--muted:#a9b8ae;
+ --gold:#d5a574;--red:#df8b7c
+}
+body{
+ background:
+ radial-gradient(ellipse at 0% 0%,#254b45 0,transparent 37%),
+ radial-gradient(ellipse at 100% 10%,#34454a 0,transparent 35%),
+ linear-gradient(145deg,#111d20,#172323 65%,#1b2928);
+ color:#f3f1e8
+}
+.brand h1{color:#f3f1e8}
+.brand p{color:#aab8ae}
+.logo{background:linear-gradient(145deg,#719b83,#356c62);color:#fffaf0;border-color:#789c87}
+.panel{
+ background:linear-gradient(155deg,#233534,#1a292a);
+ border:1px solid #40554d;box-shadow:0 12px 30px #0004,inset 0 1px 0 #ffffff0a
+}
+.hero{
+ background:linear-gradient(112deg,#244f53 0%,#326b69 55%,#577d73 100%);
+ border:1px solid #63877a;box-shadow:0 13px 28px #0004
+}
+.hero h2{color:#fffaf0}
+.hero p{color:#e0e9dc}
+.hero .pill{color:#f6dfbd;background:#173f42aa;border-color:#9db9a0}
+.section-title h3{color:#e4e9dc}
+.muted,.note{color:#a9b8ae}
+.field input,.auth input,.join input{
+ background:#142323;border:1px solid #49615a;color:#f3f1e8
+}
+.field input::placeholder,.auth input::placeholder,.join input::placeholder{color:#91a49a}
+.field input:focus,.auth input:focus,.join input:focus{
+ border-color:#8fc8b2;box-shadow:0 0 0 3px #8fc8b222
+}
+.btn{
+ color:#e7eee6;background:linear-gradient(145deg,#2c4140,#233634);
+ border:1px solid #50665d;box-shadow:0 3px 9px #0002
+}
+.primary{
+ background:linear-gradient(135deg,#659b83,#36786f);color:#fffdf6;
+ box-shadow:0 7px 17px #0004
+}
+.mic{background:linear-gradient(145deg,#69523e,#493d32);border:1px solid #987653;color:#f5d6b1}
+.item{
+ background:linear-gradient(110deg,#263a38,#1d302f);
+ border:1px solid #40564e;box-shadow:0 4px 12px #0003
+}
+.item-name{color:#f0f1e8}
+.item-meta{color:#a0b0a5}
+.check{border:2px solid #829c8c;background:#172827}
+.check.done{background:linear-gradient(135deg,#659b83,#36786f);border-color:#8fc8b2;color:#fff}
+.item.checked .item-name{color:#899b91}
+.category{color:#c3dfcf;background:#29443c;border:1px solid #486b58}
+.tiny{background:#493c30;color:#e3bd91}
+.fav{background:linear-gradient(145deg,#3b382e,#302f29);border:1px solid #66543d;color:#f0e5d3}
+.fav b{color:#e0b77e}
+.pill{background:#263b38;border:1px solid #526b60;color:#d4e2d7}
+.bar{background:#3a4b43}
+.toast{background:linear-gradient(135deg,#244f53,#34756b);color:#fffdf6;border:1px solid #70998a}
+.auth .panel{background:linear-gradient(155deg,#233534,#1a292a)}
+.auth h2{color:#e8f0e8}
+.footer{color:#81948a}
+::selection{background:#4f806f;color:#fff}
 
 </style>
 </head>
