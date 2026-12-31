@@ -1,0 +1,11 @@
+{
+  "name": "Météo — Prévisions locales",
+  "short_name": "Météo",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#081321",
+  "theme_color": "#0b1728",
+  "description": "Météo locale en direct et comparaison de plusieurs modèles.",
+  "icons": [{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}
