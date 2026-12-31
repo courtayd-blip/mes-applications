@@ -619,16 +619,31 @@ function renderCatalog(){
  $("catalogProducts").classList.toggle("hidden",!selected&&!searching);
  $("catalogProducts").innerHTML=products.length?products.map(p=>'<button class="catalog-product" data-product="'+esc(p.name)+'" data-product-category="'+esc(p.category)+'"><span>'+p.emoji+'</span><strong>'+esc(p.name)+'</strong><span>＋</span></button>').join(""):'<div class="empty">Aucun produit trouvé.</div>';
 }
-$("catalogCategories").addEventListener("click",e=>{const b=e.target.closest("[data-cat]");if(!b)return;catalogCategory=b.dataset.cat;$("catalogSearch").value="";renderCatalog()});
-$("catalogBack").addEventListener("click",()=>{catalogCategory=null;$("catalogSearch").value="";renderCatalog()});
+function showAppScreen(target,category=null){
+ catalogCategory=target==="rayonsScreen"?category:null;
+ document.querySelectorAll(".main-tab").forEach(x=>x.classList.toggle("active",x.dataset.screen===target));
+ document.querySelectorAll(".app-screen").forEach(x=>x.classList.toggle("hidden",x.id!==target));
+ if(target==="rayonsScreen"){if(!category)$("catalogSearch").value="";renderCatalog()}
+ if(target==="addScreen")$("newItem").focus({preventScroll:true});
+}
+function saveAppNavigation(target,category=null){
+ history.pushState({shoppingListNav:true,screen:target,category:category||null},"","#"+target+(category?"-"+encodeURIComponent(category):""));
+ showAppScreen(target,category);
+}
+history.replaceState({shoppingListNav:true,screen:"listScreen",category:null},"",location.pathname+location.search);
+$("catalogCategories").addEventListener("click",e=>{const b=e.target.closest("[data-cat]");if(!b)return;$("catalogSearch").value="";saveAppNavigation("rayonsScreen",b.dataset.cat)});
+$("catalogBack").addEventListener("click",()=>{if(history.state?.shoppingListNav&&history.state.category)history.back();else{catalogCategory=null;$("catalogSearch").value="";renderCatalog()}});
 $("catalogProducts").addEventListener("click",async e=>{const b=e.target.closest("[data-product]");if(!b)return;await addOne(b.dataset.product,"1",b.dataset.productCategory);});
 $("catalogSearch").addEventListener("input",renderCatalog);
 document.querySelectorAll(".main-tab").forEach(btn=>btn.addEventListener("click",()=>{
  const target=btn.dataset.screen;
- document.querySelectorAll(".main-tab").forEach(x=>x.classList.toggle("active",x===btn));
- document.querySelectorAll(".app-screen").forEach(x=>x.classList.toggle("hidden",x.id!==target));
- if(target==="addScreen")$("newItem").focus({preventScroll:true});
+ if(history.state?.shoppingListNav&&history.state.screen===target&&!history.state.category)return;
+ saveAppNavigation(target,null);
 }));
+window.addEventListener("popstate",e=>{
+ const state=e.state;
+ if(state?.shoppingListNav){showAppScreen(state.screen||"listScreen",state.category||null)}
+});
 
 
 async function addInput(){const v=$("newItem").value.trim();if(!v)return;const parsed=parseVoice(v);$("newItem").value="";for(const p of parsed)await addOne(p.name,p.quantity)}
