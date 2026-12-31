@@ -489,6 +489,9 @@ body{
   <div class="field"><input id="newItem" placeholder="Ex. 2 litres de lait" autocomplete="off"><button class="mic" id="micBtn" title="Ajouter par la voix">🎙️</button><button class="btn primary" id="addBtn">+</button></div>
   <div class="note" id="voiceHelp" style="margin-top:8px">Tu peux dire : « deux litres de lait, du pain et six œufs ».</div>
  </section>
+ <div class="section-title"><h3>🧺 À acheter</h3><span class="muted" id="remainingCount"></span></div>
+ <section class="items" id="items"></section>
+ <div class="actions"><button class="btn" id="clearDone">Retirer les articles cochés</button><button class="btn" id="notifyBtn">🔔 Activer les notifications</button></div>
  <div class="section-title"><h3>⭐ Nos favoris</h3><span class="muted">Un appui pour ajouter</span></div>
  <section class="panel" style="padding:13px"><div class="favgrid" id="favorites"></div><div id="noFav" class="empty">Ajoute tes produits habituels aux favoris depuis la liste.</div></section>
  <div class="section-title"><h3>🛍️ Produits courants</h3><span class="muted">Ajout rapide</span></div>
@@ -498,9 +501,7 @@ body{
   <button id="catalogBack" class="catalog-back hidden">← Toutes les catégories</button>
   <div id="catalogProducts" class="catalog-products hidden"></div>
  </section>
- <div class="section-title"><h3>🧺 À acheter</h3><span class="muted" id="remainingCount"></span></div>
- <section class="items" id="items"></section>
- <div class="actions"><button class="btn" id="clearDone">Retirer les articles cochés</button><button class="btn" id="notifyBtn">🔔 Activer les notifications</button></div>
+
  <div class="footer">Liste privée et partagée · Synchronisation en direct</div>
 </div>
 <div id="toast" class="toast hidden"></div>
