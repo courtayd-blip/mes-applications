@@ -583,7 +583,7 @@ function parseVoice(t){
   return {quantity:"1",name:x.replace(/^(?:du|des|de la|de l'|de|d'|la|le|les)\\s+/i,"").trim()};
  });
 }
-async function loadData(){renderCatalog();const {data:m,error}=await sb.from("shopping_members").select("household_id,role").eq("user_id",user.id).limit(1);if(error)throw error;if(!m?.length){household=null;show("setupView");return}const id=m[0].household_id;const {data:h,error:he}=await sb.from("shopping_households").select("*").eq("id",id).single();if(he)throw he;household=h;$("houseName").textContent=h.name;$("syncState").textContent="● Connecté";show("appView");await Promise.all([loadItems(),loadFavorites()]);subscribeRealtime()}
+async function loadData(){renderCatalog();const {data:m,error}=await sb.from("shopping_members").select("household_id,role").eq("user_id",user.id).limit(1);if(error)throw error;if(!m?.length){household=null;show("setupView");return}const id=m[0].household_id;const {data:h,error:he}=await sb.from("shopping_households").select("*").eq("id",id).single();if(he)throw he;household=h;$("houseName").textContent=h.name;show("appView");await Promise.all([loadItems(),loadFavorites()]);subscribeRealtime()}
 async function loadItems(){const {data,error}=await sb.from("shopping_items").select("*").eq("household_id",household.id).order("checked",{ascending:true}).order("created_at",{ascending:false});if(error)throw error;items=data||[];renderItems()}
 async function loadFavorites(){const {data,error}=await sb.from("shopping_favorites").select("*").eq("household_id",household.id).order("name");if(error)throw error;favorites=data||[];renderFavorites()}
 function renderItems(){
