@@ -65,6 +65,76 @@ body{background:radial-gradient(ellipse at 50% -18%,#1b6270 0,transparent 42%),r
 .toast{border-radius:16px;background:linear-gradient(135deg,#dffff8,#b8f5eb);box-shadow:0 12px 35px #0008}
 @media(min-width:620px){.wrap{padding-top:30px}.hero{padding:27px 28px}.panel{padding:21px}}
 
+
+/* Palette mixte : pétrole, sauge, champagne et corail */
+:root{
+ --bg:#101b20;--panel:#1b2b30;--panel2:#243b3d;--line:#405a57;
+ --cyan:#9bd5c5;--blue:#a8c8d5;--txt:#f7f4ec;--muted:#b3c0b9;
+ --gold:#e8c99a;--red:#e89b91
+}
+body{
+ background:
+ radial-gradient(ellipse at 12% -12%,#456b60 0,transparent 38%),
+ radial-gradient(ellipse at 105% 16%,#53616a 0,transparent 36%),
+ linear-gradient(155deg,#152329,#10191d 72%);
+ color:var(--txt)
+}
+.logo{
+ background:linear-gradient(145deg,#c1dfca,#80b9ad 52%,#6e9fa8);
+ color:#19332f;box-shadow:0 9px 28px #8ecbb533,inset 0 1px 0 #ffffffa0
+}
+.panel{
+ background:linear-gradient(145deg,#263a3beF,#1b2b30F5);
+ border-color:#4a625d;
+ box-shadow:0 16px 38px #0004,inset 0 1px 0 #ffffff0b
+}
+.hero{
+ background:linear-gradient(115deg,#31564f 0%,#34545a 52%,#4a5860 100%);
+ border-color:#6b8a7d
+}
+.hero:after{opacity:.12;filter:grayscale(.25)}
+.hero .pill{color:#f3dfb9;border-color:#a28b67;background:#263a36aa}
+.primary{
+ background:linear-gradient(135deg,#c8dfc7,#a8d1c5 58%,#a9c8ce);
+ color:#20332f;box-shadow:0 8px 22px #8ecbb333,inset 0 1px 0 #ffffffa0
+}
+.mic{
+ background:linear-gradient(145deg,#526f70,#344e55);
+ border-color:#718d89
+}
+.field input,.auth input,.join input{
+ background:#142328;border-color:#4a625e;color:#f7f4ec
+}
+.field input:focus,.auth input:focus{
+ border-color:#b4d7c6;box-shadow:0 0 0 3px #a8d7c322,inset 0 2px 8px #0003
+}
+.btn{
+ background:linear-gradient(145deg,#354d4d,#263c40);
+ border-color:#5a7169;color:#f7f4ec
+}
+.fav{
+ background:linear-gradient(145deg,#344d46,#293f42);
+ border-color:#627c6d;color:#f3f1e8
+}
+.fav b{color:#d8c096}
+.category{
+ color:#d5e8dc;background:#344d45;border-color:#607c6b
+}
+.item{
+ background:linear-gradient(110deg,#263c3d,#1b2d32);
+ border-color:#435d58
+}
+.check{border-color:#77958a;background:#192a2e}
+.check.done{
+ background:linear-gradient(135deg,#b8d9bf,#86c2b1);
+ border-color:#a8d3bd;box-shadow:0 0 13px #9acdb344;color:#203a34
+}
+.tiny{background:#304747;color:#e4d1aa}
+.pill{background:#1b3034cc;border-color:#526b65;color:#d9e3dc}
+.toast{background:linear-gradient(135deg,#f5edda,#d8e9dc);color:#293a35}
+.auth .panel{background:linear-gradient(145deg,#263a3beF,#1b2b30F5)}
+::selection{background:#9bd5c577;color:#102124}
+
 </style>
 </head>
 <body>
