@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1728">
+<meta name="description" content="Météo locale en direct, prévisions heure par heure et comparaison de plusieurs modèles météorologiques.">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<title>Météo — Prévisions locales</title>
+<style>
+:root{color-scheme:dark;--bg:#081321;--panel:#101f32;--panel2:#142840;--line:#253b54;--text:#f2f6fc;--muted:#9aacc1;--blue:#6db7ff;--cyan:#68d7dc;--green:#73d6b0;--orange:#ffc477;--red:#ff8f91}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -10%,#1b3856 0%,#0b192a 42%,#07111e 100%);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+header{max-width:980px;margin:auto;padding:22px 18px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:12px}.brand-icon{width:42px;height:42px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(145deg,#214d70,#16314c);border:1px solid #47799a;font-size:23px;box-shadow:0 7px 20px #0004}
+h1{font-size:21px;letter-spacing:-.5px;margin:0}.subtitle{font-size:11px;color:var(--muted);margin-top:3px;letter-spacing:.4px}
+.header-actions{display:flex;gap:8px}.iconbtn{width:40px;height:40px;border-radius:13px;border:1px solid var(--line);background:#12243a;color:#dcecff;font-size:17px}
+main{max-width:980px;margin:auto;padding:0 14px 44px}.locationbar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 4px 14px;color:#c3d2e3;font-size:13px}.location-name{display:flex;align-items:center;gap:8px;min-width:0}.location-name strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.live-dot{width:8px;height:8px;border-radius:50%;background:#61d8aa;box-shadow:0 0 0 4px #61d8aa20;flex:none}.updated{font-size:10px;color:var(--muted);text-align:right}
+.hero{position:relative;overflow:hidden;padding:22px;border-radius:27px;background:linear-gradient(135deg,#193a59 0%,#17334e 54%,#14263d 100%);border:1px solid #3c617f;box-shadow:0 18px 38px #0005,inset 0 1px #ffffff18}
+.hero:after{content:"";position:absolute;width:260px;height:260px;right:-95px;top:-130px;border-radius:50%;background:radial-gradient(circle,#8dcfff24,transparent 70%);pointer-events:none}
+.hero-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.eyebrow{font-size:10px;text-transform:uppercase;letter-spacing:1.6px;color:#a8c9e6;font-weight:800}.condition{margin-top:6px;color:#dce9f5;font-size:15px}.weather-symbol{font-size:52px;line-height:1;filter:drop-shadow(0 8px 10px #0004)}
+.temperature{font-size:76px;font-weight:300;letter-spacing:-5px;line-height:1;margin:13px 0 3px}.feels{font-size:13px;color:#bfd0e1}.hi-lo{font-size:12px;color:#d4e4f2;margin-top:8px}
+.hero-bottom{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:24px}.metric{padding:11px 9px;border-radius:15px;background:#081c30a8;border:1px solid #45627b70;min-width:0}.metric small{display:block;color:#a8bfd3;font-size:10px}.metric strong{display:block;font-size:15px;margin-top:5px;white-space:nowrap}
+.section{margin-top:15px;background:linear-gradient(155deg,#12243a,#0e1c2d);border:1px solid var(--line);border-radius:22px;padding:17px;box-shadow:0 8px 22px #0003}
+.section-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:13px}.section h2{font-size:16px;margin:0;letter-spacing:-.2px}.hint{font-size:10px;color:var(--muted)}
+.tabs{display:flex;gap:7px;overflow:auto;padding:2px 0 13px;scrollbar-width:none}.tab{border:1px solid #2a405a;background:#102239;color:#b9c9da;border-radius:13px;padding:9px 14px;font-weight:700;font-size:12px;white-space:nowrap}.tab.active{background:linear-gradient(135deg,#24618c,#287e9d);border-color:#5babc3;color:#fff}
+.hours{display:flex;gap:9px;overflow:auto;padding:2px 1px 7px;scrollbar-width:thin}.hour{flex:0 0 75px;text-align:center;padding:11px 7px;border-radius:15px;background:#0a1a2b;border:1px solid #233b54}.hour.now{border-color:#5cabc3;background:#15334b}.hour time{font-size:11px;color:#b5c7d9}.hour .ico{font-size:22px;margin:9px 0}.hour strong{font-size:16px}.hour small{display:block;color:#9eb3c8;font-size:10px;margin-top:7px}
+.day-list{display:grid;gap:7px}.day{display:grid;grid-template-columns:1.1fr 34px 1fr auto;align-items:center;gap:9px;padding:10px 11px;border-radius:14px;background:#0b1b2c;border:1px solid #20374f}.day-name{font-size:12px;font-weight:700}.day-desc{font-size:10px;color:var(--muted);margin-top:2px}.day-icon{font-size:21px;text-align:center}.range{height:5px;border-radius:8px;background:#263b50;position:relative;min-width:50px;overflow:hidden}.range i{position:absolute;height:100%;border-radius:8px;background:linear-gradient(90deg,#65b9e8,#8ad8d2)}.day-temps{font-size:12px;white-space:nowrap}.day-temps b{color:#f4f7fb}.day-temps span{color:#92a7bd;margin-left:6px}
+.confidence{display:flex;align-items:center;gap:12px;padding:14px;border-radius:16px;background:#0a1b2b;border:1px solid #29415b}.confidence-mark{width:42px;height:42px;display:grid;place-items:center;border-radius:14px;background:#153b48;color:#7fe0c0;font-size:21px}.confidence strong{display:block;font-size:14px}.confidence small{display:block;color:var(--muted);font-size:11px;margin-top:3px;line-height:1.4}
+.model-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.model{padding:12px 9px;border-radius:14px;background:#0b1b2c;border:1px solid #20374f;text-align:center}.model strong{display:block;font-size:12px}.model span{display:block;font-size:11px;color:#b8c9d9;margin-top:6px}.model small{display:block;color:var(--muted);font-size:9px;margin-top:3px}
+.notice{font-size:11px;line-height:1.5;color:#9fb1c5;margin:12px 2px 0}.status{padding:14px;border-radius:16px;background:#10243a;border:1px solid #2a435e;color:#b9cde0;font-size:13px;line-height:1.5}.status.error{border-color:#74444b;color:#ffd2d4;background:#321c28}
+.rainline{display:flex;align-items:center;justify-content:space-between;gap:10px}.rainline strong{font-size:14px}.rainline span{font-size:11px;color:var(--muted)}
+footer{text-align:center;color:#71869d;font-size:10px;padding:22px 8px}
+@media(min-width:650px){.hero{padding:27px 30px}.temperature{font-size:90px}.hero-bottom{max-width:620px}.forecast-layout{display:grid;grid-template-columns:1fr 1fr;gap:14px}.forecast-layout .section{margin-top:14px}}
+@media(max-width:420px){header{padding-top:17px}.hero{padding:18px}.temperature{font-size:68px}.hero-bottom{grid-template-columns:repeat(2,1fr)}.day{grid-template-columns:1fr 28px .8fr auto;gap:6px;padding:9px}.day-desc{display:none}.model-grid{grid-template-columns:1fr}.model{text-align:left;display:flex;justify-content:space-between;align-items:center;gap:8px}.model span,.model small{margin:0}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="brand-icon">☀</div><div><h1>Météo</h1><div class="subtitle">VOTRE TEMPS, AU PLUS PRÈS</div></div></div><div class="header-actions"><button class="iconbtn" id="refresh" aria-label="Actualiser">↻</button></div></header>
+<main>
+<div class="locationbar"><div class="location-name"><i class="live-dot"></i><strong id="place">Recherche de votre position…</strong></div><div class="updated" id="updated">Connexion aux prévisions</div></div>
+<div id="message" class="status">Autorisez la localisation pour afficher la météo de votre position.</div>
+<div id="weather" hidden>
+<section class="hero">
+<div class="hero-top"><div><div class="eyebrow">Conditions actuelles</div><div class="condition" id="condition">—</div></div><div class="weather-symbol" id="symbol">🌤️</div></div>
+<div class="temperature" id="temp">—°</div><div class="feels" id="feels">Ressenti —</div><div class="hi-lo" id="hi-lo">Aujourd'hui —</div>
+<div class="hero-bottom">
+<div class="metric"><small>Humidité</small><strong id="humidity">—</strong></div>
+<div class="metric"><small>Vent</small><strong id="wind">—</strong></div>
+<div class="metric"><small>Rafales</small><strong id="gust">—</strong></div>
+<div class="metric"><small>Pluie maintenant</small><strong id="rain-now">—</strong></div>
+</div></section>
+<div class="section"><div class="section-head"><h2>Dans les prochaines heures</h2><span class="hint">Prévision heure par heure</span></div><div class="rainline" style="margin-bottom:12px"><strong id="rain-next">—</strong><span id="rain-next-detail">—</span></div><div class="hours" id="hours"></div></div>
+<div class="forecast-layout">
+<div class="section"><div class="section-head"><h2>Les 7 prochains jours</h2><span class="hint">Tendance</span></div><div class="day-list" id="days"></div></div>
+<div class="section"><div class="section-head"><h2>Fiabilité des prévisions</h2><span class="hint">Comparaison des modèles</span></div><div class="confidence" id="confidence"><div class="confidence-mark">✓</div><div><strong>Analyse en cours</strong><small>Comparaison de plusieurs modèles météorologiques.</small></div></div><div class="model-grid" id="models"></div><p class="notice" id="confidence-note">La confiance mesure l'accord entre les modèles, pas une garantie. Les averses locales et les orages peuvent évoluer rapidement.</p></div>
+</div>
+</div>
+<footer>Données météo : Open-Meteo · Modèles Météo-France, ECMWF et NOAA. Actualisation automatique toutes les 15 minutes.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const state={lat:null,lon:null,main:null,models:[],busy:false};
+const CACHE_KEY='meteo-position-v1';
+const WX={0:['Ciel dégagé','☀️'],1:['Principalement dégagé','🌤️'],2:['Partiellement nuageux','⛅'],3:['Couvert','☁️'],45:['Brouillard','🌫️'],48:['Brouillard givrant','🌫️'],51:['Bruine légère','🌦️'],53:['Bruine modérée','🌦️'],55:['Bruine dense','🌧️'],56:['Bruine verglaçante','🌧️'],57:['Bruine verglaçante forte','🌧️'],61:['Pluie faible','🌦️'],63:['Pluie modérée','🌧️'],65:['Forte pluie','🌧️'],66:['Pluie verglaçante','🌧️'],67:['Forte pluie verglaçante','🌧️'],71:['Neige faible','🌨️'],73:['Neige modérée','🌨️'],75:['Forte neige','❄️'],77:['Grains de neige','🌨️'],80:['Averses faibles','🌦️'],81:['Averses modérées','🌧️'],82:['Fortes averses','⛈️'],85:['Averses de neige','🌨️'],86:['Fortes averses de neige','❄️'],95:['Orage','⛈️'],96:['Orage et grêle','⛈️'],99:['Orage violent et grêle','⛈️']};
+function weather(code){return WX[code]||['Conditions variables','🌤️']}
+function fmt(n){return n==null?'—':Math.round(n)}
+function hourLabel(t){return new Date(t).toLocaleTimeString('fr-FR',{hour:'2-digit'})+'h'}
+function dayLabel(t,i){return i===0?"Aujourd'hui":new Date(t+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'short'})}
+function urlFor(model,lat,lon){
+ const p=new URLSearchParams({latitude:lat,longitude:lon,current:'temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m',hourly:'temperature_2m,precipitation_probability,precipitation,weather_code,wind_speed_10m',daily:'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,sunrise,sunset',forecast_days:'7',timezone:'auto',temperature_unit:'celsius',wind_speed_unit:'kmh',precipitation_unit:'mm',models:model});
+ return 'https://api.open-meteo.com/v1/forecast?'+p.toString();
+}
+async function getModel(model,lat,lon){const r=await fetch(urlFor(model,lat,lon),{cache:'no-store'});if(!r.ok)throw Error('Service météo indisponible ('+r.status+')');return r.json()}
+async function reverseName(lat,lon){
+ try{const r=await fetch('https://api.bigdatacloud.net/data/reverse-geocode-client?latitude='+lat+'&longitude='+lon+'&localityLanguage=fr');if(!r.ok)return;const d=await r.json();return d.city||d.locality||d.principalSubdivision||d.countryName}catch(e){return}
+}
+function setStatus(msg,error=false){$('message').hidden=false;$('message').className='status'+(error?' error':'');$('message').textContent=msg}
+function render(main,models){
+ state.main=main;state.models=models;$('message').hidden=true;$('weather').hidden=false;
+ const c=main.current,d=main.daily,h=main.hourly,now=new Date();
+ const w=weather(c.weather_code);$('condition').textContent=w[0];$('symbol').textContent=w[1];$('temp').textContent=fmt(c.temperature_2m)+'°';$('feels').textContent='Ressenti '+fmt(c.apparent_temperature)+'°';
+ $('hi-lo').textContent='Aujourd’hui : '+fmt(d.temperature_2m_min[0])+'° / '+fmt(d.temperature_2m_max[0])+'°';
+ $('humidity').textContent=fmt(c.relative_humidity_2m)+' %';$('wind').textContent=fmt(c.wind_speed_10m)+' km/h';$('gust').textContent=fmt(c.wind_gusts_10m)+' km/h';$('rain-now').textContent=(c.precipitation??0).toFixed(1)+' mm';
+ let start=h.time.findIndex(t=>new Date(t)>=new Date(now.getTime()-60*60*1000));if(start<0)start=0;
+ const hours=$('hours');hours.innerHTML='';
+ for(let i=start;i<Math.min(start+18,h.time.length);i++){const ww=weather(h.weather_code[i]);const el=document.createElement('div');el.className='hour'+(i===start?' now':'');el.innerHTML='<time>'+hourLabel(h.time[i])+'</time><div class="ico">'+ww[1]+'</div><strong>'+fmt(h.temperature_2m[i])+'°</strong><small>💧 '+(h.precipitation_probability[i]??0)+' %</small>';hours.append(el)}
+ const nextRain=[];for(let i=start;i<Math.min(start+24,h.time.length);i++){if((h.precipitation[i]??0)>=0.1||(h.precipitation_probability[i]??0)>=40){nextRain.push(i);break}}
+ if(nextRain.length){const i=nextRain[0];$('rain-next').textContent='Pluie possible vers '+hourLabel(h.time[i]);$('rain-next-detail').textContent=(h.precipitation_probability[i]??0)+' % · '+(h.precipitation[i]??0).toFixed(1)+' mm'}else{$('rain-next').textContent='Pas de pluie significative détectée';$('rain-next-detail').textContent='Prochaines 24 heures'}
+ const days=$('days');days.innerHTML='';const max=Math.max(...d.temperature_2m_max),min=Math.min(...d.temperature_2m_min),span=Math.max(1,max-min);
+ for(let i=0;i<d.time.length;i++){const ww=weather(d.weather_code[i]);const left=(d.temperature_2m_min[i]-min)/span*100,width=Math.max(8,(d.temperature_2m_max[i]-d.temperature_2m_min[i])/span*100);const el=document.createElement('div');el.className='day';el.innerHTML='<div><div class="day-name">'+dayLabel(d.time[i],i)+'</div><div class="day-desc">'+ww[0]+' · '+(d.precipitation_probability_max[i]??0)+' % pluie</div></div><div class="day-icon">'+ww[1]+'</div><div class="range"><i style="left:'+left+'%;width:'+width+'%"></i></div><div class="day-temps"><b>'+fmt(d.temperature_2m_max[i])+'°</b><span>'+fmt(d.temperature_2m_min[i])+'°</span></div>';days.append(el)}
+ renderConfidence(models);
+ $('updated').textContent='Mis à jour à '+now.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+}
+function renderConfidence(models){
+ const valid=models.filter(x=>x.data?.hourly?.temperature_2m?.length);const c=$('confidence'),list=$('models');list.innerHTML='';
+ const labels={'meteofrance_seamless':'Météo-France','ecmwf_ifs025':'ECMWF','ncep_gfs_seamless':'NOAA GFS'};
+ if(valid.length<2){c.innerHTML='<div class="confidence-mark">…</div><div><strong>Comparaison partielle</strong><small>Un ou plusieurs modèles ne répondent pas. La prévision principale reste affichée.</small></div>';return}
+ const vals=valid.map(x=>{const a=x.data.hourly.temperature_2m.slice(0,24).filter(Number.isFinite);return a.reduce((s,n)=>s+n,0)/Math.max(1,a.length)});
+ const spread=Math.max(...vals)-Math.min(...vals);
+ const rain=valid.map(x=>x.data.hourly.precipitation.slice(0,24).reduce((s,n)=>s+(n||0),0));const rainSpread=Math.max(...rain)-Math.min(...rain);
+ let title,desc,mark;
+ if(spread<=2.5&&rainSpread<=3){title='Bonne convergence';desc='Les modèles sont assez proches pour les prochaines 24 heures. La tendance est cohérente.';mark='✓'}
+ else if(spread<=5&&rainSpread<=7){title='Confiance modérée';desc='Les modèles montrent quelques différences. Les horaires et les quantités de pluie peuvent encore bouger.';mark='≈'}
+ else{title='Prévision incertaine';desc='Les modèles ne sont pas d’accord. Prends surtout la tendance à court terme et vérifie à nouveau plus tard.';mark='!'}
+ c.innerHTML='<div class="confidence-mark">'+mark+'</div><div><strong>'+title+'</strong><small>'+desc+'</small></div>';
+ valid.forEach((x,i)=>{const a=x.data.hourly.temperature_2m.slice(0,24).filter(Number.isFinite);const avg=a.reduce((s,n)=>s+n,0)/Math.max(1,a.length);const rainTotal=x.data.hourly.precipitation.slice(0,24).reduce((s,n)=>s+(n||0),0);const el=document.createElement('div');el.className='model';el.innerHTML='<strong>'+labels[x.model]+'</strong><span>'+Math.round(avg)+'° moyen · '+rainTotal.toFixed(1)+' mm</span><small>Prochaines 24 h</small>';list.append(el)});
+ $('confidence-note').textContent='Écart de température entre modèles : '+spread.toFixed(1)+' °C · Écart de pluie : '+rainSpread.toFixed(1)+' mm. Accord indicatif, pas une probabilité statistique ni une garantie.';
+}
+async function load(lat,lon){
+ if(state.busy)return;state.busy=true;$('refresh').textContent='…';
+ try{
+  const [main,...others]=await Promise.all([getModel('meteofrance_seamless',lat,lon),getModel('ecmwf_ifs025',lat,lon).then(data=>({model:'ecmwf_ifs025',data})).catch(()=>null),getModel('ncep_gfs_seamless',lat,lon).then(data=>({model:'ncep_gfs_seamless',data})).catch(()=>null)]);
+  const models=[{model:'meteofrance_seamless',data:main},...others.filter(Boolean)];render(main,models);
+  const name=await reverseName(lat,lon);$('place').textContent=name||('Ma position · '+lat.toFixed(2)+'°, '+lon.toFixed(2)+'°');
+ }catch(e){setStatus('Impossible de récupérer les prévisions pour le moment. Vérifie ta connexion puis réessaie. '+e.message,true)}
+ finally{state.busy=false;$('refresh').textContent='↻'}
+}
+function locate(){
+ setStatus('Localisation GPS en cours…');
+ if(!navigator.geolocation){setStatus('La géolocalisation n’est pas disponible sur cet appareil.',true);return}
+ navigator.geolocation.getCurrentPosition(pos=>{const {latitude,longitude}=pos.coords;state.lat=latitude;state.lon=longitude;try{localStorage.setItem(CACHE_KEY,JSON.stringify({lat:latitude,lon:longitude}))}catch(e){}load(latitude,longitude)},err=>{let msg='Autorise la localisation dans les paramètres du navigateur pour afficher la météo locale.';if(err.code===1)msg='Autorisation GPS refusée. Active la localisation pour ce site puis appuie sur actualiser.';if(err.code===2)msg='Position GPS introuvable. Vérifie que la localisation du téléphone est activée.';if(err.code===3)msg='La recherche GPS a pris trop de temps. Réessaie.';setStatus(msg,true);try{const p=JSON.parse(localStorage.getItem(CACHE_KEY)||'null');if(p?.lat!=null)load(p.lat,p.lon)}catch(e){}},{enableHighAccuracy:true,timeout:15000,maximumAge:300000});
+}
+$('refresh').addEventListener('click',()=>{if(state.lat!=null)load(state.lat,state.lon);else locate()});
+locate();setInterval(()=>{if(state.lat!=null)load(state.lat,state.lon)},15*60*1000);
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script>
+</body></html>
