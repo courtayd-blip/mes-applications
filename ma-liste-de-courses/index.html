@@ -860,6 +860,27 @@ body{
 #appView .shopping-list-area .item-meta{margin-top:5px}
 @media(max-width:390px){#appView .shopping-list-area{padding:11px 9px 7px;border-radius:17px}#appView .shopping-list-area .list-heading{gap:6px;margin-bottom:10px;padding-bottom:9px}#appView .shopping-list-area .list-heading h2{font-size:21px}#appView .shopping-list-area .list-heading p{font-size:11px}#appView .shopping-list-area #shoppingModeBtn{min-height:36px;padding:8px 9px;font-size:10px}#appView .shopping-list-area .item{min-height:62px;padding:9px 7px;gap:8px}}
 
+
+/* Mode Courses épuré : uniquement la liste à cocher */
+body.shopping-mode #appView .top,
+body.shopping-mode #appView .main-tabs,
+body.shopping-mode #appView .home-showcase,
+body.shopping-mode #appView .home-shortcuts,
+body.shopping-mode #appView #doneDetails,
+body.shopping-mode #appView #historyPanel,
+body.shopping-mode #appView .actions,
+body.shopping-mode #appView .footer,
+body.shopping-mode #appView .app-screen:not(#listScreen){display:none!important}
+body.shopping-mode #appView.wrap{padding-top:12px;padding-bottom:24px;max-width:760px}
+body.shopping-mode #appView #listScreen{display:block!important}
+body.shopping-mode #appView .shopping-list-area{margin:0;padding:12px 10px 8px;border-color:#58796b}
+body.shopping-mode #appView .shopping-list-area .list-heading{margin:0 1px 12px}
+body.shopping-mode #appView .shopping-list-area .list-heading h2{font-size:25px}
+body.shopping-mode #appView .shopping-list-area .item{min-height:72px;padding:13px 10px}
+body.shopping-mode #appView .shopping-list-area .item-name{font-size:17px}
+body.shopping-mode #appView .shopping-list-area .check{width:32px;height:32px;flex-basis:32px}
+body.shopping-mode #appView .shopping-list-area .item .tiny{width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important}
+
 </style>
 </head>
 <body>
