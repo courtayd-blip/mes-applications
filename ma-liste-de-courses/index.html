@@ -515,6 +515,24 @@ body{
 #appView .catalog-product{min-height:52px;font-size:14px}
 #appView .section-title{margin-top:20px}
 @media(max-width:390px){#appView .item{gap:7px;padding:12px 9px}#appView .category{display:none}#appView .tiny{width:28px;height:28px}}
+
+/* Alignement précis des boutons favoris et suppression dans chaque article */
+#appView .item > .tiny{
+  width:36px !important;
+  min-width:36px !important;
+  height:36px !important;
+  min-height:36px !important;
+  padding:0 !important;
+  margin:0 !important;
+  display:inline-grid !important;
+  place-items:center !important;
+  align-self:center !important;
+  flex:0 0 36px !important;
+  line-height:1 !important;
+  text-align:center !important;
+  font-size:19px !important;
+  border-radius:11px !important;
+}
 </style>
 </head>
 <body>
