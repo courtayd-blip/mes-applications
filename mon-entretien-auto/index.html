@@ -530,6 +530,7 @@ input:focus,textarea:focus,select:focus{border-color:#c0a5ff!important;box-shado
 <button class="module-card" data-module="battery"><span class="module-icon">🔋</span><b>Batterie</b><small>Tests de tension et remplacement</small></button>
 <button class="module-card" data-module="parts"><span class="module-icon">⚙️</span><b>Pièces auto</b><small>Références, fournisseurs et prix</small></button>
 <button class="module-card" data-module="budget"><span class="module-icon">📊</span><b>Budget automobile</b><small>Vue d'ensemble et dépenses enregistrées</small></button>
+<button class="module-card" data-module="fuel"><span class="module-icon">⛽</span><b>Suivi carburant</b><small>Pleins, dépenses mensuelles et consommation</small></button>
 </div>
 <div id="modulePanel" class="module-panel hidden"></div>
 <div class="sectionhead"><div><div class="eyebrow">Documents associés</div><h2>Factures et pièces jointes</h2></div></div><div id="documents"></div>
@@ -698,6 +699,34 @@ const moduleDefs={
 function openModulePanel(key){const p=$('modulePanel');p.dataset.module=key;show('modulePanel',true);drawModule(key);p.scrollIntoView({behavior:'smooth',block:'start'})}
 function drawModule(key){
  const p=$('modulePanel'),v=data.vehicles.find(x=>x.id===currentId);if(!v)return;
+ if(key==='fuel'){
+  if(!Array.isArray(v.fuel))v.fuel=[];
+  const rows=[...v.fuel].sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  const month=new Date().toISOString().slice(0,7);
+  const monthly=rows.filter(x=>(x.date||'').slice(0,7)===month);
+  const spent=monthly.reduce((n,x)=>n+Number(x.price||0),0),litres=monthly.reduce((n,x)=>n+Number(x.liters||0),0);
+  const avg=litres?spent/litres:0;
+  const full=[...v.fuel].filter(x=>x.fullTank&&Number(x.km)>0&&Number(x.liters)>0).sort((a,b)=>Number(a.km)-Number(b.km));
+  let consumption=null;
+  if(full.length>=2){const first=full[full.length-2],last=full[full.length-1],distance=Number(last.km)-Number(first.km);if(distance>0)consumption=Number(last.liters)/distance*100}
+  const fmtMonth=month.split('-').reverse().join('/');
+  p.innerHTML='<div class="eyebrow">⛽ Suivi des dépenses</div><h3>Carburant</h3><p class="muted">Enregistre chaque plein pour suivre ton budget et ta consommation. Pour calculer les L/100 km, indique le kilométrage et coche « Plein complet » à chaque plein complet.</p>'+
+   '<div class="module-summary"><div class="stat"><span>Dépensé ce mois · '+fmtMonth+'</span><b>'+euro(spent)+'</b></div><div class="stat"><span>Litres ce mois</span><b>'+litres.toLocaleString('fr-FR',{maximumFractionDigits:2})+' L</b></div><div class="stat"><span>Prix moyen / litre</span><b>'+(avg?euro(avg):'—')+'</b></div><div class="stat"><span>Consommation estimée</span><b>'+(consumption?consumption.toLocaleString('fr-FR',{maximumFractionDigits:1})+' L/100':'—')+'</b></div></div>'+
+   '<div class="module-form"><h3 id="fuelFormTitle">Ajouter un plein</h3><div class="formgrid"><div><label>Date du plein</label><input id="fuelDate" type="date" value="'+new Date().toISOString().slice(0,10)+'"></div><div><label>Carburant</label><select id="fuelType"><option>Diesel</option><option>Essence SP95</option><option>Essence SP98</option><option>E10</option><option>E85</option><option>GPL</option><option>Électrique</option><option>Autre</option></select></div><div><label>Litres ajoutés</label><input id="fuelLiters" type="number" min="0.01" step="0.01" placeholder="Ex. 42,5"></div><div><label>Prix payé (€)</label><input id="fuelPrice" type="number" min="0" step="0.01" placeholder="Ex. 68,40"></div><div class="full"><label>Kilométrage du véhicule (km)</label><input id="fuelKm" type="number" min="0" step="1" placeholder="Ex. 85420"></div><div class="full"><label style="display:flex;align-items:center;gap:9px"><input id="fuelFull" type="checkbox" style="width:auto"> Plein complet (pour calculer les L/100 km)</label></div></div><div class="form-actions"><button class="primary" id="fuelSave">Enregistrer le plein</button><button id="fuelCancelEdit" class="hidden">Annuler la modification</button></div><p class="hint" id="fuelUnitPreview">Le prix au litre sera calculé automatiquement.</p></div>'+
+   '<div class="sectionhead"><h2>Historique des pleins</h2><span class="pill">'+rows.length+' plein(s)</span></div><div id="fuelEntries"></div><button class="ghost" data-close>Fermer</button>';
+  let editing=null;
+  const dateEl=p.querySelector('#fuelDate'),typeEl=p.querySelector('#fuelType'),litersEl=p.querySelector('#fuelLiters'),priceEl=p.querySelector('#fuelPrice'),kmEl=p.querySelector('#fuelKm'),fullEl=p.querySelector('#fuelFull'),saveEl=p.querySelector('#fuelSave'),cancelEl=p.querySelector('#fuelCancelEdit'),preview=p.querySelector('#fuelUnitPreview');
+  const updatePreview=()=>{const l=Number(litersEl.value),price=Number(priceEl.value);preview.textContent=l>0&&price>=0?'Prix au litre : '+euro(price/l):'Le prix au litre sera calculé automatiquement.'};
+  litersEl.oninput=priceEl.oninput=updatePreview;
+  const reset=()=>{editing=null;p.querySelector('#fuelFormTitle').textContent='Ajouter un plein';saveEl.textContent='Enregistrer le plein';cancelEl.classList.add('hidden');dateEl.value=new Date().toISOString().slice(0,10);typeEl.value='Diesel';litersEl.value='';priceEl.value='';kmEl.value='';fullEl.checked=false;updatePreview()};
+  cancelEl.onclick=reset;
+  saveEl.onclick=()=>{const l=Number(litersEl.value),price=Number(priceEl.value),km=kmEl.value===''?null:Number(kmEl.value);if(!dateEl.value||!typeEl.value||!(l>0)||!(price>=0)||(km!==null&&km<0)){alert('Renseigne la date, les litres et le prix payé.');return}const item={id:editing?.id||id(),date:dateEl.value,fuelType:typeEl.value,liters:l,price,km,fullTank:fullEl.checked};if(editing)Object.assign(editing,item);else v.fuel.push(item);save();drawModule('fuel')};
+  p.querySelector('[data-close]').onclick=()=>show('modulePanel',false);
+  const list=p.querySelector('#fuelEntries');
+  if(!rows.length)list.innerHTML='<div class="empty">Aucun plein enregistré. Ajoute ton premier plein ci-dessus.</div>';
+  rows.forEach(item=>{const el=document.createElement('article');el.className='module-entry';const unit=Number(item.liters)>0?Number(item.price)/Number(item.liters):0;el.innerHTML='<strong>'+esc(item.fuelType||'Carburant')+' · '+euro(item.price)+'</strong><small>'+esc(item.date||'Date non renseignée')+' · '+Number(item.liters||0).toLocaleString('fr-FR',{maximumFractionDigits:2})+' L · '+euro(unit)+'/L'+(item.km!==null&&item.km!==undefined?' · '+Number(item.km).toLocaleString('fr-FR')+' km':'')+(item.fullTank?' · Plein complet':'')+'</small><div class="record-actions"><button data-edit>Modifier</button><button class="danger" data-delete>Supprimer</button></div>';el.querySelector('[data-edit]').onclick=()=>{editing=item;p.querySelector('#fuelFormTitle').textContent='Modifier le plein';saveEl.textContent='Enregistrer les modifications';cancelEl.classList.remove('hidden');dateEl.value=item.date||'';typeEl.value=item.fuelType||'Diesel';litersEl.value=item.liters??'';priceEl.value=item.price??'';kmEl.value=item.km??'';fullEl.checked=!!item.fullTank;updatePreview();p.querySelector('.module-form').scrollIntoView({behavior:'smooth',block:'start'})};el.querySelector('[data-delete]').onclick=()=>{if(confirm('Supprimer ce plein ?')){v.fuel=v.fuel.filter(x=>x.id!==item.id);save();drawModule('fuel')}};list.append(el)});
+  return;
+ }
  if(key==='budget'){const rows=[...(v.records||[])].sort((a,b)=>(b.date||'').localeCompare(a.date||''));const monthly={};rows.forEach(r=>{const m=(r.date||'Sans date').slice(0,7);monthly[m]=(monthly[m]||0)+Number(r.price??r.amount??0)});const vals=Object.entries(monthly).slice(0,6).reverse(),max=Math.max(1,...vals.map(x=>x[1]));p.innerHTML='<div class="eyebrow">Vue financière</div><h3>Budget automobile</h3><p class="muted">Les dépenses sont calculées à partir des interventions enregistrées dans ton carnet.</p><div class="module-summary"><div class="stat"><span>Total dépensé</span><b>'+euro(total(v))+'</b></div><div class="stat"><span>Nombre d’interventions</span><b>'+(v.records||[]).length+'</b></div></div><div class="sectionhead"><h2>Dépenses récentes</h2></div>'+(vals.length?'<div class="budget-bars">'+vals.map(([m,n])=>'<div class="budget-bar"><i style="height:'+Math.max(4,n/max*82)+'%"></i><small>'+esc(m.slice(5))+'</small></div>').join('')+'</div>':'<div class="empty">Ajoute des interventions avec un prix pour voir tes dépenses ici.</div>')+'<div class="module-entry">'+(rows.slice(0,8).map(r=>'<strong>'+esc(r.title||'Intervention')+' <span class="price" style="float:right">'+euro(r.price??r.amount)+'</span></strong><small>'+esc(r.date||'Date non renseignée')+'</small>').join('')||'')+'</div><button class="ghost" data-close>Fermer</button>';p.querySelector('[data-close]').onclick=()=>show('modulePanel',false);return}
  const def=moduleDefs[key];if(!def)return;const items=Array.isArray(v[key])?v[key]:[];v[key]=items;
  const fields=def.fields.map(([name,label,type,opts])=>'<div class="'+(type==='textarea'?'full':'')+'"><label>'+label+'</label>'+(type==='textarea'?'<textarea name="'+name+'" placeholder="'+label+'"></textarea>':type==='select'?'<select name="'+name+'">'+opts.split(' / ').map(x=>'<option>'+x+'</option>').join('')+'</select>':'<input name="'+name+'" type="'+type+'" '+(type==='number'?'step="any"':'')+' placeholder="'+label+'">')+'</div>').join('');
@@ -838,7 +867,7 @@ if('serviceWorker'in navigator){
  });
  window.addEventListener('load',async()=>{
   try{
-   const registration=await navigator.serviceWorker.register('./sw.js?v=49',{updateViaCache:'none'});
+   const registration=await navigator.serviceWorker.register('./sw.js?v=50',{updateViaCache:'none'});
    await registration.update();
    const checkForAppUpdate=()=>registration.update().catch(error=>console.warn('Vérification de mise à jour impossible',error));
    window.addEventListener('focus',checkForAppUpdate);
