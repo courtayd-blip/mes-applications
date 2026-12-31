@@ -1,4 +1,4 @@
-const CACHE = 'ma-liste-de-courses-v17';
+const CACHE = 'ma-liste-de-courses-v18';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('install', event => {
