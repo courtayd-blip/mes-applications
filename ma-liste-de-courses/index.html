@@ -533,6 +533,8 @@ body{
   font-size:19px !important;
   border-radius:11px !important;
 }
+
+/* saisie simple = un seul article */
 </style>
 </head>
 <body>
@@ -688,7 +690,19 @@ window.addEventListener("popstate",e=>{
 });
 
 
-async function addInput(){const v=$("newItem").value.trim();if(!v)return;const parsed=parseVoice(v);$("newItem").value="";for(const p of parsed)await addOne(p.name,p.quantity)}
+async function addInput(){
+ const v=$("newItem").value.trim();
+ if(!v)return;
+ $("newItem").value="";
+ // Une saisie sans séparateur est toujours un seul produit, même si son nom contient "et".
+ const hasSeparator=/[,;\\n]|\\s+et\\s+/i.test(v);
+ if(!hasSeparator){await addOne(v,"1");return}
+ const parts=v.replace(/\\s+et\\s+/gi,",").split(/[,;\\n]+/).map(x=>x.trim()).filter(Boolean);
+ for(const part of parts){
+  const parsed=parseVoice(part);
+  for(const p of parsed)await addOne(p.name,p.quantity);
+ }
+}
 $("addBtn").onclick=addInput;$("newItem").addEventListener("keydown",e=>{if(e.key==="Enter")addInput()});
 $("items").addEventListener("click",async e=>{const c=e.target.closest("[data-check]"),f=e.target.closest("[data-fav]"),d=e.target.closest("[data-del]");if(c){const x=items.find(a=>a.id===c.dataset.check);if(!x)return;const next=!x.checked;x.checked=next;renderItems();const {data:updated,error}=await sb.from("shopping_items").update({checked:next}).eq("id",x.id).select("id").maybeSingle();if(error||!updated){x.checked=!next;renderItems();toast(error?.message||"Modification non autorisée pour cet article.")}}if(f){const x=items.find(a=>a.id===f.dataset.fav);if(!x)return;const {error}=await sb.from("shopping_favorites").upsert({household_id:household.id,name:x.name,quantity:x.quantity,category:x.category},{onConflict:"household_id,name"});if(!error){await loadFavorites();toast("Ajouté aux favoris ⭐")}}if(d){const id=d.dataset.del;const removed=items.find(a=>a.id===id);items=items.filter(a=>a.id!==id);renderItems();const {data:deleted,error}=await sb.from("shopping_items").delete().eq("id",id).select("id");if(error||!deleted?.length){if(removed)items.push(removed);renderItems();toast(error?.message||"Suppression non autorisée pour cet article.")}}});
 $("favorites").addEventListener("click",async e=>{const b=e.target.closest("[data-addfav]");if(!b)return;const f=favorites.find(x=>x.id===b.dataset.addfav);if(f)await addOne(f.name,f.quantity,f.category)});
