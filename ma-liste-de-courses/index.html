@@ -842,6 +842,24 @@ body{
  #appView .list-heading h2{font-size:18px}
 }
 @media(prefers-reduced-motion:reduce){#appView .item{transition:none}}
+
+/* Zone "À acheter" : bloc dédié, hiérarchie claire et lecture immédiate */
+#appView .shopping-list-area{margin:10px 0 12px;padding:13px 12px 9px;border:1px solid #3c6257;border-radius:20px;background:linear-gradient(150deg,#142c2a 0%,#102321 100%);box-shadow:0 9px 22px #0003,inset 0 1px 0 #ffffff0a}
+#appView .shopping-list-area .list-heading{margin:0 1px 12px;padding:0 1px 11px;align-items:center;border-bottom:1px solid #36534a}
+#appView .shopping-list-area .list-heading-copy{min-width:0;display:flex;flex-direction:column;align-items:flex-start}
+#appView .shopping-list-area .list-heading h2{font-size:23px;line-height:1.15;letter-spacing:-.45px;font-weight:850;color:#f7f5eb;margin:0 0 4px}
+#appView .shopping-list-area .list-heading p{margin:0;color:#c0d0c5;font-size:12px;line-height:1.4}
+#appView .shopping-list-area #remainingCount{margin-top:7px;padding:4px 10px;border:1px solid #806c4c;border-radius:20px;background:#39372b;color:#f1d7a9;font-size:10px;font-weight:800;letter-spacing:.15px}
+#appView .shopping-list-area #shoppingModeBtn{min-height:40px;padding:9px 12px;border-radius:12px;border:1px solid #628576;background:linear-gradient(145deg,#294b43,#1d3935);color:#f2f3e9;font-size:11px;font-weight:800;box-shadow:0 4px 12px #0002;white-space:nowrap}
+#appView .shopping-list-area #shoppingModeBtn.active{background:linear-gradient(135deg,#d5a574,#b77d52);color:#182321}
+#appView .shopping-list-area #items{gap:9px}
+#appView .shopping-list-area .store-group{margin:0;padding:10px 9px 6px;border:1px solid #3d5c50;border-radius:15px;background:linear-gradient(145deg,#1d3530,#172b29);box-shadow:0 4px 12px #0002}
+#appView .shopping-list-area .store-group-title{margin:0 1px 8px;padding:0 1px 8px;border-bottom:1px solid #456357}
+#appView .shopping-list-area .item{min-height:66px;padding:10px 9px;gap:10px;border-radius:13px;background:linear-gradient(105deg,#2b443d,#213831);border-color:#4b6b5b}
+#appView .shopping-list-area .item-name{font-size:14px;font-weight:750;line-height:1.3}
+#appView .shopping-list-area .item-meta{margin-top:5px}
+@media(max-width:390px){#appView .shopping-list-area{padding:11px 9px 7px;border-radius:17px}#appView .shopping-list-area .list-heading{gap:6px;margin-bottom:10px;padding-bottom:9px}#appView .shopping-list-area .list-heading h2{font-size:21px}#appView .shopping-list-area .list-heading p{font-size:11px}#appView .shopping-list-area #shoppingModeBtn{min-height:36px;padding:8px 9px;font-size:10px}#appView .shopping-list-area .item{min-height:62px;padding:9px 7px;gap:8px}}
+
 </style>
 </head>
 <body>
@@ -881,8 +899,10 @@ body{
    </div>
   </section>
   <div class="home-shortcuts"><button data-home-nav="rayonsScreen"><span>🥬</span><b>Explorer les rayons</b><i>›</i></button><button data-home-nav="addScreen"><span>⭐</span><b>Mes favoris & ajouts</b><i>›</i></button></div>
-  <div class="list-heading"><div><h2>À acheter</h2><p id="progressText">Tout est prêt pour commencer.</p><span class="muted" id="remainingCount"></span></div><button class="btn" id="shoppingModeBtn">🛒 Mode Courses</button></div>
+  <section class="shopping-list-area" aria-label="Ma liste à acheter">
+  <div class="list-heading"><div class="list-heading-copy"><h2>À acheter</h2><p id="progressText">Tout est prêt pour commencer.</p><span class="muted" id="remainingCount"></span></div><button class="btn" id="shoppingModeBtn">🛒 Mode Courses</button></div>
   <section class="items" id="items"></section>
+  </section>
   <details id="doneDetails"><summary id="doneSummary">Articles déjà pris (0)</summary><section class="items" id="doneItems"></section></details>
   <section id="historyPanel"><div class="history-head"><h3>🕘 Historique des courses</h3><button class="btn" id="historyToggle">Afficher</button></div><div id="historyList" class="history-list hidden"></div></section>
   <div class="actions"><button class="btn" id="clearDone">Archiver les articles cochés</button><button class="btn" id="notifyBtn">🔔 Notifications</button></div>
