@@ -1,0 +1,18 @@
+{
+  "name": "Ma Liste de Courses",
+  "short_name": "Courses",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#071321",
+  "theme_color": "#081523",
+  "description": "La liste de courses partagée en famille.",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
