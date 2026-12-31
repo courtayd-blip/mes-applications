@@ -466,6 +466,24 @@ body{
 .catalog-product strong{font-weight:620;overflow:hidden;text-overflow:ellipsis}
 .catalog-product:active{transform:scale(.98)}
 @media(min-width:520px){.catalog-products{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* Ouverture centrée sur la liste : les articles sont visibles sans défiler */
+#appView.wrap{padding-top:10px;padding-bottom:30px}
+#appView .top{margin:2px 0 12px}
+#appView .logo{width:42px;height:42px;border-radius:14px;font-size:22px}
+#appView .brand h1{font-size:19px}
+#appView .list-heading{display:flex;align-items:center;justify-content:space-between;margin:5px 3px 9px}
+#appView .list-heading h2{margin:0;font-size:19px;letter-spacing:-.3px;color:#f3f1e8}
+#appView .list-heading p{margin:3px 0 0;font-size:11px;color:#a9b8ae}
+#appView .items{gap:6px}
+#appView .item{padding:10px 11px;border-radius:13px}
+#appView .item-name{font-size:13px}
+#appView .check{width:22px;height:22px}
+#appView .add-panel{margin-top:12px;padding:12px 14px}
+#appView .add-panel .section-title{margin:0 2px 8px}
+#appView .add-panel .note{display:none}
+#appView .actions{margin-top:9px}
+@media(max-width:480px){#appView.wrap{padding-left:12px;padding-right:12px}#appView .top{margin-bottom:9px}}
 </style>
 </head>
 <body>
@@ -483,14 +501,13 @@ body{
 </div>
 <div id="appView" class="wrap hidden">
  <header class="top"><div class="brand"><div class="logo">🛒</div><div><h1>Ma Liste de Courses</h1><p id="houseName">Notre liste partagée</p></div></div><button class="pill" id="settingsBtn">⚙️</button></header>
- <section class="panel hero"><div><h2>On fait les courses ?</h2><p id="progressText">Tout est prêt pour commencer.</p></div><div class="pill" id="syncState">● Synchronisé</div></section>
- <section class="panel">
+ <div class="list-heading"><div><h2>🧺 À acheter</h2><p id="progressText">Tout est prêt pour commencer.</p></div><span class="muted" id="remainingCount"></span></div>
+ <section class="items" id="items"></section>
+ <section class="panel add-panel">
   <div class="section-title"><h3>Ajouter un article</h3><span class="muted">Texte ou voix</span></div>
   <div class="field"><input id="newItem" placeholder="Ex. 2 litres de lait" autocomplete="off"><button class="mic" id="micBtn" title="Ajouter par la voix">🎙️</button><button class="btn primary" id="addBtn">+</button></div>
   <div class="note" id="voiceHelp" style="margin-top:8px">Tu peux dire : « deux litres de lait, du pain et six œufs ».</div>
  </section>
- <div class="section-title"><h3>🧺 À acheter</h3><span class="muted" id="remainingCount"></span></div>
- <section class="items" id="items"></section>
  <div class="actions"><button class="btn" id="clearDone">Retirer les articles cochés</button><button class="btn" id="notifyBtn">🔔 Activer les notifications</button></div>
  <div class="section-title"><h3>⭐ Nos favoris</h3><span class="muted">Un appui pour ajouter</span></div>
  <section class="panel" style="padding:13px"><div class="favgrid" id="favorites"></div><div id="noFav" class="empty">Ajoute tes produits habituels aux favoris depuis la liste.</div></section>
