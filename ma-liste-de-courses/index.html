@@ -55,7 +55,17 @@ const $=id=>document.getElementById(id);
 function show(id){["loginView","setupView","appView"].forEach(x=>$(x).classList.toggle("hidden",x!==id))}
 function toast(s){$("toast").textContent=s;$("toast").classList.remove("hidden");setTimeout(()=>$("toast").classList.add("hidden"),3200)}
 function categoryFor(n){const s=n.toLowerCase();if(/pomme|banane|fruit|legume|salade|tomate|carotte|oignon|pomme de terre|courgette|poire|orange|citron/.test(s))return"Fruits & légumes";if(/lait|yaourt|fromage|beurre|creme|œuf|oeuf|jambon|viande|poisson|poulet|steak/.test(s))return"Frais";if(/eau|jus|cafe|thé|the|soda|sirop/.test(s))return"Boissons";if(/lessive|liquide vaisselle|éponge|eponge|papier toilette|ménage|menage|nettoyant/.test(s))return"Entretien";if(/pain|riz|pâte|pate|farine|sucre|huile|conserve|céréale|cereale|biscuit/.test(s))return"Épicerie";return"Autres"}
-function parseVoice(t){return t.replace(/\b(ajoute|ajouter|mets|mettre|je veux|il faut|achète|acheter|s'il te plaît|s il te plait)\b/gi,"").replace(/\b(et puis|ainsi que|et)\b/gi,",").split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean).map(x=>{let m=x.match(/^(\d+(?:[,.]\d+)?\s*(?:kg|g|l|ml|litres?|paquets?|boîtes?|bouteilles?|x|pieces?|pièces?)?)\s+(?:de |d'|du |des |la |le |les )?(.+)$/i);if(m)return {quantity:m[1].replace(",",".").trim(),name:m[2].trim()};let q=x.match(/^(deux|trois|quatre|cinq|six|sept|huit|neuf|dix|un|une)\s+(.+)$/i);const nums={un:"1",une:"1",deux:"2",trois:"3",quatre:"4",cinq:"5",six:"6",sept:"7",huit:"8",neuf:"9",dix:"10"};if(q)return {quantity:nums[q[1].toLowerCase()],name:q[2].trim()};return {quantity:"1",name:x}})}
+function parseVoice(t){
+ const nums={un:"1",une:"1",deux:"2",trois:"3",quatre:"4",cinq:"5",six:"6",sept:"7",huit:"8",neuf:"9",dix:"10"};
+ return t.replace(/\\b(ajoute|ajouter|mets|mettre|je veux|il faut|achète|acheter|s'il te plaît|s il te plait)\\b/gi,"")
+ .replace(/\\b(et puis|ainsi que|et)\\b/gi,",").split(/[,;\\n]+/).map(x=>x.trim()).filter(Boolean).map(x=>{
+  let m=x.match(/^(\\d+(?:[,.]\\d+)?\\s*(?:kg|g|l|ml|litres?|paquets?|boîtes?|bouteilles?|x|pieces?|pièces?)?)\\s+(?:de |d'|du |des |la |le |les )?(.+)$/i);
+  if(m)return {quantity:m[1].replace(",",".").trim(),name:m[2].trim()};
+  let w=x.match(/^(un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix)(?:\\s+(kg|g|l|ml|litres?|paquets?|boîtes?|bouteilles?|pièces?|pieces?))?\\s+(?:de |d'|du |des |la |le |les )?(.+)$/i);
+  if(w)return {quantity:nums[w[1].toLowerCase()]+(w[2]?" "+w[2]:""),name:w[3].trim()};
+  return {quantity:"1",name:x.replace(/^(?:du|des|de la|de l'|de|d'|la|le|les)\\s+/i,"").trim()};
+ });
+}
 async function loadData(){const {data:m,error}=await sb.from("shopping_members").select("household_id,role").eq("user_id",user.id).limit(1);if(error)throw error;if(!m?.length){household=null;show("setupView");return}const id=m[0].household_id;const {data:h,error:he}=await sb.from("shopping_households").select("*").eq("id",id).single();if(he)throw he;household=h;$("houseName").textContent=h.name;$("syncState").textContent="● Connecté";show("appView");await Promise.all([loadItems(),loadFavorites()]);subscribeRealtime()}
 async function loadItems(){const {data,error}=await sb.from("shopping_items").select("*").eq("household_id",household.id).order("checked",{ascending:true}).order("created_at",{ascending:false});if(error)throw error;items=data||[];renderItems()}
 async function loadFavorites(){const {data,error}=await sb.from("shopping_favorites").select("*").eq("household_id",household.id).order("name");if(error)throw error;favorites=data||[];renderFavorites()}
