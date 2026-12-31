@@ -654,7 +654,8 @@ document.querySelectorAll(".main-tab").forEach(btn=>btn.addEventListener("click"
  const target=btn.dataset.screen;
  if(target===currentAppScreen&&!catalogCategory)return;
  // Un seul niveau de retour entre les écrans principaux : toute page secondaire revient à Ma liste.
- const replace=currentAppScreen!=="listScreen"||target==="listScreen";
+ if(target==="listScreen"&&currentAppScreen!=="listScreen"&&history.state?.shoppingListNav){history.back();return}
+ const replace=currentAppScreen!=="listScreen";
  setNavState(target,null,replace);
 }));
 window.addEventListener("popstate",e=>{
