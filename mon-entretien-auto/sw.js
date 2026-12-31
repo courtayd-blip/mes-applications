@@ -1,4 +1,4 @@
-const CACHE='entretien-auto-v54-fuel-stations';
+const CACHE='entretien-auto-v55-manual-fuel-price';
 const PREFIX='entretien-auto-';
 const FILES=['./','./index.html','./manifest.webmanifest'];
 self.addEventListener('install',event=>event.waitUntil(
