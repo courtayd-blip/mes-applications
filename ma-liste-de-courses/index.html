@@ -694,10 +694,11 @@ async function addInput(){
  const v=$("newItem").value.trim();
  if(!v)return;
  $("newItem").value="";
- // Une saisie sans séparateur est toujours un seul produit, même si son nom contient "et".
- const hasSeparator=/[,;\\n]|\\s+et\\s+/i.test(v);
+ // La saisie au clavier reste un seul article, sauf séparateurs explicites.
+ // Ne jamais découper automatiquement sur « et » : un nom de produit reste intact.
+ const hasSeparator=/[,;\\n]/.test(v);
  if(!hasSeparator){await addOne(v,"1");return}
- const parts=v.replace(/\\s+et\\s+/gi,",").split(/[,;\\n]+/).map(x=>x.trim()).filter(Boolean);
+ const parts=v.split(/[,;\\n]+/).map(x=>x.trim()).filter(Boolean);
  for(const part of parts){
   const parsed=parseVoice(part);
   for(const p of parsed)await addOne(p.name,p.quantity);
