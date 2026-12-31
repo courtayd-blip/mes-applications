@@ -557,6 +557,127 @@ body.shopping-mode .check{width:32px;height:32px}body.shopping-mode .tiny{width:
 body.shopping-mode .top,body.shopping-mode .main-tabs,body.shopping-mode .footer{display:none!important}
 body.shopping-mode .list-heading h2{font-size:28px}body.shopping-mode .actions .btn{min-height:46px;font-size:14px}
 @media(max-width:480px){.list-heading{align-items:flex-start}.list-heading h2{font-size:21px}#shoppingModeBtn{font-size:11px;padding:10px}}
+
+/* Nouvelle palette harmonisée : nuit pétrole, jade lumineux et champagne */
+:root{
+ color-scheme:dark;
+ --bg:#081719;--panel:#102526;--panel2:#173332;--line:#31534d;
+ --cyan:#77dfc1;--blue:#8bbec0;--txt:#f5f3e9;--muted:#a5bbb0;
+ --gold:#e4bd83;--red:#e58f82
+}
+html,body{background-color:#081719!important;color:#f5f3e9!important}
+body{
+ background:
+ radial-gradient(ellipse at 8% -8%,#1d5147 0,transparent 38%),
+ radial-gradient(ellipse at 100% 12%,#263f49 0,transparent 36%),
+ linear-gradient(155deg,#09191c,#0d2021 58%,#101e25)!important;
+ background-attachment:fixed!important
+}
+#appView.wrap,#loginView,#setupView{color:#f5f3e9!important}
+#appView .panel,#setupView .panel,#loginView .panel{
+ background:linear-gradient(145deg,#193332,#102526)!important;
+ border:1px solid #365a50!important;
+ box-shadow:0 14px 34px #0005,inset 0 1px 0 #ffffff0b!important
+}
+#appView .hero{
+ background:linear-gradient(112deg,#174b45 0%,#1d5b55 52%,#294957 100%)!important;
+ border:1px solid #4b8272!important
+}
+#appView .hero h2{color:#fffaf0!important}
+#appView .hero p{color:#d2e7dc!important}
+#appView .hero .pill{background:#102f30!important;border-color:#659783!important;color:#f0d7ae!important}
+#appView .brand h1,#appView .list-heading h2,#appView .section-title h3{color:#f5f3e9!important}
+#appView .brand p,#appView .muted,#appView .list-heading p{color:#a5bbb0!important}
+#appView .logo{
+ background:linear-gradient(145deg,#a4e5c4,#4d9d83 55%,#286b69)!important;
+ border:1px solid #9ed5b5!important;color:#09251f!important;
+ box-shadow:0 8px 24px #48b58c40,inset 0 1px 0 #ffffff80!important
+}
+#appView .main-tabs{
+ background:#0d2223ed!important;border-color:#365b51!important;
+ box-shadow:0 8px 24px #0006!important
+}
+#appView .main-tab{color:#a5bbb0!important}
+#appView .main-tab.active{
+ background:linear-gradient(145deg,#286052,#1b4943)!important;
+ color:#f8f2e5!important;box-shadow:inset 0 1px 0 #ffffff20,0 4px 12px #0003!important
+}
+#appView .item{
+ background:linear-gradient(110deg,#193231,#122727)!important;
+ border-color:#34564d!important;color:#f5f3e9!important;
+ box-shadow:0 5px 15px #0003!important
+}
+#appView .item-name{color:#f5f3e9!important}
+#appView .item-meta{color:#a5bbb0!important}
+#appView .item.checked .item-name{color:#849b90!important}
+#appView .check{background:#0d2221!important;border-color:#668d7c!important}
+#appView .check.done{
+ background:linear-gradient(135deg,#83dfb9,#3f9f83)!important;
+ border-color:#83dfb9!important;color:#09251f!important;
+ box-shadow:0 0 13px #67d5a744!important
+}
+#appView .category{
+ color:#c8edda!important;background:#20483e!important;
+ border:1px solid #477b64!important
+}
+#appView .tiny{
+ background:#293d36!important;color:#e4c28f!important;
+ border:1px solid #496555!important
+}
+#appView .fav{
+ background:linear-gradient(145deg,#23443c,#1a3534)!important;
+ border:1px solid #4b725f!important;color:#f4f0e5!important
+}
+#appView .fav b{color:#e4bd83!important}
+#appView .fav-remove{
+ background:linear-gradient(145deg,#49332f,#352725)!important;
+ border-color:#80564b!important;color:#f0a397!important
+}
+#appView .field input,#loginView input,#setupView input{
+ background:#0d2021!important;border-color:#426459!important;color:#f5f3e9!important
+}
+#appView .field input::placeholder,#loginView input::placeholder,#setupView input::placeholder{color:#829b8e!important}
+#appView .field input:focus,#loginView input:focus,#setupView input:focus{
+ border-color:#77dfc1!important;box-shadow:0 0 0 3px #77dfc125!important
+}
+#appView .btn,#loginView .btn,#setupView .btn{
+ background:linear-gradient(145deg,#24463e,#1b3735)!important;
+ border:1px solid #527565!important;color:#f4f0e5!important
+}
+#appView .primary,#loginView .primary,#setupView .primary{
+ background:linear-gradient(135deg,#8fe0bd,#55b997 58%,#398f89)!important;
+ border:1px solid #a4e9c9!important;color:#09251f!important;
+ box-shadow:0 7px 20px #4fc39b35,inset 0 1px 0 #ffffff70!important
+}
+#appView .mic{
+ background:linear-gradient(145deg,#4a5d50,#2d4743)!important;
+ border-color:#718d72!important;color:#f1d5a9!important
+}
+#appView .catalog-cat{border-color:#58796b!important}
+#appView .catalog-cat.active{border-color:#8fe0bd!important;box-shadow:0 0 0 2px #8fe0bd44,0 8px 20px #0007!important}
+#appView .catalog-product{background:linear-gradient(110deg,#193231,#122727)!important;border-color:#34564d!important;color:#f5f3e9!important}
+#appView #doneDetails,#appView #historyPanel{
+ background:linear-gradient(145deg,#193332,#102526)!important;border-color:#365a50!important
+}
+#appView #doneDetails summary{color:#c3d4c8!important}
+#appView .history-head{background:#193332!important}
+#appView .history-head h3{color:#f5f3e9!important}
+#appView .history-batch{border-color:#3a5b50!important}
+#appView .history-batch-head{background:#23443c!important;color:#f5f3e9!important}
+#appView .history-row{background:#152c2b!important;color:#f1f0e7!important}
+#appView .history-row small{color:#a5bbb0!important}
+#appView .store-group-title{color:#e4bd83!important}
+#appView .catalog-back{background:#193332!important;border-color:#426459!important;color:#e7eee6!important}
+#appView .toast{
+ background:linear-gradient(135deg,#dff5e8,#b8e6d0)!important;
+ color:#17382e!important;border:1px solid #8bc7a7!important
+}
+#appView .footer{color:#829b8e!important}
+#appView .bar{background:#36534a!important}
+#loginView h2,#setupView h2,#setupView h3{color:#f5f3e9!important}
+#loginView p,#setupView p,#loginView .note,#setupView .note{color:#a5bbb0!important}
+::selection{background:#77dfc177!important;color:#081719!important}
+
 </style>
 </head>
 <body>
