@@ -151,19 +151,19 @@ async function load(lat,lon){
 function evaluateAlerts(data){
  const h=data.hourly,c=data.current,now=new Date();let alert=null;
  const idx=h.time.findIndex(t=>new Date(t)>=new Date(now.getTime()-30*60*1000));
- const from=Math.max(0,idx),to=Math.min(from+3,h.time.length);
+ const from=Math.max(0,idx),to=Math.min(from+6,h.time.length);
  for(let i=from;i<to;i++){
-  const code=h.weather_code[i]||0,prob=h.precipitation_probability[i]||0,mm=h.precipitation[i]||0,wind=h.wind_speed_10m[i]||0;
-  if(code>=95){alert={key:'orage',title:'Orage prévu',body:'Un risque d’orage est détecté dans les prochaines heures.'};break}
-  if(wind>=70||(c.wind_gusts_10m||0)>=85){alert={key:'vent',title:'Vent fort prévu',body:'Des vents forts ou de fortes rafales sont prévus près de ta position.'};break}
-  if(prob>=75&&mm>=2){alert={key:'pluie',title:'Pluie soutenue prévue',body:'Une pluie soutenue est possible dans les prochaines heures.'};break}
+  const code=h.weather_code[i]||0,mm=h.precipitation[i]||0,wind=h.wind_speed_10m[i]||0,gust=h.wind_gusts_10m?.[i]||0,temp=h.temperature_2m?.[i]??c.temperature_2m;
+  if(code>=95){alert={title:'Orage prévu',body:'Un risque d’orage est détecté dans les prochaines heures.'};break}
+  if(gust>=85||(wind>=70&&(c.wind_gusts_10m||0)>=85)){alert={title:'Vent fort prévu',body:'Des vents forts ou de fortes rafales sont prévus près de ta position.'};break}
+  if([56,57,66,67,48].includes(code)||(temp<=0&&mm>=0.2)){alert={title:'Risque de verglas',body:'Des conditions favorables au verglas sont prévues. Prudence sur les déplacements.'};break}
+  if([71,73,75,77,85,86].includes(code)){alert={title:'Neige prévue',body:'Des chutes de neige sont prévues près de ta position.'};break}
+  if(mm>=8||code===65||code===82){alert={title:'Fortes pluies prévues',body:'Des précipitations soutenues sont possibles dans les prochaines heures.'};break}
+  if(temp>=36){alert={title:'Forte chaleur prévue',body:'Une forte chaleur est prévue près de ta position.'};break}
+  if(temp<=-8){alert={title:'Grand froid prévu',body:'Un épisode de grand froid est prévu près de ta position.'};break}
  }
  $('alert-title').textContent=alert?alert.title:'Aucun phénomène marqué détecté';
- $('alert-description').textContent=alert?alert.body:'Les prévisions locales ne signalent pas de pluie soutenue, de vent fort ou d’orage à court terme.';
- if(alert&&'Notification' in window&&Notification.permission==='granted'){
-  const key='meteo-alert-'+alert.key+'-'+new Date().toISOString().slice(0,13);
-  if(localStorage.getItem(key)!=='1'){try{new Notification('Météo · '+alert.title,{body:alert.body,icon:'./icon.svg'});localStorage.setItem(key,'1')}catch(e){}}
- }
+ $('alert-description').textContent=alert?alert.body:'Les prévisions locales ne signalent pas de phénomène marqué à court terme.';
 }
 $('enable-alerts').addEventListener('click',async()=>{
  const button=$('enable-alerts'),status=$('alert-status');button.disabled=true;
