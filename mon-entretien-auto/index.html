@@ -707,6 +707,65 @@ const moduleDefs={
  technical:{title:'Contrôle technique',intro:'Enregistre le dernier contrôle et la prochaine date limite.',icon:'📋',fields:[['date','Date du dernier contrôle','date'],['nextDate','Date limite du prochain contrôle','date'],['result','Résultat','select','Favorable / Défavorable / Contre-visite'],['center','Centre de contrôle','text'],['km','Kilométrage','number'],['notes','Observations','textarea']]}
 };
 function openModulePanel(key){const p=$('modulePanel');p.dataset.module=key;show('modulePanel',true);drawModule(key);p.scrollIntoView({behavior:'smooth',block:'start'})}
+async function searchFuelStations(){
+ const status=document.getElementById('fuelStationStatus'),select=document.getElementById('fuelStationSelect');
+ const cpInput=document.getElementById('fuelPostcode');
+ const say=t=>{if(status)status.textContent=t};
+ const fuelFields={Diesel:['gazole_prix','gazole_maj'], 'Essence SP95':['sp95_prix','sp95_maj'], 'Essence SP98':['sp98_prix','sp98_maj'], E10:['e10_prix','e10_maj'], E85:['e85_prix','e85_maj'], GPL:['gplc_prix','gplc_maj']};
+ const fuelType=document.getElementById('fuelType')?.value;
+ const fields=fuelFields[fuelType];
+ if(!fields){say('Prix officiel non disponible pour ce type de carburant.');return}
+ let where='';
+ const cp=(cpInput?.value||'').trim();
+ if(cp){if(!/^\\d{5}$/.test(cp)){say('Entre un code postal à 5 chiffres.');return}where='cp="'+cp+'"';}
+ else{
+  if(!navigator.geolocation){say('La géolocalisation n’est pas disponible sur cet appareil.');return}
+  say('Recherche de ta position GPS…');
+  let pos;
+  try{pos=await new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(resolve,reject,{enableHighAccuracy:true,timeout:12000,maximumAge:60000}))}
+  catch(e){say(e.code===1?'Autorise la localisation dans Android pour rechercher les stations.': 'Position GPS indisponible. Tu peux saisir ton code postal.');return}
+  const lat=pos.coords.latitude,lon=pos.coords.longitude,radius=15000;
+  const dLat=radius/111000,dLon=radius/(111000*Math.max(.2,Math.cos(lat*Math.PI/180)));
+  const scale=100000;
+  where='latitude >= '+Math.floor((lat-dLat)*scale)+' AND latitude <= '+Math.ceil((lat+dLat)*scale)+' AND longitude >= '+Math.floor((lon-dLon)*scale)+' AND longitude <= '+Math.ceil((lon+dLon)*scale);
+  window.__fuelSearchOrigin={lat,lon};
+ }
+ say('Recherche des prix officiels autour de toi…');
+ const base='https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/prix-des-carburants-en-france-flux-instantane-v2/records';
+ const params=new URLSearchParams({select:'id,latitude,longitude,cp,adresse,ville,'+Object.values(fuelFields).flat().join(','),where,limit:'100',lang:'fr'});
+ try{
+  const all=[];
+  for(let offset=0;offset<300;offset+=100){
+   params.set('offset',String(offset));
+   const response=await fetch(base+'?'+params.toString(),{cache:'no-store'});
+   if(!response.ok)throw new Error('Service des prix indisponible ('+response.status+').');
+   const data=await response.json();all.push(...(data.results||[]));
+   if(!data.results||data.results.length<100)break;
+  }
+  const origin=window.__fuelSearchOrigin;
+  const rows=all.map(st=>{
+   const price=Number(st[fields[0]]),updated=st[fields[1]];
+   const lat=Number(st.latitude)/100000,lon=Number(st.longitude)/100000;
+   const distance=origin?fuelDistance(origin.lat,origin.lon,lat,lon):null;
+   return {...st,price,updated,lat,lon,distance};
+  }).filter(st=>Number.isFinite(st.price)&&st.price>0&&st.updated);
+  rows.sort((a,b)=>origin?(a.distance-b.distance):(a.price-b.price));
+  window.__fuelStationResults=rows.slice(0,40);
+  if(!rows.length){say('Aucune station avec un prix déclaré pour ce carburant dans cette zone.');select.classList.add('hidden');return}
+  select.innerHTML='<option value="">Choisir une station…</option>'+window.__fuelStationResults.map((st,i)=>{
+   const label=[st.adresse,st.cp,st.ville].filter(Boolean).join(' · ');
+   const distance=st.distance!==null?(' · '+(st.distance<1000?Math.round(st.distance)+' m':(st.distance/1000).toFixed(1).replace('.',',')+' km')):'';
+   return '<option value="'+i+'">'+esc(label)+' · '+Number(st.price).toFixed(3).replace('.',',')+' €/L'+distance+'</option>';
+  }).join('');
+  select.classList.remove('hidden');
+  say(rows.length+' station(s) trouvée(s). Choisis celle où tu fais le plein.');
+ }catch(e){say('Recherche impossible : '+(e.message||'vérifie ta connexion.'))}
+}
+function fuelDistance(lat1,lon1,lat2,lon2){
+ const rad=x=>x*Math.PI/180,R=6371000,dLat=rad(lat2-lat1),dLon=rad(lon2-lon1);
+ const a=Math.sin(dLat/2)**2+Math.cos(rad(lat1))*Math.cos(rad(lat2))*Math.sin(dLon/2)**2;
+ return 2*R*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
+}
 function drawModule(key){
  const p=$('modulePanel'),v=data.vehicles.find(x=>x.id===currentId);if(!v)return;
  if(key==='fuel'){
@@ -723,19 +782,23 @@ function drawModule(key){
   const fmtMonth=month.split('-').reverse().join('/');
   p.innerHTML='<div class="eyebrow">⛽ Suivi des dépenses</div><h3>Carburant</h3><p class="muted">Enregistre chaque plein pour suivre ton budget et ta consommation. Pour calculer les L/100 km, indique le kilométrage et coche « Plein complet » à chaque plein complet.</p>'+
    '<div class="module-summary"><div class="stat"><span>Dépensé ce mois · '+fmtMonth+'</span><b>'+euro(spent)+'</b></div><div class="stat"><span>Litres ce mois</span><b>'+litres.toLocaleString('fr-FR',{maximumFractionDigits:2})+' L</b></div><div class="stat"><span>Prix moyen / litre</span><b>'+(avg?euro(avg):'—')+'</b></div><div class="stat"><span>Consommation estimée</span><b>'+(consumption?consumption.toLocaleString('fr-FR',{maximumFractionDigits:1})+' L/100':'—')+'</b></div></div>'+
-   '<div class="module-form"><h3 id="fuelFormTitle">Ajouter un plein</h3><div class="formgrid"><div><label>Date du plein</label><input id="fuelDate" type="date" value="'+new Date().toISOString().slice(0,10)+'"></div><div><label>Carburant</label><select id="fuelType"><option>Diesel</option><option>Essence SP95</option><option>Essence SP98</option><option>E10</option><option>E85</option><option>GPL</option><option>Électrique</option><option>Autre</option></select></div><div><label>Litres ajoutés</label><input id="fuelLiters" type="number" min="0.01" step="0.01" placeholder="Ex. 42,5"></div><div><label>Prix payé (€)</label><input id="fuelPrice" type="number" min="0" step="0.01" placeholder="Ex. 68,40"></div><div class="full"><label>Kilométrage du véhicule (km)</label><input id="fuelKm" type="number" min="0" step="1" placeholder="Ex. 85420"></div><div class="full"><label style="display:flex;align-items:center;gap:9px"><input id="fuelFull" type="checkbox" style="width:auto"> Plein complet (pour calculer les L/100 km)</label></div></div><div class="form-actions"><button class="primary" id="fuelSave">Enregistrer le plein</button><button id="fuelCancelEdit" class="hidden">Annuler la modification</button></div><p class="hint" id="fuelUnitPreview">Le prix au litre sera calculé automatiquement.</p></div>'+
+   '<div class="module-form"><h3 id="fuelFormTitle">Ajouter un plein</h3><div class="formgrid"><div><label>Date du plein</label><input id="fuelDate" type="date" value="'+new Date().toISOString().slice(0,10)+'"></div><div><label>Carburant</label><select id="fuelType"><option>Diesel</option><option>Essence SP95</option><option>Essence SP98</option><option>E10</option><option>E85</option><option>GPL</option><option>Électrique</option><option>Autre</option></select></div><div><label>Litres ajoutés</label><input id="fuelLiters" type="number" min="0.01" step="0.01" placeholder="Ex. 42,5"></div><div><label>Prix payé (€)</label><input id="fuelPrice" type="number" min="0" step="0.01" placeholder="Ex. 68,40"></div><div class="full"><label>Station-service et prix officiel</label><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" id="fuelFindStations">📍 Stations autour de moi</button><input id="fuelPostcode" inputmode="numeric" maxlength="5" placeholder="Code postal (facultatif)" style="flex:1;min-width:125px"></div><select id="fuelStationSelect" class="hidden" style="margin-top:8px"><option value="">Choisir une station…</option></select><p class="hint" id="fuelStationStatus">Recherche GPS ou par code postal. Les prix sont issus des données publiques officielles.</p></div><div class="full"><label>Kilométrage du véhicule (km)</label><input id="fuelKm" type="number" min="0" step="1" placeholder="Ex. 85420"></div><div class="full"><label style="display:flex;align-items:center;gap:9px"><input id="fuelFull" type="checkbox" style="width:auto"> Plein complet (pour calculer les L/100 km)</label></div></div><div class="form-actions"><button class="primary" id="fuelSave">Enregistrer le plein</button><button id="fuelCancelEdit" class="hidden">Annuler la modification</button></div><p class="hint" id="fuelUnitPreview">Le prix au litre sera calculé automatiquement.</p></div>'+
    '<div class="sectionhead"><h2>Historique des pleins</h2><span class="pill">'+rows.length+' plein(s)</span></div><div id="fuelEntries"></div><button class="ghost" data-close>Fermer</button>';
   let editing=null;
   const dateEl=p.querySelector('#fuelDate'),typeEl=p.querySelector('#fuelType'),litersEl=p.querySelector('#fuelLiters'),priceEl=p.querySelector('#fuelPrice'),kmEl=p.querySelector('#fuelKm'),fullEl=p.querySelector('#fuelFull'),saveEl=p.querySelector('#fuelSave'),cancelEl=p.querySelector('#fuelCancelEdit'),preview=p.querySelector('#fuelUnitPreview');
-  const updatePreview=()=>{const l=Number(litersEl.value),price=Number(priceEl.value);preview.textContent=l>0&&price>=0?'Prix au litre : '+euro(price/l):'Le prix au litre sera calculé automatiquement.'};
+  const stationSelect=p.querySelector('#fuelStationSelect'),stationStatus=p.querySelector('#fuelStationStatus');
+  const updatePreview=()=>{const l=Number(litersEl.value),price=Number(priceEl.value),effective=l>0&&price>=0?euro(price/l):null,station=window.__fuelSelectedStation;preview.textContent=(station?'Prix déclaré à la station : '+Number(station.price).toFixed(3).replace('.',',')+' €/L · '+(station.updated?new Date(station.updated).toLocaleString('fr-FR'):'date inconnue')+' · ':'')+(effective?'Prix réellement payé : '+effective+'/L':'Renseigne les litres et le montant payé pour calculer ton prix réel au litre.');};
+  p.querySelector('#fuelFindStations').onclick=searchFuelStations;
+  stationSelect.onchange=()=>{const st=window.__fuelStationResults?.[Number(stationSelect.value)];window.__fuelSelectedStation=stationSelect.value===''?null:st||null;updatePreview()};
+  typeEl.onchange=()=>{window.__fuelSelectedStation=null;stationSelect.value='';stationSelect.classList.add('hidden');stationStatus.textContent='Carburant modifié. Relance la recherche des stations.';updatePreview()};
   litersEl.oninput=priceEl.oninput=updatePreview;
   const reset=()=>{editing=null;p.querySelector('#fuelFormTitle').textContent='Ajouter un plein';saveEl.textContent='Enregistrer le plein';cancelEl.classList.add('hidden');dateEl.value=new Date().toISOString().slice(0,10);typeEl.value='Diesel';litersEl.value='';priceEl.value='';kmEl.value='';fullEl.checked=false;updatePreview()};
   cancelEl.onclick=reset;
-  saveEl.onclick=()=>{const l=Number(litersEl.value),price=Number(priceEl.value),km=kmEl.value===''?null:Number(kmEl.value);if(!dateEl.value||!typeEl.value||!(l>0)||!(price>=0)||(km!==null&&km<0)){alert('Renseigne la date, les litres et le prix payé.');return}const item={id:editing?.id||id(),date:dateEl.value,fuelType:typeEl.value,liters:l,price,km,fullTank:fullEl.checked};if(editing)Object.assign(editing,item);else v.fuel.push(item);save();syncFuelToBudget(v,item,false).catch(e=>cloudMessage('Plein enregistré ici, synchronisation Budget en attente : '+(e.message||e),true));drawModule('fuel')};
+  saveEl.onclick=()=>{const l=Number(litersEl.value),price=Number(priceEl.value),km=kmEl.value===''?null:Number(kmEl.value);if(!dateEl.value||!typeEl.value||!(l>0)||!(price>=0)||(km!==null&&km<0)){alert('Renseigne la date, les litres et le prix payé.');return}const station=window.__fuelSelectedStation;const item={id:editing?.id||id(),date:dateEl.value,fuelType:typeEl.value,liters:l,price,km,fullTank:fullEl.checked,stationId:station?.id||null,stationAddress:station?[station.adresse,station.cp,station.ville].filter(Boolean).join(', '):null,stationUnitPrice:station?.price??null,stationPriceUpdatedAt:station?.updated||null,stationLatitude:station?.lat??null,stationLongitude:station?.lon??null};if(editing)Object.assign(editing,item);else v.fuel.push(item);save();syncFuelToBudget(v,item,false).catch(e=>cloudMessage('Plein enregistré ici, synchronisation Budget en attente : '+(e.message||e),true));drawModule('fuel')};
   p.querySelector('[data-close]').onclick=()=>show('modulePanel',false);
   const list=p.querySelector('#fuelEntries');
   if(!rows.length)list.innerHTML='<div class="empty">Aucun plein enregistré. Ajoute ton premier plein ci-dessus.</div>';
-  rows.forEach(item=>{const el=document.createElement('article');el.className='module-entry';const unit=Number(item.liters)>0?Number(item.price)/Number(item.liters):0;el.innerHTML='<strong>'+esc(item.fuelType||'Carburant')+' · '+euro(item.price)+'</strong><small>'+esc(item.date||'Date non renseignée')+' · '+Number(item.liters||0).toLocaleString('fr-FR',{maximumFractionDigits:2})+' L · '+euro(unit)+'/L'+(item.km!==null&&item.km!==undefined?' · '+Number(item.km).toLocaleString('fr-FR')+' km':'')+(item.fullTank?' · Plein complet':'')+'</small><div class="record-actions"><button data-edit>Modifier</button><button class="danger" data-delete>Supprimer</button></div>';el.querySelector('[data-edit]').onclick=()=>{editing=item;p.querySelector('#fuelFormTitle').textContent='Modifier le plein';saveEl.textContent='Enregistrer les modifications';cancelEl.classList.remove('hidden');dateEl.value=item.date||'';typeEl.value=item.fuelType||'Diesel';litersEl.value=item.liters??'';priceEl.value=item.price??'';kmEl.value=item.km??'';fullEl.checked=!!item.fullTank;updatePreview();p.querySelector('.module-form').scrollIntoView({behavior:'smooth',block:'start'})};el.querySelector('[data-delete]').onclick=()=>{if(confirm('Supprimer ce plein ?')){v.fuel=v.fuel.filter(x=>x.id!==item.id);save();syncFuelToBudget(v,item,true).catch(e=>cloudMessage('Plein supprimé ici, suppression Budget en attente : '+(e.message||e),true));drawModule('fuel')}};list.append(el)});
+  rows.forEach(item=>{const el=document.createElement('article');el.className='module-entry';const unit=Number(item.liters)>0?Number(item.price)/Number(item.liters):0;el.innerHTML='<strong>'+esc(item.fuelType||'Carburant')+' · '+euro(item.price)+'</strong><small>'+esc(item.date||'Date non renseignée')+' · '+Number(item.liters||0).toLocaleString('fr-FR',{maximumFractionDigits:2})+' L · Payé : '+euro(unit)+'/L'+(item.stationUnitPrice?' · Station : '+Number(item.stationUnitPrice).toFixed(3).replace('.',',')+' €/L':'')+(item.stationAddress?' · '+esc(item.stationAddress):'')+(item.km!==null&&item.km!==undefined?' · '+Number(item.km).toLocaleString('fr-FR')+' km':'')+(item.fullTank?' · Plein complet':'')+'</small><div class="record-actions"><button data-edit>Modifier</button><button class="danger" data-delete>Supprimer</button></div>';el.querySelector('[data-edit]').onclick=()=>{editing=item;p.querySelector('#fuelFormTitle').textContent='Modifier le plein';saveEl.textContent='Enregistrer les modifications';cancelEl.classList.remove('hidden');dateEl.value=item.date||'';typeEl.value=item.fuelType||'Diesel';litersEl.value=item.liters??'';priceEl.value=item.price??'';kmEl.value=item.km??'';fullEl.checked=!!item.fullTank;window.__fuelSelectedStation=item.stationUnitPrice?{id:item.stationId,adresse:item.stationAddress,price:item.stationUnitPrice,updated:item.stationPriceUpdatedAt,lat:item.stationLatitude,lon:item.stationLongitude}:null;if(window.__fuelSelectedStation){stationStatus.textContent='Station enregistrée : '+(item.stationAddress||'station sélectionnée');stationSelect.innerHTML='<option value="">Station du plein enregistré</option>';stationSelect.classList.remove('hidden')}else{stationSelect.classList.add('hidden');stationStatus.textContent='Aucune station associée à ce plein.'}updatePreview();p.querySelector('.module-form').scrollIntoView({behavior:'smooth',block:'start'})};el.querySelector('[data-delete]').onclick=()=>{if(confirm('Supprimer ce plein ?')){v.fuel=v.fuel.filter(x=>x.id!==item.id);save();syncFuelToBudget(v,item,true).catch(e=>cloudMessage('Plein supprimé ici, suppression Budget en attente : '+(e.message||e),true));drawModule('fuel')}};list.append(el)});
   return;
  }
  if(key==='budget'){const rows=[...(v.records||[])].sort((a,b)=>(b.date||'').localeCompare(a.date||''));const monthly={};rows.forEach(r=>{const m=(r.date||'Sans date').slice(0,7);monthly[m]=(monthly[m]||0)+Number(r.price??r.amount??0)});const vals=Object.entries(monthly).slice(0,6).reverse(),max=Math.max(1,...vals.map(x=>x[1]));p.innerHTML='<div class="eyebrow">Vue financière</div><h3>Budget automobile</h3><p class="muted">Les dépenses sont calculées à partir des interventions enregistrées dans ton carnet.</p><div class="module-summary"><div class="stat"><span>Total dépensé</span><b>'+euro(total(v))+'</b></div><div class="stat"><span>Nombre d’interventions</span><b>'+(v.records||[]).length+'</b></div></div><div class="sectionhead"><h2>Dépenses récentes</h2></div>'+(vals.length?'<div class="budget-bars">'+vals.map(([m,n])=>'<div class="budget-bar"><i style="height:'+Math.max(4,n/max*82)+'%"></i><small>'+esc(m.slice(5))+'</small></div>').join('')+'</div>':'<div class="empty">Ajoute des interventions avec un prix pour voir tes dépenses ici.</div>')+'<div class="module-entry">'+(rows.slice(0,8).map(r=>'<strong>'+esc(r.title||'Intervention')+' <span class="price" style="float:right">'+euro(r.price??r.amount)+'</span></strong><small>'+esc(r.date||'Date non renseignée')+'</small>').join('')||'')+'</div><button class="ghost" data-close>Fermer</button>';p.querySelector('[data-close]').onclick=()=>show('modulePanel',false);return}
@@ -878,7 +941,7 @@ if('serviceWorker'in navigator){
  });
  window.addEventListener('load',async()=>{
   try{
-   const registration=await navigator.serviceWorker.register('./sw.js?v=50',{updateViaCache:'none'});
+   const registration=await navigator.serviceWorker.register('./sw.js?v=51',{updateViaCache:'none'});
    await registration.update();
    const checkForAppUpdate=()=>registration.update().catch(error=>console.warn('Vérification de mise à jour impossible',error));
    window.addEventListener('focus',checkForAppUpdate);
