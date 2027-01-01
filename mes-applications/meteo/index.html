@@ -40,6 +40,7 @@ main{max-width:980px;margin:auto;padding:0 14px 44px}.locationbar{display:flex;j
 .alert-panel{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .alert-copy{flex:1;min-width:170px}.alert-copy strong{display:block;font-size:14px}.alert-copy small{display:block;color:var(--muted);font-size:11px;margin-top:4px;line-height:1.4}
 .alert-status{font-size:10px;color:#9eb3c8;margin-top:8px}
+.official-vigilance{margin-top:12px;padding:13px;border:1px solid #29415b;border-radius:15px;background:#0a1b2b}.vigilance-head{display:flex;align-items:center;gap:10px}.vigilance-dot{width:12px;height:12px;border-radius:50%;background:#73849a;box-shadow:0 0 0 4px #73849a22;flex:none}.vigilance-dot.jaune{background:#f5d547;box-shadow:0 0 0 4px #f5d54722}.vigilance-dot.orange{background:#ff9c36;box-shadow:0 0 0 4px #ff9c3622}.vigilance-dot.rouge{background:#ff565d;box-shadow:0 0 0 4px #ff565d22}.vigilance-dot.vert{background:#65d49a;box-shadow:0 0 0 4px #65d49a22}.vigilance-head strong{font-size:13px}.vigilance-head small{display:block;color:var(--muted);font-size:10px;margin-top:3px}.vigilance-items{margin:10px 0 0;padding-left:18px;color:#d9e5f1;font-size:11px;line-height:1.6}.vigilance-source{font-size:9px;color:#8499ae;margin-top:9px}
 .leaflet-container{font:12px system-ui;background:#0a1a2b}.leaflet-control-attribution{font-size:9px!important}.rainline strong{font-size:14px}.rainline span{font-size:11px;color:var(--muted)}
 footer{text-align:center;color:#71869d;font-size:10px;padding:22px 8px}
 @media(min-width:650px){.hero{padding:27px 30px}.temperature{font-size:90px}.hero-bottom{max-width:620px}.forecast-layout{display:grid;grid-template-columns:1fr 1fr;gap:14px}.forecast-layout .section{margin-top:14px}}
@@ -63,7 +64,7 @@ footer{text-align:center;color:#71869d;font-size:10px;padding:22px 8px}
 </div></section>
 <div class="section"><div class="section-head"><h2>Dans les prochaines heures</h2><span class="hint">Prévision heure par heure</span></div><div class="rainline" style="margin-bottom:12px"><strong id="rain-next">—</strong><span id="rain-next-detail">—</span></div><div class="status" id="two-hour-outlook" style="margin-bottom:12px">Analyse des 2 prochaines heures…</div><div class="hours" id="hours"></div></div>
 <div class="section"><div class="section-head"><h2>Radar de pluie</h2><span class="hint">Observations récentes</span></div><div id="radar-map" class="radar-map"></div><div class="radar-controls"><button id="radar-prev" aria-label="Image précédente">‹</button><span class="radar-time" id="radar-time">Chargement du radar…</span><button id="radar-play">▶ Animer</button><button id="radar-next" aria-label="Image suivante">›</button></div><p class="notice">Radar observé sur les 2 dernières heures, par pas d’environ 10 minutes. Ce n’est pas une prévision de déplacement. Fond cartographique OpenStreetMap · Radar RainViewer.</p></div>
-<div class="section"><div class="section-head"><h2>Alertes météo</h2><span class="hint">Surveillance locale</span></div><div class="alert-panel"><div class="alert-copy"><strong id="alert-title">Surveillance locale</strong><small id="alert-description">Vent violent, orages, neige, verglas, fortes pluies, chaleur et grand froid. Alertes anticipées à partir des prévisions.</small></div><button class="alert-button" id="enable-alerts">Activer les alertes 24 h/24</button></div><div class="alert-status" id="alert-status">Les alertes en arrière-plan nécessitent une connexion à ton compte et l’autorisation des notifications.</div></div>
+<div class="section"><div class="section-head"><h2>Alertes météo</h2><span class="hint">Surveillance locale</span></div><div class="alert-panel"><div class="alert-copy"><strong id="alert-title">Surveillance locale</strong><small id="alert-description">Vent violent, orages, neige, verglas, fortes pluies, chaleur et grand froid. Alertes anticipées à partir des prévisions.</small></div><button class="alert-button" id="enable-alerts">Activer les alertes 24 h/24</button></div><div class="alert-status" id="alert-status">Les alertes en arrière-plan nécessitent une connexion à ton compte et l’autorisation des notifications.</div><div class="official-vigilance" id="official-vigilance"><div class="vigilance-head"><i class="vigilance-dot"></i><div><strong id="vigilance-title">Vigilance officielle : vérification…</strong><small id="vigilance-detail">Recherche du niveau de vigilance de ton département.</small></div></div><div id="vigilance-items"></div><div class="vigilance-source">Relais cartographique Esri France · données attribuées à Météo-France. Consulte le bulletin officiel pour les consignes.</div></div></div>
 <div class="forecast-layout">
 <div class="section"><div class="section-head"><h2>Les 7 prochains jours</h2><span class="hint">Tendance</span></div><div class="day-list" id="days"></div></div>
 <div class="section"><div class="section-head"><h2>Fiabilité des prévisions</h2><span class="hint">Comparaison des modèles</span></div><div class="confidence" id="confidence"><div class="confidence-mark">✓</div><div><strong>Analyse en cours</strong><small>Comparaison de plusieurs modèles météorologiques.</small></div></div><div class="model-grid" id="models"></div><p class="notice" id="confidence-note">La confiance mesure l'accord entre les modèles, pas une garantie. Les averses locales et les orages peuvent évoluer rapidement.</p></div>
@@ -143,10 +144,37 @@ async function load(lat,lon){
   const [main,...others]=await Promise.all([getModel('meteofrance_seamless',lat,lon),getModel('ecmwf_ifs025',lat,lon).then(data=>({model:'ecmwf_ifs025',data})).catch(()=>null),getModel('ncep_gfs_seamless',lat,lon).then(data=>({model:'ncep_gfs_seamless',data})).catch(()=>null)]);
   const models=[{model:'meteofrance_seamless',data:main},...others.filter(Boolean)];render(main,models);
   const name=await reverseName(lat,lon);$('place').textContent=name||('Ma position · '+lat.toFixed(2)+'°, '+lon.toFixed(2)+'°');
+  loadOfficialVigilance(lat,lon);
   await syncMeteoPushLocation();
   loadRadar(lat,lon);
  }catch(e){setStatus('Impossible de récupérer les prévisions pour le moment. Vérifie ta connexion puis réessaie. '+e.message,true)}
  finally{state.busy=false;$('refresh').textContent='↻'}
+}
+async function loadOfficialVigilance(lat,lon){
+ const title=$('vigilance-title'),detail=$('vigilance-detail'),items=$('vigilance-items'),dot=document.querySelector('.vigilance-dot');
+ title.textContent='Vigilance officielle : vérification…';detail.textContent='Recherche du niveau pour ton département.';items.replaceChildren();dot.className='vigilance-dot';
+ try{
+  const x=lon*20037508.34/180,y=Math.log(Math.tan((90+lat)*Math.PI/360))*20037508.34/Math.PI;
+  const base='https://services.esrifrance.fr/arcgis/rest/services/MeteoFrance/FranceDOM_CarteVigilance/FeatureServer/';
+  const area=new URLSearchParams({where:'1=1',geometry:x+','+y,geometryType:'esriGeometryPoint',inSR:'102100',spatialRel:'esriSpatialRelIntersects',outFields:'adm_departement_ref_insee_dep,adm_departement_ref_nom,max_color',returnGeometry:'false',f:'json'});
+  const ar=await fetch(base+'0/query?'+area.toString(),{cache:'no-store',signal:AbortSignal.timeout(12000)});if(!ar.ok)throw new Error('Carte indisponible');const ad=await ar.json();
+  const dep=ad.features?.[0]?.attributes;if(!dep)throw new Error('Département introuvable pour cette position');
+  const depCode=String(dep.adm_departement_ref_insee_dep||'').replace(/^0+/,'');
+  const tableParams=new URLSearchParams({where:'1=1',outFields:'dpt_id,phenomenon_name,begin_time,end_time,color_name',returnGeometry:'false',f:'json'});
+  const tr=await fetch(base+'1/query?'+tableParams.toString(),{cache:'no-store',signal:AbortSignal.timeout(12000)});if(!tr.ok)throw new Error('Détail des phénomènes indisponible');const td=await tr.json();
+  if(td.error)throw new Error(td.error.message||'Données de vigilance indisponibles');
+  const matches=(td.features||[]).map(f=>f.attributes||{}).filter(a=>String(a.dpt_id||'').replace(/^0+/,'')===depCode);
+  const level=String(dep.max_color||'vert').toLowerCase(),names={vert:'Vert',jaune:'Jaune',orange:'Orange',rouge:'Rouge'};
+  title.textContent='Vigilance '+(names[level]||'non déterminée')+' · '+(dep.adm_departement_ref_nom||'Département '+depCode);
+  detail.textContent=matches.length?'Phénomènes signalés par niveau de vigilance :':'Aucun phénomène détaillé actuellement listé pour ce département.';
+  dot.className='vigilance-dot '+(names[level]?level:'');
+  if(matches.length){
+   const list=document.createElement('ul');list.className='vigilance-items';
+   matches.forEach(a=>{const li=document.createElement('li');const color=String(a.color_name||'').toLowerCase();const label={vert:'Vert',jaune:'Jaune',orange:'Orange',rouge:'Rouge'}[color]||color;let line=(a.phenomenon_name||'Phénomène météo')+' · '+label;if(a.begin_time||a.end_time){const start=a.begin_time?new Date(a.begin_time).toLocaleString('fr-FR'):'début non précisé';const end=a.end_time?new Date(a.end_time).toLocaleString('fr-FR'):'fin non précisée';line+=' · '+start+' – '+end}li.textContent=line;list.append(li)});
+   items.append(list);
+  }
+  $('vigilance-detail').textContent=matches.length?'Phénomènes et horaires publiés pour ce département.':'Aucun phénomène détaillé actuellement listé pour ce département.';
+ }catch(e){title.textContent='Vigilance officielle momentanément indisponible';detail.textContent='La source cartographique n’a pas répondu. Ne pas interpréter cela comme une absence d’alerte.';items.replaceChildren()}
 }
 function evaluateAlerts(data){
  const h=data.hourly,c=data.current,now=new Date();let alert=null;
