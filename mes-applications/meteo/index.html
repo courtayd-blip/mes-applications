@@ -55,6 +55,57 @@ footer{max-width:900px;margin:auto;text-align:center;color:#8da5b6;font-size:10p
 @media(max-width:720px){header{padding:19px 16px 14px}main{padding:0 14px 35px}#weather{grid-template-columns:1fr;gap:12px}.hero,#weather>.section:nth-of-type(n),#weather>.forecast-layout{grid-column:1/-1}.hero{grid-template-columns:minmax(0,1fr) 115px;min-height:265px;padding:23px 20px;border-radius:20px}.weather-symbol{font-size:78px}.temperature{font-size:82px}.hero-bottom{grid-template-columns:repeat(2,1fr);gap:8px;margin-top:18px}.metric{padding:11px}.station-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.station-metric{padding:13px}.section{padding:16px;border-radius:16px}.forecast-layout{grid-template-columns:1fr;gap:12px}.radar-map{height:320px}}
 @media(max-width:430px){header{padding:16px 13px 12px}.brand{gap:10px}.brand-icon{width:46px;height:46px}h1{font-size:20px}.subtitle{font-size:8px;letter-spacing:1.5px}main{padding:0 11px 28px}.locationbar{font-size:12px;padding:7px 3px 13px}.updated{font-size:9px}.hero{grid-template-columns:minmax(0,1fr) 86px;min-height:250px;padding:19px 15px}.weather-symbol{font-size:65px}.temperature{font-size:76px;letter-spacing:-6px}.condition{font-size:15px}.hero-bottom{gap:7px}.metric strong{font-size:15px}.section{padding:14px}.section h2{font-size:14px}.hint{font-size:9px}.wind-stat{padding:12px}.wind-stat strong{font-size:23px}.day{grid-template-columns:1fr 28px .75fr auto;gap:6px;padding:10px 8px}.day-desc{display:none}.radar-map{height:285px}.radar-controls button{padding:9px 10px}.radar-time{font-size:10px}}
 @media(prefers-reduced-motion:no-preference){.hero,.section{animation:weather-in .4s ease both}@keyframes weather-in{from{opacity:.7;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}}
+
+/* Nouvelle architecture : tableau de bord de station météo, avec zones dédiées. */
+#weather{display:block;max-width:none}
+.dashboard-top{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(330px,.92fr);gap:18px;align-items:stretch;margin-bottom:18px}
+.dashboard-top .hero{grid-column:auto;min-height:320px;grid-template-columns:minmax(0,1fr) 150px;padding:27px}
+.dashboard-top .weather-symbol{font-size:92px}
+.dashboard-top .temperature{font-size:clamp(78px,9vw,108px)}
+.dashboard-top .hero-bottom{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:17px}
+.station-panel{display:flex;flex-direction:column;justify-content:center;padding:24px}
+.station-panel .station-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.station-panel .station-metric{min-height:104px;display:flex;flex-direction:column;justify-content:center;padding:17px}
+.station-panel .station-metric strong{font-size:25px}
+.station-note{margin-top:22px;padding-top:14px;border-top:1px solid #35536a;color:#8fb4c7;font-size:9px;letter-spacing:1.4px;font-weight:800;display:flex;align-items:center;gap:9px}
+.station-pulse{width:8px;height:8px;border-radius:50%;background:#79d7b2;box-shadow:0 0 0 5px #79d7b222}
+.dashboard-middle{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(300px,.75fr);gap:18px;align-items:stretch;margin-bottom:18px}
+.radar-panel{padding:20px}
+.radar-panel .radar-map{height:440px}
+.alerts-panel{padding:21px;display:flex;flex-direction:column}
+.alerts-panel .alert-panel{display:block}
+.alerts-panel .alert-button{margin-top:15px;width:100%}
+.alerts-panel .official-vigilance{flex:1}
+.dashboard-lower{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(300px,.8fr);gap:18px;align-items:start}
+.lower-left,.lower-right{display:grid;gap:18px;min-width:0}
+.hourly-panel .hours{padding-top:10px}
+.wind-panel .wind-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+.days-panel .day-list{gap:7px}
+.confidence-panel .model-grid{grid-template-columns:1fr}
+.confidence-panel .model{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left}
+.confidence-panel .model span{font-size:11px;color:#e3edf3}
+.confidence-panel .model small{margin:0}
+#weather>.section,#weather>.forecast-layout{grid-column:auto}
+@media(max-width:900px){
+ .dashboard-top{grid-template-columns:1fr}
+ .dashboard-top .hero{min-height:285px}
+ .dashboard-middle,.dashboard-lower{grid-template-columns:1fr}
+ .radar-panel .radar-map{height:360px}
+ .lower-left,.lower-right{grid-template-columns:1fr}
+}
+@media(max-width:560px){
+ .dashboard-top{gap:11px;margin-bottom:11px}
+ .dashboard-top .hero{grid-template-columns:minmax(0,1fr) 90px;min-height:260px;padding:19px 16px}
+ .dashboard-top .weather-symbol{font-size:66px}
+ .dashboard-top .temperature{font-size:76px}
+ .dashboard-top .hero-bottom{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .station-panel{padding:16px}
+ .station-panel .station-metric{min-height:88px;padding:12px}
+ .station-panel .station-metric strong{font-size:21px}
+ .dashboard-middle,.dashboard-lower{gap:11px;margin-bottom:11px}
+ .radar-panel .radar-map{height:300px}
+ .lower-left,.lower-right{gap:11px}
+}
 </style>
 </head>
 <body>
@@ -63,23 +114,28 @@ footer{max-width:900px;margin:auto;text-align:center;color:#8da5b6;font-size:10p
 <div class="locationbar"><div class="location-name"><i class="live-dot"></i><strong id="place">Recherche de votre position…</strong></div><div class="updated" id="updated">Connexion aux prévisions</div></div>
 <div id="message" class="status">Autorisez la localisation pour afficher la météo de votre position.</div>
 <div id="weather" hidden>
+<div class="dashboard-top">
 <section class="hero">
 <div class="hero-top"><div><div class="eyebrow">Conditions actuelles</div><div class="condition" id="condition">—</div></div><div class="weather-symbol" id="symbol">🌤️</div></div>
 <div class="temperature" id="temp">—°</div><div class="feels" id="feels">Ressenti —</div><div class="hi-lo" id="hi-lo">Aujourd'hui —</div>
 <div class="hero-bottom">
-<div class="metric"><small>Humidité</small><strong id="humidity">—</strong></div>
-<div class="metric"><small>Vent</small><strong id="wind">—</strong></div>
-<div class="metric"><small>Rafales Météo-France</small><strong id="gust">—</strong></div>
-<div class="metric"><small>Pluie maintenant</small><strong id="rain-now">—</strong></div>
+<div class="metric"><small>Humidité</small><strong id="humidity">—</strong></div><div class="metric"><small>Vent</small><strong id="wind">—</strong></div><div class="metric"><small>Rafales Météo-France</small><strong id="gust">—</strong></div><div class="metric"><small>Pluie maintenant</small><strong id="rain-now">—</strong></div>
 </div></section>
-<section class="section"><div class="section-head"><h2>Mesures de la station</h2><span class="hint">Conditions locales</span></div><div class="station-grid"><div class="station-metric"><small>Pression atmosphérique</small><strong id="pressure">—</strong></div><div class="station-metric"><small>Point de rosée</small><strong id="dewpoint">—</strong></div><div class="station-metric"><small>Couverture nuageuse</small><strong id="cloud-cover">—</strong></div><div class="station-metric"><small>Indice UV</small><strong id="uv-index">—</strong></div></div></section>
-<div class="section"><div class="section-head"><h2>Vent & rafales — analyse multi-modèles</h2><span class="hint">Prévisions comparées</span></div><div class="status" id="wind-analysis">Comparaison des rafales en cours…</div><div class="wind-summary"><div class="wind-stat"><small>Scénario le plus venteux</small><strong id="wind-max-scenario">—</strong><em id="wind-max-time">Sur les prochaines 24 h</em></div><div class="wind-stat"><small>Écart entre les modèles</small><strong id="wind-spread">—</strong><em id="wind-spread-note">Comparaison des prévisions</em></div></div><div class="wind-models" id="wind-models"></div><div class="hint" style="margin-top:13px">Évolution des rafales prévues · modèle Météo-France</div><div class="wind-hours" id="wind-hours"></div><p class="wind-disclaimer">Ce sont des prévisions de modèles, pas des mesures de stations météo. Le scénario le plus venteux est une valeur de prudence : il ne signifie pas que cette rafale sera forcément observée. Les orages et effets locaux peuvent provoquer des rafales très différentes.</p></div>
-<div class="section"><div class="section-head"><h2>Dans les prochaines heures</h2><span class="hint">Prévision heure par heure</span></div><div class="rainline" style="margin-bottom:12px"><strong id="rain-next">—</strong><span id="rain-next-detail">—</span></div><div class="status" id="two-hour-outlook" style="margin-bottom:12px">Analyse des 2 prochaines heures…</div><div class="hours" id="hours"></div></div>
-<div class="section"><div class="section-head"><h2>Radar météo & orages</h2><span class="hint">Carte animée</span></div><div class="radar-layers"><span class="layer-button active" id="layer-rain">🌧 Pluie</span><button class="layer-button" id="layer-lightning" aria-pressed="false">⚡ Impacts de foudre</button><button class="layer-button" id="layer-storms" aria-pressed="false">⛈ Cellules orageuses</button></div><div id="radar-map" class="radar-map"></div><div class="radar-controls"><button id="radar-prev" aria-label="Image précédente">‹</button><span class="radar-time" id="radar-time">Chargement du radar…</span><button id="radar-play">▶ Animer</button><button id="radar-next" aria-label="Image suivante">›</button></div><p class="notice">Radar observé et animation des précipitations. La foudre est détectée par satellite : couverture et délai variables ; une carte vide ne garantit pas l’absence d’orage. Pour la sécurité, suis toujours les vigilances officielles. Fond OpenStreetMap · données LibreWXR. Contains modified EUMETSAT Meteosat data.</p></div>
-<div class="section"><div class="section-head"><h2>Alertes météo</h2><span class="hint">Surveillance locale</span></div><div class="alert-panel"><div class="alert-copy"><strong id="alert-title">Surveillance locale</strong><small id="alert-description">Vent violent, orages, neige, verglas, fortes pluies, chaleur et grand froid. Alertes anticipées à partir des prévisions.</small></div><button class="alert-button" id="enable-alerts">Activer les alertes 24 h/24</button></div><div class="alert-status" id="alert-status">Les alertes en arrière-plan nécessitent une connexion à ton compte et l’autorisation des notifications.</div><div class="official-vigilance" id="official-vigilance"><div class="vigilance-head"><i class="vigilance-dot"></i><div><strong id="vigilance-title">Vigilance officielle : vérification…</strong><small id="vigilance-detail">Recherche du niveau de vigilance de ton département.</small></div></div><div id="vigilance-items"></div><div class="vigilance-source">Source : Météo-France · diffusion publique via MeteoAlarm. Consulte le bulletin officiel pour les consignes.</div></div></div>
-<div class="forecast-layout">
-<div class="section"><div class="section-head"><h2>Les 7 prochains jours</h2><span class="hint">Tendance</span></div><div class="day-list" id="days"></div></div>
-<div class="section"><div class="section-head"><h2>Fiabilité des prévisions</h2><span class="hint">Comparaison des modèles</span></div><div class="confidence" id="confidence"><div class="confidence-mark">✓</div><div><strong>Analyse en cours</strong><small>Comparaison de plusieurs modèles météorologiques.</small></div></div><div class="model-grid" id="models"></div><p class="notice" id="confidence-note">La confiance mesure l'accord entre les modèles, pas une garantie. Les averses locales et les orages peuvent évoluer rapidement.</p></div>
+<section class="section station-panel"><div class="section-head"><h2>Instruments de la station</h2><span class="hint">Mesures locales</span></div><div class="station-grid"><div class="station-metric"><small>Pression atmosphérique</small><strong id="pressure">—</strong></div><div class="station-metric"><small>Point de rosée</small><strong id="dewpoint">—</strong></div><div class="station-metric"><small>Couverture nuageuse</small><strong id="cloud-cover">—</strong></div><div class="station-metric"><small>Indice UV</small><strong id="uv-index">—</strong></div></div><div class="station-note"><span class="station-pulse"></span> RELEVÉS EN TEMPS RÉEL · ACTUALISATION AUTOMATIQUE</div></section>
+</div>
+<div class="dashboard-middle">
+<section class="section radar-panel"><div class="section-head"><h2>Radar des précipitations</h2><span class="hint">Animation en direct</span></div><div class="radar-layers"><span class="layer-button active" id="layer-rain">🌧 Pluie</span><button class="layer-button" id="layer-lightning" aria-pressed="false">⚡ Impacts de foudre</button><button class="layer-button" id="layer-storms" aria-pressed="false">⛈ Cellules orageuses</button></div><div id="radar-map" class="radar-map"></div><div class="radar-controls"><button id="radar-prev" aria-label="Image précédente">‹</button><span class="radar-time" id="radar-time">Chargement du radar…</span><button id="radar-play">▶ Animer</button><button id="radar-next" aria-label="Image suivante">›</button></div><p class="notice">Radar observé et animation des précipitations. La foudre est détectée par satellite : couverture et délai variables ; une carte vide ne garantit pas l’absence d’orage. Pour la sécurité, suis toujours les vigilances officielles. Fond OpenStreetMap · données LibreWXR. Contains modified EUMETSAT Meteosat data.</p></section>
+<section class="section alerts-panel"><div class="section-head"><h2>Vigilance & alertes</h2><span class="hint">Surveillance locale</span></div><div class="alert-panel"><div class="alert-copy"><strong id="alert-title">Surveillance locale</strong><small id="alert-description">Vent violent, orages, neige, verglas, fortes pluies, chaleur et grand froid. Alertes anticipées à partir des prévisions.</small></div><button class="alert-button" id="enable-alerts">Activer les alertes 24 h/24</button></div><div class="alert-status" id="alert-status">Les alertes en arrière-plan nécessitent une connexion à ton compte et l’autorisation des notifications.</div><div class="official-vigilance" id="official-vigilance"><div class="vigilance-head"><i class="vigilance-dot"></i><div><strong id="vigilance-title">Vigilance officielle : vérification…</strong><small id="vigilance-detail">Recherche du niveau de vigilance de ton département.</small></div></div><div id="vigilance-items"></div><div class="vigilance-source">Source : Météo-France · diffusion publique via MeteoAlarm. Consulte le bulletin officiel pour les consignes.</div></div></section>
+</div>
+<div class="dashboard-lower">
+<div class="lower-left">
+<section class="section hourly-panel"><div class="section-head"><h2>Prochaines heures</h2><span class="hint">Évolution heure par heure</span></div><div class="rainline"><strong id="rain-next">—</strong><span id="rain-next-detail">—</span></div><div class="status" id="two-hour-outlook">Analyse des 2 prochaines heures…</div><div class="hours" id="hours"></div></section>
+<section class="section wind-panel"><div class="section-head"><h2>Baromètre du vent</h2><span class="hint">Analyse multi-modèles</span></div><div class="status" id="wind-analysis">Comparaison des rafales en cours…</div><div class="wind-summary"><div class="wind-stat"><small>Scénario le plus venteux</small><strong id="wind-max-scenario">—</strong><em id="wind-max-time">Sur les prochaines 24 h</em></div><div class="wind-stat"><small>Écart entre les modèles</small><strong id="wind-spread">—</strong><em id="wind-spread-note">Comparaison des prévisions</em></div></div><div class="wind-models" id="wind-models"></div><div class="hint" style="margin-top:13px">Évolution des rafales prévues · modèle Météo-France</div><div class="wind-hours" id="wind-hours"></div><p class="wind-disclaimer">Ce sont des prévisions de modèles, pas des mesures de stations météo. Le scénario le plus venteux est une valeur de prudence : il ne signifie pas que cette rafale sera forcément observée. Les orages et effets locaux peuvent provoquer des rafales très différentes.</p></section>
+</div>
+<div class="lower-right">
+<section class="section days-panel"><div class="section-head"><h2>Prévisions à 7 jours</h2><span class="hint">Tendance</span></div><div class="day-list" id="days"></div></section>
+<section class="section confidence-panel"><div class="section-head"><h2>Fiabilité des modèles</h2><span class="hint">Convergence météo</span></div><div class="confidence" id="confidence"><div class="confidence-mark">✓</div><div><strong>Analyse en cours</strong><small>Comparaison de plusieurs modèles météorologiques.</small></div></div><div class="model-grid" id="models"></div><p class="notice" id="confidence-note">La confiance mesure l'accord entre les modèles, pas une garantie. Les averses locales et les orages peuvent évoluer rapidement.</p></section>
+</div>
 </div>
 </div>
 <footer>Prévisions : Open-Meteo · modèles Météo-France, ECMWF et NOAA. Radar, cellules orageuses et foudre : LibreWXR. Vigilance : Météo-France via MeteoAlarm. Actualisation automatique toutes les 15 minutes.</footer>
