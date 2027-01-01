@@ -167,13 +167,18 @@ async function loadOfficialVigilance(lat,lon){
   dot.className='vigilance-dot '+level;
   detail.textContent='Niveau départemental publié par le relais Météo-France / Esri France.';
   try{
-   const p=new URLSearchParams({where:"dpt_id='"+depCode+"'",outFields:'dpt_id,phenomenon_name,begin_time,end_time,color_name',returnGeometry:'false',f:'json'});
-   const tr=await fetch(base+'1/query?'+p.toString(),{cache:'no-store',signal:AbortSignal.timeout(8000)});
-   if(tr.ok){const td=await tr.json();if(!td.error){
-    const matches=(td.features||[]).map(f=>f.attributes||{}).filter(a=>{const e=Date.parse(String(a.end_time||''));return !Number.isFinite(e)||e>=Date.now()});
-    if(matches.length){const list=document.createElement('ul');list.className='vigilance-items';matches.forEach(a=>{const li=document.createElement('li'),color=String(a.color_name||'').toLowerCase(),label=names[color]||color;let line=(a.phenomenon_name||'Phénomène météo')+' · '+label;if(a.begin_time||a.end_time)line+=' · '+(a.begin_time||'Début non précisé')+' – '+(a.end_time||'fin non précisée');li.textContent=line;list.append(li)});items.append(list);detail.textContent='Phénomènes et horaires détaillés disponibles.'}
-   }}
-  }catch(e){detail.textContent='Niveau départemental disponible ; le détail des phénomènes est momentanément inaccessible.'}
+   const p=new URLSearchParams({where:'1=1',outFields:'dpt_id,phenomenon_name,begin_time,end_time,color_name',returnGeometry:'false',f:'json'});
+   const tr=await fetch(base+'1/query?'+p.toString(),{cache:'no-store',signal:AbortSignal.timeout(10000)});
+   if(!tr.ok)throw new Error('Détails de vigilance indisponibles');
+   const td=await tr.json();if(td.error)throw new Error(td.error.message||'Détails indisponibles');
+   const matches=(td.features||[]).map(f=>f.attributes||{}).filter(a=>{
+    const code=String(a.dpt_id||'').replace(/^0+/,'');
+    const end=Date.parse(String(a.end_time||''));
+    return code===depCode&&(!Number.isFinite(end)||end>=Date.now());
+   }).sort((a,b)=>{const rank={vert:0,jaune:1,orange:2,rouge:3};return (rank[String(b.color_name||'').toLowerCase()]||0)-(rank[String(a.color_name||'').toLowerCase()]||0)});
+   if(matches.length){const list=document.createElement('ul');list.className='vigilance-items';matches.forEach(a=>{const li=document.createElement('li'),color=String(a.color_name||'').toLowerCase(),label=names[color]||color;let line=(a.phenomenon_name||'Phénomène météo')+' · '+label;if(a.begin_time||a.end_time)line+=' · '+(a.begin_time||'Début non précisé')+' – '+(a.end_time||'fin non précisée');li.textContent=line;list.append(li)});items.append(list);detail.textContent='Phénomènes et périodes de vigilance disponibles.'}
+   else detail.textContent='Niveau départemental disponible. Aucun détail de phénomène actif n’est fourni par le relais.';
+  }catch(e){detail.textContent='Niveau départemental disponible ; les détails des phénomènes sont momentanément indisponibles.'}
  }catch(e){title.textContent='Vigilance officielle momentanément indisponible';detail.textContent='Impossible de joindre la carte de vigilance. Cela ne signifie pas que le département est au vert.';items.replaceChildren()}
 }
 function evaluateAlerts(data){
