@@ -9,7 +9,7 @@
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onload="window.dispatchEvent(new Event('supabase-ready'))"></script>
 <title>Station météo — Prévisions locales</title>
 <!-- Démarrage avec secours de localisation réseau si le GPS ne répond pas. -->
 <style>
@@ -78,7 +78,8 @@ footer{text-align:center;color:#71869d;font-size:10px;padding:22px 8px}
 const $=id=>document.getElementById(id);
 const METEO_SUPABASE_URL='https://wimxwebgokzqmnsdukkm.supabase.co';
 const METEO_SUPABASE_KEY='sb_publishable__OBYbGkI-M5tjjjZ8zP6fA_IYORHKmV';
-const meteoClient=window.supabase?.createClient(METEO_SUPABASE_URL,METEO_SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+let meteoClient=window.supabase?.createClient(METEO_SUPABASE_URL,METEO_SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+window.addEventListener('supabase-ready',()=>{if(!meteoClient&&window.supabase)meteoClient=window.supabase.createClient(METEO_SUPABASE_URL,METEO_SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}})});
 const METEO_PUSH_PUBLIC_KEY='BFQkwiW3D_NC97nfWx8JQMQPtC3gyOik_zYg8WegU0cZTnzGbf3-mSMhTOlINEhrqVXNbJKSUjfyl0KnWXtACTM';
 let meteoPushEnabled=false;
 function meteoPushKeyBytes(value){const padding='='.repeat((4-value.length%4)%4);const raw=atob((value+padding).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from([...raw].map(c=>c.charCodeAt(0)))}
