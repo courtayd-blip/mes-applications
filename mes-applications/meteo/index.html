@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<title>Météo — Prévisions locales</title>
+<title>Station météo — Prévisions locales</title>
 <style>
 :root{color-scheme:dark;--bg:#081321;--panel:#101f32;--panel2:#142840;--line:#253b54;--text:#f2f6fc;--muted:#9aacc1;--blue:#6db7ff;--cyan:#68d7dc;--green:#73d6b0;--orange:#ffc477;--red:#ff8f91}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -10%,#1b3856 0%,#0b192a 42%,#07111e 100%);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
@@ -33,8 +33,8 @@ main{max-width:980px;margin:auto;padding:0 14px 44px}.locationbar{display:flex;j
 .model-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.model{padding:12px 9px;border-radius:14px;background:#0b1b2c;border:1px solid #20374f;text-align:center}.model strong{display:block;font-size:12px}.model span{display:block;font-size:11px;color:#b8c9d9;margin-top:6px}.model small{display:block;color:var(--muted);font-size:9px;margin-top:3px}
 .notice{font-size:11px;line-height:1.5;color:#9fb1c5;margin:12px 2px 0}.status{padding:14px;border-radius:16px;background:#10243a;border:1px solid #2a435e;color:#b9cde0;font-size:13px;line-height:1.5}.status.error{border-color:#74444b;color:#ffd2d4;background:#321c28}
 .rainline{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.radar-map{height:300px;border-radius:16px;overflow:hidden;border:1px solid #29415b;background:#0a1a2b}
-.radar-controls{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:11px}
+.radar-map{height:320px;border-radius:16px;overflow:hidden;border:1px solid #29415b;background:#0a1a2b}
+.station-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:13px}.station-metric{padding:12px;border-radius:14px;background:#0a1b2b;border:1px solid #29415b;min-width:0}.station-metric small{display:block;color:#9eb3c8;font-size:10px}.station-metric strong{display:block;font-size:16px;margin-top:5px;color:#edf6ff}.radar-layers{display:flex;gap:7px;overflow:auto;padding:2px 0 11px;scrollbar-width:none}.layer-button{flex:none;border:1px solid #365572;background:#0d2034;color:#bfd0e1;border-radius:12px;padding:9px 12px;font-size:11px;font-weight:750}.layer-button.active{background:linear-gradient(135deg,#245b82,#276f83);border-color:#65b5ca;color:#fff}.radar-controls{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:11px}
 .radar-controls button,.alert-button{border:1px solid #365572;background:#17334d;color:#eaf5ff;border-radius:12px;padding:10px 13px;font-weight:700;font-size:12px}
 .radar-time{font-size:11px;color:#b8c9da}
 .alert-panel{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
@@ -48,7 +48,7 @@ footer{text-align:center;color:#71869d;font-size:10px;padding:22px 8px}
 </style>
 </head>
 <body>
-<header><div class="brand"><div class="brand-icon">☀</div><div><h1>Météo</h1><div class="subtitle">VOTRE TEMPS, AU PLUS PRÈS</div></div></div><div class="header-actions"><button class="iconbtn" id="refresh" aria-label="Actualiser">↻</button></div></header>
+<header><div class="brand"><div class="brand-icon">☀</div><div><h1>Station météo</h1><div class="subtitle">VOTRE STATION PERSONNELLE</div></div></div><div class="header-actions"><button class="iconbtn" id="refresh" aria-label="Actualiser">↻</button></div></header>
 <main>
 <div class="locationbar"><div class="location-name"><i class="live-dot"></i><strong id="place">Recherche de votre position…</strong></div><div class="updated" id="updated">Connexion aux prévisions</div></div>
 <div id="message" class="status">Autorisez la localisation pour afficher la météo de votre position.</div>
@@ -62,15 +62,16 @@ footer{text-align:center;color:#71869d;font-size:10px;padding:22px 8px}
 <div class="metric"><small>Rafales</small><strong id="gust">—</strong></div>
 <div class="metric"><small>Pluie maintenant</small><strong id="rain-now">—</strong></div>
 </div></section>
+<section class="section"><div class="section-head"><h2>Mesures de la station</h2><span class="hint">Conditions locales</span></div><div class="station-grid"><div class="station-metric"><small>Pression atmosphérique</small><strong id="pressure">—</strong></div><div class="station-metric"><small>Point de rosée</small><strong id="dewpoint">—</strong></div><div class="station-metric"><small>Couverture nuageuse</small><strong id="cloud-cover">—</strong></div><div class="station-metric"><small>Indice UV</small><strong id="uv-index">—</strong></div></div></section>
 <div class="section"><div class="section-head"><h2>Dans les prochaines heures</h2><span class="hint">Prévision heure par heure</span></div><div class="rainline" style="margin-bottom:12px"><strong id="rain-next">—</strong><span id="rain-next-detail">—</span></div><div class="status" id="two-hour-outlook" style="margin-bottom:12px">Analyse des 2 prochaines heures…</div><div class="hours" id="hours"></div></div>
-<div class="section"><div class="section-head"><h2>Radar de pluie</h2><span class="hint">Observations récentes</span></div><div id="radar-map" class="radar-map"></div><div class="radar-controls"><button id="radar-prev" aria-label="Image précédente">‹</button><span class="radar-time" id="radar-time">Chargement du radar…</span><button id="radar-play">▶ Animer</button><button id="radar-next" aria-label="Image suivante">›</button></div><p class="notice">Radar observé sur les 2 dernières heures, par pas d’environ 10 minutes. Ce n’est pas une prévision de déplacement. Fond cartographique OpenStreetMap · Radar RainViewer.</p></div>
+<div class="section"><div class="section-head"><h2>Radar météo & orages</h2><span class="hint">Carte animée</span></div><div class="radar-layers"><button class="layer-button active" id="layer-rain" aria-pressed="true">🌧 Pluie</button><button class="layer-button" id="layer-lightning" aria-pressed="false">⚡ Impacts de foudre</button><button class="layer-button" id="layer-storms" aria-pressed="false">⛈ Cellules orageuses</button></div><div id="radar-map" class="radar-map"></div><div class="radar-controls"><button id="radar-prev" aria-label="Image précédente">‹</button><span class="radar-time" id="radar-time">Chargement du radar…</span><button id="radar-play">▶ Animer</button><button id="radar-next" aria-label="Image suivante">›</button></div><p class="notice">Radar observé et animation des précipitations. Les couches foudre et cellules orageuses sont des détections, pas des prévisions. Fond OpenStreetMap · données radar et foudre LibreWXR.</p></div>
 <div class="section"><div class="section-head"><h2>Alertes météo</h2><span class="hint">Surveillance locale</span></div><div class="alert-panel"><div class="alert-copy"><strong id="alert-title">Surveillance locale</strong><small id="alert-description">Vent violent, orages, neige, verglas, fortes pluies, chaleur et grand froid. Alertes anticipées à partir des prévisions.</small></div><button class="alert-button" id="enable-alerts">Activer les alertes 24 h/24</button></div><div class="alert-status" id="alert-status">Les alertes en arrière-plan nécessitent une connexion à ton compte et l’autorisation des notifications.</div><div class="official-vigilance" id="official-vigilance"><div class="vigilance-head"><i class="vigilance-dot"></i><div><strong id="vigilance-title">Vigilance officielle : vérification…</strong><small id="vigilance-detail">Recherche du niveau de vigilance de ton département.</small></div></div><div id="vigilance-items"></div><div class="vigilance-source">Relais cartographique Esri France · données attribuées à Météo-France. Consulte le bulletin officiel pour les consignes.</div></div></div>
 <div class="forecast-layout">
 <div class="section"><div class="section-head"><h2>Les 7 prochains jours</h2><span class="hint">Tendance</span></div><div class="day-list" id="days"></div></div>
 <div class="section"><div class="section-head"><h2>Fiabilité des prévisions</h2><span class="hint">Comparaison des modèles</span></div><div class="confidence" id="confidence"><div class="confidence-mark">✓</div><div><strong>Analyse en cours</strong><small>Comparaison de plusieurs modèles météorologiques.</small></div></div><div class="model-grid" id="models"></div><p class="notice" id="confidence-note">La confiance mesure l'accord entre les modèles, pas une garantie. Les averses locales et les orages peuvent évoluer rapidement.</p></div>
 </div>
 </div>
-<footer>Données météo : Open-Meteo · Modèles Météo-France, ECMWF et NOAA. Actualisation automatique toutes les 15 minutes.</footer>
+<footer>Prévisions : Open-Meteo · modèles Météo-France, ECMWF et NOAA. Radar, cellules orageuses et foudre : LibreWXR. Vigilance : relais Esri France / Météo-France. Actualisation automatique toutes les 15 minutes.</footer>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -83,7 +84,7 @@ function meteoPushKeyBytes(value){const padding='='.repeat((4-value.length%4)%4)
 async function meteoPushRequest(body){if(!meteoClient)throw new Error('Service Supabase indisponible.');const {data,error}=await meteoClient.functions.invoke('meteo-alerts',{body});if(error)throw error;if(!data?.success)throw new Error(data?.error||'Opération non confirmée.');return data}
 async function syncMeteoPushLocation(){if(!meteoPushEnabled||state.lat==null||state.lon==null)return;try{const registration=await navigator.serviceWorker.ready;const subscription=await registration.pushManager.getSubscription();if(!subscription)return;await meteoPushRequest({action:'subscribe',subscription:subscription.toJSON(),latitude:state.lat,longitude:state.lon,location_label:$('place').textContent||'Ma position'})}catch(e){console.warn('Mise à jour de la position météo impossible',e)}}
 async function restoreMeteoPush(){if(!('Notification'in window)||Notification.permission!=='granted'||!('serviceWorker'in navigator)||!('PushManager'in window)||!meteoClient)return;try{const registration=await navigator.serviceWorker.ready;const subscription=await registration.pushManager.getSubscription();if(!subscription)return;const {data}=await meteoClient.auth.getSession();if(!data?.session?.user)return;meteoPushEnabled=true;$('enable-alerts').textContent='Désactiver les alertes';$('alert-status').textContent='🔔 Alertes en arrière-plan activées.';if(state.lat!=null&&state.lon!=null)await meteoPushRequest({action:'subscribe',subscription:subscription.toJSON(),latitude:state.lat,longitude:state.lon,location_label:$('place').textContent||'Ma position'})}catch(e){console.warn('Restauration des alertes météo impossible',e)}}
-const state={lat:null,lon:null,main:null,models:[],busy:false,radar:null,radarFrames:[],radarIndex:0,radarTimer:null,radarLayer:null};
+const state={lat:null,lon:null,main:null,models:[],busy:false,radar:null,radarFrames:[],radarIndex:0,radarTimer:null,radarLayer:null,lightning:false,stormCells:false};
 const CACHE_KEY='meteo-position-v1';
 const WX={0:['Ciel dégagé','☀️'],1:['Principalement dégagé','🌤️'],2:['Partiellement nuageux','⛅'],3:['Couvert','☁️'],45:['Brouillard','🌫️'],48:['Brouillard givrant','🌫️'],51:['Bruine légère','🌦️'],53:['Bruine modérée','🌦️'],55:['Bruine dense','🌧️'],56:['Bruine verglaçante','🌧️'],57:['Bruine verglaçante forte','🌧️'],61:['Pluie faible','🌦️'],63:['Pluie modérée','🌧️'],65:['Forte pluie','🌧️'],66:['Pluie verglaçante','🌧️'],67:['Forte pluie verglaçante','🌧️'],71:['Neige faible','🌨️'],73:['Neige modérée','🌨️'],75:['Forte neige','❄️'],77:['Grains de neige','🌨️'],80:['Averses faibles','🌦️'],81:['Averses modérées','🌧️'],82:['Fortes averses','⛈️'],85:['Averses de neige','🌨️'],86:['Fortes averses de neige','❄️'],95:['Orage','⛈️'],96:['Orage et grêle','⛈️'],99:['Orage violent et grêle','⛈️']};
 function weather(code){return WX[code]||['Conditions variables','🌤️']}
@@ -91,7 +92,7 @@ function fmt(n){return n==null?'—':Math.round(n)}
 function hourLabel(t){return new Date(t).toLocaleTimeString('fr-FR',{hour:'2-digit'})+'h'}
 function dayLabel(t,i){return i===0?"Aujourd'hui":new Date(t+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'short'})}
 function urlFor(model,lat,lon){
- const p=new URLSearchParams({latitude:lat,longitude:lon,current:'temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m',hourly:'temperature_2m,precipitation_probability,precipitation,weather_code,wind_speed_10m',daily:'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,sunrise,sunset',forecast_days:'7',timezone:'auto',temperature_unit:'celsius',wind_speed_unit:'kmh',precipitation_unit:'mm',models:model});
+ const p=new URLSearchParams({latitude:lat,longitude:lon,current:'temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,surface_pressure,dew_point_2m,cloud_cover,uv_index',hourly:'temperature_2m,precipitation_probability,precipitation,weather_code,wind_speed_10m',daily:'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,sunrise,sunset',forecast_days:'7',timezone:'auto',temperature_unit:'celsius',wind_speed_unit:'kmh',precipitation_unit:'mm',models:model});
  return 'https://api.open-meteo.com/v1/forecast?'+p.toString();
 }
 async function getModel(model,lat,lon){const r=await fetch(urlFor(model,lat,lon),{cache:'no-store'});if(!r.ok)throw Error('Service météo indisponible ('+r.status+')');return r.json()}
@@ -105,7 +106,7 @@ function render(main,models){
  const c=main.current,d=main.daily,h=main.hourly,now=new Date();
  const w=weather(c.weather_code);$('condition').textContent=w[0];$('symbol').textContent=w[1];$('temp').textContent=fmt(c.temperature_2m)+'°';$('feels').textContent='Ressenti '+fmt(c.apparent_temperature)+'°';
  $('hi-lo').textContent='Aujourd’hui : '+fmt(d.temperature_2m_min[0])+'° / '+fmt(d.temperature_2m_max[0])+'°';
- $('humidity').textContent=fmt(c.relative_humidity_2m)+' %';$('wind').textContent=fmt(c.wind_speed_10m)+' km/h';$('gust').textContent=fmt(c.wind_gusts_10m)+' km/h';$('rain-now').textContent=(c.precipitation??0).toFixed(1)+' mm';
+ $('humidity').textContent=fmt(c.relative_humidity_2m)+' %';$('wind').textContent=fmt(c.wind_speed_10m)+' km/h';$('gust').textContent=fmt(c.wind_gusts_10m)+' km/h';$('rain-now').textContent=(c.precipitation??0).toFixed(1)+' mm';$('pressure').textContent=c.surface_pressure==null?'—':Math.round(c.surface_pressure)+' hPa';$('dewpoint').textContent=c.dew_point_2m==null?'—':fmt(c.dew_point_2m)+' °C';$('cloud-cover').textContent=c.cloud_cover==null?'—':fmt(c.cloud_cover)+' %';$('uv-index').textContent=c.uv_index==null?'—':Number(c.uv_index).toFixed(1);
  let start=h.time.findIndex(t=>new Date(t)>=new Date(now.getTime()-60*60*1000));if(start<0)start=0;
  const hours=$('hours');hours.innerHTML='';
  for(let i=start;i<Math.min(start+18,h.time.length);i++){const ww=weather(h.weather_code[i]);const el=document.createElement('div');el.className='hour'+(i===start?' now':'');el.innerHTML='<time>'+hourLabel(h.time[i])+'</time><div class="ico">'+ww[1]+'</div><strong>'+fmt(h.temperature_2m[i])+'°</strong><small>💧 '+(h.precipitation_probability[i]??0)+' %</small>';hours.append(el)}
@@ -223,7 +224,7 @@ function evaluateAlerts(data){
 async function loadRadar(lat,lon){
  if(!window.L)return;
  try{
-  const res=await fetch('https://api.rainviewer.com/public/weather-maps.json',{cache:'no-store'});if(!res.ok)throw Error('Radar indisponible');
+  const res=await fetch('https://api.librewxr.net/public/weather-maps.json',{cache:'no-store'});if(!res.ok)throw Error('Radar indisponible');
   const api=await res.json(),frames=api.radar?.past||[];if(!frames.length)throw Error('Aucune image radar disponible');
   state.radar=api;state.radarFrames=frames;
   if(!window.radarMap){window.radarMap=L.map('radar-map',{zoomControl:true,scrollWheelZoom:false}).setView([lat,lon],6);
@@ -236,12 +237,15 @@ async function loadRadar(lat,lon){
 function showRadarFrame(i){
  if(!state.radarFrames.length||!window.radarMap)return;
  state.radarIndex=(i+state.radarFrames.length)%state.radarFrames.length;
- const frame=state.radarFrames[state.radarIndex],url=state.radar.host+frame.path+'/512/{z}/{x}/{y}/2/1_1.png';
+ const frame=state.radarFrames[state.radarIndex];let url=state.radar.host+frame.path+'/256/{z}/{x}/{y}/10/1_1.png';const layers=[];if(state.lightning)layers.push('lightning=bolts');if(state.stormCells)layers.push('cells=light');if(layers.length)url+='?'+layers.join('&');
  if(state.radarLayer)window.radarMap.removeLayer(state.radarLayer);
- state.radarLayer=L.tileLayer(url,{tileSize:256,opacity:.78,maxNativeZoom:7,maxZoom:12,attribution:'Radar &copy; RainViewer'}).addTo(window.radarMap);
- $('radar-time').textContent=new Date(frame.time*1000).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})+' · observation radar';
+ state.radarLayer=L.tileLayer(url,{tileSize:256,opacity:.82,maxNativeZoom:12,maxZoom:14,attribution:'Radar &copy; <a href="https://librewxr.net/" target="_blank" rel="noopener">LibreWXR</a> · &copy; OpenStreetMap'}).addTo(window.radarMap);
+ $('radar-time').textContent=new Date(frame.time*1000).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})+' · radar observé'+(state.lightning?' · foudre': '')+(state.stormCells?' · cellules orageuses':'');
 }
 function stopRadar(){if(state.radarTimer){clearInterval(state.radarTimer);state.radarTimer=null}$('radar-play').textContent='▶ Animer'}
+function setRadarLayer(key,enabled){state[key]=enabled;const id=key==='lightning'?'layer-lightning':'layer-storms';const button=$(id);button.classList.toggle('active',enabled);button.setAttribute('aria-pressed',String(enabled));showRadarFrame(state.radarIndex)}
+$('layer-lightning').addEventListener('click',()=>setRadarLayer('lightning',!state.lightning));
+$('layer-storms').addEventListener('click',()=>setRadarLayer('stormCells',!state.stormCells));
 $('radar-prev').addEventListener('click',()=>{stopRadar();showRadarFrame(state.radarIndex-1)});
 $('radar-next').addEventListener('click',()=>{stopRadar();showRadarFrame(state.radarIndex+1)});
 $('radar-play').addEventListener('click',()=>{if(state.radarTimer){stopRadar();return}$('radar-play').textContent='Ⅱ Pause';state.radarTimer=setInterval(()=>showRadarFrame(state.radarIndex+1),650)});
