@@ -278,9 +278,41 @@ $('radar-prev').addEventListener('click',()=>{stopRadar();showRadarFrame(state.r
 $('radar-next').addEventListener('click',()=>{stopRadar();showRadarFrame(state.radarIndex+1)});
 $('radar-play').addEventListener('click',()=>{if(state.radarTimer){stopRadar();return}$('radar-play').textContent='Ⅱ Pause';state.radarTimer=setInterval(()=>showRadarFrame(state.radarIndex+1),650)});
 function locate(){
- setStatus('Localisation GPS en cours…');
- if(!navigator.geolocation){setStatus('La géolocalisation n’est pas disponible sur cet appareil.',true);return}
- navigator.geolocation.getCurrentPosition(pos=>{const {latitude,longitude}=pos.coords;state.lat=latitude;state.lon=longitude;try{localStorage.setItem(CACHE_KEY,JSON.stringify({lat:latitude,lon:longitude}))}catch(e){}load(latitude,longitude)},err=>{let msg='Autorise la localisation dans les paramètres du navigateur pour afficher la météo locale.';if(err.code===1)msg='Autorisation GPS refusée. Active la localisation pour ce site puis appuie sur actualiser.';if(err.code===2)msg='Position GPS introuvable. Vérifie que la localisation du téléphone est activée.';if(err.code===3)msg='La recherche GPS a pris trop de temps. Réessaie.';setStatus(msg,true);try{const p=JSON.parse(localStorage.getItem(CACHE_KEY)||'null');if(p?.lat!=null)load(p.lat,p.lon)}catch(e){}},{enableHighAccuracy:true,timeout:15000,maximumAge:300000});
+ let cached=null;
+ try{cached=JSON.parse(localStorage.getItem(CACHE_KEY)||'null')}catch(e){}
+ if(cached&&Number.isFinite(cached.lat)&&Number.isFinite(cached.lon)){
+  state.lat=cached.lat;state.lon=cached.lon;
+  $('place').textContent='Dernière position connue';
+  setStatus('Affichage de la dernière position enregistrée pendant la recherche GPS…');
+  load(cached.lat,cached.lon);
+ }else{
+  $('place').textContent='Recherche de votre position…';
+  setStatus('Recherche GPS en cours. Autorise la localisation si ton téléphone le demande.');
+ }
+ if(!navigator.geolocation){
+  $('place').textContent=cached?'Dernière position connue':'Position GPS indisponible';
+  setStatus('La géolocalisation n’est pas disponible dans ce navigateur. Active-la ou ouvre l’application dans Chrome.',true);
+  return;
+ }
+ navigator.geolocation.getCurrentPosition(pos=>{
+  const {latitude,longitude,accuracy}=pos.coords;
+  state.lat=latitude;state.lon=longitude;
+  try{localStorage.setItem(CACHE_KEY,JSON.stringify({lat:latitude,lon:longitude,accuracy, savedAt:Date.now()}))}catch(e){}
+  $('place').textContent='Localisation GPS…';
+  load(latitude,longitude);
+ },err=>{
+  let msg='Impossible de récupérer ta position. Vérifie les autorisations de localisation de Chrome.';
+  if(err.code===1)msg='Autorisation GPS refusée. Dans Android, autorise la localisation pour Chrome puis réessaie.';
+  if(err.code===2)msg='Position introuvable. Active la localisation du téléphone et vérifie le signal GPS ou Wi-Fi.';
+  if(err.code===3)msg='Le GPS met trop de temps à répondre. Réessaie ou utilise la dernière position connue.';
+  if(cached){
+   $('place').textContent='Dernière position connue';
+   setStatus(msg+' Les prévisions restent affichées avec la dernière position connue.',true);
+  }else{
+   $('place').textContent='Position non trouvée';
+   setStatus(msg,true);
+  }
+ },{enableHighAccuracy:false,timeout:12000,maximumAge:600000});
 }
 $('refresh').addEventListener('click',()=>{if(state.lat!=null)load(state.lat,state.lon);else locate()});
 locate();setInterval(()=>{if(state.lat!=null)load(state.lat,state.lon)},15*60*1000);
