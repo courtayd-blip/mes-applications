@@ -332,4 +332,31 @@ $('refresh').addEventListener('click',()=>{if(state.lat!=null)load(state.lat,sta
 locate();setInterval(()=>{if(state.lat!=null)load(state.lat,state.lon)},15*60*1000);
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').then(()=>restoreMeteoPush()).catch(()=>{}));
 </script>
+<script>
+/* Secours indépendant : relance la localisation si le démarrage principal reste bloqué. */
+setTimeout(async()=>{
+ const place=document.getElementById('place'),message=document.getElementById('message');
+ if(!place||!message)return;
+ const stillBlocked=/recherche de votre position|position GPS en cours/i.test(place.textContent+' '+message.textContent);
+ if(!stillBlocked)return;
+ try{
+  message.hidden=false;message.className='status';message.textContent='Le GPS ne répond pas. Recherche de la position par le réseau…';
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8000);
+  const response=await fetch('https://ipwho.is/',{cache:'no-store',signal:controller.signal});
+  clearTimeout(timer);
+  const data=await response.json();
+  if(!data.success||!Number.isFinite(Number(data.latitude))||!Number.isFinite(Number(data.longitude)))throw new Error('Position réseau non disponible');
+  const lat=Number(data.latitude),lon=Number(data.longitude),city=data.city||data.region||'Position approximative';
+  if(typeof state!=='undefined'){state.lat=lat;state.lon=lon;try{localStorage.setItem('meteo-position-v1',JSON.stringify({lat,lon,savedAt:Date.now(),source:'Réseau'}))}catch(e){}}
+  place.textContent=city+' · position approximative';
+  message.textContent='GPS indisponible : prévisions chargées avec une position réseau approximative.';
+  if(typeof load==='function'&&typeof state!=='undefined')load(lat,lon);
+  else throw new Error('Le moteur météo ne démarre pas correctement');
+ }catch(e){
+  message.hidden=false;message.className='status error';
+  message.textContent='Le démarrage météo est bloqué ('+(e.message||'erreur inconnue')+'). Ouvre cette page dans Chrome et vérifie que JavaScript est autorisé.';
+  if(place)place.textContent='Position indisponible';
+ }
+},14000);
+</script>
 </body></html>
