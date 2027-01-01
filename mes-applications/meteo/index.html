@@ -278,7 +278,7 @@ $('radar-prev').addEventListener('click',()=>{stopRadar();showRadarFrame(state.r
 $('radar-next').addEventListener('click',()=>{stopRadar();showRadarFrame(state.radarIndex+1)});
 $('radar-play').addEventListener('click',()=>{if(state.radarTimer){stopRadar();return}$('radar-play').textContent='Ⅱ Pause';state.radarTimer=setInterval(()=>showRadarFrame(state.radarIndex+1),650)});
 function locate(){
- let cached=null;
+ let cached=null,finished=false,fallbackTimer=null;
  try{cached=JSON.parse(localStorage.getItem(CACHE_KEY)||'null')}catch(e){}
  if(cached&&Number.isFinite(cached.lat)&&Number.isFinite(cached.lon)){
   state.lat=cached.lat;state.lon=cached.lon;
@@ -287,31 +287,44 @@ function locate(){
   load(cached.lat,cached.lon);
  }else{
   $('place').textContent='Recherche de votre position…';
-  setStatus('Recherche GPS en cours. Autorise la localisation si ton téléphone le demande.');
+  setStatus('Recherche GPS en cours. Si le GPS ne répond pas, la ville sera recherchée automatiquement.');
  }
- if(!navigator.geolocation){
-  $('place').textContent=cached?'Dernière position connue':'Position GPS indisponible';
-  setStatus('La géolocalisation n’est pas disponible dans ce navigateur. Active-la ou ouvre l’application dans Chrome.',true);
-  return;
- }
- navigator.geolocation.getCurrentPosition(pos=>{
-  const {latitude,longitude,accuracy}=pos.coords;
-  state.lat=latitude;state.lon=longitude;
-  try{localStorage.setItem(CACHE_KEY,JSON.stringify({lat:latitude,lon:longitude,accuracy, savedAt:Date.now()}))}catch(e){}
-  $('place').textContent='Localisation GPS…';
-  load(latitude,longitude);
- },err=>{
-  let msg='Impossible de récupérer ta position. Vérifie les autorisations de localisation de Chrome.';
-  if(err.code===1)msg='Autorisation GPS refusée. Dans Android, autorise la localisation pour Chrome puis réessaie.';
-  if(err.code===2)msg='Position introuvable. Active la localisation du téléphone et vérifie le signal GPS ou Wi-Fi.';
-  if(err.code===3)msg='Le GPS met trop de temps à répondre. Réessaie ou utilise la dernière position connue.';
-  if(cached){
-   $('place').textContent='Dernière position connue';
-   setStatus(msg+' Les prévisions restent affichées avec la dernière position connue.',true);
-  }else{
-   $('place').textContent='Position non trouvée';
-   setStatus(msg,true);
+ const finish=(lat,lon,label,accuracyLabel)=>{
+  if(finished&&accuracyLabel!=='GPS')return;
+  finished=true;if(fallbackTimer)clearTimeout(fallbackTimer);
+  state.lat=lat;state.lon=lon;
+  try{localStorage.setItem(CACHE_KEY,JSON.stringify({lat,lon,savedAt:Date.now(),source:accuracyLabel}))}catch(e){}
+  $('place').textContent=label;
+  setStatus(accuracyLabel==='GPS'?'Position GPS trouvée. Chargement de la météo…':'GPS indisponible : météo affichée avec une position réseau approximative.');
+  load(lat,lon);
+ };
+ const networkFallback=async()=>{
+  if(finished)return;
+  $('place').textContent='Recherche de la ville…';
+  setStatus('Le GPS ne répond pas. Recherche automatique de ta ville par la connexion Internet…');
+  try{
+   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),7000);
+   const response=await fetch('https://ipapi.co/json/',{cache:'no-store',signal:controller.signal});clearTimeout(timer);
+   if(!response.ok)throw new Error('Localisation réseau indisponible');
+   const data=await response.json();
+   if(!Number.isFinite(Number(data.latitude))||!Number.isFinite(Number(data.longitude)))throw new Error('Ville introuvable');
+   const city=data.city||data.region||'Position approximative';
+   finish(Number(data.latitude),Number(data.longitude),city+' · position approximative','Réseau');
+  }catch(e){
+   if(finished)return;
+   $('place').textContent=cached?'Dernière position connue':'Position indisponible';
+   if(cached)setStatus('Le GPS et la localisation réseau ne répondent pas. Les prévisions restent basées sur la dernière position connue.',true);
+   else setStatus('Impossible de trouver ta position automatiquement. Vérifie les autorisations de localisation et ta connexion Internet, puis appuie sur actualiser.',true);
   }
+ };
+ if(!navigator.geolocation){networkFallback();return}
+ fallbackTimer=setTimeout(()=>{if(!finished)networkFallback()},8000);
+ navigator.geolocation.getCurrentPosition(pos=>{
+  const {latitude,longitude}=pos.coords;
+  finish(latitude,longitude,'Position GPS trouvée','GPS');
+ },err=>{
+  if(fallbackTimer)clearTimeout(fallbackTimer);
+  if(!finished)networkFallback();
  },{enableHighAccuracy:false,timeout:12000,maximumAge:600000});
 }
 $('refresh').addEventListener('click',()=>{if(state.lat!=null)load(state.lat,state.lon);else locate()});
