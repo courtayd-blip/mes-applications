@@ -152,29 +152,29 @@ async function load(lat,lon){
 }
 async function loadOfficialVigilance(lat,lon){
  const title=$('vigilance-title'),detail=$('vigilance-detail'),items=$('vigilance-items'),dot=document.querySelector('.vigilance-dot');
- title.textContent='Vigilance officielle : vérification…';detail.textContent='Recherche du niveau pour ton département.';items.replaceChildren();dot.className='vigilance-dot';
+ title.textContent='Vigilance départementale : vérification…';detail.textContent='Recherche du niveau pour ton département.';items.replaceChildren();dot.className='vigilance-dot';
  try{
   const x=lon*20037508.34/180,y=Math.log(Math.tan((90+lat)*Math.PI/360))*20037508.34/Math.PI;
   const base='https://services.esrifrance.fr/arcgis/rest/services/MeteoFrance/FranceDOM_CarteVigilance/FeatureServer/';
   const area=new URLSearchParams({where:'1=1',geometry:x+','+y,geometryType:'esriGeometryPoint',inSR:'102100',spatialRel:'esriSpatialRelIntersects',outFields:'adm_departement_ref_insee_dep,adm_departement_ref_nom,max_color',returnGeometry:'false',f:'json'});
   const ar=await fetch(base+'0/query?'+area.toString(),{cache:'no-store',signal:AbortSignal.timeout(12000)});if(!ar.ok)throw new Error('Carte indisponible');const ad=await ar.json();
+  if(ad.error)throw new Error(ad.error.message||'Erreur de la carte');
   const dep=ad.features?.[0]?.attributes;if(!dep)throw new Error('Département introuvable pour cette position');
   const depCode=String(dep.adm_departement_ref_insee_dep||'').replace(/^0+/,'');
-  const tableParams=new URLSearchParams({where:'1=1',outFields:'dpt_id,phenomenon_name,begin_time,end_time,color_name',returnGeometry:'false',f:'json'});
-  const tr=await fetch(base+'1/query?'+tableParams.toString(),{cache:'no-store',signal:AbortSignal.timeout(12000)});if(!tr.ok)throw new Error('Détail des phénomènes indisponible');const td=await tr.json();
-  if(td.error)throw new Error(td.error.message||'Données de vigilance indisponibles');
-  const matches=(td.features||[]).map(f=>f.attributes||{}).filter(a=>String(a.dpt_id||'').replace(/^0+/,'')===depCode);
-  const level=String(dep.max_color||'vert').toLowerCase(),names={vert:'Vert',jaune:'Jaune',orange:'Orange',rouge:'Rouge'};
-  title.textContent='Vigilance '+(names[level]||'non déterminée')+' · '+(dep.adm_departement_ref_nom||'Département '+depCode);
-  detail.textContent=matches.length?'Phénomènes signalés par niveau de vigilance :':'Aucun phénomène détaillé actuellement listé pour ce département.';
-  dot.className='vigilance-dot '+(names[level]?level:'');
-  if(matches.length){
-   const list=document.createElement('ul');list.className='vigilance-items';
-   matches.forEach(a=>{const li=document.createElement('li');const color=String(a.color_name||'').toLowerCase();const label={vert:'Vert',jaune:'Jaune',orange:'Orange',rouge:'Rouge'}[color]||color;let line=(a.phenomenon_name||'Phénomène météo')+' · '+label;if(a.begin_time||a.end_time){const start=a.begin_time?new Date(a.begin_time).toLocaleString('fr-FR'):'début non précisé';const end=a.end_time?new Date(a.end_time).toLocaleString('fr-FR'):'fin non précisée';line+=' · '+start+' – '+end}li.textContent=line;list.append(li)});
-   items.append(list);
-  }
-  $('vigilance-detail').textContent=matches.length?'Phénomènes et horaires publiés pour ce département.':'Aucun phénomène détaillé actuellement listé pour ce département.';
- }catch(e){title.textContent='Vigilance officielle momentanément indisponible';detail.textContent='La source cartographique n’a pas répondu. Ne pas interpréter cela comme une absence d’alerte.';items.replaceChildren()}
+  const names={vert:'Vert',jaune:'Jaune',orange:'Orange',rouge:'Rouge'},level=String(dep.max_color||'').toLowerCase();
+  if(!names[level])throw new Error('Niveau de vigilance non renseigné');
+  title.textContent='Vigilance '+names[level]+' · '+(dep.adm_departement_ref_nom||'Département '+depCode);
+  dot.className='vigilance-dot '+level;
+  detail.textContent='Niveau départemental publié par le relais Météo-France / Esri France.';
+  try{
+   const p=new URLSearchParams({where:"dpt_id='"+depCode+"'",outFields:'dpt_id,phenomenon_name,begin_time,end_time,color_name',returnGeometry:'false',f:'json'});
+   const tr=await fetch(base+'1/query?'+p.toString(),{cache:'no-store',signal:AbortSignal.timeout(8000)});
+   if(tr.ok){const td=await tr.json();if(!td.error){
+    const matches=(td.features||[]).map(f=>f.attributes||{}).filter(a=>{const e=Date.parse(String(a.end_time||''));return !Number.isFinite(e)||e>=Date.now()});
+    if(matches.length){const list=document.createElement('ul');list.className='vigilance-items';matches.forEach(a=>{const li=document.createElement('li'),color=String(a.color_name||'').toLowerCase(),label=names[color]||color;let line=(a.phenomenon_name||'Phénomène météo')+' · '+label;if(a.begin_time||a.end_time)line+=' · '+(a.begin_time||'Début non précisé')+' – '+(a.end_time||'fin non précisée');li.textContent=line;list.append(li)});items.append(list);detail.textContent='Phénomènes et horaires détaillés disponibles.'}
+   }}
+  }catch(e){detail.textContent='Niveau départemental disponible ; le détail des phénomènes est momentanément inaccessible.'}
+ }catch(e){title.textContent='Vigilance officielle momentanément indisponible';detail.textContent='Impossible de joindre la carte de vigilance. Cela ne signifie pas que le département est au vert.';items.replaceChildren()}
 }
 function evaluateAlerts(data){
  const h=data.hourly,c=data.current,now=new Date();let alert=null;
