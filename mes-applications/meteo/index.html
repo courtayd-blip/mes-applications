@@ -65,13 +65,13 @@ footer{text-align:center;color:#71869d;font-size:10px;padding:22px 8px}
 <section class="section"><div class="section-head"><h2>Mesures de la station</h2><span class="hint">Conditions locales</span></div><div class="station-grid"><div class="station-metric"><small>Pression atmosphérique</small><strong id="pressure">—</strong></div><div class="station-metric"><small>Point de rosée</small><strong id="dewpoint">—</strong></div><div class="station-metric"><small>Couverture nuageuse</small><strong id="cloud-cover">—</strong></div><div class="station-metric"><small>Indice UV</small><strong id="uv-index">—</strong></div></div></section>
 <div class="section"><div class="section-head"><h2>Dans les prochaines heures</h2><span class="hint">Prévision heure par heure</span></div><div class="rainline" style="margin-bottom:12px"><strong id="rain-next">—</strong><span id="rain-next-detail">—</span></div><div class="status" id="two-hour-outlook" style="margin-bottom:12px">Analyse des 2 prochaines heures…</div><div class="hours" id="hours"></div></div>
 <div class="section"><div class="section-head"><h2>Radar météo & orages</h2><span class="hint">Carte animée</span></div><div class="radar-layers"><span class="layer-button active" id="layer-rain">🌧 Pluie</span><button class="layer-button" id="layer-lightning" aria-pressed="false">⚡ Impacts de foudre</button><button class="layer-button" id="layer-storms" aria-pressed="false">⛈ Cellules orageuses</button></div><div id="radar-map" class="radar-map"></div><div class="radar-controls"><button id="radar-prev" aria-label="Image précédente">‹</button><span class="radar-time" id="radar-time">Chargement du radar…</span><button id="radar-play">▶ Animer</button><button id="radar-next" aria-label="Image suivante">›</button></div><p class="notice">Radar observé et animation des précipitations. La foudre est détectée par satellite : couverture et délai variables ; une carte vide ne garantit pas l’absence d’orage. Pour la sécurité, suis toujours les vigilances officielles. Fond OpenStreetMap · données LibreWXR. Contains modified EUMETSAT Meteosat data.</p></div>
-<div class="section"><div class="section-head"><h2>Alertes météo</h2><span class="hint">Surveillance locale</span></div><div class="alert-panel"><div class="alert-copy"><strong id="alert-title">Surveillance locale</strong><small id="alert-description">Vent violent, orages, neige, verglas, fortes pluies, chaleur et grand froid. Alertes anticipées à partir des prévisions.</small></div><button class="alert-button" id="enable-alerts">Activer les alertes 24 h/24</button></div><div class="alert-status" id="alert-status">Les alertes en arrière-plan nécessitent une connexion à ton compte et l’autorisation des notifications.</div><div class="official-vigilance" id="official-vigilance"><div class="vigilance-head"><i class="vigilance-dot"></i><div><strong id="vigilance-title">Vigilance officielle : vérification…</strong><small id="vigilance-detail">Recherche du niveau de vigilance de ton département.</small></div></div><div id="vigilance-items"></div><div class="vigilance-source">Relais cartographique Esri France · données attribuées à Météo-France. Consulte le bulletin officiel pour les consignes.</div></div></div>
+<div class="section"><div class="section-head"><h2>Alertes météo</h2><span class="hint">Surveillance locale</span></div><div class="alert-panel"><div class="alert-copy"><strong id="alert-title">Surveillance locale</strong><small id="alert-description">Vent violent, orages, neige, verglas, fortes pluies, chaleur et grand froid. Alertes anticipées à partir des prévisions.</small></div><button class="alert-button" id="enable-alerts">Activer les alertes 24 h/24</button></div><div class="alert-status" id="alert-status">Les alertes en arrière-plan nécessitent une connexion à ton compte et l’autorisation des notifications.</div><div class="official-vigilance" id="official-vigilance"><div class="vigilance-head"><i class="vigilance-dot"></i><div><strong id="vigilance-title">Vigilance officielle : vérification…</strong><small id="vigilance-detail">Recherche du niveau de vigilance de ton département.</small></div></div><div id="vigilance-items"></div><div class="vigilance-source">Source : Météo-France · diffusion publique via MeteoAlarm. Consulte le bulletin officiel pour les consignes.</div></div></div>
 <div class="forecast-layout">
 <div class="section"><div class="section-head"><h2>Les 7 prochains jours</h2><span class="hint">Tendance</span></div><div class="day-list" id="days"></div></div>
 <div class="section"><div class="section-head"><h2>Fiabilité des prévisions</h2><span class="hint">Comparaison des modèles</span></div><div class="confidence" id="confidence"><div class="confidence-mark">✓</div><div><strong>Analyse en cours</strong><small>Comparaison de plusieurs modèles météorologiques.</small></div></div><div class="model-grid" id="models"></div><p class="notice" id="confidence-note">La confiance mesure l'accord entre les modèles, pas une garantie. Les averses locales et les orages peuvent évoluer rapidement.</p></div>
 </div>
 </div>
-<footer>Prévisions : Open-Meteo · modèles Météo-France, ECMWF et NOAA. Radar, cellules orageuses et foudre : LibreWXR. Vigilance : relais Esri France / Météo-France. Actualisation automatique toutes les 15 minutes.</footer>
+<footer>Prévisions : Open-Meteo · modèles Météo-France, ECMWF et NOAA. Radar, cellules orageuses et foudre : LibreWXR. Vigilance : Météo-France via MeteoAlarm. Actualisation automatique toutes les 15 minutes.</footer>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -153,35 +153,19 @@ async function load(lat,lon){
 }
 async function loadOfficialVigilance(lat,lon){
  const title=$('vigilance-title'),detail=$('vigilance-detail'),items=$('vigilance-items'),dot=document.querySelector('.vigilance-dot');
- title.textContent='Vigilance départementale : vérification…';detail.textContent='Recherche du niveau pour ton département.';items.replaceChildren();dot.className='vigilance-dot';
+ title.textContent='Vigilance officielle : vérification…';detail.textContent='Lecture du flux public de Météo-France.';items.replaceChildren();dot.className='vigilance-dot';
  try{
-  const base='https://services.esrifrance.fr/arcgis/rest/services/MeteoFrance/FranceDOM_CarteVigilance/FeatureServer/';
-  // Envoyer directement le point GPS en WGS84 évite les erreurs de projection côté navigateur.
-  const area=new URLSearchParams({where:'1=1',geometry:JSON.stringify({x:lon,y:lat,spatialReference:{wkid:4326}}),geometryType:'esriGeometryPoint',inSR:'4326',spatialRel:'esriSpatialRelIntersects',outFields:'adm_departement_ref_insee_dep,adm_departement_ref_nom,max_color',returnGeometry:'false',f:'json'});
-  const ar=await fetch(base+'0/query?'+area.toString(),{cache:'no-store',signal:AbortSignal.timeout(15000)});if(!ar.ok)throw new Error('Service cartographique inaccessible (HTTP '+ar.status+')');const ad=await ar.json();
-  if(ad.error)throw new Error(ad.error.message||'Erreur du service cartographique');
-  const dep=ad.features?.[0]?.attributes;if(!dep)throw new Error('Aucun département trouvé à ces coordonnées GPS');
-  const depRaw=String(dep.adm_departement_ref_insee_dep||'').trim();
-  const depCode=depRaw.replace(/^0+/,'')||depRaw;
-  const names={vert:'Vert',jaune:'Jaune',orange:'Orange',rouge:'Rouge'},level=String(dep.max_color||'').toLowerCase();
-  if(!names[level])throw new Error('Niveau de vigilance non renseigné');
-  title.textContent='Vigilance '+names[level]+' · '+(dep.adm_departement_ref_nom||'Département '+depCode);
-  dot.className='vigilance-dot '+level;
-  detail.textContent='Niveau départemental publié par le relais Météo-France / Esri France.';
-  try{
-   const p=new URLSearchParams({where:'1=1',outFields:'dpt_id,phenomenon_name,begin_time,end_time,color_name',returnGeometry:'false',f:'json'});
-   const tr=await fetch(base+'1/query?'+p.toString(),{cache:'no-store',signal:AbortSignal.timeout(10000)});
-   if(!tr.ok)throw new Error('Détails de vigilance indisponibles');
-   const td=await tr.json();if(td.error)throw new Error(td.error.message||'Détails indisponibles');
-   const matches=(td.features||[]).map(f=>f.attributes||{}).filter(a=>{
-    const raw=String(a.dpt_id||'').trim(),code=raw.replace(/^0+/,'')||raw;
-    const endText=String(a.end_time||'').trim(),end=Date.parse(endText);
-    return (code===depCode||raw===depRaw)&&(!endText||!Number.isFinite(end)||end>=Date.now());
-   }).sort((a,b)=>{const rank={vert:0,jaune:1,orange:2,rouge:3};return (rank[String(b.color_name||'').toLowerCase()]||0)-(rank[String(a.color_name||'').toLowerCase()]||0)});
-   if(matches.length){const list=document.createElement('ul');list.className='vigilance-items';matches.forEach(a=>{const li=document.createElement('li'),color=String(a.color_name||'').toLowerCase(),label=names[color]||color;let line=(a.phenomenon_name||'Phénomène météo')+' · '+label;if(a.begin_time||a.end_time)line+=' · '+(a.begin_time||'Début non précisé')+' – '+(a.end_time||'fin non précisée');li.textContent=line;list.append(li)});items.append(list);detail.textContent='Phénomènes et périodes de vigilance disponibles.'}
-   else detail.textContent='Niveau départemental disponible. Aucun détail de phénomène actif n’est fourni par le relais.';
-  }catch(e){detail.textContent='Niveau départemental disponible ; les détails des phénomènes sont momentanément indisponibles.'}
- }catch(e){console.warn('Vigilance officielle indisponible:',e);title.textContent='Vigilance officielle momentanément indisponible';detail.textContent=(e?.message||'Impossible de joindre la carte de vigilance')+'. Cela ne signifie pas que le département est au vert.';items.replaceChildren()}
+  const result=await meteoPushRequest({action:'get_vigilance',latitude:lat,longitude:lon});
+  const names={vert:'Vert',jaune:'Jaune',orange:'Orange',rouge:'Rouge'},level=String(result.level||'vert').toLowerCase(),department=result.department||'ton département';
+  title.textContent='Vigilance '+(names[level]||'indisponible')+' · '+department;dot.className='vigilance-dot '+(names[level]?level:'');
+  const phenomena=Array.isArray(result.phenomena)?result.phenomena:[];
+  if(phenomena.length){
+   const list=document.createElement('ul');list.className='vigilance-items';
+   phenomena.forEach(p=>{const li=document.createElement('li'),color=String(p.level||'').toLowerCase(),label=names[color]||color;let line=(p.name||'Phénomène météo')+' · '+label;if(p.onset)line+=' · début '+new Date(p.onset).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'});if(p.expires)line+=' · fin '+new Date(p.expires).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'});li.textContent=line;list.append(li)});
+   items.append(list);detail.textContent='Alertes départementales officielles relayées par MeteoAlarm.';
+  }else detail.textContent='Aucune vigilance jaune, orange ou rouge active signalée pour ce département.';
+  const source=document.querySelector('.vigilance-source');if(source)source.textContent='Source : Météo-France · diffusion publique via MeteoAlarm. Consulte le bulletin officiel pour les consignes.';
+ }catch(e){console.warn('Vigilance officielle indisponible:',e);title.textContent='Vigilance officielle momentanément indisponible';detail.textContent=(e?.message||'Impossible de lire le flux public de vigilance')+'. Cela ne signifie pas que le département est au vert.';items.replaceChildren()}
 }
 function evaluateAlerts(data){
  const h=data.hourly,c=data.current,now=new Date();let alert=null;
