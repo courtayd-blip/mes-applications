@@ -30,7 +30,7 @@ main{max-width:980px;margin:auto;padding:0 14px 44px}.locationbar{display:flex;j
 .hours{display:flex;gap:9px;overflow:auto;padding:2px 1px 7px;scrollbar-width:thin}.hour{flex:0 0 75px;text-align:center;padding:11px 7px;border-radius:15px;background:#0a1a2b;border:1px solid #233b54}.hour.now{border-color:#5cabc3;background:#15334b}.hour time{font-size:11px;color:#b5c7d9}.hour .ico{font-size:22px;margin:9px 0}.hour strong{font-size:16px}.hour small{display:block;color:#9eb3c8;font-size:10px;margin-top:7px}
 .day-list{display:grid;gap:7px}.day{display:grid;grid-template-columns:1.1fr 34px 1fr auto;align-items:center;gap:9px;padding:10px 11px;border-radius:14px;background:#0b1b2c;border:1px solid #20374f}.day-name{font-size:12px;font-weight:700}.day-desc{font-size:10px;color:var(--muted);margin-top:2px}.day-icon{font-size:21px;text-align:center}.range{height:5px;border-radius:8px;background:#263b50;position:relative;min-width:50px;overflow:hidden}.range i{position:absolute;height:100%;border-radius:8px;background:linear-gradient(90deg,#65b9e8,#8ad8d2)}.day-temps{font-size:12px;white-space:nowrap}.day-temps b{color:#f4f7fb}.day-temps span{color:#92a7bd;margin-left:6px}
 .confidence{display:flex;align-items:center;gap:12px;padding:14px;border-radius:16px;background:#0a1b2b;border:1px solid #29415b}.confidence-mark{width:42px;height:42px;display:grid;place-items:center;border-radius:14px;background:#153b48;color:#7fe0c0;font-size:21px}.confidence strong{display:block;font-size:14px}.confidence small{display:block;color:var(--muted);font-size:11px;margin-top:3px;line-height:1.4}
-.model-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.model{padding:12px 9px;border-radius:14px;background:#0b1b2c;border:1px solid #20374f;text-align:center}.model strong{display:block;font-size:12px}.model span{display:block;font-size:11px;color:#b8c9d9;margin-top:6px}.model small{display:block;color:var(--muted);font-size:9px;margin-top:3px}
+.model-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.wind-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}.wind-stat{padding:13px;border-radius:14px;background:#0a1b2b;border:1px solid #29415b}.wind-stat small{display:block;color:#9eb3c8;font-size:10px}.wind-stat strong{display:block;font-size:23px;margin-top:5px}.wind-stat em{display:block;color:#9eb3c8;font-size:10px;font-style:normal;margin-top:3px}.wind-models{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}.wind-model{padding:11px 9px;border-radius:13px;background:#0a1b2b;border:1px solid #29415b;text-align:center;min-width:0}.wind-model strong{display:block;font-size:11px}.wind-model b{display:block;font-size:20px;margin-top:5px}.wind-model small{display:block;color:#9eb3c8;font-size:9px;margin-top:3px}.wind-hours{display:flex;gap:8px;overflow:auto;padding:10px 1px 3px;scrollbar-width:thin}.wind-hour{flex:0 0 70px;text-align:center;padding:9px 6px;border-radius:12px;background:#0a1b2b;border:1px solid #29415b}.wind-hour strong{display:block;font-size:15px;margin-top:5px}.wind-hour small{display:block;color:#9eb3c8;font-size:9px;margin-top:3px}.wind-hour.strongest{border-color:#ff9c36;background:#382719}.wind-disclaimer{font-size:10px;color:#9fb1c5;line-height:1.5;margin:10px 2px 0}.model{padding:12px 9px;border-radius:14px;background:#0b1b2c;border:1px solid #20374f;text-align:center}.model strong{display:block;font-size:12px}.model span{display:block;font-size:11px;color:#b8c9d9;margin-top:6px}.model small{display:block;color:var(--muted);font-size:9px;margin-top:3px}
 .notice{font-size:11px;line-height:1.5;color:#9fb1c5;margin:12px 2px 0}.status{padding:14px;border-radius:16px;background:#10243a;border:1px solid #2a435e;color:#b9cde0;font-size:13px;line-height:1.5}.status.error{border-color:#74444b;color:#ffd2d4;background:#321c28}
 .rainline{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .radar-map{height:320px;border-radius:16px;overflow:hidden;border:1px solid #29415b;background:#0a1a2b}
@@ -59,11 +59,11 @@ footer{text-align:center;color:#71869d;font-size:10px;padding:22px 8px}
 <div class="hero-bottom">
 <div class="metric"><small>Humidité</small><strong id="humidity">—</strong></div>
 <div class="metric"><small>Vent</small><strong id="wind">—</strong></div>
-<div class="metric"><small>Rafales</small><strong id="gust">—</strong></div>
+<div class="metric"><small>Rafales Météo-France</small><strong id="gust">—</strong></div>
 <div class="metric"><small>Pluie maintenant</small><strong id="rain-now">—</strong></div>
 </div></section>
 <section class="section"><div class="section-head"><h2>Mesures de la station</h2><span class="hint">Conditions locales</span></div><div class="station-grid"><div class="station-metric"><small>Pression atmosphérique</small><strong id="pressure">—</strong></div><div class="station-metric"><small>Point de rosée</small><strong id="dewpoint">—</strong></div><div class="station-metric"><small>Couverture nuageuse</small><strong id="cloud-cover">—</strong></div><div class="station-metric"><small>Indice UV</small><strong id="uv-index">—</strong></div></div></section>
-<div class="section"><div class="section-head"><h2>Dans les prochaines heures</h2><span class="hint">Prévision heure par heure</span></div><div class="rainline" style="margin-bottom:12px"><strong id="rain-next">—</strong><span id="rain-next-detail">—</span></div><div class="status" id="two-hour-outlook" style="margin-bottom:12px">Analyse des 2 prochaines heures…</div><div class="hours" id="hours"></div></div>
+<div class="section"><div class="section-head"><h2>Vent & rafales — analyse multi-modèles</h2><span class="hint">Prévisions comparées</span></div><div class="status" id="wind-analysis">Comparaison des rafales en cours…</div><div class="wind-summary"><div class="wind-stat"><small>Scénario le plus venteux</small><strong id="wind-max-scenario">—</strong><em id="wind-max-time">Sur les prochaines 24 h</em></div><div class="wind-stat"><small>Écart entre les modèles</small><strong id="wind-spread">—</strong><em id="wind-spread-note">Comparaison des prévisions</em></div></div><div class="wind-models" id="wind-models"></div><div class="hint" style="margin-top:13px">Évolution des rafales prévues · modèle Météo-France</div><div class="wind-hours" id="wind-hours"></div><p class="wind-disclaimer">Ce sont des prévisions de modèles, pas des mesures de stations météo. Le scénario le plus venteux est une valeur de prudence : il ne signifie pas que cette rafale sera forcément observée. Les orages et effets locaux peuvent provoquer des rafales très différentes.</p></div>\n<div class="section"><div class="section-head"><h2>Dans les prochaines heures</h2><span class="hint">Prévision heure par heure</span></div><div class="rainline" style="margin-bottom:12px"><strong id="rain-next">—</strong><span id="rain-next-detail">—</span></div><div class="status" id="two-hour-outlook" style="margin-bottom:12px">Analyse des 2 prochaines heures…</div><div class="hours" id="hours"></div></div>
 <div class="section"><div class="section-head"><h2>Radar météo & orages</h2><span class="hint">Carte animée</span></div><div class="radar-layers"><span class="layer-button active" id="layer-rain">🌧 Pluie</span><button class="layer-button" id="layer-lightning" aria-pressed="false">⚡ Impacts de foudre</button><button class="layer-button" id="layer-storms" aria-pressed="false">⛈ Cellules orageuses</button></div><div id="radar-map" class="radar-map"></div><div class="radar-controls"><button id="radar-prev" aria-label="Image précédente">‹</button><span class="radar-time" id="radar-time">Chargement du radar…</span><button id="radar-play">▶ Animer</button><button id="radar-next" aria-label="Image suivante">›</button></div><p class="notice">Radar observé et animation des précipitations. La foudre est détectée par satellite : couverture et délai variables ; une carte vide ne garantit pas l’absence d’orage. Pour la sécurité, suis toujours les vigilances officielles. Fond OpenStreetMap · données LibreWXR. Contains modified EUMETSAT Meteosat data.</p></div>
 <div class="section"><div class="section-head"><h2>Alertes météo</h2><span class="hint">Surveillance locale</span></div><div class="alert-panel"><div class="alert-copy"><strong id="alert-title">Surveillance locale</strong><small id="alert-description">Vent violent, orages, neige, verglas, fortes pluies, chaleur et grand froid. Alertes anticipées à partir des prévisions.</small></div><button class="alert-button" id="enable-alerts">Activer les alertes 24 h/24</button></div><div class="alert-status" id="alert-status">Les alertes en arrière-plan nécessitent une connexion à ton compte et l’autorisation des notifications.</div><div class="official-vigilance" id="official-vigilance"><div class="vigilance-head"><i class="vigilance-dot"></i><div><strong id="vigilance-title">Vigilance officielle : vérification…</strong><small id="vigilance-detail">Recherche du niveau de vigilance de ton département.</small></div></div><div id="vigilance-items"></div><div class="vigilance-source">Source : Météo-France · diffusion publique via MeteoAlarm. Consulte le bulletin officiel pour les consignes.</div></div></div>
 <div class="forecast-layout">
@@ -92,7 +92,7 @@ function fmt(n){return n==null?'—':Math.round(n)}
 function hourLabel(t){return new Date(t).toLocaleTimeString('fr-FR',{hour:'2-digit'})+'h'}
 function dayLabel(t,i){return i===0?"Aujourd'hui":new Date(t+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'short'})}
 function urlFor(model,lat,lon){
- const p=new URLSearchParams({latitude:lat,longitude:lon,current:'temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,surface_pressure,cloud_cover',hourly:'temperature_2m,precipitation_probability,precipitation,weather_code,wind_speed_10m,dew_point_2m,uv_index',daily:'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,sunrise,sunset',forecast_days:'7',timezone:'auto',temperature_unit:'celsius',wind_speed_unit:'kmh',precipitation_unit:'mm',models:model});
+ const p=new URLSearchParams({latitude:lat,longitude:lon,current:'temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,surface_pressure,cloud_cover',hourly:'temperature_2m,precipitation_probability,precipitation,weather_code,wind_speed_10m,wind_gusts_10m,wind_direction_10m,dew_point_2m,uv_index',daily:'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,sunrise,sunset',forecast_days:'7',timezone:'auto',temperature_unit:'celsius',wind_speed_unit:'kmh',precipitation_unit:'mm',models:model});
  return 'https://api.open-meteo.com/v1/forecast?'+p.toString();
 }
 async function getModel(model,lat,lon){const r=await fetch(urlFor(model,lat,lon),{cache:'no-store'});if(!r.ok)throw Error('Service météo indisponible ('+r.status+')');return r.json()}
@@ -121,10 +121,53 @@ function render(main,models){
  else{$('two-hour-outlook').textContent='✓ Aucun des '+total+' modèles disponibles ne détecte de pluie significative dans les 2 prochaines heures.';$('two-hour-outlook').style.borderColor='#2a6b59'}
  const days=$('days');days.innerHTML='';const max=Math.max(...d.temperature_2m_max),min=Math.min(...d.temperature_2m_min),span=Math.max(1,max-min);
  for(let i=0;i<d.time.length;i++){const ww=weather(d.weather_code[i]);const left=(d.temperature_2m_min[i]-min)/span*100,width=Math.max(8,(d.temperature_2m_max[i]-d.temperature_2m_min[i])/span*100);const el=document.createElement('div');el.className='day';el.innerHTML='<div><div class="day-name">'+dayLabel(d.time[i],i)+'</div><div class="day-desc">'+ww[0]+' · '+(d.precipitation_probability_max[i]??0)+' % pluie</div></div><div class="day-icon">'+ww[1]+'</div><div class="range"><i style="left:'+left+'%;width:'+width+'%"></i></div><div class="day-temps"><b>'+fmt(d.temperature_2m_max[i])+'°</b><span>'+fmt(d.temperature_2m_min[i])+'°</span></div>';days.append(el)}
- renderConfidence(models);
+ renderConfidence(models);\n renderWindComparison(models);
  $('updated').textContent='Mis à jour à '+now.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
 }
-function renderConfidence(models){
+
+function renderWindComparison(models){
+ const valid=models.filter(x=>x.data?.hourly?.time?.length&&Array.isArray(x.data.hourly.wind_gusts_10m));
+ const labels={'meteofrance_seamless':'Météo-France','ecmwf_ifs025':'ECMWF','ncep_gfs_seamless':'NOAA GFS'};
+ const now=Date.now(),end=now+24*60*60*1000;
+ const peaks=valid.map(x=>{
+  const h=x.data.hourly;let peak=null;
+  h.time.forEach((t,i)=>{const ms=new Date(t).getTime(),v=Number(h.wind_gusts_10m[i]);if(ms>=now-30*60*1000&&ms<=end&&Number.isFinite(v)&&(!peak||v>peak.value))peak={value:v,time:t}});
+  return {model:x.model,peak};
+ }).filter(x=>x.peak);
+ const box=$('wind-analysis'),cards=$('wind-models'),timeline=$('wind-hours');
+ cards.innerHTML='';timeline.innerHTML='';
+ if(!peaks.length){box.textContent='Les rafales ne sont pas disponibles pour tous les modèles actuellement.';$('wind-max-scenario').textContent='—';$('wind-spread').textContent='—';return}
+ const strongest=peaks.reduce((a,b)=>b.peak.value>a.peak.value?b:a);
+ const weakest=peaks.reduce((a,b)=>b.peak.value<a.peak.value?b:a);
+ const spread=Math.round(strongest.peak.value-weakest.peak.value);
+ $('wind-max-scenario').textContent=Math.round(strongest.peak.value)+' km/h';
+ $('wind-max-time').textContent='Vers '+new Date(strongest.peak.time).toLocaleString('fr-FR',{weekday:'short',hour:'2-digit',minute:'2-digit'});
+ $('wind-spread').textContent=spread+' km/h';
+ $('wind-spread-note').textContent=peaks.length+' modèles disponibles · écart min/max';
+ box.className='status'+(spread>=30?' error':'');
+ box.textContent=spread>=30?'⚠️ Fort désaccord entre les modèles : prudence. Le scénario le plus venteux est affiché séparément.':spread>=15?'Les modèles présentent des différences notables. Surveille les prochaines actualisations.':'Les modèles sont relativement proches sur les rafales prévues.';
+ peaks.forEach(x=>{
+  const el=document.createElement('div');el.className='wind-model';
+  el.innerHTML='<strong>'+labels[x.model]+'</strong><b>'+Math.round(x.peak.value)+' km/h</b><small>'+new Date(x.peak.time).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})+'</small>';
+  cards.append(el);
+ });
+ const main=valid.find(x=>x.model==='meteofrance_seamless')||valid[0],h=main.data.hourly;
+ const start=h.time.findIndex(t=>new Date(t).getTime()>=now-30*60*1000);
+ const from=Math.max(0,start);
+ const points=[];
+ for(let i=from;i<Math.min(from+24,h.time.length);i+=2){
+  const v=Number(h.wind_gusts_10m[i]);if(!Number.isFinite(v))continue;
+  points.push({time:h.time[i],value:v});
+ }
+ const localMax=Math.max(...points.map(p=>p.value));
+ points.forEach(p=>{
+  const el=document.createElement('div');el.className='wind-hour'+(p.value===localMax?' strongest':'');
+  el.innerHTML='<small>'+new Date(p.time).toLocaleTimeString('fr-FR',{hour:'2-digit'})+' h</small><strong>'+Math.round(p.value)+'</strong><small>km/h</small>';
+  timeline.append(el);
+ });
+ if(!points.length)timeline.textContent='Pas de détail horaire disponible.';
+}
+\nfunction renderConfidence(models){
  const valid=models.filter(x=>x.data?.hourly?.temperature_2m?.length);const c=$('confidence'),list=$('models');list.innerHTML='';
  const labels={'meteofrance_seamless':'Météo-France','ecmwf_ifs025':'ECMWF','ncep_gfs_seamless':'NOAA GFS'};
  if(valid.length<2){c.innerHTML='<div class="confidence-mark">…</div><div><strong>Comparaison partielle</strong><small>Un ou plusieurs modèles ne répondent pas. La prévision principale reste affichée.</small></div>';return}
