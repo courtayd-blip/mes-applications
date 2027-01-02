@@ -1154,7 +1154,7 @@ body{background:radial-gradient(ellipse at 12% 0%,rgba(28,143,153,.18),transpare
     <div class="nas-schedule" aria-label="Programmation automatique du NAS">
       <div class="nas-schedule-head"><div><strong>PROGRAMMATION AUTOMATIQUE</strong><small>Allumage et arrêt selon ton calendrier</small></div><span class="nas-schedule-icon">◷</span></div>
       <div class="nas-schedule-settings">
-        <div class="nas-schedule-frequency"><label for="nasScheduleMode">Fréquence</label><select id="nasScheduleMode"><option value="once">Une seule fois</option><option value="weekly">Chaque semaine</option><option value="monthly">Chaque mois</option></select></div>
+        <div class="nas-schedule-frequency"><label for="nasScheduleMode">Fréquence</label><select id="nasScheduleMode"><option value="once">Une seule fois</option><option value="daily">Tous les jours</option><option value="weekly">Chaque semaine</option><option value="monthly">Chaque mois</option></select></div>
         <div id="nasScheduleOnceFields"><label for="nasScheduleDate">Date de démarrage</label><input id="nasScheduleDate" type="date"></div>
         <div id="nasScheduleWeeklyFields" hidden><label for="nasScheduleWeekday">Jour de la semaine</label><select id="nasScheduleWeekday"><option value="0">Lundi</option><option value="1">Mardi</option><option value="2">Mercredi</option><option value="3">Jeudi</option><option value="4">Vendredi</option><option value="5">Samedi</option><option value="6">Dimanche</option></select></div>
         <div id="nasScheduleMonthlyFields" hidden><label for="nasScheduleMonthday">Jour du mois</label><input id="nasScheduleMonthday" type="number" min="1" max="31" value="1"><small>Si le mois est plus court, le dernier jour sera utilisé.</small></div>
@@ -2570,7 +2570,9 @@ if('serviceWorker' in navigator){
   const cycles=[];
   const addDay=(y,m,d)=>{const start=new Date(y,m,d,sh,sm),stop=new Date(y,m,d,eh,em);if(stop<=start)stop.setDate(stop.getDate()+1);cycles.push({start,stop});};
   if(s.mode==='once'&&s.start_date){const [y,m,d]=String(s.start_date).slice(0,10).split('-').map(Number);addDay(y,m-1,d);}
-  else if(s.mode==='weekly'){
+  else if(s.mode==='daily'){
+   for(let offset=-1;offset<=14;offset++){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+offset);addDay(d.getFullYear(),d.getMonth(),d.getDate());}
+  }else if(s.mode==='weekly'){
    for(let offset=-1;offset<=14;offset++){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+offset);if((d.getDay()+6)%7===Number(s.weekday))addDay(d.getFullYear(),d.getMonth(),d.getDate());}
   }else if(s.mode==='monthly'){
    for(let offset=-1;offset<=14;offset++){const first=new Date(now.getFullYear(),now.getMonth()+offset,1),last=new Date(first.getFullYear(),first.getMonth()+1,0).getDate();addDay(first.getFullYear(),first.getMonth(),Math.min(Number(s.month_day)||1,last));}
