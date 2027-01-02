@@ -282,7 +282,7 @@ function evaluateAlerts(data){
   const registration=await navigator.serviceWorker.ready;let subscription=await registration.pushManager.getSubscription();
   if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:meteoPushKeyBytes(METEO_PUSH_PUBLIC_KEY)});
   await meteoPushRequest({action:'subscribe',subscription:subscription.toJSON(),latitude:state.lat,longitude:state.lon,location_label:$('place').textContent||'Ma position'});
-  meteoPushEnabled=true;button.textContent='Désactiver les alertes';status.textContent='✅ Alertes météo en arrière-plan activées. Vérification automatique toutes les 5 minutes.';
+  meteoPushEnabled=true;button.textContent='Désactiver les alertes';status.textContent='✅ Alertes météo en arrière-plan activées. Vérification automatique toutes les 15 minutes.';
  }catch(e){status.textContent='❌ '+(e.message||'Activation impossible.');}
  finally{button.disabled=false;}
 });
