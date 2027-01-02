@@ -38,6 +38,8 @@ def parse_schedule(raw):
         stop_t = dtime.fromisoformat(stop_text)
         if mode == "once":
             first = date.fromisoformat(str(raw["start_date"])[:10])
+        elif mode == "daily":
+            first = date.today()
         elif mode == "weekly":
             weekday = int(raw["weekday"])
             if not 0 <= weekday <= 6:
@@ -75,6 +77,9 @@ def schedule_cycles(schedule, now):
     mode = schedule["mode"]
     if mode == "once":
         dates = [schedule["first"]]
+    elif mode == "daily":
+        base = now.date() - timedelta(days=1)
+        dates = [base + timedelta(days=i) for i in range(380)]
     elif mode == "weekly":
         base = now.date() - timedelta(days=7)
         dates = [base + timedelta(days=i) for i in range(380)
